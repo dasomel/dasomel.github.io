@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 0,
     "forks": 0,
-    "openIssues": 120,
+    "openIssues": 119,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-11-27T14:15:23Z",
+    "pushedAt": "2026-11-28T14:04:54Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 969,
+    "commitCount": 1004,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1795305600,
-        "total": 16
+        "total": 51
       }
     ],
     "latestRelease": {
@@ -1189,14 +1189,14 @@
     "description": "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Box",
     "stars": 1,
     "forks": 0,
-    "openIssues": 19,
+    "openIssues": 18,
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-11-26T18:06:35Z",
+    "pushedAt": "2026-11-28T03:40:02Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 412,
-    "releaseCount": 13,
+    "commitCount": 413,
+    "releaseCount": 14,
     "contributorCount": 3,
     "activity": [
       {
@@ -1405,14 +1405,14 @@
       },
       {
         "week": 1795305600,
-        "total": 8
+        "total": 9
       }
     ],
     "latestRelease": {
-      "tag": "v0.3.6",
-      "name": "v0.3.6 - Ubuntu AppArmor fix for container signals",
-      "publishedAt": "2026-11-26T17:49:16Z",
-      "url": "https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.6"
+      "tag": "v0.3.7",
+      "name": "v0.3.7 - Rocky 9 kernel and Ubuntu 26.04 binutils security rebuild",
+      "publishedAt": "2026-11-28T03:39:54Z",
+      "url": "https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.7"
     },
     "latestTag": {
       "name": "v1.1.0",
@@ -1430,9 +1430,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-11-26T17:04:07Z",
+    "pushedAt": "2026-11-28T02:24:51Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 611,
+    "commitCount": 612,
     "releaseCount": 3,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1795305600,
-        "total": 4
+        "total": 5
       }
     ],
     "latestRelease": {
@@ -1904,10 +1904,10 @@
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-11-27T15:21:06Z",
+    "pushedAt": "2026-11-28T14:37:47Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1499,
-    "releaseCount": 41,
+    "commitCount": 1511,
+    "releaseCount": 43,
     "contributorCount": 4,
     "activity": [
       {
@@ -2116,14 +2116,14 @@
       },
       {
         "week": 1795305600,
-        "total": 70
+        "total": 82
       }
     ],
     "latestRelease": {
-      "tag": "portal/v1.1.34",
-      "name": "Portal v1.1.34",
-      "publishedAt": "2026-11-27T12:30:35Z",
-      "url": "https://github.com/dasomel/narwhal/releases/tag/portal/v1.1.34"
+      "tag": "portal/v1.1.36",
+      "name": "Portal v1.1.36",
+      "publishedAt": "2026-11-28T14:01:26Z",
+      "url": "https://github.com/dasomel/narwhal/releases/tag/portal/v1.1.36"
     },
     "latestTag": {
       "name": "v1.5.0",
@@ -2837,11 +2837,11 @@
     "description": "Open Source Project Blueprint & Engineering Standards",
     "stars": 1,
     "forks": 0,
-    "openIssues": 3,
+    "openIssues": 4,
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-11-26T16:08:20Z",
+    "pushedAt": "2026-11-28T14:07:54Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
     "commitCount": 300,
     "releaseCount": 0,
