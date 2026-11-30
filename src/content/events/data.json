@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T03:53:36.588Z",
+  "updatedAt": "2026-11-30T04:25:59.700Z",
   "events": [
     {
       "id": "tour-3481597",
@@ -13,6 +13,21 @@
       "isFree": false,
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/01/4060301_image2_1.png",
+      "organizer": "",
+      "thema": ""
+    },
+    {
+      "id": "tour-3473295",
+      "title": "DDP 건축투어",
+      "category": "축제",
+      "place": "서울특별시 중구 을지로 281 (을지로7가)",
+      "guName": "",
+      "startDate": "2026-01-01",
+      "endDate": "2026-12-31",
+      "dateRange": "2026.01.01 ~ 2026.12.31",
+      "isFree": false,
+      "link": "",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/09/4046009_image2_1.png",
       "organizer": "",
       "thema": ""
     },
@@ -167,36 +182,6 @@
       "thema": ""
     },
     {
-      "id": "tour-3492276",
-      "title": "2026 문화가 있는 날",
-      "category": "축제",
-      "place": "인천광역시 제물포구 송현동",
-      "guName": "",
-      "startDate": "2026-04-01",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.04.01 ~ 2026.11.29",
-      "isFree": true,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/82/4055582_image2_1.png",
-      "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "tour-293030",
-      "title": "안성 남사당바우덕이 풍물단 상설 공연 ‘곰뱅이텄다’",
-      "category": "축제",
-      "place": "경기도 안성시 보개면 남사당로 198-2",
-      "guName": "",
-      "startDate": "2026-04-04",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.04.04 ~ 2026.11.29",
-      "isFree": false,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/32/4039532_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
       "id": "tour-4058556",
       "title": "컬처라운지 경기, 장(場)",
       "category": "축제",
@@ -302,36 +287,6 @@
       "thema": ""
     },
     {
-      "id": "tour-2987791",
-      "title": "2026 DMZ OPEN Festival",
-      "category": "축제",
-      "place": "경기도 파주시 문산읍 임진각로 148-40",
-      "guName": "",
-      "startDate": "2026-10-12",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.10.12 ~ 2026.11.29",
-      "isFree": false,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/23/4116823_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "tour-3468240",
-      "title": "전라관찰사의 탄생",
-      "category": "축제",
-      "place": "전북특별자치도 전주시 완산구 전라감영로 55 (중앙동4가)",
-      "guName": "",
-      "startDate": "2026-10-18",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.10.18 ~ 2026.11.29",
-      "isFree": true,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/62/4123062_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
       "id": "[서울아트책보고] 기획전시 《아트북 광장》",
       "title": "[서울아트책보고] 기획전시 《아트북 광장》",
       "category": "전시/미술",
@@ -362,21 +317,6 @@
       "thema": ""
     },
     {
-      "id": "[동작문화재단] 예술교육 [교과서 밖 라디오 극장 - 스탠바이 유, 스탠바이 큐!] 2기수",
-      "title": "[동작문화재단] 예술교육 [교과서 밖 라디오 극장 - 스탠바이 유, 스탠바이 큐!] 2기수",
-      "category": "교육/체험",
-      "place": "상도어울마당 아트홀",
-      "guName": "동작구",
-      "startDate": "2026-10-24",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://blog.naver.com/idfac/224414896298",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=6ab898fa4b884f67aa6d1cc046fe62b3&thumb=Y",
-      "organizer": "동작문화재단",
-      "thema": ""
-    },
-    {
       "id": "[서울시립 사진미술관] 포토 디스커버리 프로젝트 《기계적 시선: 접촉하여 보기》",
       "title": "[서울시립 사진미술관] 포토 디스커버리 프로젝트 《기계적 시선: 접촉하여 보기》",
       "category": "전시/미술",
@@ -392,21 +332,6 @@
       "thema": ""
     },
     {
-      "id": "[아마도예술공간] 정정화 개인전 《유령이 삼켜버린 편지를 찾아서 Ⅱ》",
-      "title": "[아마도예술공간] 정정화 개인전 《유령이 삼켜버린 편지를 찾아서 Ⅱ》",
-      "category": "전시/미술",
-      "place": "아마도예술공간",
-      "guName": "용산구",
-      "startDate": "2026-10-30",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://amadoart.org/exhibition/%ec%a0%95%ec%a0%95%ed%99%94-%ea%b0%9c%ec%9d%b8%ec%a0%84-%e3%80%8a%ec%9c%a0%eb%a0%b9%ec%9d%b4-%ec%82%bc%ec%bc%9c%eb%b2%84%eb%a6%b0-%ed%8e%b8%ec%a7%80%eb%a5%bc-%ec%b0%be%ec%95%84%ec%84%9c-%e2%85%b1/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=e5af985ff80e48ea9e9dd8b9bce808fc&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "tour-2789700",
       "title": "운정호수공원 불꽃축제",
       "category": "축제",
@@ -419,21 +344,6 @@
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3566581_image2_1.jpg",
       "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "[노들섬] 2026 노들섬 특별기획 [노들anding]",
-      "title": "[노들섬] 2026 노들섬 특별기획 [노들anding]",
-      "category": "전시/미술",
-      "place": "노들섬 라이브하우스 옆 (구 편의점)",
-      "guName": "용산구",
-      "startDate": "2026-10-31",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.sfac.or.kr/opensquare/notice/notice_list.do?bcIdx=139023",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=a5a11983c8e740058072e850bbcbfb00&thumb=Y",
-      "organizer": "노들섬",
       "thema": ""
     },
     {
@@ -737,21 +647,6 @@
       "thema": ""
     },
     {
-      "id": "[서울시어울림플라자] 보고, 느끼고, 함께 그리는 우리 가족 1박 2일 [어울림 아트캠프]",
-      "title": "[서울시어울림플라자] 보고, 느끼고, 함께 그리는 우리 가족 1박 2일 [어울림 아트캠프]",
-      "category": "교육/체험",
-      "place": "서울시 어울림플라자 B동 3층 연수시설, 4층 연수객실",
-      "guName": "강서구",
-      "startDate": "2026-11-07",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://seouleoullim.or.kr/site/board/board-view?id=713&board_type=notice",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b415eb429f69409290b8778a37e78879&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "[서울시평생교육진흥원] 서울시민대학 [웰니스 학습라운지 다감] 개관 및 시범 프로그램 운영",
       "title": "[서울시평생교육진흥원] 서울시민대학 [웰니스 학습라운지 다감] 개관 및 시범 프로그램 운영",
       "category": "교육/체험",
@@ -764,21 +659,6 @@
       "link": "https://sll.seoul.go.kr/main/doMainView.do?main_se=ssu",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=960625a039f742eb80d3d758888fae18&thumb=Y",
       "organizer": "서울시청",
-      "thema": ""
-    },
-    {
-      "id": "[서초문화재단] 서리풀청년아트갤러리 전시 [그 장면은 내 눈앞에서 고무처럼 늘어났다]",
-      "title": "[서초문화재단] 서리풀청년아트갤러리 전시 [그 장면은 내 눈앞에서 고무처럼 늘어났다]",
-      "category": "전시/미술",
-      "place": "서리풀청년아트갤러리",
-      "guName": "서초구",
-      "startDate": "2026-11-10",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/DfUEzZlz4_c/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=4a126d5331f64f53aebeae2ddb64cf08&thumb=Y",
-      "organizer": "서초문화재단",
       "thema": ""
     },
     {
@@ -1022,21 +902,6 @@
       "thema": ""
     },
     {
-      "id": "전시 [마음도형]",
-      "title": "전시 [마음도형]",
-      "category": "전시/미술",
-      "place": "써드베란다 갤러리 & 아트샵",
-      "guName": "종로구",
-      "startDate": "2026-11-18",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/Df4stWiER2k/?dmpr=MTRkb3NreGJzYzA2Yw==",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=c9aa634a3c064b268ace3056c1d953ff&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "tour-4101384",
       "title": "20세기 사진 거장전 - 빛, 시간을 멈추다",
       "category": "축제",
@@ -1172,21 +1037,6 @@
       "thema": ""
     },
     {
-      "id": "해나오해나 초대 개인전 [돌과 약]",
-      "title": "해나오해나 초대 개인전 [돌과 약]",
-      "category": "전시/미술",
-      "place": "스페이스세컨뷰(정효문화재단 2층)",
-      "guName": "서초구",
-      "startDate": "2026-11-21",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.secondview.kr/projects",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=e2aa963b93d44095aefb804e258b32a0&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "FREE K-KIMCHI EXPERIENCE 외국인과 함께하는 서대문 역사·독립문영천시장 K-김치 체험투어",
       "title": "FREE K-KIMCHI EXPERIENCE 외국인과 함께하는 서대문 역사·독립문영천시장 K-김치 체험투어",
       "category": "교육/체험",
@@ -1307,36 +1157,6 @@
       "thema": ""
     },
     {
-      "id": "김단아 개인전 [걷기, 중첩하는 기억 사이로]",
-      "title": "김단아 개인전 [걷기, 중첩하는 기억 사이로]",
-      "category": "전시/미술",
-      "place": "온수공간",
-      "guName": "마포구",
-      "startDate": "2026-11-25",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://archivist.kr/exi?m=gov&i=1795437881",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=420dcccdd8d542a4a0a19af812819ca3&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "디자인코리아 2026",
-      "title": "디자인코리아 2026",
-      "category": "전시/미술",
-      "place": "코엑스 1층 B홀",
-      "guName": "강남구",
-      "startDate": "2026-11-25",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://designkorea.kidp.or.kr/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=746170ef40434dc4a14633f4ce9e7197&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "tour-3437916",
       "title": "크리스마스 빌리지 부산 2026",
       "category": "축제",
@@ -1348,21 +1168,6 @@
       "isFree": false,
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/49/4130849_image2_1.png",
-      "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "tour-3396705",
-      "title": "울산문화박람회",
-      "category": "축제",
-      "place": "울산광역시 울주군 삼남읍 울산역로 255",
-      "guName": "",
-      "startDate": "2026-11-26",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.11.26 ~ 2026.11.29",
-      "isFree": false,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/24/4144124_image2_1.jpg",
       "organizer": "",
       "thema": ""
     },
@@ -1397,36 +1202,6 @@
       "thema": ""
     },
     {
-      "id": "연극 [던던던 : 던져진, 던지는, 던져질]",
-      "title": "연극 [던던던 : 던져진, 던지는, 던져질]",
-      "category": "연극",
-      "place": "용산 컬러미배드 갤러리",
-      "guName": "용산구",
-      "startDate": "2026-11-26",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.playticket.co.kr/nav/detail.html?idx=4769",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=71c4a111c423431ab8cfca6d688bb2ae&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "tour-4111479",
-      "title": "제3회 추도 섬 영화제",
-      "category": "축제",
-      "place": "경상남도 통영시 산양읍",
-      "guName": "",
-      "startDate": "2026-11-27",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.11.27 ~ 2026.11.29",
-      "isFree": false,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/10/4163310_image2_1.png",
-      "organizer": "",
-      "thema": ""
-    },
-    {
       "id": "tour-3578130",
       "title": "울산 크리스마스 마켓",
       "category": "축제",
@@ -1438,21 +1213,6 @@
       "isFree": true,
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/40/4153340_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "tour-4179229",
-      "title": "거제 K-푸드로드 92데이",
-      "category": "축제",
-      "place": "경상남도 거제시 옥포로6길 16 (옥포동)",
-      "guName": "",
-      "startDate": "2026-11-27",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.11.27 ~ 2026.11.29",
-      "isFree": true,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/39/4179239_image2_1.png",
       "organizer": "",
       "thema": ""
     },
@@ -1517,36 +1277,6 @@
       "thema": ""
     },
     {
-      "id": "[용산문화원] 용산연극협회 [청량불변의법칙]",
-      "title": "[용산문화원] 용산연극협회 [청량불변의법칙]",
-      "category": "연극",
-      "place": "용산아트홀 소극장 가람",
-      "guName": "용산구",
-      "startDate": "2026-11-27",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.yongsan.go.kr/portal/bbs/B0000041/view.do?nttId=772018&menuNo=200228",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=57d3fe6dfb484cdc94de0ccb699c046c&thumb=Y",
-      "organizer": "용산구청",
-      "thema": ""
-    },
-    {
-      "id": "파인캐릭터 2026 (FineCharacter 2026)",
-      "title": "파인캐릭터 2026 (FineCharacter 2026)",
-      "category": "전시/미술",
-      "place": "동대문디자인플라자(DDP) 쇼룸 1층 (서울 중구 을지로 281)",
-      "guName": "중구",
-      "startDate": "2026-11-27",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://finecharacter.kr/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=f941d1c83dad4804b0f02fc3817af386&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "tour-2048902",
       "title": "해운대 빛축제",
       "category": "축제",
@@ -1592,36 +1322,6 @@
       "thema": ""
     },
     {
-      "id": "tour-3545306",
-      "title": "포천펫스타",
-      "category": "축제",
-      "place": "경기도 포천시 신북면 아트밸리로 234",
-      "guName": "",
-      "startDate": "2026-11-29",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.11.29 ~ 2026.11.29",
-      "isFree": false,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/07/4133507_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "tour-3569496",
-      "title": "담그랑께 나누랑께",
-      "category": "축제",
-      "place": "전북특별자치도 전주시 완산구 전라감영로 55 (중앙동4가)",
-      "guName": "",
-      "startDate": "2026-11-29",
-      "endDate": "2026-11-29",
-      "dateRange": "2026.11.29 ~ 2026.11.29",
-      "isFree": true,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/65/4163165_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
       "id": "[미림아트갤러리] 정지현 개인전 《느린 기도 | SLOW PRAYER》",
       "title": "[미림아트갤러리] 정지현 개인전 《느린 기도 | SLOW PRAYER》",
       "category": "전시/미술",
@@ -1633,66 +1333,6 @@
       "isFree": true,
       "link": "https://www.instagram.com/milimart_gallery",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=e0bbb5c6dcc7444eb0d577f0c816b4e0&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "[마포문화재단] 체홉 4대 장막 낭독극 [공놀이클럽의 사계절 체홉: 갈매기]",
-      "title": "[마포문화재단] 체홉 4대 장막 낭독극 [공놀이클럽의 사계절 체홉: 갈매기]",
-      "category": "연극",
-      "place": "마포아트센터 아트홀맥",
-      "guName": "마포구",
-      "startDate": "2026-11-29",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.mfac.or.kr/performance/whole_view.jsp?sc_b_category=17&sc_b_code=BOARD_1207683401&pk_seq=2682&page=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=596148e92e5f4dd3870b298b700b9c2e&thumb=Y",
-      "organizer": "마포문화재단",
-      "thema": ""
-    },
-    {
-      "id": "[서울시립과학관] 과학북토크: 달작한 사이언스 (11월) [미술관에 간 물리학자]",
-      "title": "[서울시립과학관] 과학북토크: 달작한 사이언스 (11월) [미술관에 간 물리학자]",
-      "category": "교육/체험",
-      "place": "서울시립과학관 3층 스타홀",
-      "guName": "노원구",
-      "startDate": "2026-11-29",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://science.seoul.go.kr/sciEdu/talk/read?menuId=73&progMstId=2359",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1938ee20ae534e0d8e522782134977ac&thumb=Y",
-      "organizer": "서울시립과학관",
-      "thema": ""
-    },
-    {
-      "id": "심삼종 색소폰 독주회",
-      "title": "심삼종 색소폰 독주회",
-      "category": "클래식",
-      "place": "예술의전당 리사이틀홀",
-      "guName": "서초구",
-      "startDate": "2026-11-29",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://hoonent.com/product/view.html?pid=25&cate1=53&cate2=&no=146",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b4185356091d4cd59790f9dd02620289&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "양수연 가야금 독주회 [기록: 가즌회상]",
-      "title": "양수연 가야금 독주회 [기록: 가즌회상]",
-      "category": "국악",
-      "place": "한국문화의집 KOUS",
-      "guName": "강남구",
-      "startDate": "2026-11-29",
-      "endDate": "2026-11-29",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://booking.naver.com/booking/12/bizes/1749469",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=8c709d61a1074261b68c884b81f16239&thumb=Y",
       "organizer": "기타",
       "thema": ""
     },
