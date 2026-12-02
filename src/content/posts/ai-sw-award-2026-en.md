@@ -4,6 +4,7 @@ description: "Receiving the Electronic Times President's Award at the 5th Korea 
 pubDate: 2026-12-02
 tags: ["Award", "Open Source", "eGovFrame", "OPDC", "Kubernetes", "AI Agent", "Community"]
 projects: ["k-paas", "egovframe-launcher", "narwhal", "openforge", "kube-ready-box"]
+image: "/images/story/ai-sw-award-2026.jpg"
 featured: true
 draft: false
 ---
@@ -11,6 +12,10 @@ draft: false
 On December 2, 2026, at the opening of the 11th Korea Software Fair "AI×Softwave 2026" at COEX in Seoul, I received the **Electronic Times President's Award at the 5th Korea AI·SW Engineer Award**.
 
 > Coverage: Electronic Times (Korean), [[Photo] The faces of the 5th Korea AI·SW Engineer Award](https://www.etnews.com/20261202000423)
+
+![Electronic Times President's Award at the 5th Korea AI·SW Engineer Award](/images/story/ai-sw-award-2026.jpg)
+
+*The Electronic Times President's Award ceremony (Photo: Electronic Times)*
 
 ## "Community leader" next to my name
 

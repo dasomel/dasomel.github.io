@@ -4,6 +4,7 @@ description: "기업 임원·기술 책임자 9명과 나란히, 커뮤니티 �
 pubDate: 2026-12-02
 tags: ["Award", "Open Source", "eGovFrame", "OPDC", "Kubernetes", "AI Agent", "Community"]
 projects: ["k-paas", "egovframe-launcher", "narwhal", "openforge", "kube-ready-box"]
+image: "/images/story/ai-sw-award-2026.jpg"
 featured: true
 draft: false
 ---
@@ -11,6 +12,10 @@ draft: false
 2026년 12월 2일, 서울 코엑스에서 열린 제11회 대한민국 소프트웨어 대전 'AI×소프트웨이브 2026' 개막식에서 **제5회 대한민국 AI·SW 기술인 대상 전자신문사장상**을 받았습니다.
 
 > 관련 기사: 전자신문, [[포토] 제5회 대한민국 AI·SW 기술인 대상 영광의 얼굴](https://www.etnews.com/20261202000423)
+
+![제5회 대한민국 AI·SW 기술인 대상 전자신문사장상 시상](/images/story/ai-sw-award-2026.jpg)
+
+*전자신문사장상 시상 (사진: 전자신문)*
 
 ## 이름 옆에 적힌 '커뮤니티 리더'
 
