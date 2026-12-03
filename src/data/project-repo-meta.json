@@ -9,9 +9,9 @@
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-02T14:53:15Z",
+    "pushedAt": "2026-12-03T19:18:07Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1041,
+    "commitCount": 1070,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1795910400,
-        "total": 37
+        "total": 66
       }
     ],
     "latestRelease": {
@@ -242,11 +242,11 @@
     "description": "A macOS desktop app for managing SSH access, kubeconfig, local CA trust, and connectivity across Kubernetes clusters.",
     "stars": 0,
     "forks": 0,
-    "openIssues": 4,
+    "openIssues": 7,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-11-30T08:15:15Z",
+    "pushedAt": "2026-12-03T04:54:52Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
     "commitCount": 409,
     "releaseCount": 17,
@@ -1189,11 +1189,11 @@
     "description": "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Box",
     "stars": 1,
     "forks": 0,
-    "openIssues": 19,
+    "openIssues": 20,
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-11-30T08:17:43Z",
+    "pushedAt": "2026-12-03T04:11:44Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
     "commitCount": 414,
     "releaseCount": 14,
@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 32,
+    "openIssues": 34,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-11-30T12:55:06Z",
+    "pushedAt": "2026-12-03T16:15:12Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 633,
+    "commitCount": 635,
     "releaseCount": 10,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1795910400,
-        "total": 21
+        "total": 23
       }
     ],
     "latestRelease": {
@@ -1900,13 +1900,13 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 172,
+    "openIssues": 168,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-02T14:42:25Z",
+    "pushedAt": "2026-12-03T19:09:33Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1545,
+    "commitCount": 1561,
     "releaseCount": 49,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1795910400,
-        "total": 34
+        "total": 50
       }
     ],
     "latestRelease": {
@@ -2841,9 +2841,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-02T14:31:01Z",
+    "pushedAt": "2026-12-03T18:55:49Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 300,
+    "commitCount": 302,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3053,7 +3053,7 @@
       },
       {
         "week": 1795910400,
-        "total": 0
+        "total": 2
       }
     ]
   },
