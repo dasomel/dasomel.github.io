@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T11:38:08.947Z",
+  "updatedAt": "2026-12-05T04:37:48.765Z",
   "events": [
     {
       "id": "tour-3481597",
@@ -147,7 +147,7 @@
       "dateRange": "2026.03.14 ~ 2026.12.26",
       "isFree": true,
       "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/22/4140222_image2_1.jpg",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/04/4185404_image2_1.jpg",
       "organizer": "",
       "thema": ""
     },
@@ -343,21 +343,6 @@
       "isFree": true,
       "link": "https://sema.seoul.go.kr/kr/whatson/education/detail?acadmyEeNo=1606965",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=71d20955b0ae4e9e9ca5283347dbcaae&thumb=Y",
-      "organizer": "서울시립미술관",
-      "thema": ""
-    },
-    {
-      "id": "[서울시립미술관 서소문본관] 《린 허쉬만 리슨: 나의 [나]들》 전시 연계 강연",
-      "title": "[서울시립미술관 서소문본관] 《린 허쉬만 리슨: 나의 [나]들》 전시 연계 강연",
-      "category": "교육/체험",
-      "place": "서울시립미술관 서소문본관 지하1층 세마홀",
-      "guName": "중구",
-      "startDate": "2026-11-04",
-      "endDate": "2026-12-04",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://sema.seoul.go.kr/kr/whatson/education/detail?acadmyEeNo=1600266",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b9863608142c4c2a8479c3beefb12c09&thumb=Y",
       "organizer": "서울시립미술관",
       "thema": ""
     },
@@ -1604,36 +1589,6 @@
       "link": "https://www.gdfac.or.kr/product/ko/performance/258500",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=7391c5da6d524ded929bfd5c20676682&thumb=Y",
       "organizer": "강동문화재단",
-      "thema": ""
-    },
-    {
-      "id": "[서울도서관] 2026 서울도서관 송년라디오",
-      "title": "[서울도서관] 2026 서울도서관 송년라디오",
-      "category": "콘서트",
-      "place": "서울도서관 생각마루",
-      "guName": "중구",
-      "startDate": "2026-12-04",
-      "endDate": "2026-12-04",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://lib.seoul.go.kr/lecture/applyDetail/7623",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=d001adf7c4674adeb9ea36fe0e901c58&thumb=Y",
-      "organizer": "서울도서관",
-      "thema": ""
-    },
-    {
-      "id": "2026 세대같이 한마당",
-      "title": "2026 세대같이 한마당",
-      "category": "축제-시민화합",
-      "place": "동덕여자대학교 백주년기념관- 월곡 달빛광장 일대",
-      "guName": "성북구",
-      "startDate": "2026-12-04",
-      "endDate": "2026-12-04",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://rise.dongduk.ac.kr/el/info/info_form.acl?b=G01&t=2&artl_num=1915",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=fe2760c0028f4489b9a434ab20fec07d&thumb=Y",
-      "organizer": "기타",
       "thema": ""
     },
     {
@@ -3017,6 +2972,21 @@
       "thema": ""
     },
     {
+      "id": "tour-2640874",
+      "title": "서울라이트 DDP 겨울",
+      "category": "축제",
+      "place": "서울특별시 중구 을지로 281 (을지로7가)",
+      "guName": "",
+      "startDate": "2026-12-17",
+      "endDate": "2026-12-31",
+      "dateRange": "2026.12.17 ~ 2026.12.31",
+      "isFree": true,
+      "link": "",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/16/4185716_image2_1.png",
+      "organizer": "",
+      "thema": ""
+    },
+    {
       "id": "[서울시립미술관 서소문본관] 송수련컬렉션 기증기획전 《관조―추상》",
       "title": "[서울시립미술관 서소문본관] 송수련컬렉션 기증기획전 《관조―추상》",
       "category": "전시/미술",
@@ -3148,6 +3118,21 @@
       "isFree": true,
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/91/4178091_image2_1.png",
+      "organizer": "",
+      "thema": ""
+    },
+    {
+      "id": "tour-3434800",
+      "title": "온천천 빛축제",
+      "category": "축제",
+      "place": "부산광역시 동래구 온천천로 151 (명륜동)",
+      "guName": "",
+      "startDate": "2026-12-18",
+      "endDate": "2027-02-10",
+      "dateRange": "2026.12.18 ~ 2027.02.10",
+      "isFree": true,
+      "link": "",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/92/4185492_image2_1.jpg",
       "organizer": "",
       "thema": ""
     },
@@ -3905,7 +3890,7 @@
       "id": "tour-507599",
       "title": "얼음나라화천 산천어축제",
       "category": "축제",
-      "place": "강원특별자치도 화천군 화천읍 산천어길 137",
+      "place": "강원특별자치도 화천군 화천읍 산천어길 79",
       "guName": "",
       "startDate": "2027-01-09",
       "endDate": "2027-01-31",
