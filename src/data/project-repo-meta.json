@@ -5,16 +5,225 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 115,
+    "openIssues": 116,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-05T16:09:01Z",
+    "pushedAt": "2026-12-06T03:55:30Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1099,
+    "commitCount": 1110,
     "releaseCount": 2,
     "contributorCount": 3,
-    "activity": [],
+    "activity": [
+      {
+        "week": 1765674000,
+        "total": 0
+      },
+      {
+        "week": 1766278800,
+        "total": 0
+      },
+      {
+        "week": 1766883600,
+        "total": 0
+      },
+      {
+        "week": 1767488400,
+        "total": 0
+      },
+      {
+        "week": 1768093200,
+        "total": 0
+      },
+      {
+        "week": 1768698000,
+        "total": 0
+      },
+      {
+        "week": 1769302800,
+        "total": 0
+      },
+      {
+        "week": 1769907600,
+        "total": 0
+      },
+      {
+        "week": 1770512400,
+        "total": 0
+      },
+      {
+        "week": 1771117200,
+        "total": 0
+      },
+      {
+        "week": 1771722000,
+        "total": 0
+      },
+      {
+        "week": 1772326800,
+        "total": 0
+      },
+      {
+        "week": 1772931600,
+        "total": 0
+      },
+      {
+        "week": 1773532800,
+        "total": 0
+      },
+      {
+        "week": 1774137600,
+        "total": 0
+      },
+      {
+        "week": 1774742400,
+        "total": 0
+      },
+      {
+        "week": 1775347200,
+        "total": 0
+      },
+      {
+        "week": 1775952000,
+        "total": 0
+      },
+      {
+        "week": 1776556800,
+        "total": 0
+      },
+      {
+        "week": 1777161600,
+        "total": 0
+      },
+      {
+        "week": 1777766400,
+        "total": 0
+      },
+      {
+        "week": 1778371200,
+        "total": 0
+      },
+      {
+        "week": 1778976000,
+        "total": 0
+      },
+      {
+        "week": 1779580800,
+        "total": 0
+      },
+      {
+        "week": 1780185600,
+        "total": 0
+      },
+      {
+        "week": 1780790400,
+        "total": 0
+      },
+      {
+        "week": 1781395200,
+        "total": 0
+      },
+      {
+        "week": 1782000000,
+        "total": 0
+      },
+      {
+        "week": 1782604800,
+        "total": 0
+      },
+      {
+        "week": 1783209600,
+        "total": 0
+      },
+      {
+        "week": 1783814400,
+        "total": 0
+      },
+      {
+        "week": 1784419200,
+        "total": 0
+      },
+      {
+        "week": 1785024000,
+        "total": 0
+      },
+      {
+        "week": 1785628800,
+        "total": 0
+      },
+      {
+        "week": 1786233600,
+        "total": 75
+      },
+      {
+        "week": 1786838400,
+        "total": 118
+      },
+      {
+        "week": 1787443200,
+        "total": 45
+      },
+      {
+        "week": 1788048000,
+        "total": 5
+      },
+      {
+        "week": 1788652800,
+        "total": 57
+      },
+      {
+        "week": 1789257600,
+        "total": 56
+      },
+      {
+        "week": 1789862400,
+        "total": 57
+      },
+      {
+        "week": 1790467200,
+        "total": 88
+      },
+      {
+        "week": 1791072000,
+        "total": 72
+      },
+      {
+        "week": 1791676800,
+        "total": 75
+      },
+      {
+        "week": 1792281600,
+        "total": 23
+      },
+      {
+        "week": 1792886400,
+        "total": 32
+      },
+      {
+        "week": 1793491200,
+        "total": 15
+      },
+      {
+        "week": 1794096000,
+        "total": 54
+      },
+      {
+        "week": 1794700800,
+        "total": 17
+      },
+      {
+        "week": 1795305600,
+        "total": 51
+      },
+      {
+        "week": 1795910400,
+        "total": 94
+      },
+      {
+        "week": 1796515200,
+        "total": 12
+      }
+    ],
     "latestRelease": {
       "tag": "v0.2.0",
       "name": "v0.2.0",
@@ -43,10 +252,6 @@
     "releaseCount": 17,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -250,6 +455,10 @@
       {
         "week": 1795910400,
         "total": 1
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -280,10 +489,6 @@
     "releaseCount": 8,
     "contributorCount": 2,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -487,6 +692,10 @@
       {
         "week": 1795910400,
         "total": 1
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -517,10 +726,6 @@
     "releaseCount": 5,
     "contributorCount": 347,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -724,6 +929,10 @@
       {
         "week": 1795910400,
         "total": 0
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -753,10 +962,6 @@
     "releaseCount": 5,
     "contributorCount": 1,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -960,6 +1165,10 @@
       {
         "week": 1795910400,
         "total": 0
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -990,10 +1199,6 @@
     "releaseCount": 14,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -1197,6 +1402,10 @@
       {
         "week": 1795910400,
         "total": 1
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -1221,16 +1430,12 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-03T16:15:12Z",
+    "pushedAt": "2026-12-06T15:08:26Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 635,
-    "releaseCount": 10,
+    "commitCount": 636,
+    "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -1434,18 +1639,22 @@
       {
         "week": 1795910400,
         "total": 23
+      },
+      {
+        "week": 1796515200,
+        "total": 1
       }
     ],
     "latestRelease": {
-      "tag": "v0.3.7",
-      "name": "KubeMetal v0.3.7",
-      "publishedAt": "2026-11-30T13:00:19Z",
-      "url": "https://github.com/dasomel/kubemetal/releases/tag/v0.3.7"
+      "tag": "v0.3.8",
+      "name": "KubeMetal v0.3.8",
+      "publishedAt": "2026-12-06T15:13:35Z",
+      "url": "https://github.com/dasomel/kubemetal/releases/tag/v0.3.8"
     },
     "latestTag": {
-      "name": "v0.3.7",
-      "commitSha": "c1c638aafa62ff2f11aa00a16c3d6722d8d70d73",
-      "url": "https://api.github.com/repos/dasomel/kubemetal/commits/c1c638aafa62ff2f11aa00a16c3d6722d8d70d73"
+      "name": "v0.3.8",
+      "commitSha": "4395d0a80c7d7fbdeee8516c0212a56379c739d5",
+      "url": "https://api.github.com/repos/dasomel/kubemetal/commits/4395d0a80c7d7fbdeee8516c0212a56379c739d5"
     }
   },
   "dasomel/ldapium": {
@@ -1464,10 +1673,6 @@
     "releaseCount": 7,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -1671,6 +1876,10 @@
       {
         "week": 1795910400,
         "total": 1
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -1695,16 +1904,12 @@
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-04T09:07:44Z",
+    "pushedAt": "2026-12-06T13:02:03Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1587,
-    "releaseCount": 49,
+    "commitCount": 1595,
+    "releaseCount": 50,
     "contributorCount": 4,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -1908,13 +2113,17 @@
       {
         "week": 1795910400,
         "total": 76
+      },
+      {
+        "week": 1796515200,
+        "total": 8
       }
     ],
     "latestRelease": {
-      "tag": "portal/v1.1.42",
-      "name": "Portal v1.1.42",
-      "publishedAt": "2026-12-01T16:47:38Z",
-      "url": "https://github.com/dasomel/narwhal/releases/tag/portal/v1.1.42"
+      "tag": "portal/v1.1.43",
+      "name": "Portal v1.1.43",
+      "publishedAt": "2026-12-06T05:05:20Z",
+      "url": "https://github.com/dasomel/narwhal/releases/tag/portal/v1.1.43"
     },
     "latestTag": {
       "name": "v1.5.0",
@@ -1938,10 +2147,6 @@
     "releaseCount": 6,
     "contributorCount": 2,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -2145,6 +2350,10 @@
       {
         "week": 1795910400,
         "total": 0
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -2175,10 +2384,6 @@
     "releaseCount": 21,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -2382,6 +2587,10 @@
       {
         "week": 1795910400,
         "total": 5
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -2412,10 +2621,6 @@
     "releaseCount": 0,
     "contributorCount": 1,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -2619,6 +2824,10 @@
       {
         "week": 1795910400,
         "total": 0
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ]
   },
@@ -2632,16 +2841,12 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-05T16:14:29Z",
+    "pushedAt": "2026-12-06T22:54:46Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 306,
+    "commitCount": 309,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -2845,6 +3050,10 @@
       {
         "week": 1795910400,
         "total": 6
+      },
+      {
+        "week": 1796515200,
+        "total": 3
       }
     ]
   },
@@ -2863,10 +3072,6 @@
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765069200,
-        "total": 0
-      },
       {
         "week": 1765674000,
         "total": 0
@@ -3070,6 +3275,10 @@
       {
         "week": 1795910400,
         "total": 1
+      },
+      {
+        "week": 1796515200,
+        "total": 0
       }
     ]
   },
@@ -3089,10 +3298,6 @@
     "releaseCount": 3,
     "contributorCount": 35,
     "activity": [
-      {
-        "week": 1765065600,
-        "total": 0
-      },
       {
         "week": 1765670400,
         "total": 0
@@ -3295,6 +3500,10 @@
       },
       {
         "week": 1795910400,
+        "total": 0
+      },
+      {
+        "week": 1796515200,
         "total": 0
       }
     ],
