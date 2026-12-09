@@ -9,9 +9,9 @@
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-08T04:04:23Z",
+    "pushedAt": "2026-12-08T15:23:03Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1122,
+    "commitCount": 1130,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1796515200,
-        "total": 24
+        "total": 32
       }
     ],
     "latestRelease": {
@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 34,
+    "openIssues": 33,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-08T04:58:55Z",
+    "pushedAt": "2026-12-08T15:36:46Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 642,
+    "commitCount": 651,
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1796515200,
-        "total": 7
+        "total": 16
       }
     ],
     "latestRelease": {
@@ -1900,13 +1900,13 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 168,
+    "openIssues": 175,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-08T05:33:45Z",
+    "pushedAt": "2026-12-09T03:06:30Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1601,
+    "commitCount": 1617,
     "releaseCount": 50,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1796515200,
-        "total": 14
+        "total": 30
       }
     ],
     "latestRelease": {
@@ -2841,7 +2841,7 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-08T04:08:54Z",
+    "pushedAt": "2026-12-08T15:32:06Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
     "commitCount": 319,
     "releaseCount": 0,
