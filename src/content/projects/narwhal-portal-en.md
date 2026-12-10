@@ -1,7 +1,7 @@
 ---
 title: "Narwhal Portal"
 description: "Operations and developer workbench for the Narwhal Kubernetes Internal Developer Platform"
-github: "https://github.com/dasomel/narwhal-portal"
+github: "https://github.com/dasomel/narwhal/tree/main/portal"
 tags: ["Kubernetes", "IDP", "Next.js", "React", "TypeScript", "Keycloak", "GitOps", "Platform Engineering"]
 order: 7
 type: "own"
@@ -9,6 +9,8 @@ featured: true
 problem: "A Kubernetes IDP can expose dozens of independent dashboards while leaving platform-wide state, relationships, and operator workflows fragmented"
 solution: "A unified Next.js portal that presents cluster, application, catalog, security, cost, governance, and onboarding workflows as one operational surface"
 ---
+
+> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
 
 ## Project Overview
 
@@ -23,13 +25,14 @@ The portal does not try to replace every upstream UI. Kubernetes, Argo CD, Keycl
 | Area | Purpose |
 |---|---|
 | Dashboard | Cluster health, Argo CD applications, alerts, and overall platform status |
+| Alerts | Firing alerts and cluster-admin notification channel settings |
 | Onboarding | Getting-started workflow and kubeconfig issuance |
 | Catalog / My Apps | Service catalog and per-user application view |
 | Nodes | Node inventory and status |
 | Cost | Namespace/workload cost visibility |
 | Security / Compliance | Security posture, policies, RBAC, and audit-related information |
 | Governance | Scorecards, DORA-related information, and platform maturity signals |
-| Architecture | Platform and service relationships |
+| Architecture | Workload readiness, service graph and infrastructure view |
 | Templates / Tools | Developer-oriented platform utilities |
 | Settings | Users, routes, certificates, and policy settings |
 
@@ -47,32 +50,33 @@ The portal does not try to replace every upstream UI. Kubernetes, Argo CD, Keycl
 
 ## Technology Stack
 
-- **Next.js `^16.3.1` / React `19.2.8`** — App Router application
+Versions are taken from `portal/package.json` (v1.1.43).
+
+- **Next.js `^16.4.6` / React `19.3.1`** — App Router application (`output: "standalone"`)
 - **TypeScript `^6.0.3`** — typed frontend/API boundaries
-- **Tailwind CSS `4.3.3` / shadcn/ui** — reusable admin UI
+- **Tailwind CSS `4.3.5` / shadcn/ui** — reusable admin UI (`@base-ui/react`, Lucide icons)
 - **TanStack Query / Zustand** — server/client state
-- **NextAuth `5.0.0-beta.30` + Keycloak OIDC** — authentication and sessions
-- **Valkey** — application cache (a dedicated pub/sub client keeps long-lived subscriptions apart from the fail-fast cache client's short timeout/retry limits)
-- **OpenBao Agent Injector** — runtime secrets injection
-- **Skaffold / Kaniko** — Kubernetes inner-loop development and in-cluster image builds
-- **Vitest** — unit/regression suite wired into CI. Playwright-based browser-level e2e coverage is still planned, not claimed as implemented on main (`docs/IMPLEMENTATION-STATUS.md`, last verified 2026-09-14)
+- **NextAuth `5.0.0-beta.32` + Keycloak OIDC** — authentication and sessions (`@auth/core` `^0.41.3`)
+- **Valkey (`ioredis`)** — application cache plus the live event replay ring and pub/sub (a dedicated pub/sub client keeps long-lived subscriptions apart from the fail-fast cache client's short timeout/retry limits)
+- **OpenBao** — secrets access in cluster deployments through Kubernetes auth with a projected SA token (`OPENBAO_AUTH_METHOD=kubernetes`)
+- **Skaffold / Kaniko** — Kubernetes inner-loop development (local Docker build plus file sync) and in-cluster image builds
+- **Vitest / Playwright** — unit/API regression tests (`vitest` `^4.1.12`) and browser E2E (`@playwright/test` `^1.65.1`). The E2E suite checks permission boundaries with a development-only mock login and does not prove Keycloak SSO itself (`portal/README.md`)
 - **pnpm `10.27.0`** (pinned via `packageManager`)
 
 ## Current Status
 
-**The `dasomel/narwhal-portal` repository is archived, and the portal code now lives in the [`portal/` directory of `dasomel/narwhal`](https://github.com/dasomel/narwhal/tree/main/portal)** (per the archived repository README: the 415-commit history was imported with `git-filter-repo`, and open issues were transferred to narwhal #356-#382). Versions are tracked as `portal/vX.Y.Z` tags in the narwhal repository; GitHub Releases titled "Portal v1.1.x" start at v1.1.1. The container image name stays `ghcr.io/dasomel/narwhal-portal`.
+**The `dasomel/narwhal-portal` repository is archived, and the portal code now lives in the [`portal/` directory of `dasomel/narwhal`](https://github.com/dasomel/narwhal/tree/main/portal)** (narwhal ADR-0001: the 415-commit history was imported with `git-filter-repo`, and the 27 open issues were transferred to narwhal #356-#382). Versions are tracked as `portal/vX.Y.Z` tags in the narwhal repository, and GitHub Releases are titled `Portal vX.Y.Z`. The container image name stays `ghcr.io/dasomel/narwhal-portal`.
 
-The latest release is **Portal v1.1.2** (`portal/v1.1.2`, 2026-10-26).
+The latest release is **Portal v1.1.43** (`portal/v1.1.43`, 2026-12-06). The first version cut from the monorepo is v1.1.0 (2026-10-15), and the last release of the old repository is v1.0.17 (2026-08-09).
 
-- **v1.1.2 (2026-10-26)**: fixed the Architecture > Cluster infrastructure view showing 0 nodes, pods and namespaces on production (it now reads the in-cluster projected service-account token file, narwhal#475) and upgraded `zod` and `undici` past published advisories
-- **v1.1.1 (2026-10-23)**: security patch upgrading Auth.js (`next-auth` 5.0.0-beta.32, `@auth/core` ^0.41.3) past critical advisories, plus Next.js 16.4.2 and React 19.3.1. An OAuth login in flight during the rollout fails once and must be retried
-- **v1.1.0 (2026-10-15, tag only, no GitHub Release)**: first version cut from the monorepo. Production now requires authenticated Valkey TLS, OpenBao auth mode must be explicit, and write routes distinguish rejected, credential and outcome-unknown results so provider failures are no longer reported as healthy. Tags 1.0.18 and 1.0.19 were pushed but never published as GitHub Releases, so v1.1.0 covers everything since 1.0.17
+- **v1.1.43 (2026-12-06)**: added `GET /api/governance/audit-evidence` (cluster-admin only) serving Kubernetes audit evidence from Loki; Keycloak admin, Gitea, ArgoCD and APISIX credentials are read from mounted files and rotate without a pod restart; an ArgoCD outage now shows as a 503 or an `unavailable` state instead of an empty list, a zero count or "not found"; production startup fails closed on a missing or `http://` `AUTH_URL`
+- **v1.1.0 (2026-10-15)**: first version cut from the monorepo. Production now requires authenticated Valkey TLS, OpenBao auth mode must be explicit, and write routes distinguish rejected, credential and outcome-unknown results so provider failures are no longer reported as healthy
 
-The last release of the old repository is v1.0.17 (2026-08-09). The narwhal v1.3.0 GitOps chart pins the portal image to `1.1.0`, and the chart on main pins `1.1.2`.
+At the `portal/v1.1.43` tag the GitOps chart pins the portal image to `1.1.42`, and the narwhal v1.5.0 (2026-11-14) chart pins `1.1.15`.
 
 ## Deployment Model
 
-The production portal is served inside the Narwhal cluster at `https://portal.local.narwhal.internal` through the APISIX gateway.
+The production portal is served inside the Narwhal cluster at `https://portal.local.narwhal.internal` through the APISIX gateway. Deployment uses the image published to GHCR by a `portal/vX.Y.Z` tag, referenced by a pinned tag in the GitOps chart and synced by ArgoCD.
 
 A local development loop is available with:
 
@@ -80,10 +84,11 @@ A local development loop is available with:
 git clone https://github.com/dasomel/narwhal.git
 cd narwhal/portal
 pnpm install
+bash scripts/bootstrap-secrets.sh   # creates .env.local
 pnpm dev
 ```
 
-For cluster-based development, the project also supports Skaffold HMR. Production image workflows can use the in-cluster Gitea → Kaniko → Harbor path, avoiding a local Docker daemon for the normal deployment flow.
+For in-cluster HMR development run `make dev-cluster` (Skaffold). The Gitea → Kaniko → Harbor path, which builds inside the cluster without a local Docker daemon, remains an optional developer tool.
 
 ## Design Principles
 

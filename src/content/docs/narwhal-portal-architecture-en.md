@@ -1,28 +1,58 @@
 ---
 title: Portal Architecture
-description: Next.js 16 App Router structure, gRPC communication, and OIDC session models.
+description: Next.js 16 App Router structure, server-route platform API integration, Keycloak OIDC sessions, and the Valkey cache model.
 project: Narwhal Portal
 path: narwhal-portal/architecture
 order: 1201
-lastModified: 2026-08-27
+lastModified: 2026-12-11
 ---
 
 # Portal Architecture
 
-Narwhal Portal utilizes a modern web architecture ensuring tight integration with cluster control planes.
+> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+
+Narwhal Portal places Next.js server routes between the browser and the platform APIs. The portal reads and orchestrates those APIs; Kubernetes, Argo CD, the identity provider and the observability backends remain the systems of record.
 
 ## Technology Stack
 
-- **Frontend Framework**: Next.js 16 (App Router), React 19, TypeScript
-- **Styling & Design System**: Tailwind CSS, Radix UI Primitives, Lucide Icons
-- **Authentication**: NextAuth.js with Keycloak OpenID Connect federation
-- **Backend Communication**: Protocol Buffers (`.proto`), gRPC-web, and Envoy gRPC-JSON transcoding
+Versions are taken from `portal/package.json`.
+
+- **Framework**: Next.js `^16.4.6` (App Router, `output: "standalone"`), React `19.3.1`, TypeScript `^6.0.3`
+- **Styling & components**: Tailwind CSS `4.3.5`, shadcn/ui (`base-nova` style, `@base-ui/react`), Lucide icons, React Flow and Recharts for visualization
+- **State**: TanStack Query (server state), Zustand (client state)
+- **Authentication**: `next-auth` `5.0.0-beta.32` with `@auth/core` `^0.41.3`, Keycloak OIDC
+- **Cache & events**: Valkey (`ioredis`) for caching, the live event replay ring and pub/sub
+- **Platform integration**: server routes under `src/app/api/` call the Kubernetes API, Argo CD, Prometheus, Alertmanager, Loki, Keycloak, APISIX, Gitea, OpenBao and others through the shared HTTP client (`fetchWithPolicy`)
+- **gRPC**: only for the Hubble Relay flow stream (`@grpc/grpc-js`, Cilium protos vendored under `protos/`)
+- **Observability**: OpenTelemetry Node SDK (OTLP HTTP trace export)
 
 <Mermaid chart={`flowchart TB
-  BROWSER["Browser\nReact 19 Client Components"] -->|"HTTPS · session cookie"| NEXT["Next.js 16 Server\nApp Router · SSR"]
-  KEYCLOAK["Keycloak OIDC"] -.->|"JWT / session verification"| NEXT
-  NEXT -->|"gRPC-web / HTTP2"| GATEWAY["Envoy Gateway / APISIX\ngRPC transcoder"]
-  GATEWAY -->|"native gRPC"| CORE["Narwhal Control Plane\nGo services · Kubernetes API"]
-  CORE -.->|"platform state / operations"| NEXT`} />
+  BROWSER["Browser\nReact 19 UI"] -->|"HTTPS"| GW["APISIX Gateway\nportal.local.narwhal.internal"]
+  GW --> NEXT["Next.js 16 server\nApp Router pages · API routes"]
+  KEYCLOAK["Keycloak OIDC"] -.->|"identity · session"| NEXT
+  NEXT -->|"fetchWithPolicy"| SRC["Platform APIs\nKubernetes · Argo CD · Prometheus · Loki\nAlertmanager · Gitea · APISIX · OpenBao"]
+  NEXT -->|"gRPC stream"| HUBBLE["Hubble Relay"]
+  NEXT <-->|"TLS · ACL user"| VALKEY["Valkey\ncache · event ring · pub/sub"]
+  NARWHAL["Narwhal GitOps\nArgo CD"] -.->|"deploys"| NEXT`} />
 
-In this design the **Browser–Next.js boundary owns the user session**, **Next.js–Gateway carries web-friendly gRPC traffic**, and **Gateway–Control Plane uses native gRPC**. Keycloak is modeled separately as the identity plane rather than as part of the primary data path.
+The **Browser–Next.js boundary owns the user session**, and the **Next.js–platform API boundary is the server-only integration point**. Browser code never receives Kubernetes service-account credentials, and runtime configuration is injected through deployment resources rather than bundled into the UI. Keycloak is the identity plane that establishes who the user is, not part of the data path; authorization is still checked at the called service.
+
+## Application Layers
+
+| Layer | Location | Responsibility |
+|---|---|---|
+| Routes and layouts | `src/app/` | Dashboard navigation, login and server-rendered pages |
+| API boundary | `src/app/api/` | Health, cluster, catalog, templates, scorecards, cost, security and telemetry endpoints |
+| UI composition | `src/components/` | Reusable visual and domain components |
+| Client state | `src/hooks/`, `src/lib/` | Fetching, normalization, auth helpers and domain clients |
+| Contracts | `src/types/`, `protos/` | TypeScript types and flow/observer/relay integration contracts |
+| Runtime packaging | `deploy/`, `config/` | Container deployment and environment-specific configuration |
+
+## Outbound Call Policy
+
+`fetchWithPolicy` enforces per-attempt timeouts (10 seconds by default, from 2-second cluster probes to 60-second Kubernetes batch queries). Only idempotent requests (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`) are retried, on transient network errors and 429/502/503/504, up to 3 attempts with full-jitter exponential backoff; non-idempotent mutations, 401/403/500 and timeouts are never retried. URL query parameters and user credentials are stripped from error messages.
+
+## Cache and Live Events
+
+- Valkey cache keys are built from explicit dimensions in `src/lib/cache-keys.ts` (namespace, schema version, `cluster_id`, authorization scope), and a contract test checks that values differing by caller carry the matching dimension and that failed or partial provider responses are never cached.
+- Live events keep a replay ring of the newest 1,000 events in Valkey and are delivered over pub/sub; the SSE route (`/api/events/stream`) resumes from `Last-Event-ID` or signals a `replay-gap`. When Valkey is down, a process-local ring keeps best-effort delivery going.

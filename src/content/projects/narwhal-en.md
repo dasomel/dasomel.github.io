@@ -7,8 +7,10 @@ order: 6
 type: "own"
 featured: true
 problem: "Integrating dozens of cloud-native components creates recurring DNS, TLS, identity, networking, startup-order, and version-compatibility failures that must be re-proven after upgrades"
-solution: "Integrate 35 GitOps-managed applications into one reproducible IDP and turn 440 documented incidents into 393 regression checks plus live cluster verification"
+solution: "Integrate 48 GitOps-managed ArgoCD applications into one reproducible IDP and connect a dated incident log (532 rows) to 400+ static regression checks plus live cluster verification"
 ---
+
+> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
 
 ## Project Overview
 
@@ -18,31 +20,35 @@ Narwhal is not primarily a Kubernetes installer. Its product boundary is the **i
 
 ## Current Scale
 
+These figures were checked directly against the v1.5.0 source and CHANGELOG. Some numbers in the README body (35 apps, 440 incidents, 51 checks, 104 images, 27 charts) have not been updated and differ from the values below.
+
 | Metric | Current state |
 |---|---|
-| Activity | 1,207 commits since 2026-02-08 (as of v1.3.0), 5 releases, latest v1.3.0 |
-| Integration | 35 GitOps-managed applications |
-| Regression | 393 checks (`regression-check-kakao.sh`); a 51-check suite runs in CI on every push |
-| Live verification | 120+ cluster checks, 49 SSO checks |
-| Integration knowledge | 440 documented incidents |
-| Deployment | Vagrant ARM64, Kakao Cloud AMD64, air-gapped |
-| Offline bundle | 104 images, 27 Helm charts, binaries, manifests, and OS packages per architecture |
+| Activity | Developed since 2026-02-08; CHANGELOG covers 0.1.0 to 1.5.0, latest v1.5.0 (2026-11-14) |
+| Integration | 48 ArgoCD applications (47 in `narwhal-apps` + the app-of-apps; 48/48 Synced/Healthy in v1.5.0 verification) |
+| Regression | 400+ checks (R1–R345) in `regression-check-kakao.sh --static`, run in CI on every push and PR |
+| Live verification | `verify-cluster.sh` with 17 sections; `test-sso.sh` passed 160/160 (HA) and 144/144 (single) |
+| Integration knowledge | 532 dated rows in `lessons-log.md` |
+| Deployment | Vagrant ARM64 (HA 3+3 or single-node), Kakao Cloud AMD64, air-gapped |
+| Offline bundle | 108 images in `images.txt` (one list for both architectures), 26 Helm charts, binaries, manifests, and OS packages |
 
 These numbers are engineering evidence of repeated integration and verification, not simply activity metrics.
 
 ## Current Status
 
-The latest release is **v1.3.0** (2026-10-22), a **hardening release** that rolls up the security work accumulated on main since v1.2.0. It adds an integrity chain to the air-gapped and offline upgrade bundles, tightens the trust boundaries between components, and pins them with static CI gates.
+The latest release is **v1.5.0** (2026-11-14). It adds a single-node local development profile next to the default HA topology and ships the redesigned Portal 1.1.15 together with notification channels, authentication, and encrypted-backup integration.
 
-- **Air-gap bundle integrity chain**: a save-time per-image digest inventory (`images.digests.json`), OCI layout byte verification, and image-config `os/architecture` checks, all enforced fail-closed by the `09` gate
-- **Offline upgrade bundle pipeline**: JSON schema, verifier, approval-based promotion gate, dry-run diff, and bundle age/provenance checks; cert-manager is the first orchestration pilot
-- **Tighter trust boundaries**: exact per-client Keycloak `webOrigins`, least-privilege Velero and Portal RBAC, default-deny ingress for `database`, the APISIX Admin API limited to the pod CIDR, the gateway no longer trusting a client-supplied `X-WEBAUTH-USER`, and `root_squash` NFS exports
-- **Supply-chain CI gates**: mutable image tags and package installs rejected, pip hashes required, a license policy gate, and a CycloneDX SBOM for the offline bundle
-- **Service mesh static gates** (R242–R244): `PeerAuthentication` PERMISSIVE exceptions pinned to a reviewed allowlist
-- **Encrypted OpenBao raft snapshots** for Velero — not yet enabled on any cluster, and live behavior is unverified
-- Components: Kubernetes 1.35.7, nfs-quota-agent 0.5.0, Portal image 1.1.0
+- **Explicit local topology** (#662, #664): HA (3 control-plane + 3 worker nodes) is the default. `NARWHAL_TOPOLOGY=single ./scripts/up.sh` uses one 10 vCPU / 24GB VM and one CNPG instance, and provides no HA
+- **Notification channels**: channel setup and a firing-alerts view through Portal-managed Alertmanager receivers (#612, #614)
+- **Keycloak**: 30-day retention of user login events and the `view-events` permission for the Portal service account (#648, #652)
+- **Encrypted OpenBao snapshots** (#613): GitOps pins the recipient fingerprint and the private key stays offline; restores must be verified separately with the runbook
+- **Harbor security DB**: bounded retries on transient 5xx from the `trivy-db-refresh` retention and GC calls (#670)
+- **Verification**: on fresh installs, HA reached 48/48 apps Synced/Healthy and `test-sso.sh` 160/160; single reached 48/48 apps and `test-sso.sh` 144/144
+- Components: Kubernetes 1.35.7, nfs-quota-agent 0.5.0, Portal image 1.1.15
 
-The release notes' known issues still apply: the Kyverno image-signature policy is `Audit`-only and blocks nothing yet, and a mesh-wide PERMISSIVE policy stays in effect during bootstrap until ArgoCD reconciles. Existing clusters and bundles need the operator actions in the upgrade notes (for example, a bundle saved before the digest inventory must re-run `02` to pass `09`).
+The previous v1.4.0 (2026-11-09) was a stabilization release (8GB worker VMs, a dedicated NFS data disk on master-1, CNPG/Velero/Trivy alerts), and v1.3.0 (2026-10-22) was a hardening release that added the air-gap bundle integrity chain and narrowed trust boundaries.
+
+The v1.5.0 known limits still apply: full-backup success is tracked in #657, so `PartiallyFailed` must be treated as a failure; the Keycloak Operator can stay NotReady after an API connectivity outage (#656); and developers without a team mapping get a broad default namespace scope (#659).
 
 ## Platform Components
 
@@ -74,7 +80,7 @@ The release notes' known issues still apply: the Kyverno image-signature policy 
 - Harbor **v2.15.x**
 - OpenBao **v2.5.x**
 - Kyverno **v1.18.x**
-- Headlamp **v0.42.x**
+- Headlamp **v0.46.x**
 - SeaweedFS **v4.34.x**
 - Velero **v1.18.x**
 - CloudNative-PG **v1.29.x**
@@ -114,7 +120,7 @@ Regression Check
 Upgrade Gate
 ```
 
-The incident log records not only what fixed an incident, but also how to distinguish it from similar failures and which tempting fixes do not work. This knowledge base is connected to the regression suite, producing 440 documented incidents and 393 regression checks.
+The incident log records not only what fixed an incident, but also how to distinguish it from similar failures and which tempting fixes do not work. As of v1.5.0 the log holds 532 dated rows and the static suite has more than 400 checks. The two numbers differ because several incidents share one check and incidents only observable live go into the cluster and SSO suites.
 
 ## Verification Model
 
@@ -122,9 +128,9 @@ Narwhal validates different layers for different questions.
 
 | Layer | Scope | Question |
 |---|---:|---|
-| Cluster verification | 120+ | Is the cluster and platform actually healthy? |
-| SSO verification | 49 | Does identity work end to end across integrated apps? |
-| Regression | 393 | Have known integration failures returned? |
+| Cluster verification | 17 sections | Is the cluster and platform actually healthy? |
+| SSO verification | 160/160 (HA, v1.5.0) | Does identity work end to end across integrated apps? |
+| Regression | 400+ (static) | Have known integration failures returned? |
 
 This separation keeps fast CI regression checks independent from deeper live-cluster validation.
 
@@ -148,7 +154,7 @@ The bundle contains the artifacts required to reproduce the platform without rea
 
 ## Management Portal
 
-Narwhal Portal provides the day-2 user experience for the platform: dashboard, applications, security, cost, governance, catalog, and architecture views. The portal code moved from the separate `narwhal-portal` repository (now archived) into this repository's `portal/` directory, and releases are tagged `portal/vX.Y.Z` (latest: Portal v1.1.2).
+Narwhal Portal (Next.js 16 + React 19) provides the day-2 user experience for the platform: dashboard, applications, alerts, security, cost, governance, catalog, and architecture views. Under ADR-0001 the portal code was consolidated from the separate `narwhal-portal` repository into the narwhal repository's `portal/` directory (2026-10-15), and releases are tagged `portal/vX.Y.Z` with the image `ghcr.io/dasomel/narwhal-portal`. narwhal v1.5.0 pins Portal image 1.1.15.
 
 The product boundary is therefore:
 
@@ -162,11 +168,19 @@ Portal  = developer / operator experience
 ```bash
 git clone https://github.com/dasomel/narwhal.git
 cd narwhal
-vagrant up --provider=vmware_desktop
+
+# Build the bundle for the host architecture once (Apple Silicon shown)
+AIRGAP_ARCH=arm64 scripts/airgap/07-save-binaries.sh
+AIRGAP_ARCH=linux/arm64 scripts/airgap/03-save-helm-charts.sh
+
+# Recommended entry point (includes the bundle preflight); NARWHAL_TOPOLOGY=single for single-node
+./scripts/up.sh
+
 vagrant ssh master-1 -c "kubectl get nodes"
-vagrant ssh master-1 -c "kubectl get applications -A"
 vagrant ssh master-1 -c "bash /home/vagrant/scripts/test/verify-cluster.sh"
 ```
+
+The validated local path is VMware Fusion on Apple Silicon (arm64), and the HA profile needs 48GB+ of host RAM. Kakao Cloud (AMD64) deployment and an air-gapped install profile are maintained separately.
 
 ## Documentation Index
 
@@ -190,7 +204,7 @@ kube-ready-box
    Narwhal IDP
    ├── nfs-quota-agent
    ├── ldapium
-   └── Narwhal Portal
+   └── Narwhal Portal (portal/)
 
 OpenForge
    └── shared engineering / supply-chain practices

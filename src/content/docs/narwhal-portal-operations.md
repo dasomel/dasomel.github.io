@@ -1,48 +1,83 @@
 ---
 title: 배포 및 운영
-description: Multi-stage 프로덕션 컨테이너 빌드, 헬스체크 및 쿠버네티스 배포 가이드.
+description: Multi-stage 프로덕션 컨테이너 빌드, 헬스 프로브와 GitOps 차트 기준 쿠버네티스 배포 구성.
 project: Narwhal Portal
 path: narwhal-portal/operations
 order: 1203
-lastModified: 2026-10-27
+lastModified: 2026-12-11
 ---
 
 # 배포 및 운영
 
-Narwhal Portal의 프로덕션 배포 및 운영 기준입니다.
+> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+
+Narwhal Portal의 프로덕션 배포 및 운영 기준입니다. 배포 매니페스트는 narwhal 저장소의 `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`에 있고 ArgoCD가 동기화합니다.
 
 ## 컨테이너 빌드 및 보안
 
-- **Multi-Stage Dockerfile**: 빌드 툴체인(Node/pnpm)과 런타임 환경을 분리하여 최종 이미지 크기를 150MB 이하로 경량화
-- **Non-Root 실행**: `USER node (UID 10001)`로 실행하여 컨테이너 탈출 취약점 방어
-- **헬스 프로브 엔드포인트**: Liveness/Readiness 프로브를 위한 `/api/health` 제공
+- **Multi-Stage Dockerfile**: `portal/Dockerfile`은 `deps`(의존성 설치) → `builder`(`next build`) → `runner` 단계로 나뉘며, 런타임에는 Next.js `standalone` 출력과 정적 파일만 복사해 `node server.js`로 실행합니다. 베이스 이미지는 다이제스트로 고정한 `node:22-alpine`입니다.
+- **Non-Root 실행**: 이미지는 `nextjs` 사용자(UID 1001, 그룹 `nodejs` GID 1001)로 실행되고, Deployment는 `runAsNonRoot`, `readOnlyRootFilesystem`, 모든 capability 제거, 권한 상승 금지, `seccompProfile: RuntimeDefault`를 적용합니다. 쓰기가 필요한 `/tmp`와 `/app/.next/cache`는 `emptyDir`로 마운트합니다.
+- **라이선스 고지**: `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md`(`pnpm run notices`로 생성)를 이미지에 함께 넣습니다.
+- **헬스 프로브 엔드포인트**: readiness는 설정 유효성과 Valkey 연결을 확인해 준비되지 않으면 503을 반환하는 `/api/health/ready`, liveness는 외부 의존성 없이 프로세스 상태만 보는 `/api/health/live`를 씁니다. 관리자 전용 `/api/health/dependencies`는 의존성 상태와 라이브 이벤트 파이프라인 지표를 제공합니다.
 
-## 쿠버네티스 배포 매니페스트 예시
+## 쿠버네티스 배포 구성
+
+`portal/v1.1.43` 태그 시점 차트의 `narwhal-portal` Deployment 주요 필드입니다(일부 생략).
 
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: narwhal-portal
-  namespace: narwhal-system
+  namespace: devtools
 spec:
-  replicas: 2
+  replicas: 1
   template:
     spec:
+      serviceAccountName: narwhal-portal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
-      - name: portal
-        image: ghcr.io/dasomel/narwhal-portal:1.1.2
-        ports:
-        - containerPort: 3000
-        livenessProbe:
-          httpGet:
-            path: /api/health
-            port: 3000
-        resources:
-          limits:
-            cpu: "1"
-            memory: 512Mi
-          requests:
-            cpu: "100m"
-            memory: 128Mi
+        - name: narwhal-portal
+          image: ghcr.io/dasomel/narwhal-portal:1.1.42
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: narwhal-portal-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /api/health/ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health/live
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 15
 ```
+
+- **서비스와 라우팅**: `narwhal-portal` Service가 3000 포트를 노출하고, APISIX `ApisixRoute`가 `portal.<baseDomain>` 호스트를 이 Service로 연결합니다(기본 `https://portal.local.narwhal.internal`).
+- **캐시**: 같은 `devtools` 네임스페이스에 `narwhal-portal-valkey`(`valkey/valkey:8-alpine`, 1 replica)를 TLS와 ACL 사용자로 띄우며, NetworkPolicy로 포털 워크로드만 6379 포트에 접근하게 합니다.
+- **자격 증명 마운트**: Kubernetes API용(audience `https://kubernetes.default.svc.cluster.local`)과 OpenBao용(audience `vault`) projected SA 토큰을 각각 1시간 만료로 마운트하고, 프로바이더 자격 증명은 `/var/run/secrets/narwhal-portal/providers`에 읽기 전용으로 마운트합니다.
+- **업그레이드**: 이미지 태그를 올리는 커밋을 GitOps 저장소에 반영하면 ArgoCD가 롤아웃합니다. 차트 주석은 `:latest`를 쓰면 매니페스트 diff가 없어 재배포되지 않는다고 기록합니다.

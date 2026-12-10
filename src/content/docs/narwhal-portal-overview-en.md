@@ -1,25 +1,37 @@
 ---
 title: Portal Overview
-description: Narwhal Portal architecture, developer UX, and platform integration scope.
+description: Narwhal Portal design principles, feature scope, and its place in the narwhal monorepo.
 project: Narwhal Portal
 path: narwhal-portal/overview
 order: 1200
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Portal Overview
 
-**Narwhal Portal** is the centralized management portal and developer workbench for the Narwhal Kubernetes IDP.
+> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+
+**Narwhal Portal** is the management portal operators and developers use to see the cluster, delivery, security, cost and observability data of a Narwhal Kubernetes IDP through one domain-oriented UI. It is served in-cluster at `https://portal.local.narwhal.internal` through the APISIX gateway.
+
+Since 2026-10-15 the portal code no longer lives in a separate repository but in the [`portal/` directory of the narwhal repository](https://github.com/dasomel/narwhal/tree/main/portal) (narwhal ADR-0001). Versions are tagged `portal/vX.Y.Z`, and the container image keeps the name `ghcr.io/dasomel/narwhal-portal`.
 
 ## Core Value
 
-1. **Single Pane of Glass**: Aggregates telemetry and management across 35 platform components into a unified interface.
-2. **Next.js 16 & React 19 Stack**: Maximizes rendering performance via Server Components with fluid client interactions.
-3. **Type-Safe gRPC Integration**: High-throughput, low-latency communication via compiled Protocol Buffers contracts.
+1. **One operational surface**: the state of the components Narwhal integrates (Kubernetes, Argo CD, Keycloak, the observability stack and more) is visible in one place instead of across separate dashboards.
+2. **Source systems stay authoritative**: Kubernetes, Argo CD, the identity provider and observability backends remain the systems of record; the portal reads and orchestrates them and normalizes the result into domain models. Correlated data with uncertain relationships is labeled as such rather than presented as fact.
+3. **Explicit trust boundaries**: browser code never receives Kubernetes service-account credentials, and cluster and platform API integration happens only in server routes. OIDC establishes user identity; authorization is still checked at the called service.
+4. **Failures are not reported as healthy**: when an upstream cannot be read, the portal returns an `unavailable` state with a reason instead of an empty list or a zero count (for example a 503 or a `dependency` field during an Argo CD outage, portal v1.1.43 CHANGELOG).
 
 ## Core Feature Modules
 
-- **Cluster Health Telemetry**: Real-time visualization of node resources, etcd status, and ingress health
-- **GitOps Delivery Management**: Argo CD application status inspection and one-click reconciliation
-- **IAM & Role-Based Access**: Role-based feature isolation governed by Keycloak OIDC session tokens
-- **Release Catalog & Runbooks**: Platform changelog exploration and operational runbooks
+- **Dashboard**: cluster health, Argo CD application status, alert summary
+- **Alerts**: firing alerts and cluster-admin notification channel settings
+- **Onboarding**: kubeconfig issuance and getting-started guide
+- **Catalog / My Apps**: deployed service catalog and per-user application view
+- **Nodes / Cost**: node inventory and status, namespace cost visibility
+- **Compliance / Security / Governance**: policy, RBAC, audit, vulnerabilities (Trivy reports), Scorecard and DORA metrics
+- **Architecture**: workload readiness, service graph and infrastructure view
+- **Templates / Tools**: scaffolding templates and platform tool entry points
+- **Settings**: users, routes, certificates and policies
+
+Roles come from four values of the Keycloak `groups` claim, `cluster-admin`, `developer`, `viewer` and `guest`; the Argo CD projects a `developer` may Sync or Roll back are limited by `ARGOCD_DEVELOPER_PROJECTS`.

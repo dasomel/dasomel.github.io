@@ -1,36 +1,43 @@
 ---
 title: "Portal Development Workflow"
-description: "Guide to the in-cluster portal development environment using Skaffold, Kaniko, and pnpm"
+description: "Guide to in-cluster portal development from portal/ in the narwhal monorepo using Skaffold, Harbor, Kaniko, and pnpm"
 project: "Narwhal Portal"
 order: 202
-lastModified: 2026-07-17
+lastModified: 2026-12-11
 ---
+
+> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
 
 ## Development Workflow Design Rationale (ADR-001)
 
-The portal directly depends on 6 to 8 internal cluster infrastructures, including Istio ambient mesh (ztunnel), OpenBao, Keycloak, ArgoCD, and Prometheus. We chose an in-cluster build and deployment workflow over local Docker execution for the following reasons:
-- **Reproducing Pod-level Behavior**: Guarantees identical operational parity with the production environment, covering Istio cookie handling, Secret mounts, and inter-service DNS resolution.
-- **Coexistence with ArgoCD GitOps**: To prevent ArgoCD's selfHeal from reverting the temporary `dev` image and environment variables deployed by Skaffold, we added an `ignoreDifferences` block to `gitops/apps/idp-portal.yaml` to ignore diffs on the image and env fields.
-- **Rapid Feedback (Iteration Speed)**: Leverages file synchronization to overwrite files directly inside the container without triggering a full image rebuild on save. The Next.js HMR is reflected instantly within 2 to 3 seconds.
+The portal depends on 6 to 8 in-cluster services, including Keycloak, OpenBao, Prometheus, Alertmanager, Loki, ArgoCD, APISIX and Valkey (`portal/docs/adr-skaffold-dev-workflow.md`). We therefore develop with the portal running inside the cluster.
+- **Reproducing Pod-level behavior**: Istio ambient mesh cookie handling, Secret mounts and inter-service DNS resolution are checked under the same conditions as production.
+- **Coexistence with ArgoCD GitOps**: Skaffold applies server-side with `--field-manager=narwhal-portal-dev`, and the argocd-cm `apps_Deployment` ignoreDifferences entry lists `managedFieldsManagers: [narwhal-portal-dev]`, so selfHeal does not revert the development image. This replaced the original ADR's `gitops/apps/idp-portal.yaml` ignoreDifferences approach and a later jq guard (`portal/docs/LIVE-DEV-container-reload.md`).
+- **Rapid feedback**: file sync overwrites files inside the container without a rebuild; the ADR records code changes reaching Next.js HMR within 2 to 3 seconds.
 
 ## Execution and HMR (Hot Module Replacement)
 
-We exclusively use `pnpm` as the package manager. After bootstrapping the `.env.local` secrets, initiate the live in-cluster development environment with the following command:
+The package manager is `pnpm` (`pnpm@10.27.0`). Start in-cluster live development from `portal/`:
 
-The in-cluster file sync and HMR flow via Skaffold is as follows.
+```bash
+cd narwhal/portal
+make dev-cluster          # = pnpm run dev:cluster = bash scripts/dev-cluster.sh
+```
+
+`scripts/dev-cluster.sh` renders the GitOps chart's `narwhal-portal` Deployment with the same values ArgoCD uses, writes it to `deploy/.generated/skaffold-dev-portal.yaml` with only three fields changed (`image`, `resources` at requests 1Gi / limits 3Gi, and a `startupProbe`), and runs `skaffold dev`. Valkey, the Service, Secrets and RBAC stay managed by ArgoCD. Running `pnpm run dev:skaffold` without the wrapper fails on purpose when the generated manifest is missing.
 
 <Mermaid chart={`flowchart TB
   DEV["Local File Edit<br/>IDE"]
   SYNC["Skaffold File Sync<br/>(sync.manual)"]
-  REBUILD["Kaniko Image Rebuild<br/>(Harbor)"]
-  POD(["Running Container<br/>in-cluster"])
+  REBUILD["Local Docker Build<br/>Dockerfile.dev → Harbor"]
+  POD(["narwhal-portal Container<br/>in-cluster"])
   BROWSER["Browser<br/>(HMR Applied)"]
 
   DEV -->|"Save File"| SYNC
-  DEV -.->|"On Config Change<br/>Full Build"| REBUILD
-  SYNC -->|"Dynamic Overwrite<br/>(No Rebuild)"| POD
-  REBUILD -.->|"Pod Restart"| POD
-  POD -->|"Port Forwarding<br/>(Applied in 2-3s)"| BROWSER
+  DEV -.->|"Change outside sync rules<br/>Image Rebuild"| REBUILD
+  SYNC -->|"Overwrite /app<br/>(No Rebuild)"| POD
+  REBUILD -.->|"Rollout"| POD
+  POD -->|"Port Forwarding<br/>localhost:3000"| BROWSER
 
   style POD fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
   style DEV fill:#fff,stroke:#9ca3af,color:#111
@@ -39,39 +46,40 @@ The in-cluster file sync and HMR flow via Skaffold is as follows.
   style BROWSER fill:#fff,stroke:#9ca3af,color:#111
 `} />
 
-```bash
-pnpm run dev:skaffold
-```
+- **dev profile build (local Docker)**: the `dev` profile, activated by `skaffold dev`, builds `Dockerfile.dev` with local Docker and pushes to `harbor.local.narwhal.internal/library/narwhal-portal`, because in-cluster Kaniko OOMs on small VM nodes while snapshotting `node_modules` (`skaffold.yaml` comment). Image tags are `dev-{USER}-{YYYYMMDD-HHMMSS}`.
+- **Development image**: `Dockerfile.dev` uses the Debian-based `node:22-slim` (digest-pinned) because Skaffold file sync needs GNU tar, and runs `pnpm dev` as the `nextjs` user (UID 1001).
+- **Skaffold file sync**: per the `sync.manual` rules, changes to `src/**/*.{ts,tsx,js,jsx,css}`, `public/**/*` and `next.config.ts` are copied into the container's `/app` without an image rebuild.
+- **Port forwarding**: port 3000 of the `narwhal-portal` Service is forwarded to `localhost:3000`.
+- **Exit and restore**: on Ctrl+C a trap re-applies the chart Deployment (pinned image) with the `argocd-controller` field manager to hand ownership back. After a forced stop run `bash scripts/dev-cluster.sh --restore`.
 
-- **Kaniko Build (In-cluster)**: The Kaniko pod inside the cluster performs the build based on `Dockerfile.dev` without needing a local Docker daemon. The base image utilizes the Debian-based `node:22-slim` to support the required file synchronization tools (GNU tar).
-- **Skaffold File Sync**: Based on the `sync.manual` rules defined in `skaffold.yaml`, any changes made to `src/**/*.{ts,tsx,js,jsx,css}`, `public/**`, or `next.config.ts` are copied directly into the running container (`/app`), bypassing the Harbor image rebuild.
-- **Port Forwarding**: Once running, the container's port 3000 is automatically forwarded to the host's `localhost:3000`.
+### ⚠️ Tip: Avoiding OOM on the First In-Cluster Kaniko Build
 
-### ⚠️ Tip: Avoiding Kaniko OOM on the First Build
-
-During the very first Kaniko build right after a clean install, the Harbor layer cache is empty. Attempting to snapshot the entire `node_modules` directory can trigger a global OOM (Out of Memory) due to the node's memory limitation (6GB).
-- **Solution**: For the initial cache warmup build only, drain one worker node (e.g., `narwhal-worker-2`) and temporarily add a `nodeSelector` and `tolerations` to the `build.cluster` configuration in `skaffold.yaml`. This forces the Kaniko build pod to exclusively occupy that node's resources. Once the cache is populated, subsequent builds are incremental, meaning HMR and restarts will operate normally even on a 6GB node.
+The default `skaffold run` build, the `debug` profile and `scripts/kaniko-build.sh` build with Kaniko inside the cluster. Right after a clean install the Harbor layer cache (`library/narwhal-portal-cache`) is empty, so the first build snapshots all of `node_modules` with a peak of roughly 3.5 to 3.9GB. On worker VMs (`WORKER_MEMORY` 8GB, 6GB before 2026-11-08) running the base workloads this can trigger a global OOM (`portal/docs/local-dev.md`).
+- **Solution**: for the cache warm-up build only, empty one worker (e.g. `narwhal-worker-2`) with `kubectl drain`, temporarily add a `nodeSelector` and `tolerations` (`node.kubernetes.io/unschedulable`) to `build.cluster` in `skaffold.yaml`, and run `skaffold run`. Afterwards restore it with `git checkout skaffold.yaml` and `kubectl uncordon` the node. Once the cache is populated, later builds are incremental.
 
 ## Debugging Setup (Node Inspector)
 
-To attach a debugger to running Server Components or API routes, launch the application using the dedicated debugging profile.
+To attach a debugger to running Server Components or API routes, use the `debug` profile.
 
 ```bash
-pnpm run debug:skaffold
+pnpm run debug:skaffold     # = skaffold dev --profile=debug
 ```
 
-This profile uses a `post-deploy` hook to inject the `NODE_OPTIONS=--inspect=0.0.0.0:9229` environment variable immediately after the container deployment and sets up an additional port forward for port `9229` to your local machine.
-- **IntelliJ IDEA**: Go to [Run] → [Edit Configurations] → [+] → [Attach to Node.js/Chrome] and set the port to `9229`. (Using the Cloud Code plugin is highly recommended).
-- **VS Code**: Add an entry in the `.vscode/launch.json` file specifying `request: "attach"`, `port: 9229`, and `remoteRoot: "/app"`.
+The `debug` profile builds `Dockerfile.dev` in-cluster with Kaniko, runs a post-deploy hook that applies `kubectl -n devtools set env deployment/narwhal-portal NODE_OPTIONS=--inspect=127.0.0.1:9229`, and forwards ports `3000` and `9229` locally. It also deploys `deploy/.generated/skaffold-dev-portal.yaml`, so generate that first with `bash scripts/dev-cluster.sh --render-only`.
+- **IntelliJ IDEA**: Go to [Run] → [Edit Configurations] → [+] → [Attach to Node.js/Chrome] and set Host `localhost`, Port `9229`.
+- **VS Code**: add a `.vscode/launch.json` configuration with `"request": "attach"`, `"port": 9229` and `"address": "localhost"`.
 
-## Manual Production Deployment Flow
+## Manual Image Build Flow
 
-While standard deployments rely on GitOps and pre-built images, if you aren't using Skaffold, you can use your local machine's Docker environment to build and roll out the image. (This applies the multi-stage production `Dockerfile`).
+Standard deployments use the image published to GHCR by a `portal/vX.Y.Z` tag and pinned in the GitOps chart. To try an unreleased change in the cluster without local Docker, use the Kaniko self-service path (`docs/common/developer-kaniko-builds.md`).
 
 ```bash
-# Build using local Docker and push to Harbor (:latest)
-make all
+cd narwhal/portal
 
-# Manually trigger a restart of the deployment
-kubectl -n devtools rollout restart deployment/idp-portal
+# Push source to the in-cluster Gitea → Kaniko Job build → push to Harbor
+./scripts/kaniko-build.sh
+# Result: harbor.local.narwhal.internal/library/narwhal-portal:<source-sha>
+#         (or HARBOR_TAG=vX.Y.Z when given) + build-evidence/<HARBOR_TAG>.json
 ```
+
+To deploy that image, change the image in `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml` to `<tag>@sha256:<digest>` and push to Gitea (`scripts/gitops/push-to-gitea.sh`) so ArgoCD syncs it. Direct `kubectl` edits are reverted by ArgoCD selfHeal, and because ArgoCD only rolls out manifest diffs, use an immutable tag rather than `:latest`. With local Docker available, `make all` also builds and pushes `v<package.json version>` and `latest` tags to Harbor.
