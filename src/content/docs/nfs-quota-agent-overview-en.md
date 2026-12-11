@@ -1,26 +1,80 @@
 ---
 title: Quota Agent Overview
-description: Physical storage quota enforcement mechanisms and design principles for NFS PVs.
+description: How NFS PersistentVolume capacity is enforced as filesystem Project Quotas on the NFS server, and the design principles behind it.
 project: NFS Quota Agent
 path: nfs-quota-agent/overview
 order: 1300
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Quota Agent Overview
 
-**NFS Quota Agent** is a high-performance storage enforcement daemon bringing strict filesystem-level quotas to Kubernetes NFS PersistentVolumes.
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
 
-## Background & Motivation
+**NFS Quota Agent** is a Go agent that enforces the capacity of Kubernetes NFS PersistentVolumes (PVs) **at the NFS server's local filesystem level**. It runs on NFS server nodes as a DaemonSet (or as a single binary on the host) and supports XFS, ext4 and Btrfs. The project status is **Beta**.
 
-- **Standard NFS Limitation**: Standard NFS provisioners track requested storage (`10Gi`) only as Kubernetes metadata without enforcing physical disk limits on the underlying storage host.
-- **Storage Exhaustion Risk**: A single rogue workload writing unbounded data can exhaust shared NFS disks, crashing co-located services.
-- **Solution**: Leverages Linux kernel **XFS Project Quotas (`xfs_quota`)** to enforce byte-accurate hard limits per NFS subdirectory.
+## Problem and Motivation
 
-## Key Features
+- **Kubernetes NFS limitation**: NFS provisioners such as csi-driver-nfs or nfs-subdir-external-provisioner record the PVC's requested capacity (`spec.resources.requests.storage: 10Gi`) on the PV object, but do not limit actual usage of the directory on the NFS server.
+- **Shared storage exhaustion**: one workload that keeps writing can fill the disk for every other service sharing the same NFS export.
+- **Approach**: the agent watches PVs and turns PV capacity into a filesystem quota. Writes are stopped by the kernel's quota machinery (XFS/ext4 project quota, Btrfs qgroup), not by application code.
 
-- **XFS Project Quota Engine**: Immutable Project IDs mapped to directories for kernel-enforced limits
-- **gRPC & HTTP APIs**: Low-latency RPC for CSI provisioners alongside REST management endpoints
-- **QuotaPolicy CRD**: Native Kubernetes declarative custom resource definitions
-- **Prometheus Metrics**: Real-time volume utilization, headroom, and quota violation alerts
-- **Built-in Web UI**: Responsive storage administration dashboard
+Quota commands do not work through an NFS client mount, so the agent must run on the **actual NFS server node** with direct access to the export directory.
+
+## How It Works
+
+<Mermaid chart={`flowchart LR
+  PV["NFS PV · Bound"] --> FILTER["Provisioner filter"]
+  FILTER --> PATH["Path mapping\nshare/subdir or nfs.path"]
+  PATH --> SIZE["Quota size\nPV capacity or QuotaPolicy"]
+  SIZE --> APPLY["Apply filesystem quota"]
+  APPLY --> VERIFY["Read-back verification"]
+  VERIFY --> ANN["Update PV annotations\nnfs.io/quota-status"]`} />
+
+1. Only `Bound` NFS PVs from the configured provisioner (or all NFS PVs with `--process-all-nfs`) are processed. Both native NFS PVs (`pv.Spec.NFS`) and `nfs.csi.k8s.io` CSI PVs are supported.
+2. The CSI `share` + `subdir`, or the native NFS `path`, is translated to a local path inside the container (`--nfs-base-path`).
+3. A project ID is derived from the project name (based on the PV name by default, overridable with `nfs.io/project-name`) with an FNV-style hash; on collision the next ID is probed.
+4. The hard limit is set with the filesystem's own tool, then the quota tool's report is read back to confirm the value.
+5. The result is written to PV annotations (`nfs.io/quota-status`, `nfs.io/enforced-limit-bytes`).
+
+## Supported Filesystems
+
+| Filesystem | Mechanism | Prerequisites |
+|---|---|---|
+| XFS | `xfs_quota` project quota | Mounted with `prjquota` (`pquota`) |
+| ext4 | `chattr +P` + `setquota` project quota | `tune2fs -O project,quota`, `prjquota` mount, kernel 4.5+ / e2fsprogs 1.43+ |
+| Btrfs | qgroup limit | `btrfs quota enable`; each PV directory must be a subvolume |
+
+The repository's `hack/compatibility-matrix.json` records all three backends as `verified` by the Air-Gap E2E workflow on real kernels (loopback filesystems + a Kind cluster). ext4 hard limits are not enforced for a root writer holding `CAP_SYS_RESOURCE`, so ext4 exports assume `root_squash` and non-root workloads.
+
+## Key Capabilities
+
+- **Filesystem quota enforcement**: XFS, ext4 and Btrfs backends; hard limit from PV capacity (floored to whole KiB on XFS/ext4)
+- **QuotaPolicy CRD** (`quota.nfs.io/v1alpha1`, optional): declare default/min/max quotas per namespace, label, PVC name or StorageClass
+- **Status tracking**: PV annotations and optional `events.k8s.io/v1` Kubernetes Events
+- **Observability**: Prometheus metrics (`:9090/metrics`), ServiceMonitor, PrometheusRule, Grafana dashboard ConfigMap
+- **Operations tooling**: built-in Web UI, audit log, usage history, orphan cleanup (dry-run by default), advisory namespace policy view
+- **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
+- **HA gate**: a file managed by an external HA tool marks a node active or standby, and a standby node refuses quota mutation
+- **Delivery and supply chain**: Helm chart (DaemonSet), cosign-signed releases, air-gapped offline bundle
+
+## What Changed in v0.6.0
+
+v0.5.1 (2026-11-08) and v0.6.0 (2026-11-14) followed v0.5.0. Rather than new user-facing features, they focus on performance and observability for clusters with many PVs.
+
+- Parsed `/etc/projects` / `/etc/projid` mappings are cached and validated against file metadata (device, inode, size, mtime, ctime); `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` turns this off
+- XFS post-apply read-back verification is narrowed to the single project
+- New `--kube-api-qps` / `--kube-api-burst` flags, with defaults raised from client-go's 5/10 to 50/100
+- New per-phase watch reconcile histogram `nfs_quota_agent_reconcile_phase_duration_seconds{phase}`
+- Go builder 1.27.4 and security updates such as `golang.org/x/net`
+
+## Documentation Map
+
+| Document | Contents |
+|---|---|
+| [Storage Architecture](/oss/en/nfs-quota-agent/architecture) | Package layout, reconcile flow, filesystem backends |
+| [Features & CRD Guide](/oss/en/nfs-quota-agent/feature-guide) | QuotaPolicy, PV annotations, Events, metrics |
+| [Installation & Setup](/oss/en/nfs-quota-agent/getting-started) | Prerequisites, Helm, air-gapped install |
+| [Operations & Monitoring](/oss/en/nfs-quota-agent/operations) | Alerts, tuning, HA, troubleshooting |
+| [Optional Features Guide](/oss/en/nfs-quota-agent/features) | Audit log, history, orphan cleanup, CLI |
+| [Web UI](/oss/en/nfs-quota-agent/web-ui) | Dashboard tabs and REST API |

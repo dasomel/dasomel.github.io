@@ -1,22 +1,41 @@
 ---
 title: 시크릿 및 머신 신원 표준
-description: 단기 토큰, OIDC 페더레이션, 시크릿 탐지 및 하드코딩 자격증명 배제.
+description: 단기 자격증명과 OIDC, 최소 범위 자격증명, 개발·CI·릴리스·운영 신원 분리 기준.
 project: OpenForge
 path: openforge/standards/secrets-identity
 order: 1030
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 시크릿 및 머신 신원 표준
 
-비밀값(Secrets)과 머신 신원(Machine Identity)은 수명 주기와 노출 표면을 최소화해야 합니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 시크릿 관리 원칙
+개발, CI, 릴리스, 배포에 쓰이는 자격증명은 **공급망 자산**입니다.
 
-- **하드코딩 절대 금지**: 소스 코드나 매니페스트에 비밀값을 절대 포함하지 않습니다.
-- **단기 토큰 우선**: 장기 지속 API 키 대신 OIDC 페더레이션을 통한 수명이 짧은 토큰을 발급받아 사용합니다.
-- **주기적 회전(Rotation)**: 모든 시크릿은 정기적으로 회전하며 비상 교체 절차를 준비합니다.
+## 요구 사항
+
+- 장기 토큰보다 단기 자격증명과 OIDC를 우선합니다.
+- 자격증명을 저장소, 환경, job, action 단위로 가능한 한 좁게 범위 지정합니다.
+- 개발자, CI, 릴리스, production 신원을 분리합니다.
+- publish 권한은 그것이 필요한 릴리스 job에만 줍니다.
+- 시크릿을 소스, 생성 산출물, 캐시, 로그에 저장하지 않습니다.
+- 가능한 곳에서 소스와 생성된 릴리스 자료에 시크릿 스캔을 적용합니다.
+- 노출이 의심되면 즉시 교체하거나 폐기합니다.
+- 긴급 자격증명 복구와 교체 절차를 문서화합니다.
+
+## 신원 분리
+
+```text
+developer
+  ≠ CI build
+  ≠ release
+  ≠ package publish
+  ≠ production deployment
+```
+
+신원 변경, OIDC 신뢰 변경, publish 설정 변경은 보안 민감 변경입니다. 에이전트 실행 경로의 신원 분리(사람·에이전트·워크로드 신원, 정책 결정, capability grant)는 [에이전트 실행 보안 계약](/oss/openforge/standards/agent-execution-security)에서 다룹니다.
 
 ## 원문 및 권위 소스 (Canonical Source)
 
-- [Secrets & Machine Identity](https://github.com/dasomel/openforge/blob/main/docs/secrets-identity.md)
+- [Secrets and Machine Identity](https://github.com/dasomel/openforge/blob/main/docs/secrets-identity.md)

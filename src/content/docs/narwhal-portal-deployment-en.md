@@ -1,41 +1,46 @@
 ---
 title: "Portal Deployment & Security"
-description: "Deployment strategies for the Narwhal IDP Portal and secret hardening procedures for clean installs"
+description: "Pinned GHCR image deployment for the Narwhal IDP Portal and clean-install secret and security hardening procedures"
 project: "Narwhal Portal"
 order: 203
-lastModified: 2026-10-27
+lastModified: 2026-12-11
 ---
+
+> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
 
 ## Deployment Strategy
 
-While the portal features a built-in, in-cluster Kaniko build pipeline that pushes to the Harbor registry, the production environment (validated as of iter20) relies exclusively on **pre-built, pinned external images** for deployment. The Kaniko build loop has been demoted to an optional local development tool.
+The portal is deployed by ArgoCD syncing a **pinned-tag image** that GitHub Actions publishes to GHCR. Pushing a `portal/vX.Y.Z` tag triggers `portal-docker-publish.yml`, which builds the `portal/` context on native runners per architecture (linux/amd64, linux/arm64), merges the results into a multi-arch image, publishes it to `ghcr.io/dasomel/narwhal-portal` as `:X.Y.Z`, `:X.Y`, `:X` and `:latest`, and attaches a Cosign signature and a CycloneDX SBOM attestation. The in-cluster Gitea → Kaniko → Harbor path is an optional developer tool.
 
 <Mermaid chart={`flowchart LR
-  SRC["Source Code"]
-  
+  SRC["narwhal repo<br/>portal/"]
+
   subgraph DEV["Optional Dev Path (Kaniko)"]
     GITEA["In-cluster Gitea"]
     KAN["Kaniko Job"]
     HAR["harbor.local.narwhal.internal"]
   end
 
-  subgraph PROD["Actual Production Path (GitOps)"]
-    GHCR(["ghcr.io/dasomel/narwhal-portal:1.1.2<br/>(Pinned GHCR)"])
+  subgraph PROD["Production Path (GitOps)"]
+    GHA["GitHub Actions<br/>portal/vX.Y.Z tag"]
+    GHCR(["ghcr.io/dasomel/narwhal-portal<br/>(pinned tag)"])
     ARGO["ArgoCD GitOps"]
-    DEPLOY(["Cluster Deployment"])
+    DEPLOY(["devtools/narwhal-portal"])
   end
 
-  SRC -.->|"Local / Push"| GITEA
+  SRC -.->|"kaniko-build.sh"| GITEA
   GITEA -.->|"Build"| KAN
   KAN -.->|"Push"| HAR
-  
-  SRC -->|"CI/CD Publish"| GHCR
+
+  SRC -->|"Tag push"| GHA
+  GHA -->|"Build · Sign · SBOM"| GHCR
   GHCR -->|"Image Pull"| ARGO
   ARGO -->|"Sync"| DEPLOY
 
   style GHCR fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
   style DEPLOY fill:#f0fdf4,stroke:#059669,color:#111
   style ARGO fill:#f0fdf4,stroke:#059669,color:#111
+  style GHA fill:#f0fdf4,stroke:#059669,color:#111
   style DEV fill:#fafafa,stroke:#d1d5db,color:#374151
   style PROD fill:#fafafa,stroke:#d1d5db,color:#374151
   style SRC fill:#fff,stroke:#9ca3af,color:#111
@@ -44,43 +49,46 @@ While the portal features a built-in, in-cluster Kaniko build pipeline that push
   style HAR fill:#f9fafb,stroke:#d1d5db,color:#111
 `} />
 
-- **Deployment Image**: `ghcr.io/dasomel/narwhal-portal:1.1.2`
-- **No In-cluster Build Required**: The image is pulled directly from the GitHub Container Registry (GHCR) and run without consuming internal cluster build resources.
-- **Base Image Pinning**: Even if you choose to build your own images, to mitigate supply chain attacks, you must enforce `@sha256:` digest pinning in the `Dockerfile` for the `node:22-alpine` and `oven/bun:1.3.13-alpine` base image declarations.
+- **Deployment image**: at the `portal/v1.1.43` tag, the GitOps chart (`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`) pins `ghcr.io/dasomel/narwhal-portal:1.1.42`. An upgrade is a commit that bumps this tag; `:latest` is not used because it produces no manifest diff, so ArgoCD would not redeploy.
+- **No in-cluster build required**: the cluster install script (`scripts/cluster/15-narwhal-portal.sh`) builds nothing and only waits for the Deployment ArgoCD creates to become ready.
+- **Base image pinning**: `portal/Dockerfile` pins `node:22-alpine` and `oven/bun:1.3.13-alpine` by `@sha256:` digest, and `Dockerfile.dev` pins `node:22-slim` the same way. `scripts/kaniko-build.sh` checks the digest pins on the Job and the `Dockerfile` before applying.
+- **Signature policy**: the Kyverno `verify-image-signatures` policy checks the Cosign signature and CycloneDX SBOM attestation of `ghcr.io/dasomel/narwhal-portal`; it currently runs in Audit mode (logs, does not block).
 
 ## Secret Bootstrap (Clean Install)
 
-During a clean cluster installation, a dedicated automation script is used to bootstrap the `.env.local` configuration required to launch the portal.
+In a cluster deployment, `scripts/cluster/13-2-narwhal-portal-bindings.sh` creates `narwhal-portal-secrets` and registers the Keycloak `narwhal-portal` and `narwhal-portal-admin` clients. For local development or manual setups, `.env.local` is initialized from `portal/` with a dedicated script.
 
 ```bash
-./scripts/bootstrap-secrets.sh
+cd narwhal/portal
+bash scripts/bootstrap-secrets.sh
 ```
 
-- **Auto-generated Keys**: These secrets are safely randomized and written to the file instantly:
+- **Auto-generated keys**: generated with `openssl rand` and written only when the key is absent:
   - `AUTH_SECRET`
   - `VALKEY_PASSWORD`
   - `LIVE_INGEST_SECRET`
-- **Manual Input Required Keys**: These remain as placeholders in the generated `.env.local` file. Infrastructure operators must manually issue these values from their respective consoles and replace the environment variables:
-  - `OIDC_CLIENT_SECRET` (OIDC client for Keycloak portal integration)
+- **Keys left as placeholders**: written as `REPLACE_ME__...` values for operators to issue and replace:
+  - `OIDC_CLIENT_SECRET` (Keycloak OIDC client for portal login)
   - `KEYCLOAK_ADMIN_CLIENT_SECRET` (Keycloak Service Account client)
-  - `OPENBAO_TOKEN` (OpenBao AppRole access token)
-  - `ARGOCD_TOKEN` (ArgoCD API access token)
-  - `K8S_SA_TOKEN` (Short-lived SA token for cluster permissions)
-  - `APISIX_API_KEY` (APISIX gateway admin access key)
+  - `OPENBAO_TOKEN` (local-only fallback token)
+- **Keys you add yourself**: `ARGOCD_TOKEN`, `APISIX_API_KEY`, the development-only `K8S_SA_TOKEN` and others are not written by the script; add them following `portal/docs/security-clean-install.md`.
 
 ## Security Hardening and Operational Configuration
 
-The following are the mandatory security audit measures necessary to meet production-level portal operations.
+Key security settings per `portal/docs/security-clean-install.md` and the v1.1.43 code.
 
 ### 1. Keycloak OIDC and API Authentication
-- **OIDC Client**: The `narwhal-portal` client is configured to handle portal user logins. Scopes are strictly limited to `openid email profile groups`.
-- **Admin API Integration (Service Account)**: When the portal backend performs operations such as querying the user list, it does not use standard user credentials. Instead, it generates an `idp-portal-admin` Service Account client and communicates via the `client_credentials` grant type. (In accordance with security audit findings, the use of ROPC grants is strictly forbidden).
+- **OIDC client**: portal login uses the `narwhal-portal` client in realm `narwhal` (redirect `/api/auth/callback/keycloak`) with scopes `openid email profile groups`, and the `groups` claim exposes only the four roles `cluster-admin`, `developer`, `viewer` and `guest`.
+- **Admin API integration (Service Account)**: Keycloak admin API calls such as listing users use the `client_credentials` grant of a Service Account client (`narwhal-portal-admin` in the cluster scripts). ROPC grants are not used, per the security audit.
+- **AUTH_URL**: in production a missing or `http://` `AUTH_URL` makes `auth.ts` fail at load and `/api/health/ready` return 503 (v1.1.43).
 
 ### 2. Communication Encryption (Forced TLS & HTTPS)
-- **Valkey (Cache)**: Plaintext communication is completely blocked. The portal code verifies the `VALKEY_TLS=true` environment variable, mandates the TLS scheme `rediss://` for the `VALKEY_URL`, and enforces the AUTH authentication procedure using the `VALKEY_PASSWORD` parameter.
-- **OpenBao**: All API calls mandate the `https://` (`OPENBAO_ADDR`) protocol. Any attempts to retrieve secrets over standard HTTP are blocked.
+- **Valkey (cache)**: in production the Valkey client initializes only when `VALKEY_TLS=true`, `VALKEY_URL` uses the `rediss://` scheme, and the `portal` ACL user (`VALKEY_USERNAME`) and `VALKEY_PASSWORD` are all valid. The bypass variable `VALKEY_INSECURE_PRODUCTION` is not supported.
+- **OpenBao**: `OPENBAO_ADDR` must be `https://`; in production an `http://` address makes `/api/health/ready` return 503. Cluster deployments use `OPENBAO_AUTH_METHOD=kubernetes` with a projected SA token (audience `vault`, 1 hour) and inject no `OPENBAO_TOKEN`.
+- **Cluster CA**: the CA bundle is mounted and trusted through `NODE_EXTRA_CA_CERTS=/etc/ssl/narwhal/ca.crt`; `NODE_TLS_REJECT_UNAUTHORIZED=0` is not used.
 
 ### 3. Resource Control and Principle of Least Privilege
-- **ArgoCD Project Allowlist**: By assigning a comma-separated list to the `ARGOCD_DEVELOPER_PROJECTS` environment variable, you restrict the scope of application projects that users with the `developer` role can Sync or Rollback via the portal.
-- **Short-lived Tokens (TokenRequest API)**: For cluster API authentication, the use of legacy long-lived tokens (e.g., expiring in decades like 2036) is deprecated. The portal uses either a Projected Volume token configured with `expirationSeconds: 3600`, or a temporary 1-hour short-lived token issued manually via the `kubectl create token` command and injected as an environment variable.
-- **Tuning Job Digest Verification**: The tuning Job image, which spawns as a privileged container for cluster node management, undergoes strict runtime verification. To prevent runtime hijacking, it must follow the exact `TUNING_JOB_IMAGE=...@sha256:<64hex>` digest pin format; otherwise, execution is denied.
+- **ArgoCD project allowlist**: a comma-separated `ARGOCD_DEVELOPER_PROJECTS` limits which projects users with the `developer` role can Sync or Roll back from the portal. `cluster-admin` may use every project; `viewer`/`guest` cannot Sync or Roll back.
+- **Short-lived tokens (TokenRequest API)**: Kubernetes API calls use a projected token (`K8S_SA_TOKEN_FILE`) with `expirationSeconds: 3600` and audience `https://kubernetes.default.svc.cluster.local`; the portal caches the file for at most 60 seconds and re-reads it immediately on a 401. In production the `K8S_SA_TOKEN` environment variable is ignored and a missing file raises `K8sTokenError`. A token issued with `kubectl create token` is a development-only fallback.
+- **Provider credential file rotation**: Keycloak admin, Gitea, ArgoCD and APISIX credentials are mounted from `narwhal-portal-secrets` read-only (`defaultMode 0440`) at `/var/run/secrets/narwhal-portal/providers`, with paths passed through `*_FILE` environment variables. A changed file is picked up on the next call, so rotation needs no pod restart (v1.1.43).
+- **Tuning Job digest verification**: the privileged node-tuning Job image must be given as `TUNING_JOB_IMAGE=...@sha256:<64hex>`; a tag-only reference is rejected by the check in `k8s-job-runner.ts`.

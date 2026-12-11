@@ -1,48 +1,124 @@
 ---
 title: 스토리지 아키텍처
-description: Linux XFS Project Quota 커널 메커니즘, gRPC 데몬 내부 구조 및 프로비저닝 흐름.
+description: PV watch와 reconcile 큐, 파일시스템 quota 백엔드, project 파일 관리와 HA 게이트까지 nfs-quota-agent의 내부 구조.
 project: NFS Quota Agent
 path: nfs-quota-agent/architecture
 order: 1301
-lastModified: 2026-08-27
+lastModified: 2026-12-11
 ---
 
 # 스토리지 아키텍처
 
-NFS Quota Agent는 Go 언어로 작성된 경량 단일 바이너리 데몬으로, NFS 호스트 서버에서 루트 권한으로 실행됩니다.
+> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
 
-## 내부 아키텍처 구성
+NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입니다. Kubernetes API에서 PV 상태를 읽고, NFS 서버 노드의 로컬 파일시스템에 quota 명령을 실행합니다. 별도의 gRPC/CSI 인터페이스는 없으며, 외부와의 접점은 Kubernetes API, Prometheus 메트릭 HTTP 서버, 선택적 Web UI HTTP 서버입니다.
+
+## 시스템 컨텍스트
+
+<Mermaid chart={`flowchart LR
+  K["Kubernetes API\nPV · QuotaPolicy · Events"] --> A["nfs-quota-agent\nDaemonSet on NFS server"]
+  A --> R["경로 · 정책 resolver"]
+  R --> Q["quota 엔진\nxfs_quota · setquota · btrfs"]
+  Q --> F["NFS backing filesystem\nhostPath export"]
+  A -->|"annotation · Event · status"| K
+  A --> M[":9090 metrics · health"]
+  A --> U[":8080 Web UI (선택)"]`} />
+
+| 경계 | 책임 |
+|---|---|
+| Kubernetes | PV 용량, annotation, Events, 선택적 `QuotaPolicy` 리소스 |
+| Agent reconcile | 경로 변환, project ID 할당, 재시도, drift 감지, 상태 기록 |
+| 파일시스템 | XFS/ext4 project quota, Btrfs qgroup limit의 실제 강제 |
+| Advisory 정책 뷰 | namespace 정책을 보여줄 뿐 quota 크기를 정하지 않음 |
+| 운영자 | export 구성, 마운트 옵션, 복구, 파괴적 cleanup 승인 |
+
+## 패키지 구성
+
+| 패키지 | 역할 |
+|---|---|
+| `internal/agent` | PV watch, reconcile 큐, `ensureQuota`, 주기 full sync, orphan 탐지, HA 게이트, 단계별 타이밍 |
+| `internal/quota` | 파일시스템 감지, XFS/ext4/Btrfs 적용, `/etc/projects`·`/etc/projid` 관리와 매핑 캐시, 리포트 파싱 |
+| `internal/pvpath` | PV → 로컬 경로 변환 |
+| `internal/quotapolicy` | `QuotaPolicy` 조회·우선순위 결정·유효 quota 계산·status 기록 |
+| `internal/apis/quota/v1alpha1` | `QuotaPolicy` API 타입 |
+| `internal/policy` | LimitRange/annotation 기반 advisory namespace 정책 |
+| `internal/events` | `events.k8s.io/v1` Event 발행(중복 억제 포함) |
+| `internal/metrics` | `/metrics`, `/health`, `/ready` |
+| `internal/ui` | 내장 대시보드와 `/api/*` |
+| `internal/audit`, `internal/history`, `internal/cleanup`, `internal/status` | 감사 로그, 사용량 이력, CLI cleanup, 사용량 조회·리포트 |
+
+## Reconcile 흐름
+
+<Mermaid chart={`sequenceDiagram
+  autonumber
+  participant K as Kubernetes API
+  participant W as PV watch
+  participant Q as reconcile queue
+  participant E as ensureQuota
+  participant FS as quota backend
+  K->>W: PV add / update event
+  W->>Q: PV key enqueue (중복 합치기)
+  Q->>E: worker가 처리
+  E->>E: 전역 mutex 획득, HA active 확인
+  E->>E: 경로 · project ID · 크기 결정
+  E->>FS: project 파일 갱신 + limit 적용
+  FS-->>E: 완료
+  E->>FS: read-back 검증
+  E->>K: nfs.io/quota-status 등 annotation 갱신
+  Note over Q,E: 실패 시 rate-limited 재시도 (최대 30s backoff)`} />
+
+- **필터링**: `Bound` 상태, NFS 소스(native 또는 `nfs.csi.k8s.io`), provisioner 일치(또는 `--process-all-nfs`)인 PV만 처리합니다.
+- **reconcile 큐**: watch 이벤트와 파일시스템 작업을 분리합니다. 같은 PV에 대한 중복 이벤트는 하나로 합쳐지고, 실패한 항목은 5ms에서 시작해 최대 30초까지 늘어나는 backoff로 재시도합니다.
+- **전역 mutex**: `ensureQuota`는 실행 내내 하나의 lock을 잡습니다. 같은 노드에서 `/etc/projects`·`/etc/projid`를 쓰는 주체가 하나라는 단일 writer 전제를 지키기 위해서입니다.
+- **주기 full sync**: `--sync-interval`(기본 30s)마다 전체 PV를 다시 조회해 누락·drift를 보정합니다. `QuotaPolicy`도 이 주기에서 다시 해석됩니다.
+- **검증**: 적용 후 quota 도구의 리포트를 다시 읽어 설정된 limit을 확인합니다. 불일치는 `nfs_quota_agent_verification_failures_total`로 집계됩니다. 이 검증은 도구의 기록을 확인하는 것이며, 디렉터리 inode가 실제로 해당 project에 묶였는지까지 증명하지는 않습니다.
+- **축소 가드**: 새 limit이 현재 사용량보다 작아지는 변경(이전 quota 기록이 없는데 이미 데이터가 있는 디렉터리 포함)은 거부되고 이전 limit이 유지됩니다. 사용량을 확인할 수 없을 때도 거부합니다(fail-closed).
+
+## Project ID와 project 파일
+
+- project 이름은 `nfs.io/project-name` annotation 값, 없으면 `pv_` + PV 이름(하이픈은 밑줄, 최대 32자)입니다.
+- project ID는 이름의 FNV 계열 해시에서 시작하고, 이미 다른 이름이 쓰는 ID면 다음 값을 탐색합니다. orphan으로 남은 기존 ID도 사용 중으로 취급합니다.
+- XFS/ext4는 `/etc/projects`(ID:경로)와 `/etc/projid`(이름:ID)를 호스트에서 hostPath로 마운트해 사용합니다. 파일을 고쳐 쓰기 전 `--state-dir`(기본 `/var/lib/nfs-quota-agent`)에 백업을 두고 fsync하여, 중간에 프로세스가 죽어도 복구할 수 있게 합니다.
+- v0.6.0부터 두 파일의 파싱 결과를 파일 메타데이터(device, inode, size, mtime, ctime) 기준으로 캐시합니다. PV 수가 늘수록 반복 읽기·파싱 비용이 커지던 부분을 줄이기 위한 것이며, `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 비활성화할 수 있습니다.
+
+## 파일시스템 백엔드
+
+시작 시 export의 파일시스템 종류를 감지하고 해당 백엔드를 선택합니다.
+
+| 백엔드 | 적용 명령 | 비고 |
+|---|---|---|
+| XFS | `xfs_quota -x -c 'project -s -p <path> <id>'` → `limit -p bhard=<KiB>k <id>` | `prjquota` 마운트 필요 |
+| ext4 | `chattr -R +P -p <id> <path>` → `setquota -P ...` | 재귀 `chattr` 실패 시 디렉터리별로 재시도 |
+| Btrfs | `btrfs qgroup limit <size> <path>` | 대상이 subvolume이 아니면 에러 |
+
+XFS와 ext4는 도구가 KB 단위로 받기 때문에 요청 바이트를 1KiB 단위로 내림해 적용합니다. 실제 적용된 값은 PV의 `nfs.io/enforced-limit-bytes` annotation에서 확인할 수 있습니다.
+
+```bash
+# 예: XFS에서 project 101에 10GiB(=10485760KiB) hard limit
+xfs_quota -x -c 'project -s -p /export/default/my-pvc 101' /export
+xfs_quota -x -c 'limit -p bhard=10485760k 101' /export
+```
+
+한도를 넘는 쓰기는 커널이 거부합니다. ext4는 보통 `EDQUOT`(Disk quota exceeded), XFS는 `ENOSPC`(No space left on device)로 나타납니다.
+
+## HA 게이트
+
+`--ha-active-file`(Helm `ha.activeFile`)을 지정하면 그 경로에 파일이 있을 때만 active로 동작합니다. 파일이 없으면 standby로 보고 `ensureQuota`, orphan 삭제, Web UI의 orphan 삭제 요청까지 모든 quota 변경을 거부합니다. 에이전트는 파일을 읽기만 하며, 리더 선출·fencing·데이터 복제는 Pacemaker, DRBD 훅 같은 외부 도구의 몫입니다. 상태는 `nfs_quota_agent_ha_active` 메트릭과 Web UI의 standby 배지로 드러납니다.
+
+## 배포 구조
 
 <Mermaid chart={`flowchart TB
-  CSI["Kubernetes CSI Driver / Client"] -->|"gRPC :50051 / HTTP :8080"| AGENT["nfs-quota-agent Daemon · Go"]
-
-  subgraph CAP["Agent capabilities"]
-    GRPC["gRPC Server\nCreateQuota · SetQuota · DeleteQuota"]
-    HTTP["HTTP REST + Prometheus metrics"]
-    PID["Project ID Allocator\n/etc/projects · /etc/projid"]
-    CTRL["XFS Quota Controller\nxfs_quota CLI / ioctl"]
+  subgraph NODE["NFS Server Node (nodeSelector nfs-server=true)"]
+    POD["nfs-quota-agent Pod · privileged"]
+    EXP["hostPath export → /export"]
+    PRJ["/etc/projects · /etc/projid"]
+    DEV["/dev"]
+    ST["/var/lib/nfs-quota-agent (state)"]
+    POD --> EXP
+    POD --> PRJ
+    POD --> DEV
+    POD --> ST
   end
+  POD --> API["Kubernetes API"]`} />
 
-  AGENT --> GRPC
-  AGENT --> HTTP
-  AGENT --> PID
-  AGENT --> CTRL
-  CTRL -->|"Linux VFS / XFS enforcement"| FS["/srv/nfs filesystem\nmounted with pquota"]
-  FS --> P1["pvc-aaaa · Project 1001 · 10 GiB"]
-  FS --> P2["pvc-bbbb · Project 1002 · 50 GiB"]
-  FS --> P3["pvc-cccc · Project 1003 · 5 GiB"]`} />
-
-이 구조는 **Kubernetes 요청 → Agent 제어 로직 → Linux/XFS 커널 강제**의 세 계층을 분리해서 보여줍니다. 실제 용량 제한은 애플리케이션 레벨이 아니라 XFS Project Quota가 커널에서 강제합니다.
-
-## XFS Project Quota 커널 동작 원리
-
-1. **마운트 옵션**: XFS 파일시스템이 `pquota` (또는 `prjquota`) 플래그로 마운트되어야 합니다.
-2. **디렉토리 매핑**: 새로운 PVC 생성 시 고유한 `Project ID`를 발급하고 디렉토리에 프로젝트 플래그를 설정합니다:
-   ```bash
-   xfs_quota -x -c 'project -s -p /srv/nfs/pvc-12345 101' /srv/nfs
-   ```
-3. **용량 한도 설정**: 하드 리밋(Hard Limit)과 소프트 리밋(Soft Limit)을 설정합니다:
-   ```bash
-   xfs_quota -x -c 'limit -p bhard=10g 101' /srv/nfs
-   ```
-4. **커널 강제 차단**: 워크로드가 10GiB를 초과하여 쓰기를 시도하면 커널이 즉시 `EDQUOT (Disk quota exceeded)` 에러를 반환합니다.
+Helm chart는 DaemonSet으로 배포하며 `nodeSelector`를 비울 수 없습니다. 업데이트는 `RollingUpdate`(`maxUnavailable: 1`)이고, 같은 노드에서 두 에이전트가 겹치지 않도록 `maxSurge`는 렌더 단계에서 거부됩니다. `hostPID`는 기본 `false`입니다.

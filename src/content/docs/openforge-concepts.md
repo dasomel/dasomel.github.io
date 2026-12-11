@@ -1,44 +1,91 @@
 ---
 title: 핵심 개념
-description: OpenForge 엔지니어링 모델의 핵심 개념, 3계층 아키텍처 및 거버넌스 원칙.
+description: OpenForge의 핵심 원칙, 엔지니어링 운영 모델, 증거 등급과 ADR 기반 의사결정 이력 구조.
 project: OpenForge
 path: openforge/concepts
 order: 1001
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 핵심 개념 (Concepts)
 
-OpenForge는 **정책(Policy)**, **구현(Implementation)**, **증거(Evidence)**를 명확히 분리하고, 이를 프로젝트 생명주기에 유기적으로 연결합니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 3계층 모델 (Three-Tier Model)
+OpenForge는 저장소를 단순한 소스 보관소가 아니라 **엔지니어링 실행 컨텍스트**로 봅니다. 저장소 README의 표현으로는 "엔지니어링 의도를 재현 가능하고, 테스트 가능하고, 리뷰 가능하고, 복구 가능한 시스템으로 바꾸는 것"이 목표입니다.
 
-| 계층 | 목적 | 주요 산출물 및 예시 |
+## 표준·템플릿·레퍼런스
+
+| 계층 | 목적 | 예시 |
 |---|---|---|
-| **[Standards](/oss/openforge/standards)** | 달성해야 할 엔지니어링 결과와 원칙 정의 | 공급망 보안 표준, CI/CD 복원력 표준, 문서화 표준 |
-| **[Templates](/oss/openforge/templates)** | 즉시 적용 가능한 보수적이고 안전한 구현 시작점 제공 | Multi-stage Dockerfile, GitHub Workflows, K8s Manifests |
-| **[Reference Implementation](/oss/openforge/reference)** | 실제 OSS 프로젝트 적용 사례, 제약사항 및 실측치 | Narwhal, KubeMetal, nfs-quota-agent, Beluga Manager (beluga `manager/`) |
+| **[Standards](/oss/openforge/standards)** | 달성해야 할 엔지니어링 결과와 규칙 | 공급망 보안, 문서 최신성, 에이전트 실행 보안 |
+| **[Templates](/oss/openforge/templates)** | 프로젝트에 맞게 조정하는 구현 시작점 (그대로 붙여 넣는 설정이 아님, ADR-0010) | `AGENTS.md`, Change Package, 워크플로, Kubernetes 보안 베이스라인 |
+| **[Reference projects](/oss/openforge/reference)** | 실제 OSS 적용 사례와 측정 | Narwhal(Portal 포함), Beluga(Manager 포함), KubeMetal, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher |
 
----
+## 핵심 원칙
 
-## 8대 핵심 원칙 (Foundational Principles)
+저장소 README의 Core Principles를 요약하면 다음과 같습니다.
 
-1. **이중 언어 문서 정책**: 영문(English)을 표준 프로젝트 언어로 사용하고, 한국어(Korean)를 1급 번역으로 제공합니다. 사용자 대상 마크다운 문서는 `<name>.md`와 `<name>-ko.md` 쌍으로 엄격히 유지합니다.
-2. **기본 안전성 및 재현 가능성**: 모든 프로젝트는 기본적으로 재현 가능하고, 문서화되며, 테스트 가능하고, 관측 가능하며 안전해야 합니다.
-3. **투명한 변경 관리 및 ADR**: GitHub Issue와 PR을 기본 변경 단위로 사용하며, 주요 아키텍처 설계와 기술적 결정은 [ADR](/oss/openforge/adr)에 기록합니다.
-4. **CI 선행 검증 (Quality Gating)**: 모든 변경사항은 병합(Merge) 전 CI 파이프라인에서 빌드, 단위/통합 테스트, 린트, 보안 검사를 필수로 통과해야 합니다.
-5. **공급망 거버넌스 및 영향 분석**: 단순 최신 릴리스라는 이유만으로 의존성을 즉각 업그레이드하지 않으며, 런타임/툴체인 변경 시 워크플로 전수 영향 분석을 선행합니다.
-6. **AI 에이전트 및 로컬 지침의 신뢰 경계**: AI 에이전트 및 저장소 로컬 지침(`AGENTS.md`, `CLAUDE.md`)은 잠재적으로 신뢰할 수 없는 실행 입력으로 간주하고 명시적인 권한과 샌드박스 경계를 설정합니다.
-7. **위험 기반 거버넌스 및 복원력**: 1인 메인테이너 프로젝트에서도 과도한 수작업 없이 자동화된 제어를 통해 거버넌스를 유지하며, CI 장애 시에도 보안 게이트를 우회하지 않는 복원력을 갖춥니다.
-8. **시한부 보안 예외 관리**: 기술적 사유로 표준을 준수하지 못할 경우, 예외 사유와 리스크 소유자, 만료일을 명시하여 시한부로 관리합니다.
+1. 영어가 정식 프로젝트 언어이고 한국어는 1급 번역입니다. 사용자 대상 Markdown은 `<name>.md`와 `<name>-ko.md` 쌍을 따릅니다.
+2. 프로젝트는 기본적으로 재현 가능하고, 문서화되고, 테스트 가능하고, 관측 가능하고, 접근성을 갖추고, 안전해야 합니다.
+3. GitHub Issue와 PR이 기본 변경 관리 수단입니다. Class C/D와 복잡한 Class B 변경은 넓은 구현 전에 리뷰된 단기 Change Package를 사용합니다.
+4. 아키텍처와 장기적인 교차 프로젝트 결정은 ADR로 기록하고, 승인된 ADR은 고쳐 쓰지 않고 대체(supersede)합니다.
+5. CI가 병합 전에 품질을 검증하고, 보안·공급망 통제는 생명주기에 내장합니다.
+6. 의존성 호환성만으로 최신 릴리스 즉시 채택을 정당화하지 않으며, 의존성/런타임/툴체인 변경은 워크플로 전수 영향 분석을 요구합니다.
+7. AI 에이전트와 저장소 로컬 지침, 외부 플러그인·스킬은 잠재적으로 신뢰할 수 없는 실행 입력으로 다룹니다.
+8. 보안 통제는 리스크 기반으로 설계해 1인 메인테이너 프로젝트에서도 현실적으로 유지합니다. CI 장애가 보안 게이트를 맹목적으로 우회하게 만들어서는 안 됩니다.
+9. UI의 의미와 접근성은 공유하되 프로젝트의 개성, 밀도, 플랫폼 관례는 의도적으로 달라질 수 있습니다.
+10. 기준에서의 의도적 이탈은 시한을 두고 문서화합니다.
+11. 교차 프로젝트 완료는 증거 기반입니다. OpenForge가 코드 활동에서 추측하지 않고, 하위 저장소가 검증된 상태를 PR로 게시합니다.
 
----
+## 엔지니어링 운영 모델
 
-## 신뢰 경계 모델 (Trust Boundary Model)
+[운영 모델](https://github.com/dasomel/openforge/blob/main/docs/engineering-operating-model.md)은 개별 표준을 대체하지 않고, 기존 통제가 하나의 생명주기로 결합되는 방식을 설명합니다.
 
-OpenForge는 소프트웨어 개발 및 운영 환경을 독립된 신뢰 도메인으로 분리합니다.
+```text
+Intent
+  -> Constraints
+  -> Repository Context / Instructions
+  -> Human or Agent Implementation
+  -> Executable Checks
+  -> Evidence
+  -> Human Review / Stewardship
+  -> Release / Rollback
+  -> Observe
+  -> Learning Loop
+```
 
-- **소스 코드 & PR**: 모든 외부 기여 및 AI 생성 코드는 사전 검증 전까지 신뢰할 수 없는 입력으로 취급합니다.
-- **CI 실행 러너**: 포크(Fork) 저장소의 PR 워크플로는 시크릿 접근이 차단된 격리 러너에서 실행합니다.
-- **배포 및 서명 자격증명**: 빌드 환경과 분리된 단기 OIDC 토큰을 사용하며, 장기 지속 비밀값을 배제합니다.
-- **런타임 컨테이너 & 워크로드**: Non-root 사용자, Read-only 루트 파일시스템, 최소 권한 NetworkPolicy를 적용합니다.
+- **의도를 명세로**: 목표, 범위와 비목표, 제약, 수용 기준, 리스크, 검증/증거 등급, 릴리스·롤백 영향을 리뷰 가능하게 만듭니다.
+- **제약을 정책으로**: 선언적(가이드), 실행 가능(lint, 테스트, 스키마, policy-as-code, CI 게이트), 판단(아키텍처 일관성, 사용자 가치) 계층으로 나눕니다. 판단 규칙을 거짓 초록불 자동화로 바꾸지 않습니다.
+- **구현은 권한이 아님**: 에이전트나 사람이 변경을 만들 수 있다고 거버넌스 권한이 넘어가지 않습니다. 호스트, 클러스터, 신원, 데이터를 바꾸는 도구는 [에이전트 실행 보안 계약](/oss/openforge/standards/agent-execution-security)을 따릅니다.
+- **주장보다 증거**: "테스트 통과"는 증거에 대한 메타데이터일 뿐입니다. unit/stub/mock, integration, 실제 런타임, 정적 분석·정책, 빌드/패키지, SBOM/provenance/서명, 사후 상태 검증을 구분하고 낮은 등급으로 더 강한 속성을 주장하지 않습니다.
+- **실패도 설계 대상**: 실패 조건, 부분/불확정 결과, timeout·재시도, 멱등성, 실패 증거, 롤백 경로, 수동 개입 지점을 정의합니다. 에이전트 워크플로에서 `partially succeeded`는 성공이나 깔끔한 실패와 같지 않습니다.
+- **학습 루프는 사람이 통제**: 운영 결과와 피드백은 다음 의도나 표준으로 이어지지만, OpenForge가 프로젝트 목표를 자율적으로 재정의하지 않습니다.
+
+### 운영 모델의 성숙도 단계
+
+| 단계 | 의미 | 최소 강조점 |
+|---|---|---|
+| 0 | Repository | 소스, README, 라이선스 |
+| 1 | Structured Project | 기여/보안 문서, 기본 CI |
+| 2 | Automated Engineering | 빌드/테스트/린트/보안/릴리스 자동화 |
+| 3 | Agent-Ready Repository | 간결한 지침, 명시적 경계, 결정론적 진입점 |
+| 4 | Evidence-Driven Engineering | provenance, 런타임 증거, 롤백/복구, 실행 가능한 거버넌스 |
+| 5 | Human-Governed Learning System | 운영 피드백과 개선 제안이 표준에 연결됨 |
+
+5단계는 자율 저장소를 뜻하지 않으며, 사람의 책임과 승인 경계가 여전히 권위를 가집니다. 이 단계 구분은 CLI의 L0–L5 점수 등급과는 별개입니다([성숙도 평가 CLI](/oss/openforge/assessment) 참고).
+
+## 의사결정 이력 구조
+
+OpenForge는 장기적인 근거, 규범적 표준, 적용 이력을 분리합니다.
+
+```text
+ADR -> Standard -> Template / CI / Policy -> Adoption record / Issue / PR
+```
+
+자세한 내용은 [ADR](/oss/openforge/adr)과 [의사결정 관리 표준](/oss/openforge/standards/decision-management)을 참고하세요.
+
+## 원문 및 권위 소스 (Canonical Source)
+
+- [README — Core Principles](https://github.com/dasomel/openforge/blob/main/README.md)
+- [Engineering Operating Model](https://github.com/dasomel/openforge/blob/main/docs/engineering-operating-model.md)
+- [About OpenForge](https://github.com/dasomel/openforge/blob/main/docs/about.md)

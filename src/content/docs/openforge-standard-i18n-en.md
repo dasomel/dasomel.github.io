@@ -1,21 +1,40 @@
 ---
 title: Internationalization Standard
-description: Multilingual UI resource structures, translation keys, and locale consistency.
+description: en-US/ko-KR initial locales, translation keys, locale detection and persistence, and resource layout.
 project: OpenForge
 path: openforge/standards/i18n
 order: 1037
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Internationalization Standard
 
-User-facing projects must design for internationalization from day one.
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
 
-## i18n Standards
+Applications with a user interface design for internationalization from the beginning.
 
-- **Core Locales**: English (`en-US`) and Korean (`ko-KR`) supported as baseline locales.
-- **Modular Resource Bundles**: Translations maintained in structured JSON resource files (`messages/en.json`, `messages/ko.json`).
-- **Missing Key Gating**: Automated CI checks ensure complete key parity across all supported languages.
+## Initial Locales
+
+`en-US` (English) and `ko-KR` (Korean) are the baseline locales.
+
+## Rules
+
+- Detect the browser locale on first visit, allow manual selection, and persist the chosen locale.
+- Never hard-code user-facing strings; use translation keys.
+- Localize dates, times, and numbers.
+- Keep backend APIs and domain models locale-neutral.
+- Do not translate real resource names such as topics, tables, jobs, or namespaces.
+- Add English and Korean translations for every new user-facing key, and detect missing keys in CI when practical.
+
+## Resource Layout
+
+```text
+locales/
+├── en-US/
+└── ko-KR/
+```
+
+The documentation language policy (English canonical, Korean first-class) follows the [Documentation Standard](/oss/en/openforge/standards/documentation) and [ADR-0002](/oss/en/openforge/adr).
 
 ## Canonical Source
 

@@ -1,15 +1,17 @@
 ---
 title: 로컬 개발 가이드
-description: beluga 저장소의 manager/ 에서 Domain API와 웹 콘솔을 실행하고 검증하는 방법.
+description: beluga 저장소의 manager/ 에서 Domain API와 웹 콘솔을 fixture 또는 가짜 upstream으로 실행하고 검증하는 방법.
 project: Beluga
 path: beluga/manager-development
 order: 1507
-lastModified: 2026-10-15
+lastModified: 2026-12-11
 ---
 
 # 로컬 개발 가이드
 
-별도로 클론할 저장소는 없습니다. beluga를 클론한 뒤 `manager/`에서 모든 명령을 실행합니다. Node.js 22 이상이 필요하고, `manager/`는 자체 `package.json`과 lockfile을 가진 npm workspace입니다.
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+
+별도로 클론할 저장소는 없습니다. 아카이브된 `dasomel/beluga-manager`가 아니라 beluga를 클론한 뒤 `manager/`에서 모든 명령을 실행합니다. `manager/`는 자체 `package.json`과 lockfile을 가진 npm workspace이며, Node.js는 `^22.22.2`, `^24.15.0` 또는 26 이상이 필요합니다.
 
 ```bash
 git clone https://github.com/dasomel/beluga.git
@@ -22,33 +24,47 @@ npm install
 ```text
 manager/
 ├── packages/
-│   ├── web/              # React 19 + Vite SPA
-│   ├── domain-api/       # Hono + @hono/zod-openapi
+│   ├── web/              # React 19 + Vite SPA (oidc-client-ts, @xyflow/react)
+│   ├── domain-api/       # Hono + @hono/zod-openapi, jose(JWT), pg(감사 DB)
 │   └── policy-compiler/  # policyctl CLI
-└── docs/adr/             # Architecture Decision Records
+├── compose.yaml          # 로컬 컨테이너 스택
+├── compose.upstreams.yaml
+└── docs/adr/             # Manager ADR
 ```
 
 ## 실행
 
 ```bash
-npm run dev       # 웹 콘솔 http://localhost:5180
-npm run dev:api   # Domain API http://localhost:8787 (API 문서: /api/v1/docs)
+npm run dev            # 웹 콘솔 http://localhost:5180
+npm run dev:api        # Domain API http://127.0.0.1:8787 (API 문서: /api/v1/docs)
+npm run dev:all        # 둘을 함께 실행, 한쪽이 끝나면 다른 쪽도 정리
+npm run dev:upstreams  # 가짜 Flink/Trino/Lakekeeper (더미 데이터)
 ```
 
-API는 기본적으로 `packages/domain-api/src/stub-data/`의 fixture를 반환하므로 Beluga 클러스터 없이 실행됩니다. 이 구성은 UI/API 동작만 보여 주며 실제 upstream 연동의 증거가 아닙니다. 프런트엔드 origin(5180)과 API 주소(8787)는 CORS와 `config.json`에 고정되어 있습니다.
+`dev:api`는 `NODE_ENV=development`, `AUTH_MODE=disabled`, 루프백 바인딩으로 실행합니다. 인증을 끄는 것은 개발 모드에서만 허용되고, 프로덕션 모드에서 `AUTH_MODE=disabled`를 주면 기동이 거부됩니다. 어댑터 환경변수(`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*` 등)를 주지 않으면 API는 `packages/domain-api/src/stub-data/`의 fixture를 반환하므로 클러스터 없이 실행됩니다. fixture로 통과한 테스트는 실제 upstream 동작의 증거가 아닙니다. 웹 origin(5180)과 API 주소(8787)는 CORS와 `public/config.json`에 고정되어 있습니다.
+
+## 컨테이너 스택
+
+```bash
+make dev-up      # compose로 domain-api + web을 빌드하고 healthcheck까지 대기
+make dev-down
+# 가짜 upstream까지 붙여 opt-in 어댑터를 시험할 때
+docker compose -f compose.yaml -f compose.upstreams.yaml --profile upstreams up --build --wait -d
+```
+
+두 컨테이너는 루프백에만 포트를 열고, non-root, read-only 루트 파일시스템, 전체 capability drop, `no-new-privileges`로 동작합니다. `COMPOSE="podman compose"`로 Podman을 쓸 수 있습니다. 가짜 upstream의 더미 토큰을 실제 서비스에 쓰지 않습니다.
 
 ## 검증
 
 ```bash
 npm run typecheck
-npm test
-npm run build
-npm run audit                    # 의존성 취약점·라이선스 정책
-npm run policyctl               # policy compiler CLI
-make verify                      # 문서·저장소 구조 검증
-make dev-up / make dev-down      # compose로 컨테이너 스택 실행
+npm test                 # vitest
+npm run build            # typecheck + 웹 프로덕션 번들
+npm run audit            # 의존성 취약점·라이선스 정책
+npm run policyctl        # 정책 컴파일러 CLI
+make verify              # 저장소 구조·문서 검증
 ```
 
-CI는 루트의 `.github/workflows/manager-ci.yml`이며 `manager/**` 변경에만 동작합니다(`working-directory: manager`). 저장소 전체 검사(lint, docs, SAST)는 `manager/`도 함께 봅니다.
+CI는 저장소 루트의 `.github/workflows/manager-ci.yml`(`manager/**` 변경에만 동작)과 `manager-images.yml`입니다. 이미지 워크플로는 PR에서는 amd64/arm64 이미지를 빌드만 하고, main에 병합되면 GHCR에 게시합니다(arm64는 네이티브 러너). 클러스터가 쓰는 digest는 `VERSIONS.md`와 `beluga-platform` 차트에서 별도로 갱신합니다.
 
-이슈는 beluga에서 `area:manager` 라벨로 관리합니다. 기존 beluga-manager의 열린 이슈 22건은 #239–#260으로 이전되었습니다.
+이슈는 beluga 저장소에서 `area:manager` 라벨로 관리합니다. 통합 당시 열려 있던 beluga-manager 이슈 22건은 #239–#260으로 이전되었습니다.

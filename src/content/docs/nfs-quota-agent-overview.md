@@ -1,26 +1,80 @@
 ---
 title: 스토리지 쿼터 개요
-description: Kubernetes NFS 스토리지의 물리적 용량 제한 강제 메커니즘과 설계 원칙.
+description: Kubernetes NFS PersistentVolume 용량을 NFS 서버 파일시스템의 Project Quota로 강제하는 방식과 설계 원칙.
 project: NFS Quota Agent
 path: nfs-quota-agent/overview
 order: 1300
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 스토리지 쿼터 개요
 
-**NFS Quota Agent**는 Kubernetes 클러스터에서 NFS PersistentVolume(PV)에 대해 파일시스템 수준의 엄격한 용량 쿼터(Quota)를 강제하는 고성능 스토리지 에이전트 데몬입니다.
+> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+
+**NFS Quota Agent**는 Kubernetes 클러스터의 NFS PersistentVolume(PV)에 대해 **NFS 서버의 로컬 파일시스템 수준에서** 용량 제한을 강제하는 Go 기반 에이전트입니다. NFS 서버 노드에서 DaemonSet(또는 호스트의 단일 바이너리)으로 실행되며 XFS·ext4·Btrfs를 지원합니다. 프로젝트 상태는 **Beta**입니다.
 
 ## 문제 배경 및 필요성
 
-- **Kubernetes NFS의 한계**: 표준 NFS CSI 드라이버는 PVC 요청 용량(`spec.resources.requests.storage: 10Gi`)을 쿠버네티스 메타데이터로만 인식할 뿐, 실제 NFS 공유 스토리지에 물리적 용량 제한을 강제하지 못합니다.
-- **공유 스토리지 고갈 리스크**: 특정 파드가 무한정 데이터를 기록하면 동일한 NFS 서버를 공유하는 모든 서비스가 디스크 용량 고갈로 연쇄 중단됩니다.
-- **해결책**: Linux 커널의 **XFS Project Quotas (`xfs_quota`)** 기능을 활용하여 서브디렉토리별로 바이트 단위의 정확한 하드 리밋(Hard Limit)을 강제합니다.
+- **Kubernetes NFS의 한계**: csi-driver-nfs나 nfs-subdir-external-provisioner 같은 NFS 프로비저너는 PVC 요청 용량(`spec.resources.requests.storage: 10Gi`)을 PV 객체에 기록할 뿐, NFS 서버 디렉터리의 실제 사용량을 제한하지 않습니다.
+- **공유 스토리지 고갈 리스크**: 한 워크로드가 계속 기록하면 같은 NFS export를 공유하는 다른 서비스까지 디스크 고갈로 영향을 받습니다.
+- **해결 방식**: 에이전트가 PV를 감시해 PV 용량을 파일시스템 quota로 옮깁니다. 실제 차단은 애플리케이션이 아니라 커널의 quota 기능(XFS/ext4 project quota, Btrfs qgroup)이 수행합니다.
+
+quota 명령은 NFS client 마운트를 통해서는 동작하지 않으므로, 에이전트는 반드시 **실제 NFS server node**에서 export 디렉터리에 직접 접근해야 합니다.
+
+## 동작 요약
+
+<Mermaid chart={`flowchart LR
+  PV["NFS PV · Bound"] --> FILTER["provisioner 필터"]
+  FILTER --> PATH["경로 매핑\nshare/subdir 또는 nfs.path"]
+  PATH --> SIZE["quota 크기 결정\nPV capacity 또는 QuotaPolicy"]
+  SIZE --> APPLY["파일시스템 quota 적용"]
+  APPLY --> VERIFY["read-back 검증"]
+  VERIFY --> ANN["PV annotation 갱신\nnfs.io/quota-status"]`} />
+
+1. `Bound` 상태의 NFS PV 중 설정한 provisioner(또는 `--process-all-nfs`)에 해당하는 것만 처리합니다. Native NFS PV(`pv.Spec.NFS`)와 `nfs.csi.k8s.io` CSI PV를 모두 지원합니다.
+2. CSI의 `share` + `subdir`, Native NFS의 `path`를 컨테이너 안의 로컬 경로(`--nfs-base-path`)로 변환합니다.
+3. project 이름(기본은 PV 이름 기반, `nfs.io/project-name`으로 지정 가능)에서 FNV 계열 해시로 project ID를 만들고, 충돌하면 다음 ID를 탐색합니다.
+4. 파일시스템별 도구로 hard limit을 설정한 뒤, quota 도구의 리포트를 다시 읽어 설정값을 확인합니다.
+5. 결과를 PV annotation(`nfs.io/quota-status`, `nfs.io/enforced-limit-bytes`)에 기록합니다.
+
+## 지원 파일시스템
+
+| 파일시스템 | 적용 방식 | 전제 조건 |
+|---|---|---|
+| XFS | `xfs_quota` project quota | `prjquota`(`pquota`) 마운트 |
+| ext4 | `chattr +P` + `setquota` project quota | `tune2fs -O project,quota`, `prjquota` 마운트, 커널 4.5+ / e2fsprogs 1.43+ |
+| Btrfs | qgroup limit | `btrfs quota enable`, PV 디렉터리가 subvolume이어야 함 |
+
+저장소의 `hack/compatibility-matrix.json`은 세 백엔드를 모두 실제 커널 위의 Air-Gap E2E(loopback 파일시스템 + Kind 클러스터)로 검증된 상태(`verified`)로 기록합니다. ext4 hard limit은 `CAP_SYS_RESOURCE`를 가진 root writer에게 적용되지 않으므로, ext4 export는 `root_squash`와 non-root 워크로드를 전제로 운영합니다.
 
 ## 핵심 기능
 
-- **XFS Project Quota 엔진**: 서브디렉토리별 불변 프로젝트 ID(`ProjectID`) 할당 및 커널 레벨 용량 강제
-- **gRPC & HTTP API**: CSI 프로비저너 연동을 위한 초고속 RPC 인터페이스 및 RESTful 관리 엔드포인트
-- **QuotaPolicy CRD**: 쿠버네티스 네이티브 선언적 매니페스트 지원
-- **Prometheus 메트릭**: 볼륨별 실시간 용량 사용량, 남은 공간, 쿼터 초과 알림 메트릭 제공
-- **내장 관리 Web UI**: 반응형 스토리지 대시보드 및 실시간 경고 시스템
+- **파일시스템 quota 강제**: XFS·ext4·Btrfs 백엔드, PV 용량 기반 hard limit(XFS/ext4는 KiB 단위로 내림)
+- **QuotaPolicy CRD** (`quota.nfs.io/v1alpha1`, 선택): 네임스페이스 전체·라벨·PVC 이름·StorageClass 기준으로 기본값/최소/최대 quota를 선언
+- **상태 추적**: PV annotation, 선택적 `events.k8s.io/v1` Kubernetes Events
+- **관측성**: Prometheus 메트릭(`:9090/metrics`), ServiceMonitor, PrometheusRule, Grafana 대시보드 ConfigMap
+- **운영 도구**: 내장 Web UI, 감사 로그, 사용량 이력, orphan 정리(dry-run 기본), advisory namespace 정책 뷰
+- **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
+- **HA 게이트**: 외부 HA 도구가 관리하는 파일로 active/standby를 구분해 standby 노드의 quota 변경을 차단
+- **배포·공급망**: Helm chart(DaemonSet), cosign 서명 릴리스, air-gapped offline bundle
+
+## v0.6.0에서 달라진 점
+
+v0.5.0 이후 v0.5.1(2026-11-08)과 v0.6.0(2026-11-14)이 릴리스되었습니다. 새 사용자 기능보다는 PV가 많은 환경의 성능과 관측성에 집중했습니다.
+
+- `/etc/projects`·`/etc/projid` 파싱 결과를 파일 메타데이터(device, inode, size, mtime, ctime) 기준으로 캐시 — `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 끌 수 있음
+- XFS 적용 후 read-back 검증을 해당 project 하나로 좁힘
+- Kubernetes API 클라이언트 한도 플래그 `--kube-api-qps`/`--kube-api-burst` 추가, 기본값을 client-go 기본(5/10)에서 50/100으로 상향
+- watch reconcile 단계별 소요 시간 히스토그램 `nfs_quota_agent_reconcile_phase_duration_seconds{phase}` 추가
+- Go 빌더 1.27.4, `golang.org/x/net` 등 보안 업데이트
+
+## 문서 구성
+
+| 문서 | 내용 |
+|---|---|
+| [스토리지 아키텍처](/oss/nfs-quota-agent/architecture) | 패키지 구조, reconcile 흐름, 파일시스템 백엔드 |
+| [기능 및 CRD 가이드](/oss/nfs-quota-agent/feature-guide) | QuotaPolicy, PV annotation, Events, 메트릭 |
+| [설치 및 설정](/oss/nfs-quota-agent/getting-started) | 사전 조건, Helm 배포, air-gapped 설치 |
+| [운영 및 모니터링](/oss/nfs-quota-agent/operations) | 알림, 튜닝, HA, 장애 대응 |
+| [부가 기능 가이드](/oss/nfs-quota-agent/features) | 감사 로그, 이력, orphan 정리, CLI |
+| [웹 UI](/oss/nfs-quota-agent/web-ui) | 대시보드 탭과 REST API |

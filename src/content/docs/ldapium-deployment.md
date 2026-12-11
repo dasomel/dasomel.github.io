@@ -1,98 +1,78 @@
 ---
-title: "Ldapium 배포 가이드"
-description: "Ldapium의 Kubernetes Helm 및 Docker Compose 배포와 검증 절차"
-project: "Ldapium"
-order: 502
-lastModified: 2026-08-19
+title: "ldapium 배포 가이드"
+description: "ldapium v0.3.2의 Kubernetes Helm 및 Docker Compose 배포, TLS·SSO·백업 설정과 설치 검증 점검 목록"
+project: ldapium
+path: ldapium/deployment
+order: 1705
+lastModified: 2026-12-11
 ---
+
+> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+
+배포 전에 확인할 항목을 한 페이지로 모은 점검 목록입니다. 각 절차의 자세한 내용은 [설치 및 배포 가이드](/oss/ldapium/getting-started), [운영 및 백업/복구](/oss/ldapium/operations), [에어갭 배포 가이드](/oss/ldapium/air-gap)를 참고하십시오.
+
+## 릴리스 상태
+
+- 프로젝트 README의 상태는 여전히 **prototype**입니다. 작성자 외에는 아직 실행해 본 사람이 없다고 명시되어 있으므로, 설치 결과는 `helm test`로 직접 확인합니다.
+- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`에 대해 존재합니다. 설치할 버전은 `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.2 --repo dasomel/ldapium` 같은 명령으로 직접 확인하십시오.
+- `release.yml`은 취약점 스캔, rolling 업그레이드/롤백, 백업 복원과 3노드 복원, 머신 bearer 인증·쓰기, 생성된 credential과 API 오류 코드 검사가 해당 commit에서 모두 성공하지 않으면 tag를 거부합니다.
 
 ## Kubernetes / Helm
 
-Ldapium은 Helm chart로 StatefulSet 기반 배포를 지원합니다.
-
 ```bash
-helm install ldapium oci://ghcr.io/dasomel/charts/ldapium \
+helm install directory oci://ghcr.io/dasomel/charts/ldapium \
+  --version 0.3.2 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
-  --set ldap.rootDN='dc=example,dc=org'
+  --set ldap.rootDN='dc=example\,dc=org'
 ```
 
-실제 release artifact가 아직 발행되지 않은 환경에서는 저장소의 `charts/ldapium`을 직접 사용해 chart를 검증할 수 있습니다.
-
-```bash
-helm lint charts/ldapium
-helm template ldapium charts/ldapium \
-  --set auth.adminPassword=ci-render-only-not-a-secret
-```
-
-### 보안 주의
-
-`auth.adminPassword`를 Helm 명령줄에 직접 전달하면 shell history에 남을 수 있습니다. 운영에서는 `auth.existingSecret` 방식으로 Kubernetes Secret을 미리 생성하는 것을 권장합니다.
+- 관리자 비밀번호에는 기본값이 없습니다. 운영에서는 Secret을 직접 만들고 `auth.existingSecret`으로 참조해 셸 히스토리와 `helm get values`에 남기지 않습니다.
+- `helm template`, `--dry-run=client`, GitOps 같은 오프라인 렌더는 자격 증명을 명시하지 않으면 실패합니다. 매 렌더마다 다른 비밀번호가 생겨 디렉터리가 잠기는 일을 막기 위한 fail closed 동작입니다.
+- 저장소의 chart를 직접 검증하려면 `helm lint charts/ldapium`과 자격 증명을 명시한 `helm template`을 사용합니다.
 
 ## HA / Replication
 
-```yaml
-replicaCount: 3
-```
-
-으로 N-way multi-provider replication을 활성화할 수 있습니다. StatefulSet ordinal과 headless Service 기반 peer discovery를 사용합니다.
+`replicaCount: 3`이면 N-way multi-provider replication이 자동으로 켜지고, StatefulSet ordinal과 headless Service로 peer 목록이 구성됩니다. v0.3.0부터 이미지에 동일 항목 쓰기 경쟁(#432) 수정 패치가 들어가 있고, opt-in `replication.check.divergence.enabled`로 provider 간 발산 감지 CronJob을 켤 수 있습니다. Active-Standby와 사이트 간 replication은 지원하지 않습니다.
 
 ## TLS
 
-현재 chart에는 TLS 경로가 구현되어 있지만 **end-to-end runtime 검증은 아직 완료되지 않은 prototype 경로**입니다. `tls.enabled=true`로 template은 렌더할 수 있지만 운영 환경 적용 전 실제 인증서·LDAPS·replication 동작을 별도로 검증해야 합니다.
+v0.3.2 기준으로 TLS는 CI에서 end-to-end 검증됩니다. `e2e.yml`의 `tls` job이 단독·3노드 설치에서 엄격한 인증서 검증, `ldaps://` 복제 수렴, 인증서 교체, 2단계 CA 교체를 확인합니다(초기 v0.1.0의 "TLS 미검증" 제한은 더 이상 해당하지 않습니다).
 
-## Management UI
+- `tls.enabled=true`, `tls.existingSecret`(키 `tls.crt`, `tls.key`, 선택 `ca.crt`)
+- 인증서 갱신은 Secret 갱신 후 rolling restart, CA 교체는 두 단계로 진행합니다.
+- 더 강한 정책은 opt-in입니다: `ldap.hardening.requireTls`, `disallowAnonBind`, `requireAuthc`, `networkPolicy.enabled`.
 
-```yaml
-ui:
-  enabled: true
-```
+## 관리 UI와 SSO
 
-으로 관리 UI Deployment를 활성화합니다. UI는 기본 LDAP 로그인 또는 선택적 Keycloak OIDC/PKCE SSO를 사용할 수 있습니다.
+`ui.enabled=true`로 관리 UI Deployment를 켭니다. 첫 설치에서는 `ui.session.secret`도 지정합니다(README 안내). 기본은 LDAP bind 로그인이고, 선택적 Keycloak OIDC(authorization code + PKCE) SSO를 켜면 UI는 SSO 전용이 됩니다.
 
 SSO 활성화 시:
 
-- `ui.sso.existingSecret` 필요
-- 별도 `ui.ldapServiceAccount.existingSecret` 필요
-- `userSearchBase`와 `userSearchFilter` 필요
-- callback origin은 정확한 origin 단위로 허용
+- 기밀(confidential) client이므로 `ui.sso.existingSecret` 필요
+- 관리자 비밀번호와 별도인 `ui.ldapServiceAccount.existingSecret` 필요(chart는 이 계정을 만들지 않음)
+- `ui.ldap.userSearchBase`와 `ui.ldap.userSearchFilter` 필요(SSO 사용자의 `preferred_username`을 LDAP `uid`로 조회)
+- `ui.sso.callbackOrigins`는 정확한 origin만 허용, wildcard 불가
 
 ## Docker Compose
 
-Kubernetes 없이 서버와 UI를 함께 실행할 수 있습니다.
-
 ```bash
-make local-init
 make local-up
 make local-credentials
 ```
 
-기본적으로 LDAP는 `389`, UI는 `8080`으로 노출되며 named volume으로 config/data를 유지합니다.
+`make local-up`이 `make local-init`을 먼저 실행해 `.env`에 개발용 자격 증명을 생성합니다. LDAP는 `389`, UI는 `8080`으로 노출되며 `ldap-config`/`ldap-data` named volume에 데이터를 유지합니다.
 
 ## 설치 검증
 
-Kubernetes에서는 다음 명령을 가장 먼저 실행합니다.
-
 ```bash
-helm test ldapium --namespace directory --logs
+helm test directory --namespace directory --logs
 ```
 
-테스트는 root DSE 조회, admin bind, scratch entry 생성/삭제, `memberOf` overlay 및 replication convergence 등을 확인합니다.
+root DSE 조회, 관리자 bind, 임시 항목 생성/삭제, `memberOf`(memberof overlay), 중복 `uid`/`mail` 거부(unique overlay), 복제 설치의 peer 전파를 확인합니다.
 
-## Backup / Restore
+## 백업 / 복원
 
-Kubernetes backup CronJob을 활성화하면 LDAP data tree와 `cn=config`을 별도 PVC에 백업합니다.
-
-Standalone 환경에서는:
-
-```bash
-./scripts/backup.sh -b dc=example,dc=org -o ./backups
-```
-
-를 사용합니다.
-
-복제 환경 복원은 모든 replica가 동일한 내용을 되돌릴 수 있으므로 권위 있는 한 노드에서 복원한 뒤 나머지 노드를 다시 구성하는 절차가 필요합니다.
-
-## 현재 릴리스 상태
-
-Ldapium은 현재 **prototype / pre-release** 단계입니다. 소스, CI, Helm chart, release workflow는 준비되어 있지만 정식 `v0.1.0` artifact의 실제 registry publication 여부는 GitHub Actions와 GHCR에서 확인한 뒤 사용자에게 안내해야 합니다.
+- Kubernetes: `backup.enabled=true`로 `ldapsearch` 기반 CronJob이 data tree와 `cn=config`를 별도 PVC에 백업합니다(기본 매일, 보존 7일).
+- 단독 환경: `./scripts/backup.sh -b dc=example,dc=org -o ./backups`, 검증은 `scripts/verify-backup.sh`, 복원은 오프라인 `scripts/restore.sh`.
+- 복제 환경 복원은 ordinal `-0`에만 복원하고 나머지 ordinal의 PVC를 비운 뒤 syncrepl로 다시 채웁니다. 같은 백업을 모든 replica에 각각 넣으면 안 됩니다.

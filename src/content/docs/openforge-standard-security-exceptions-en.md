@@ -1,22 +1,49 @@
 ---
-title: Security Exceptions & Waivers
-description: Time-bounded exception handling, risk ownership, and expiration auditing.
+title: Security Exception & Waiver Standard
+description: Required fields for security and supply-chain exceptions, expiry and re-approval rules, and emergency exceptions in single-maintainer projects.
 project: OpenForge
 path: openforge/standards/security-exceptions
 order: 1035
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
-# Security Exceptions & Waivers
+# Security Exception & Waiver Standard
 
-Security exceptions are controlled, time-bounded risk decisions rather than permanent waivers.
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
 
-## Waiver Rules
+Exceptions are **controlled risk decisions**, not permanent bypasses.
 
-- **Formal Documentation**: Explicit scope, technical justification, mitigating controls, and risk owner.
-- **Time-Bounded Expiration**: Maximum 90-day expiration window requiring formal renewal reviews.
-- **No Silent Suppressions**: Security gates must not silently ignore failures without documented waivers.
+## Required Fields
+
+Every security/supply-chain exception SHOULD record:
+
+- scope
+- affected repository/component
+- reason
+- risk assessment
+- compensating controls
+- owner
+- reviewer/approver where available
+- creation date
+- expiration/review date
+- rollback or remediation plan
+
+## Rules
+
+- No indefinite exception without explicit periodic re-approval.
+- Emergency exceptions may bypass routine cooling or review only for a defined scope and duration.
+- Compensating controls MUST be stronger where normal controls cannot be applied.
+- Expired exceptions fail closed where practical.
+- Exceptions must not silently become project defaults.
+
+## Single-Maintainer Projects
+
+A single maintainer may approve an emergency exception when no independent reviewer is available. Automated checks, explicit evidence, and a time-bounded retrospective review should compensate for the missing second person.
+
+## OpenForge's Own Example
+
+The OpenForge repository records a `pin-project-lite 0.2.19` exception to its Rust dependency cooling check (`scripts/check-cargo-cooling.py`) in its supply-chain document. The record lists the reason (every release from 0.2.7 to 0.2.18 is yanked, so 0.2.19 is the only resolvable version), the affected scope, the approver, the rollback target, and a review/expiry date of 2026-12-16; the CI `--allow` argument carries the same expiry date. Documented, time-bound exceptions are the decision of [ADR-0012](https://github.com/dasomel/openforge/blob/main/docs/adr/0012-document-and-time-bound-intentional-exceptions.md).
 
 ## Canonical Source
 
-- [Security Exceptions & Waivers](https://github.com/dasomel/openforge/blob/main/docs/security-exceptions.md)
+- [Security Exception and Waiver Standard](https://github.com/dasomel/openforge/blob/main/docs/security-exceptions.md)

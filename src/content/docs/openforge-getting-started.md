@@ -1,72 +1,78 @@
 ---
 title: 시작하기
-description: 신규 또는 기존 OSS 프로젝트에 OpenForge 엔지니어링 표준과 템플릿을 단계적으로 적용하는 방법.
+description: 가장 작은 유용한 채택부터 시작해 OpenForge 표준을 검증하며 적용하고, 성숙도 평가 CLI로 격차를 확인하는 방법.
 project: OpenForge
 path: openforge/getting-started
 order: 1002
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 시작하기 (Getting Started)
 
-OpenForge는 모든 기준을 한 번에 강제하지 않고, 가장 작은 유효 기준선부터 단계적으로 적용하며 검증하는 점진적 접근법을 권장합니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 4단계 점진적 적용 로드맵
+OpenForge 채택 가이드의 첫 문장은 다음과 같습니다. **"모든 템플릿을 한 번에 복사할 때가 아니라, 한 저장소가 표준 하나를 채택하고 검증하고 격차를 이해할 때 OpenForge가 성공한다."**
 
-```text
-[1단계] 저장소 진단 (Inventory)
-      ↓
-[2단계] 기본 구조 및 GitHub 템플릿 배치 (Bootstrap)
-      ↓
-[3단계] CI 툴체인 및 품질 게이트 구축 (Quality Gate)
-      ↓
-[4단계] 보안 거버넌스 및 성숙도 측정 (Governance & Metrics)
-```
+## 1. 가장 작은 유용한 채택
 
----
+문서 구조, 보안 정책, ADR 거버넌스, 에이전트 행동, CI/공급망 정책, 디자인 시스템 거버넌스처럼 **구체적인 필요 하나**를 고릅니다.
 
-## 단계별 실행 가이드
+1. 해당 표준/템플릿을 읽습니다.
+2. 저장소 하나에 가장 작은 일관된 변경을 적용합니다.
+3. 관련 validator/audit을 실행합니다.
+4. 증거와 격차를 리뷰합니다.
+5. 실제 저장소 필요를 해결할 때만 다음 표준을 채택합니다.
 
-### 1단계: 저장소 인벤토리 진단 (Inventory)
+문서 개수보다 **Time to First Verified Success**(첫 검증 성공까지의 시간)를 우선합니다. 저장소가 유지할 수 없는 통제를 대량으로 복사하지 않고, 저장소별 런타임·보안·증거 경계를 유지한 채 채택합니다.
 
-대상 프로젝트의 현재 상태를 점검합니다.
+## 2. 템플릿을 시작점으로 쓰기
 
-- 저장소 디렉토리 레이아웃 및 필수 문서(`LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`)
-- 프로그래밍 언어, 런타임 버전, 패키지 매니저 및 Lockfile 고정 여부
-- GitHub Issue/PR 템플릿 및 브랜치 보호 규칙
-- CI/CD 파이프라인(빌드, 테스트, 린트) 및 컨테이너 빌드 설정
-
-### 2단계: 저장소 템플릿 적용 (Bootstrap)
-
-OpenForge의 공통 템플릿을 저장소에 복사합니다.
+템플릿은 그대로 붙여 넣는 설정이 아니라 조정 가능한 기준선입니다([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
 
 ```bash
-# 1. OpenForge 저장소 클론
 git clone https://github.com/dasomel/openforge.git
 
-# 2. GitHub Issue / PR 템플릿 복사
-cp -r openforge/templates/github/ .github/
+# 예: 저장소 지침과 PR 템플릿
+cp openforge/templates/AGENTS.md AGENTS.md
+mkdir -p .github
+cp openforge/templates/github/pull_request_template.md .github/
 
-# 3. 영/한 README 템플릿 배치
+# 예: README 골격 (한국어 쌍은 직접 README-ko.md로 작성)
 cp openforge/templates/design/README-template.md README.md
-cp openforge/templates/design/README-template-ko.md README-ko.md
-```
 
-### 3단계: CI 툴체인 및 자동화 파이프라인 구성 (Quality Gate)
-
-언어별 린터 및 CI 워크플로를 배치하고 로컬 자동화 태스크를 설정합니다.
-
-```bash
-# CI 워크플로 복사
+# 예: CI 워크플로 시작점
+mkdir -p .github/workflows
 cp openforge/templates/workflows/ci.yml .github/workflows/ci.yml
 ```
 
-- **Go**: `gofumpt`, `staticcheck`, `golangci-lint`
-- **TypeScript/Node**: `eslint`, `prettier`, `typescript`
-- **Python**: `ruff`, `mypy`, `pytest`
+`templates/github/`에는 이슈 템플릿이 없고 PR 템플릿, 보안 CODEOWNERS 샘플, 에이전트 계약 게이트, 병합 브랜치 정리 워크플로가 있습니다. 전체 구조는 [템플릿 카탈로그](/oss/openforge/templates)를 참고하세요.
 
-### 4단계: 보안 거버넌스 및 성숙도 평가 (Metrics)
+## 3. 성숙도 평가로 격차 확인
 
-- Dependabot 설정 및 시크릿 스캔 활성화
-- 컨테이너 Multi-stage 및 Non-root 사용자 적용
-- [Reference Implementation Metrics](/oss/openforge/reference/metrics)에 따라 성숙도 점수 측정 및 미비점 보완
+`openforge` CLI는 표준을 결정론적 규칙으로 평가합니다. 아직 릴리스 태그가 없으므로 소스에서 빌드합니다.
+
+```bash
+cd openforge
+cargo build --locked --release --bin openforge
+./target/release/openforge assess /path/to/repo --format json --output assessment.json
+./target/release/openforge assess /path/to/repo --fail-under 70
+```
+
+L2 실행 프로브(`--run-execution`)와 L3 Kubernetes 런타임 증거(`--runtime`)는 명시적으로 켜야 합니다. 자세한 내용은 [성숙도 평가 CLI](/oss/openforge/assessment)를 참고하세요.
+
+## 4. 포트폴리오 점수를 읽는 법
+
+OpenForge 포트폴리오 점수는 **표준 준수 증거**이지 제품 성숙도, 품질, 인기도, 외부 채택 점수가 아닙니다. 점수가 낮다는 것은 표준이 해당되지 않거나 아직 채택하지 않았다는 뜻일 수 있습니다.
+
+## 5. 에이전트 엔지니어링 경로
+
+```text
+Instructions -> Skills -> Behaviors -> Evidence -> Traces -> Evals -> CI/Policy
+```
+
+행동/평가 도구는 관찰 가능한 구조화된 증거를 평가하며, 숨겨진 추론 과정을 요구하거나 검사하지 않습니다. 시작점은 [에이전트 엔지니어링 표준](/oss/openforge/standards/agent-engineering)입니다.
+
+## 원문 및 권위 소스 (Canonical Source)
+
+- [OpenForge Adoption Guide](https://github.com/dasomel/openforge/blob/main/docs/ADOPTION-GUIDE.md)
+- [Maturity Assessment](https://github.com/dasomel/openforge/blob/main/docs/maturity-assessment.md)

@@ -1,44 +1,55 @@
 ---
 title: Cluster Architecture
-description: Narwhal 3M+3W node topology, HA control plane, and integration seams.
+description: Narwhal HA (3M+3W) and single topologies, kube-vip/etcd control plane, and the dedicated NFS disk.
 project: Narwhal
 path: narwhal/architecture
 order: 1101
-lastModified: 2026-08-27
+lastModified: 2026-12-11
 ---
 
 # Cluster Architecture
 
-Narwhal uses a six-node high-availability (HA) topology with three Control Plane nodes and three Worker nodes to reduce single points of failure.
+> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
 
-## Node Topology & IP Allocation
+Narwhal's local (Vagrant) cluster comes in two topologies. The default is **HA**, with three control-plane nodes and three workers; v1.5.0 adds a **single** development profile that does not provide HA. The topology is chosen with `NARWHAL_TOPOLOGY` (`ha` or `single`) and recorded for the created cluster, so switching requires destroying all existing VMs first.
 
-| Node Name | Role | vCPU / RAM | IP Address | Core Running Services |
-|---|---|---|---|---|
-| **master-1** | Control Plane, NFS Host | 2 CPU / 4 GiB | `192.168.56.10` | etcd, kube-apiserver, kube-vip, NFS Server, dnsmasq |
-| **master-2** | Control Plane | 2 CPU / 4 GiB | `192.168.56.11` | etcd, kube-apiserver, kube-vip, dnsmasq |
-| **master-3** | Control Plane | 2 CPU / 4 GiB | `192.168.56.12` | etcd, kube-apiserver, kube-vip |
-| **worker-1** | Platform Infrastructure | 4 CPU / 8 GiB | `192.168.56.21` | Cilium, APISIX, MetalLB, Keycloak, ArgoCD |
-| **worker-2** | Telemetry & Observability | 4 CPU / 8 GiB | `192.168.56.22` | Prometheus, Grafana, Loki, Tempo, OpenBao |
-| **worker-3** | Storage & User Workloads | 4 CPU / 8 GiB | `192.168.56.23` | SeaweedFS S3, CloudNativePG, Narwhal Portal |
+## HA Node Topology and IP Allocation
+
+| Node | Role | vCPU / RAM | IP Address |
+|---|---|---|---|
+| **narwhal-master-1** | Control Plane, NFS server, dnsmasq | 2 / 6 GB | `192.168.56.10` |
+| **narwhal-master-2** | Control Plane, dnsmasq | 2 / 6 GB | `192.168.56.11` |
+| **narwhal-master-3** | Control Plane, dnsmasq | 2 / 6 GB | `192.168.56.12` |
+| **narwhal-worker-1~3** | Worker (platform apps) | 4 / 8 GB | `192.168.56.21~23` |
+
+Worker vCPUs can be changed with `NARWHAL_WORKER_CPUS` (default 4). The default was raised to 4 because at 2 vCPU the CPU requests reached 97–99% and Keycloak could not be scheduled. In HA, Phase 2 applies the `control-plane:NoSchedule` taint to the masters, so platform workloads run on the workers.
+
+## Single Topology
+
+`NARWHAL_TOPOLOGY=single ./scripts/up.sh` defines only `master-1`, with a default of 10 vCPU / 24 GB (`NARWHAL_SINGLE_CPUS`, `NARWHAL_SINGLE_MEMORY_MB`). The IPs, API VIP, MetalLB range, domain, and NFS disk are the same as HA, so the two clusters must never run at the same time. The kubelet allows 200 pods, CNPG runs one instance, and cert-manager, Kyverno, and istiod drop to one replica each. Single cannot verify HA behavior such as etcd quorum, kube-vip failover, or node join and drain.
 
 ## HA Control Plane (kube-vip + etcd)
 
-Clients use the kube-vip virtual IP at `192.168.56.100` as the Kubernetes API endpoint instead of targeting an individual master address. At any point in time, one Control Plane node owns the VIP. If that node fails, another Control Plane node takes ownership. The three masters also run independent etcd members that form the cluster quorum.
+Clients use the kube-vip Virtual IP `192.168.56.100` as the Kubernetes API endpoint instead of an individual master IP. Through ARP leader election one control-plane node owns the VIP at a time, and another node takes over if it fails. The etcd members on the three masters form a 3-member quorum (2/3) that tolerates one failure.
 
-The diagram below shows an **example state where master-1 currently owns the VIP**. `master-2` and `master-3` are failover candidates for the API endpoint, while all three nodes run both kube-apiserver and an etcd member.
+The diagram shows an **example state in which master-1 owns the VIP**.
 
 <Mermaid chart={`flowchart TB
   CLIENT["kubectl · Argo CD · CI workflow"] --> VIP["Kubernetes API endpoint\n192.168.56.100 · kube-vip VIP"]
   VIP -->|"current VIP owner"| M1["master-1\nControl Plane\nkube-apiserver · etcd member 1"]
   VIP -.->|"failover candidate"| M2["master-2\nControl Plane\nkube-apiserver · etcd member 2"]
   VIP -.->|"failover candidate"| M3["master-3\nControl Plane\nkube-apiserver · etcd member 3"]
-  M1 --- QUORUM["etcd quorum"]
+  M1 --- QUORUM["etcd quorum 2/3"]
   M2 --- QUORUM
   M3 --- QUORUM`} />
 
-The two HA mechanisms serve different purposes. kube-vip provides **continuity of the API endpoint**, while the three-member etcd cluster provides **quorum and fault tolerance for Control Plane state**.
+kube-vip provides **continuity of the API endpoint**; the 3-member etcd provides **quorum and fault tolerance for the state store**. In single, kube-vip still runs but has no failover peer.
 
-## XFS Project Quota Node Storage
+## Dedicated NFS Disk and XFS Project Quota
 
-All nodes run on **Kube-Ready-Box (`dasomel/ubuntu-26.04-xfs`)** with XFS Project Quotas enabled across `/srv/nfs` and container storage partitions, preventing storage exhaustion at the kernel level.
+Every node boots from **Kube-Ready-Box (`dasomel/ubuntu-26.04-xfs` 0.3.1)**. Since v1.4.0, master-1's NFS export (`/srv/nfs/k8s`) lives on a **dedicated virtual disk** (sparse, 200GB by default, `NARWHAL_NFS_DISK_GB`) rather than the root disk, formatted XFS with `prjquota`. It was split out after an NFS write burst on 2026-11-08 delayed etcd WAL fsync on the shared disk past 8 seconds, causing API timeouts and a CNPG failover. Both disk files still sit on the same host SSD, so this reduces coupling inside the guest but does not isolate host I/O. Per-PV capacity limits are enforced by `nfs-quota-agent`, which sets a project quota on each directory.
+
+## Known Limits in v1.5.0
+
+- The Keycloak Operator can stay NotReady after an API connectivity outage (#656).
+- Host CPU contention is suspected as the cause of local etcd leader changes (#660). Avoid running heavy host workloads during provisioning.

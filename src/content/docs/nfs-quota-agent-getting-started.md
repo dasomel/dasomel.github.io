@@ -1,62 +1,169 @@
 ---
 title: 설치 및 설정
-description: NFS 서버 노드 준비, 파일시스템 quota 사전 조건 및 Helm 차트 배포 가이드.
+description: NFS 서버 노드 준비, 파일시스템 quota 사전 조건, Helm 배포, air-gapped 설치와 첫 적용 검증.
 project: NFS Quota Agent
 path: nfs-quota-agent/getting-started
 order: 1303
-lastModified: 2026-09-17
+lastModified: 2026-12-11
 ---
 
 # 설치 및 설정
 
-NFS Quota Agent 데몬을 NFS 호스트 서버에 설치하고 쿠버네티스 클러스터와 연동하는 절차입니다.
+> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
 
-## 1. NFS 서버 사전 조건 확인
+NFS Quota Agent를 NFS 서버 노드에 배포하고, 실제로 quota가 강제되는지까지 확인하는 절차입니다.
 
-에이전트는 NFS client가 아니라 **실제 NFS server node**에서 실행되어야 합니다. export가 quota를 지원하는 파일시스템에 있고, 해당 quota 기능이 활성화되어 있는지 먼저 확인합니다.
+## 1. 사전 조건
+
+- 에이전트는 NFS client가 아니라 **실제 NFS server node**에서 실행되어야 합니다.
+- export는 quota를 지원하는 XFS·ext4·Btrfs 위에 있어야 합니다.
+- Kubernetes: README는 v1.20+를 적고 있지만, `QuotaPolicy` CRD의 검증 규칙은 CEL `quantity()`(Kubernetes 1.29+)를 사용합니다. 저장소의 호환성 기록에서 검증된 버전은 k3s 1.35, 1.36입니다.
+- 아키텍처: linux/amd64, linux/arm64가 검증 상태로 기록되어 있습니다.
+
+### 파일시스템 준비
 
 ```bash
-# 파일시스템과 마운트 옵션 확인
+# 현재 파일시스템과 마운트 옵션 확인
 findmnt -T /data -o TARGET,FSTYPE,OPTIONS
+```
 
-# XFS/ext4: pquota 또는 prjquota가 포함되어야 함
-# Btrfs: quota 활성화 및 PV 디렉터리의 subvolume 여부 확인
-btrfs quota status /data
+**XFS** — `prjquota`로 마운트합니다.
+
+```bash
+mount -o remount,prjquota /data
+# /etc/fstab
+/dev/sdb1  /data  xfs  defaults,prjquota  0 0
+```
+
+**ext4** — project 기능을 켜고 `prjquota`로 마운트합니다(커널 4.5+, e2fsprogs 1.43+).
+
+```bash
+umount /data
+tune2fs -O project,quota /dev/sdb1
+mount -o prjquota /dev/sdb1 /data
+```
+
+최소 구성 커널에서는 `quota_tree`, `quota_v2` 모듈이 별도 패키지(예: `linux-modules-extra`)에 있을 수 있습니다. ext4 마운트가 실패하면 파일시스템 손상으로 단정하기 전에 `dmesg`와 커널 모듈을 먼저 확인합니다. 또한 ext4 hard limit은 root writer(`CAP_SYS_RESOURCE`)에게 적용되지 않으므로 export에 `root_squash`(기본값)를 유지하고 워크로드를 non-root로 실행합니다.
+
+**Btrfs** — qgroup을 켜고, 각 PV 디렉터리를 subvolume으로 만듭니다. subvolume이 아니면 에이전트가 에러를 반환합니다.
+
+```bash
+btrfs quota enable /data
 btrfs subvolume show /data/<pv-directory>
 ```
 
-ext4를 사용하는 최소 Linux 이미지에서는 `quota_tree`와 `quota_v2` 커널 모듈이 별도 패키지에 있을 수 있습니다. ext4 mount 실패 시 파일시스템 손상으로 단정하기 전에 `dmesg`와 커널 모듈 패키지를 확인합니다.
-
 ## 2. Helm 배포
-
-저장소의 `charts/nfs-quota-agent`에서 DaemonSet을 설치합니다. `nfs-server` 라벨은 실제 NFS 서버 노드에만 설정해야 합니다.
 
 ```bash
 kubectl label node <nfs-server-node> nfs-server=true
+
 helm install nfs-quota-agent ./charts/nfs-quota-agent \
   --namespace nfs-quota-agent --create-namespace \
   --set config.nfsBasePath=/export \
   --set config.nfsServerPath=/data \
-  --set nfsExport.hostPath=/data
+  --set nfsExport.hostPath=/data \
+  --set config.provisionerName=nfs.csi.k8s.io
 ```
 
-설치 후에는 다음으로 배치와 로그를 확인합니다.
+- 이미지는 `ghcr.io/dasomel/nfs-quota-agent`이며 태그 기본값은 chart의 `appVersion`(0.6.0)입니다.
+- `nodeSelector`(기본 `nfs-server: "true"`)는 비울 수 없습니다. 비우면 렌더 단계에서 실패합니다.
+- 컨테이너는 quota 명령 실행을 위해 `privileged: true`로 동작하며, export·`/dev`·`/etc/projects`·`/etc/projid`·상태 디렉터리(`/var/lib/nfs-quota-agent`)를 hostPath로 마운트합니다.
+- 이전 Deployment 기반 릴리스에서 올라오는 경우 `helm upgrade`는 Deployment를 지우고 DaemonSet을 새로 만듭니다.
+
+### 주요 values
+
+| Key | 기본값 | 설명 |
+|---|---|---|
+| `config.nfsBasePath` | `/export` | 컨테이너 안 export 마운트 경로 |
+| `config.nfsServerPath` | `/data` | NFS 서버의 export 경로 |
+| `nfsExport.hostPath` | `/data` | 호스트의 실제 export 디렉터리 |
+| `config.provisionerName` | `nfs.csi.k8s.io` | 처리할 provisioner (바이너리 플래그 기본값은 `cluster.local/nfs-subdir-external-provisioner`) |
+| `config.processAllNFS` | `false` | provisioner와 무관하게 모든 NFS PV 처리 (static PV용) |
+| `config.syncInterval` | `30s` | 주기 full sync 간격 |
+| `kubeAPI.qps` / `kubeAPI.burst` | 미설정 | 미설정 시 바이너리 기본값 50/100 사용 |
+| `image.digest` | `""` | digest로 이미지 고정(설정 시 `tag` 무시) |
+| `webUI.enabled` / `webUI.addr` | `false` / `:8080` | Web UI |
+| `audit.enabled` | `false` | 감사 로그 (`/var/log/nfs-quota-agent/audit.log`) |
+| `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | orphan 자동 정리, 기본 dry-run |
+| `history.enabled` | `false` | 사용량 이력 (5m 간격, 720h 보존) |
+| `policy.enabled` | `false` | Web UI advisory namespace 정책 뷰 |
+| `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | QuotaPolicy 강제 / status write-back 담당 |
+| `events.enabled` | `false` | Kubernetes Events 발행 + RBAC 확장 |
+| `ha.activeFile` | `""` | HA active 표시 파일 경로(컨테이너 기준, `state.path` 아래) |
+| `metrics.serviceMonitor.enabled` / `metrics.prometheusRule.enabled` | `false` | Prometheus Operator 연동 |
+| `dashboard.enabled` | `false` | Grafana 대시보드 ConfigMap |
+| `networkPolicy.enabled` | `false` | NetworkPolicy 템플릿 |
+| `hostPID` | `false` | 호스트 PID 네임스페이스 공유(기본 끔) |
+
+전체 목록은 저장소의 `charts/nfs-quota-agent/values.yaml`을 참고합니다.
+
+### csi-driver-nfs와 함께 쓰기
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-csi
+provisioner: nfs.csi.k8s.io
+parameters:
+  server: nfs-server.example.com
+  share: /data
+  subDir: ${pvc.metadata.namespace}/${pvc.metadata.name}
+reclaimPolicy: Delete
+mountOptions:
+  - nfsvers=4.1
+  - hard
+```
+
+이 경우 `/data/default/my-pvc`는 컨테이너 안에서 `/export/default/my-pvc`로 변환되어 quota가 적용됩니다.
+
+## 3. Air-gapped 설치
+
+모든 태그 릴리스는 외부 네트워크가 없는 클러스터용 `nfs-quota-agent-<version>-offline.tar.gz`를 함께 배포합니다. 번들에는 멀티아치 이미지 OCI 아카이브, 패키징된 Helm chart, `hack/verify-release.py`, `hack/compatibility-matrix.json`이 들어 있고, release manifest와 번들은 cosign으로 서명됩니다.
 
 ```bash
+# 번들 안의 검증 스크립트가 아니라 별도로 받은 신뢰 가능한 checkout을 사용
+git clone --depth 1 --branch v0.6.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
+
+python3 /tmp/nqa-verify/hack/verify-release.py \
+  --bundle nfs-quota-agent-0.6.0-offline.tar.gz \
+  --manifest release-manifest.json \
+  --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
+  --require-signatures
+```
+
+검증 후에는 이미지를 사내 레지스트리로 옮기고(`skopeo copy`), `image.digest`로 chart를 고정해 설치합니다. 상세 절차는 번들의 `BUNDLE-README.md`에 있습니다.
+
+## 4. 첫 적용 검증
+
+DaemonSet이 Running인 것만으로는 성공이 아닙니다. 저장소의 Adoption Guide가 정의하는 첫 성공은 **파일시스템이 한도 초과 쓰기를 실제로 거부하는 것**입니다.
+
+```bash
+# 1) 배치 확인 — NFS 서버 노드에만 떠 있어야 함
 kubectl -n nfs-quota-agent get daemonset,pods -o wide
-kubectl -n nfs-quota-agent logs -l app.kubernetes.io/name=nfs-quota-agent
+
+# 2) 테스트 PVC 생성 후 PV annotation 확인
+kubectl get pv <pv-name> -o jsonpath='{.metadata.annotations.nfs\.io/quota-status}{" "}{.metadata.annotations.nfs\.io/enforced-limit-bytes}{"\n"}'
+
+# 3) 서버 측 quota 리포트
+xfs_quota -x -c 'report -p -h' /data     # XFS
+repquota -P -s /data                     # ext4
+btrfs qgroup show -re /data              # Btrfs
+
+# 4) 한도를 넘겨 써 보기 (10Gi PVC 예)
+kubectl exec -it <pod> -- dd if=/dev/zero of=/data/test bs=1M count=15000
 ```
 
-## 3. 소스 빌드 (개발·검증용)
+`applied` 상태, 양수의 `nfs.io/enforced-limit-bytes`, 일치하는 서버 측 리포트, 그리고 한도 근처에서 실패하는 쓰기까지 확인되어야 합니다.
+
+## 5. 클러스터 밖 NFS 서버
+
+NFS 서버가 Kubernetes 노드가 아니라면 서버에서 바이너리를 직접 실행하거나(systemd 등), 컨테이너로 `--privileged` 실행하거나, 서버를 워커 노드로 join한 뒤 `nodeSelector`로 배치할 수 있습니다. 직접 실행할 때도 kubeconfig, quota 명령, `/etc/projects`·`/etc/projid` 접근, `--state-dir` 경로를 DaemonSet과 같은 수준으로 준비해야 합니다.
 
 ```bash
-# 저장소 클론 및 바이너리 빌드
-git clone https://github.com/dasomel/nfs-quota-agent.git
-cd nfs-quota-agent
 make build
-
-# 바이너리 시스템 경로로 복사
-sudo cp bin/nfs-quota-agent /usr/local/bin/
+sudo ./bin/nfs-quota-agent run \
+  --kubeconfig=/etc/kubernetes/admin.conf \
+  --nfs-base-path=/data --nfs-server-path=/data \
+  --provisioner-name=nfs.csi.k8s.io
 ```
-
-직접 바이너리를 systemd로 실행하는 방식은 현재 Helm DaemonSet 배포 모델의 대체 경로가 아닙니다. 호스트에서 수동 실행해야 하는 경우에는 저장소의 최신 CLI flags와 host mount 구성을 확인한 뒤, Kubernetes API 접근 권한과 quota 명령 실행 권한을 동일하게 제공해야 합니다.

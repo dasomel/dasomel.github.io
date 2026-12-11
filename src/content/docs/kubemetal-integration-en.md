@@ -1,52 +1,84 @@
 ---
 title: "External Cluster Integration"
-description: "The two tiers for attaching KubeMetal to an existing Kubernetes cluster — agent-only by default (L1) and opt-in full-stack deployment (L2), plus the GitOps path and air-gap support"
+description: "The three levels for attaching KubeMetal to an existing Kubernetes cluster — remote read (L0), agent-only by default (L1) and opt-in full-stack deployment (L2) — plus the GitOps path, code signing and air-gap support"
 project: "KubeMetal"
-order: 503
-lastModified: 2026-07-30
+path: kubemetal/integration
+order: 1806
+lastModified: 2026-12-11
 ---
 
-## Integration Tiers — Agent-Only by Default
+# External Cluster Integration
 
-The stack's home is the app's own k3s (Colima). An existing external cluster is, by default, connected only as a **target for observation, diagnostics, and operations** — nothing inside that cluster may depend on the Mac's local stack.
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
 
-| Tier | Scope | Installed in the cluster |
-|------|-------|--------------------------|
-| **L1 — agent-only (default)** | observe / diagnose / operate | kagent CRDs + agents. No bridge |
-| **L2 — full stack (opt-in)** | places the MLOps stack in the external cluster | dedicated `kubemetal` namespace + host bridge |
+## Integration Levels — Agent-Only by Default
 
-L1 is the default because of a measurement: L2's onboarding cost — verifying terminal paths, mirror registries, adjusting ArgoCD boundaries — repeats in proportion to the number of clusters.
+The stack's home is the app's own K3s (dedicated Colima profile `kubemetal`, context `colima-kubemetal`). An existing external cluster is, by default, connected only as a **target for observation, diagnostics and operations** — nothing inside that cluster may depend on the Mac's local stack.
 
-## L1 — Agent-Only (default path)
+| Level | Scope | What stays on the external cluster |
+|------|------|----------------------|
+| **L0 — Remote read** | Diagnostics only (run by local kagent) | One read-only ServiceAccount. Zero workloads |
+| **L1 — Agent-only (default)** | Observation, diagnostics, operations | kagent CRDs + agents. No bridge |
+| **L2 — Full stack (opt-in)** | MLOps stack deployed on the external cluster | Dedicated `kubemetal` namespace + host bridge |
+
+L1 is the default because of measurement: L2's onboarding cost (confirming a terminal path, mirror registry, ArgoCD boundary adjustments) was confirmed to repeat in proportion to the number of clusters. L0 was added later as a lower level for clusters where even L1 does not fit (nodes cannot pull kagent images, or there is not enough spare CPU).
+
+Newly selected external targets use the `kubemetal` namespace. A saved legacy target whose context is `colima` is now treated as a separate external cluster rather than the managed VM, follows the L1 rules, and keeps its saved namespace.
+
+## L0 — Remote Read
+
+Only a ServiceAccount with `view` permissions (no Secrets) and cluster-scoped read permissions is created on the external cluster; the tool server and kagent `RemoteMCPServer` and `Agent` live in the local K3s.
 
 ```bash
-make kagent-up CONTEXT=<kubeconfig-context>   # installs kagent 0.9.12 via helm (kagent ns)
+make remote-reader-up REMOTE_CONTEXT=<external-context>
+make remote-reader-down REMOTE_CONTEXT=<external-context>   # removes from both clusters
 ```
 
-Then use the app's **kagent Operations** tab for per-context diagnostics and to toggle agents (security / promql / observability). The kagent UI opens on 8090 via `make forward`.
+- The generated kubeconfig is not left on disk.
+- For clusters whose kubeconfig API address is loopback (such as through an SSH tunnel), the pod-side address is rewritten to the bridge name and a name from the certificate SAN is set as `tls-server-name`, so TLS verification is kept. If no usable name is found, it stops rather than dropping verification.
+- There is one remote target at a time. Running again with another context replaces the previous connection.
 
-This path was verified on a live 6-node K3s HA cluster (Narwhal) — measured in-app from preflight through kagent diagnostics using a signed packaged app (2026-07-30).
+## L1 — Agent-Only (Default Path)
 
-## L2 — Full-Stack Deployment to an Existing Cluster (opt-in)
+Install from the app's **kagent Ops** tab or from the CLI. The chart version's single source is `scripts/helm/kagent-version.txt` (currently 0.9.12), and the CRD chart is installed first.
 
-The advanced path: put the MLOps stack on an existing Kubernetes cluster instead of bringing up Colima. **The cluster is configuration, not a constant** — the render script owns every per-target substitution (namespace, bridge, StorageClass, image registry), and `scripts/k8s/kustomization.yaml` is the only manifest list.
+```bash
+make kagent-up CONTEXT=<kubeconfig-context>   # kagent-crds → kagent (kagent ns)
+```
 
-External clusters get their own dedicated `kubemetal` namespace rather than `default`; `default` stays Colima-only.
+Before cluster changes such as installing or stopping, the app shows the resolved context, namespace and risk and asks for confirmation. Install and model-connection results are shown as one line with the release status and revision rather than the whole Helm output.
+
+The kagent Ops tab has four sub-tabs.
+
+| Sub-tab | Contents |
+|---|---|
+| Diagnostics (kubectl) | Per-context diagnostics. For external clusters, pods are looked up in that cluster's own namespace |
+| Specialized model architecture | kagent model-connection status, plus design references for the four roles that consume kagent (they point to source docs, not runtime state) |
+| Agent management | Toggle the security / promql / observability / rca agents |
+| MLOps E2E loop | A procedural description of synthetic data → fine-tune → evaluate → diagnose → patch (matching `make test-e2e`) |
+
+`rca-agent` is built to propose root-cause hypotheses only from cited cluster evidence and otherwise answer "insufficient evidence". The kagent UI opens on 8090 via `make forward`.
+
+This path has been verified on a real production 6-node K3s HA cluster (Narwhal) — from preflight checks through kagent diagnostics lookups, measured in-app from a signed packaged app (2026-07-30).
+
+## L2 — Full-Stack Deployment to an Existing Cluster (Opt-In)
+
+This is an advanced path that brings up the MLOps stack on an existing Kubernetes cluster without spinning up a new Colima instance. **The cluster is configuration, not a constant** — the render script owns every target-specific substitution (namespace, bridge, StorageClass, image registry), and `scripts/k8s/kustomization.yaml` is the only manifest list (MLflow, SeaweedFS, S3 credential Secret, bridge, Prefect, NetworkPolicies).
 
 <Mermaid chart={`flowchart TB
   PF["1. make preflight<br/>reachability / StorageClass / ArgoCD / Kyverno / bridge candidates"]
-  RD["2. make render<br/>inspect output without applying"]
+  RD["2. make render<br/>view the result without applying"]
   GATE{"BRIDGE_HOST<br/>verified?"}
-  REJ["render refuses<br/>(prevents leaking a Colima-only address)"]
+  REJ["Render refused<br/>(prevents leaking the Colima-only address)"]
   ARGO{"Does ArgoCD own<br/>the target ns?"}
   PV["3a. make provision<br/>direct apply"]
   GO["3b. make export-gitops<br/>writes files only"]
 
   PF --> RD --> GATE
-  GATE -->|"no"| REJ
-  GATE -->|"yes"| ARGO
-  ARGO -->|"no"| PV
-  ARGO -->|"yes"| GO
+  GATE -->|"No"| REJ
+  GATE -->|"Yes"| ARGO
+  ARGO -->|"No"| PV
+  ARGO -->|"Yes"| GO
 
   style PF fill:#eff6ff,stroke:#2563eb,color:#111
   style RD fill:#eff6ff,stroke:#2563eb,color:#111
@@ -57,56 +89,56 @@ External clusters get their own dedicated `kubemetal` namespace rather than `def
   style GO fill:#f0fdf4,stroke:#059669,stroke-width:2px,color:#111
 `} />
 
-### 1. Preflight
+### 1. Preflight Check
 
-Verifies reachability, the default StorageClass, any ArgoCD Application owning the target namespace, Kyverno Enforce policies, and host bridge candidates — all by measurement.
+Confirms, by measurement, reachability, the default StorageClass, the ArgoCD Application owning the target namespace, Kyverno Enforce policies, and host bridge candidates.
 
 ```bash
 make preflight CONTEXT=<context> NAMESPACE=kubemetal
 ```
 
-### 2. Render check
+### 2. Confirm the Render
 
-Inspect the result without applying it.
+View the result without applying it.
 
 ```bash
-make render CONTEXT=<context> BRIDGE_HOST=<host-ip> STORAGE_CLASS=<SC>
+make render CONTEXT=<context> BRIDGE_HOST=<host-IP> STORAGE_CLASS=<SC>
 ```
 
-`BRIDGE_HOST` must be **an address from step 1 whose reachability was actually verified**. Omitting it makes the render refuse: without it, a Colima-only address would ship through and the pods would die quietly. An unverified bridge address refuses to render rather than deploying a guess.
+`BRIDGE_HOST` must be **an address whose reachability was actually verified among the candidates from step 1**. Omitting it causes the render to be refused — otherwise the Colima-only address would be carried through as-is and pods would die silently. Rather than deploying a guess, an unverified bridge address makes the render refuse.
 
 ### 3. Apply
 
 ```bash
-make provision CONTEXT=<context> BRIDGE_HOST=<host-ip> STORAGE_CLASS=<SC>
+make provision CONTEXT=<context> BRIDGE_HOST=<host-IP> STORAGE_CLASS=<SC>
 ```
 
-This full-stack path was verified on that same 6-node cluster through Kyverno Enforce policies, a private mirror registry (bypassing Docker Hub pull limits), and ArgoCD GitOps with its selfHeal boundary (2026-07-26, terminal path).
+This full-stack path was verified by measurement on the same 6-node cluster, passing a Kyverno Enforce policy, a private mirror registry (working around Docker Hub pull limits) and an ArgoCD GitOps environment (selfHeal boundary) (2026-07-26, terminal path). In the app, the full-stack controls appear only after explicitly switching the deploy target to L2, and the provisioning button is locked for a target saved as L1.
 
 ## Internal Registry / Mirror
 
-For closed networks, or clusters hitting Docker Hub anonymous pull limits, set `IMAGE_REGISTRY` to redirect Docker Hub images.
+For air-gapped clusters or clusters hitting Docker Hub anonymous pull limits, append `IMAGE_REGISTRY` to redirect Docker Hub images.
 
 ```bash
-make provision CONTEXT=<context> BRIDGE_HOST=<host-ip> IMAGE_REGISTRY=<host[/project]>
+make provision CONTEXT=<context> BRIDGE_HOST=<host-IP> IMAGE_REGISTRY=<host[/project]>
 ```
 
 ## When ArgoCD Owns the Target Namespace
 
-A direct apply gets reverted by selfHeal. Use the GitOps path instead — KubeMetal **writes files only and never pushes to Git.**
+A direct apply would be reverted by selfHeal. Use the GitOps path instead — KubeMetal **only writes files and never runs Git push.**
 
 ```bash
-make export-gitops NARWHAL_DIR=/path/to/narwhal CONTEXT=<context> BRIDGE_HOST=<host-ip>
+make export-gitops NARWHAL_DIR=/path/to/narwhal CONTEXT=<context> BRIDGE_HOST=<host-IP>
 ```
 
-Pushing and syncing stay the GitOps repository owner's call.
+Nothing is exported without a verified `BRIDGE_HOST`. Pushing and syncing are left to the owner of the GitOps repository.
 
-## Why Code Signing Matters
+## Why Code Signing Is Required
 
-Reaching a LAN cluster from the packaged app **requires stable code signing.** Ad-hoc signing changes the identifier on every build, so the macOS local network permission never sticks and LAN kubectl is blocked with `no route to host`.
+Accessing a LAN cluster from the packaged app **requires a stable code-signing identity.** Ad-hoc signing changes the identifier on every build, so macOS local network permission is not pinned and LAN kubectl is blocked with `no route to host`. The `.dmg` on GitHub releases is also ad-hoc signed (not notarized), so if you work with LAN clusters, sign and build it yourself.
 
-- If a valid codesigning identity exists in the keychain, `make app` signs with it automatically. For this Mac alone, a self-signed certificate is sufficient (measured 2026-07-29).
-- Distribution to others needs a Developer ID.
+- If a valid codesigning identity exists in the keychain, `make app` signs automatically with it. For this Mac only, a self-signed certificate is sufficient (measured 2026-07-29).
+- For distribution to others, use a Developer ID.
 
 ```bash
 make app SIGNING_IDENTITY="Developer ID Application: …"
@@ -114,17 +146,22 @@ make app SIGNING_IDENTITY="Developer ID Application: …"
 
 ## Air-Gap Support
 
-The **Air-Gap Management** tab downloads offline bundles (images, charts, binaries) ahead of time for transfer into a closed network, then performs offline installation and asset version verification. Offline startup itself is verified by a separate gate.
+In the **Air-Gap Management** tab, download an offline bundle (images, charts, binaries) ahead of time, bring it into the air-gapped network, and perform offline installation and asset version verification.
+
+- Bundle images are locked to their registry digests, and every bundled image must have an SBOM (SPDX), which is why syft is needed to build a bundle.
+- A bundle without a manifest is refused at install time.
 
 ```bash
-make verify-airgap
+make airgap-sbom          # generate SPDX, digest and license evidence for already-downloaded bundle images (no pull)
+make verify-airgap-sbom   # verify SBOM sha256 and digest locks (offline)
+make verify-airgap        # offline boot probe
 ```
 
 ## Troubleshooting
 
 ```bash
 kubectl --context <context> get pods -n kubemetal
-kubectl --context <context> get application -A | grep kubemetal   # check ArgoCD ownership
+kubectl --context <context> get application -A | grep kubemetal   # whether ArgoCD owns it
 ```
 
-Related: [Architecture](/en/docs/kubemetal-architecture) · [Usage](/en/docs/kubemetal-usage)
+Related: [Architecture](/oss/en/kubemetal/architecture) · [Usage](/oss/en/kubemetal/usage)

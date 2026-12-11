@@ -1,33 +1,41 @@
 ---
 title: Networking & Ingress
-description: Cilium eBPF CNI, MetalLB L2 load balancing, APISIX API Gateway, and DNS.
+description: Cilium CNI with kube-proxy replacement, MetalLB L2 load balancing, APISIX API Gateway, and dnsmasq DNS.
 project: Narwhal
 path: narwhal/networking
 order: 1103
-lastModified: 2026-08-27
+lastModified: 2026-12-11
 ---
 
 # Networking & Ingress
 
-Narwhal combines eBPF-powered container networking with enterprise-grade API routing, removing legacy iptables bottlenecks.
+> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
 
-## eBPF Networking (Cilium)
+Narwhal handles service load balancing in the Cilium eBPF dataplane without kube-proxy, and external traffic enters through MetalLB and the APISIX API Gateway. This page describes Vagrant; the last section lists what changes on Kakao Cloud.
 
-- **Kube-proxy Replacement**: O(1) service load balancing via eBPF maps without iptables rules
-- **Host Routing**: Kernel bypass across node-to-node packets reducing network latency by 30%
-- **Fine-Grained NetworkPolicies**: Layer 3, 4, and 7 isolation policies across namespaces
+## Cilium CNI (v1.19.4)
+
+- **kube-proxy replacement**: `kubeadm init` skips the `addon/kube-proxy` phase and Cilium handles service load balancing with `kubeProxyReplacement=true`.
+- **Hubble**: Relay and UI are installed together; the UI is exposed at `https://hubble.local.narwhal.internal`.
+- **Coexistence with Istio ambient**: `cni.exclusive=false` and `socketLB.hostNamespaceOnly=true` leave room for istio-cni to redirect traffic.
+- **Pod CIDR**: `10.244.0.0/16` (/24 per node), Service CIDR `10.96.0.0/12`
+- **NetworkPolicy**: the GitOps repository declares 22 Kubernetes `NetworkPolicy` objects and one `CiliumClusterwideNetworkPolicy` for kubelet probes.
 
 ## Traffic Ingress (MetalLB + APISIX)
 
-1. **MetalLB L2 Mode**: Ingests external traffic at `192.168.56.200` and forwards to APISIX Gateway
-2. **Apache APISIX**: SSL termination, Keycloak OIDC token introspection, rate limiting, and dynamic upstream proxying
-3. **Internal DNS**: dnsmasq maps all `*.local.narwhal.internal` requests to `192.168.56.200`
+1. **MetalLB L2 (v0.16.1)**: from the pool `192.168.56.200-220`, the APISIX gateway service is pinned to `192.168.56.200` and announced over L2. In the single topology, the only node's `exclude-from-external-load-balancers` label must be removed for MetalLB to announce this IP (handled automatically in v1.5.0).
+2. **Apache APISIX (3.15.0, `platform-system`)**: per-host routing and TLS termination through the `ApisixRoute`/`ApisixTls` CRDs, with Keycloak OIDC enforced at the gateway by the `openid-connect` plugin. Certificates are issued from a cert-manager self-signed CA.
+3. **dnsmasq local DNS**: dnsmasq on all three masters answers `*.local.narwhal.internal` with `192.168.56.200`. The host uses `192.168.56.10` as its DNS server, and inside the cluster CoreDNS forwards this domain to master dnsmasq.
 
 <Mermaid chart={`flowchart TB
-  CLIENT["Client browser\nhttps://argocd.local.narwhal.internal"] -->|"DNS resolves to 192.168.56.200"| LB["MetalLB LoadBalancer\n192.168.56.200"]
-  LB -->|"HTTPS :443"| APISIX["Apache APISIX Gateway\nTLS termination · routing · rate limiting"]
-  APISIX -->|"OIDC token verification"| KEYCLOAK["Keycloak IdP"]
-  APISIX -->|"authenticated upstream route"| ARGO["Argo CD Server\n:8080"]
+  CLIENT["Client browser\nhttps://argocd.local.narwhal.internal"] -->|"dnsmasq 192.168.56.10 → 192.168.56.200"| LB["MetalLB L2\n192.168.56.200"]
+  LB -->|"HTTPS :443"| APISIX["Apache APISIX Gateway\nTLS termination · ApisixRoute routing"]
+  APISIX -->|"openid-connect plugin"| KEYCLOAK["Keycloak IdP\nrealm narwhal"]
+  APISIX -->|"authenticated upstream route"| ARGO["argocd-server\n(devtools)"]
   KEYCLOAK -.->|"identity result"| APISIX`} />
 
-In this path **MetalLB is the external entry point**, **APISIX is the TLS/authentication/routing boundary**, **Keycloak validates identity**, and **Argo CD is the upstream application**.
+In this flow **MetalLB is the external entry point**, **APISIX is the TLS, authentication, and routing boundary**, **Keycloak verifies identity**, and **Argo CD is the upstream service**. The APISIX plugin proves identity only and does not restrict by group, so actual permissions are enforced by each application and by Kubernetes RBAC.
+
+## What Changes on Kakao Cloud
+
+Kakao Cloud has no MetalLB: a worker load balancer sends traffic to the APISIX NodePort, and a CoreDNS wildcard hairpin zone replaces dnsmasq for in-cluster name resolution. Service domains are `*.kakao.narwhal.internal`.

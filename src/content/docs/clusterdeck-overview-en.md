@@ -1,27 +1,30 @@
 ---
 title: ClusterDeck Overview
-description: A macOS workstation access layer that keeps frequently recreated VM and Kubernetes environments reachable through stable Profiles.
+description: A macOS workstation access layer that keeps frequently recreated VM and Kubernetes environments reachable through stable Profiles, now with local VM inventory, local DNS, and endpoint access.
 project: ClusterDeck
 path: clusterdeck/overview
 order: 1450
-lastModified: 2026-09-22
+lastModified: 2026-12-11
 ---
 
 # ClusterDeck Overview
 
-ClusterDeck stabilizes local access to frequently recreated VM and Kubernetes environments.
+> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
 
-Its primary unit is a **Profile**, not an IP address. A Profile groups environment identity, hosts, SSH/bastion paths, remote kubeconfig location, and a local Kubernetes context.
+ClusterDeck stabilizes local access to frequently recreated VM and Kubernetes environments. The repository README still describes it as an **early MVP / source-first** project.
+
+Its primary unit is a **Profile**, not an IP address. A Profile groups environment identity, hosts, SSH/bastion paths, remote kubeconfig location, a local Kubernetes context, and how names are resolved (`host_mapping`).
 
 ```text
 Environment Profile
-  ├─ Hosts
-  ├─ SSH / ProxyJump
+  ├─ Hosts (key / password auth)
+  ├─ SSH alias / Bastion
   ├─ Remote kubeconfig
+  ├─ Name resolution (off / hosts / local_dns)
   └─ Kubernetes verification
 ```
 
-ClusterDeck is not a Kubernetes resource management console. Its product boundary ends when the environment is discoverable, reachable, and verified for tools such as `kubectl`.
+ClusterDeck is not a Kubernetes resource management console. Its product boundary ends when the environment is discoverable, reachable, and verified for tools such as `kubectl`. Absorbing InfraDeck in v0.5.0 widened that boundary by one axis: **observing** local VM inventory as a source of environments.
 
 ## First Verified Success
 
@@ -31,4 +34,41 @@ The desktop app starting is not the product outcome. A Profile reaches **first v
 2. **kubeconfig** — the remote kubeconfig is fetched and normalized into the local Profile without exposing credentials in logs or documentation.
 3. **Kubernetes API** — the resulting context can make a real API call such as `kubectl get nodes`.
 
-SSH succeeding while the Kubernetes API fails counts as a partial connection, not a successful Profile.
+SSH succeeding while the Kubernetes API fails counts as a partial connection, not a successful Profile. The Clusters screen shows this flow as a five-step rail: `Discover → Bootstrap → SSH → Kubeconfig → Verify`.
+
+## Screens
+
+The v0.9.2 UI has five screens in the left navigation rail.
+
+| Screen | Shortcut | What it does |
+|---|---|---|
+| Overview | `⌘1` | Cluster summary, items that need attention, infrastructure at a glance |
+| Infrastructure | `⌘2` | Local VM inventory (Colima, VirtualBox, VMware Fusion, Vagrant), Local Runtime panel, Set up cluster, delete |
+| Clusters | `⌘3` | Per-Profile Connect / Sync, with Nodes, Endpoints, Trust, and Kubeconfig tabs |
+| Kubeconfig | `⌘4` | `~/.kube/config` contexts and backups, ClusterDeck-managed kubeconfigs, Trusted CAs |
+| Settings | `⌘,` | Choose the browser that opens URLs and the terminal for SSH sessions and VM shells |
+
+## Current scope (v0.9.2)
+
+Connection flow (the original MVP scope):
+
+- Profile CRUD, host discovery, and SSH connectivity probes
+- Optional public-key bootstrap and a per-host `key` / `password` auth mode
+- SSH aliases and bastion paths (generated configs use an explicit `ProxyCommand` instead of `ProxyJump`)
+- An app-managed SSH API tunnel for API servers reachable only behind a bastion
+- Remote kubeconfig fetch and normalization, per-Profile local kubeconfig, verification with `kubectl get nodes`
+- Merge into `~/.kube/config` only on request (with a backup first)
+
+Added since:
+
+- **Local VM inventory** — four observed providers, resource totals, evidence-based Kubernetes detection, one-click Set up cluster, Colima/Lima lifecycle (Start/Stop/Restart, shells), and confirmed deletes. → [Infrastructure and local VMs](/oss/en/clusterdeck/infrastructure)
+- **Name resolution** — a managed `/etc/hosts` block, or built-in local DNS (`host_mapping: local_dns`) that also works for Safari and URLSession. → [Name resolution and local DNS](/oss/en/clusterdeck/local-dns)
+- **Endpoint access** — APISIX, Ingress, Istio, Gateway API, and Service endpoint discovery, trusting private CAs in the login keychain, and revealing initial logins for known services. → [Endpoints, CA trust, and service login](/oss/en/clusterdeck/endpoints)
+- **App conveniences** — a launch update check and **Check for Updates…** in the menu bar (installation stays manual), browser and terminal choice, collapsible panel cards.
+
+## Out of scope
+
+- A general Kubernetes administration console or broad fleet management
+- Lifecycle actions on VirtualBox and VMware Fusion VMs (observed only)
+- Automatic update installation
+- Platforms other than macOS (portable Rust/React code is not taken as platform support)

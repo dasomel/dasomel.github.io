@@ -1,24 +1,55 @@
 ---
 title: "릴리스 & 배포"
-description: "GitHub Release + GitHub Pages 카탈로그 배포 파이프라인, 주간 CVE 스캔 및 배포 체크리스트"
+description: "GitHub Release + GitHub Pages 카탈로그 배포, v0.3.x 릴리스 이력, 일일 CVE 스캔 및 배포 체크리스트"
 project: "Kube-Ready-Box"
 order: 303
-lastModified: 2026-11-03
+lastModified: 2026-12-11
 ---
+
+# 릴리스 & 배포
+
+> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
 
 ## 배포 전략
 
-Kube-Ready-Box는 `.box` 파일을 **GitHub Release asset**으로, Vagrant catalog JSON을 **GitHub Pages**(`https://dasomel.github.io/kube-ready-box/boxes/<name>.json`)로 배포합니다. 파일시스템(ext4, xfs)별로 Box를 분리하며 카탈로그 이름은 `ubuntu-24.04-ext4`, `ubuntu-24.04-xfs`, `ubuntu-26.04-ext4`, `ubuntu-26.04-xfs`, `rocky-9-ext4`, `rocky-9-xfs`, `nixos-kube-ready`입니다. 자세한 내용은 [box-distribution.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/box-distribution.md)를 참고하세요.
+Kube-Ready-Box는 `.box` 파일을 **GitHub Release asset**으로, Vagrant catalog JSON을 **GitHub Pages**(`https://dasomel.github.io/kube-ready-box/boxes/` 아래 박스 이름별 JSON)로 배포합니다. Vagrant는 HTTP URL이 `application/json`을 돌려줄 때만 카탈로그로 취급하기 때문에 카탈로그는 Pages에 두고 Release asset을 가리키게 합니다. 파일시스템(ext4, xfs)별로 Box를 분리하며 카탈로그 이름은 `ubuntu-24.04-ext4`, `ubuntu-24.04-xfs`, `ubuntu-26.04-ext4`, `ubuntu-26.04-xfs`, `rocky-9-ext4`, `rocky-9-xfs`, `nixos-kube-ready`입니다. 자세한 내용은 [box-distribution.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/box-distribution.md)를 참고하세요.
 
-최신 릴리스는 [v0.3.1](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.1)(2026-11-02)입니다. Ubuntu 박스 0.3.1(v0.3.1 자산), Rocky 9 박스 0.1.1과 NixOS 박스 0.2.2(libvirt)([v0.3.0](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.0) 자산)입니다. Ubuntu 0.3.1은 `vmware_desktop` arm64와 `virtualbox` amd64를 같은 카탈로그 버전에 함께 담고 있어, Vagrant가 호스트에 맞는 provider와 아키텍처를 고릅니다. Rocky는 `vmware_desktop` arm64, NixOS는 `libvirt` arm64입니다.
+최신 릴리스는 [v0.3.8](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8)(2026-12-08)입니다. 11개 박스가 모두 이 릴리스의 asset이라 모든 카탈로그의 최신 버전이 한 릴리스에서 나옵니다.
 
-amd64 박스는 arm64 빌드 호스트에서 만들 수 없어 GitHub x86 러너(`build-amd64.yml`)에서 빌드하고, 같은 러너에서 VirtualBox로 띄워 설치 인자 제거, 실행 중 커널만 남음, 루트 디스크 확장, `vagrant reload`, `verify_box.sh` failures=0을 확인한 것만 배포합니다(2026-11-03 v0.3.1에 추가). 러너에서 VMware를 돌릴 수 없어 VMware amd64 박스는 없고, VirtualBox arm64 박스(빌드 호스트에서 SSH 검증 불가)와 Rocky/NixOS amd64 박스도 없습니다.
+| Box | 버전 | Provider | Arch | Kernel | 크기 |
+|---|---|---|---|---|---|
+| `ubuntu-24.04-ext4` / `-xfs` | 0.3.8 | vmware_desktop | arm64 | 6.8.0-155-generic | 1.45 / 1.55 GiB |
+| `ubuntu-24.04-ext4` / `-xfs` | 0.3.8 | virtualbox | amd64 | 6.8.0-155-generic | 1.60 / 1.64 GiB |
+| `ubuntu-26.04-ext4` / `-xfs` | 0.3.8 | vmware_desktop | arm64 | 7.0.0-48-generic | 1.74 / 1.97 GiB |
+| `ubuntu-26.04-ext4` / `-xfs` | 0.3.8 | virtualbox | amd64 | 7.0.0-48-generic | 1.69 / 1.89 GiB |
+| `rocky-9-ext4` / `-xfs` | 0.1.6 | vmware_desktop | arm64 | 5.14.0-741.29.1.el9_9 | 1.82 / 1.98 GiB |
+| `nixos-kube-ready` | 0.2.5 | libvirt | arm64 | 6.18.66 | 0.97 GiB |
+
+Release에는 `.box`와 함께 `BOX-SHA256SUMS`와 구조화된 `v0.3.8-evidence.json`이 올라갑니다. 이전 버전은 각자의 릴리스 asset으로 남고, 카탈로그에는 Ubuntu 0.3.0–0.3.7, Rocky 0.1.1–0.1.5 등 이전 버전도 계속 나열됩니다. VMware amd64, VirtualBox arm64, Rocky/NixOS amd64 박스는 없습니다.
+
+## v0.3.x 릴리스 이력
+
+v0.3.1 이후 릴리스는 대부분 일일 CVE 스캔이 트리거한 보안 재빌드입니다. 소스 변경 없이 빌드 중 `apt-get full-upgrade` / `dnf -y update`가 배포판 수정을 가져오는 경우가 많습니다.
+
+| 릴리스 | 날짜 | 박스 | 주요 내용 |
+|---|---|---|---|
+| v0.3.0 | 2026-11-01 | Ubuntu 0.3.0, Rocky 0.1.1, NixOS 0.2.2 | 배포 채널을 GitHub Release + Pages로 이전, CVE 재빌드 |
+| v0.3.1 | 2026-11-02 | Ubuntu 0.3.1 | 설치기가 GRUB에 남긴 커널 인자와 설치용 커널 잔재 제거. 2026-11-03 VirtualBox amd64 박스 추가 |
+| v0.3.2 | 2026-11-08 | Ubuntu 0.3.2, Rocky 0.1.2 | `apt` CVE와 Rocky 커널 errata. 일일 Box CVE 스캔과 보안 이슈 자동 동기화 도입 |
+| v0.3.3 | 2026-11-10 | Ubuntu 0.3.3, Rocky 0.1.3 | 단독 바이너리 스캔 도입 후 `yq` v4.54.3으로 교체. readiness 점검 확장 |
+| v0.3.4 | 2026-11-16 | Ubuntu 0.3.4, NixOS 0.2.3 | glibc·perl MEDIUM 수정, NixOS 커널 갱신 |
+| v0.3.5 | 2026-11-23 | Ubuntu 0.3.5, Rocky 0.1.4, NixOS 0.2.4 | 전 박스 재빌드(Rocky Linux 9.9). 릴리스 도구 `tools/release/` 도입 |
+| v0.3.6 | 2026-11-27 | Ubuntu 0.3.6 | Ubuntu 26.04 AppArmor 설정이 컨테이너 내부 signal을 막는 문제 수정 |
+| v0.3.7 | 2026-11-28 | Rocky 0.1.5, Ubuntu 26.04 0.3.7 | Rocky 커널 HIGH·openssh, 26.04 `binutils` MEDIUM |
+| v0.3.8 | 2026-12-08 | Ubuntu 0.3.8, Rocky 0.1.6, NixOS 0.2.5 | Rocky 커널 CRITICAL/HIGH와 sqlite·git, Ubuntu MEDIUM backlog(rsync, sqlite, openssl 등)와 새 커널, NixOS 커널 6.18.66 |
+
+날짜는 CHANGELOG 기준입니다. 상세 내용은 [CHANGELOG](https://github.com/dasomel/kube-ready-box/blob/main/CHANGELOG.md)와 [security-response.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/security-response.md)를 참고하세요.
 
 ## Vagrant Cloud 종료와 마이그레이션
 
-HashiCorp가 HCP Vagrant(Vagrant Cloud)를 종료합니다. 신규 box/registry 생성은 2026-10-01에 중단됐고, 지원은 2026-11-02에 종료되며, 호스팅된 모든 box는 2026-12-31에 폐기됩니다([공지](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)). 이전의 HCP Service Principal 인증과 `vagrant cloud publish` 기반 업로드 파이프라인은 더 이상 사용하지 않습니다.
+HashiCorp가 HCP Vagrant(Vagrant Cloud)를 종료합니다. 신규 box/registry 생성은 2026-10-01에 중단됐고, 지원은 2026-11-02에 종료됐으며, 호스팅된 모든 box(기존 `dasomel/*` 포함)는 2026-12-31 이후 삭제됩니다([공지](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)). 이전의 HCP Service Principal 인증과 `vagrant cloud publish` 기반 업로드 파이프라인은 더 이상 사용하지 않습니다.
 
-Ubuntu 버전 라인은 0.3.0으로 초기화됐습니다. 1.1.0은 Vagrant Cloud에만 올라간 버전이며 Vagrant는 1.1.0을 0.3.x보다 높게 취급하므로, 기존 사용자는 `vagrant box remove dasomel/<box> --box-version 1.1.0`을 먼저 실행해야 합니다.
+Ubuntu 버전 라인은 0.3.0으로 초기화됐습니다. 1.1.0은 Vagrant Cloud에만 올라간 마지막 버전이며 Vagrant는 1.1.0을 0.3.x보다 높게 취급하므로, 기존 사용자는 `vagrant box remove dasomel/<box> --box-version 1.1.0`을 먼저 실행해야 합니다. 저장소의 `v1.1.0` 태그(2026-07)는 이 Vagrant Cloud 시절 버전이며, 현재 릴리스 라인은 v0.3.x입니다. Rocky와 NixOS는 각자의 버전 라인을 씁니다.
 
 ```ruby
 config.vm.box     = "dasomel/ubuntu-24.04-ext4"
@@ -30,8 +61,9 @@ config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04
 <Mermaid chart={`flowchart TB
   subgraph BUILD["빌드 (arm64 로컬 · amd64 CI)"]
     BOX(["Box 아티팩트"])
-    SUM["SHA256 체크섬"]
-    BOX --> SUM
+    GATE["후보 게이트<br/>(Trivy scan + boot)"]
+    SUM["BOX-SHA256SUMS<br/>+ evidence JSON"]
+    BOX --> GATE --> SUM
   end
 
   subgraph DIST["배포"]
@@ -41,43 +73,51 @@ config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04
   end
 
   subgraph SCAN["CVE 스캔"]
-    CVE["box-cve-scan.yml<br/>(weekly)"]
+    CVE["box-cve-scan.yml<br/>(daily)"]
+    ISSUE["security 이슈 동기화"]
+    CVE --> ISSUE
   end
 
   SUM --> REL
   CAT -->|"download + checksum"| CVE
 
   style BOX fill:#f9fafb,stroke:#d1d5db,color:#111
+  style GATE fill:#f0fdf4,stroke:#059669,color:#111
   style SUM fill:#f0fdf4,stroke:#059669,color:#111
   style REL fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
   style CAT fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
   style CVE fill:#f0fdf4,stroke:#059669,color:#111
+  style ISSUE fill:#f9fafb,stroke:#d1d5db,color:#111
   style BUILD fill:#fafafa,stroke:#d1d5db,color:#374151
   style DIST fill:#fff,stroke:#9ca3af,color:#111
   style SCAN fill:#fafafa,stroke:#d1d5db,color:#374151
 `} />
 
-## 주간 CVE 스캔
+## 일일 CVE 스캔
 
-`.github/workflows/box-cve-scan.yml` 워크플로우가 매주 실행되어 다음을 수행합니다.
+`.github/workflows/box-cve-scan.yml` 워크플로우가 매일(01:17 UTC) 그리고 수동/PR로 실행되어 다음을 수행합니다.
 
-- 카탈로그에서 배포된 박스를 내려받고 체크섬을 검증합니다.
-- 박스에서 dpkg/rpm 패키지 DB를 추출해 Trivy로 스캔합니다(배포판이 수정한 CVE만 대상). Ubuntu는 `vmware_desktop` arm64와 `virtualbox` amd64를 각각 스캔하며, 요청한 provider가 카탈로그에 없으면 다른 provider로 대신하지 않고 `UNKNOWN`입니다.
-- CRITICAL/HIGH가 발견되면 실행이 실패하며, 이는 재빌드 신호입니다.
+- `site/boxes/*.json` 카탈로그가 가리키는 박스를 내려받고 SHA-256을 검증합니다.
+- 디스크에서 dpkg/rpm 패키지 DB를 추출해 Trivy로 스캔합니다(배포판이 수정한 CVE만 대상). 허용 목록의 단독 바이너리(`yq`, gVisor `runsc`·shim)도 스캔하며, `yq` 스캔 입력이 없으면 `UNKNOWN`입니다.
+- 수정 가능한 CRITICAL/HIGH가 발견되면 실행이 실패하며, 이는 재빌드 신호입니다. MEDIUM backlog도 재빌드 때 함께 정리합니다(v0.3.4, v0.3.7, v0.3.8).
+- 결과는 `security` 이슈 하나로 동기화됩니다. FAIL/UNKNOWN이면 이슈를 열거나 갱신하고, 모든 박스가 PASS일 때만 닫습니다.
 - NixOS 박스는 dpkg/rpm DB가 없어 `UNKNOWN`으로 보고됩니다. `UNKNOWN`은 정상으로 취급하지 않습니다.
 
-v0.3.0과 v0.3.1(Ubuntu)은 릴리스 시점 Trivy 기준 모든 박스의 배포판 수정 가능 CVE가 0건입니다. 아직 수정이 없는 커널 CVE-2026-98432는 [security-response.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/security-response.md)에서 추적합니다.
+v0.3.8 시점 Ubuntu·Rocky 후보는 모두 스캔 PASS, 수정 가능한 OS 패키지 CVE 0건입니다. 다만 `yq` v4.54.3(Go 1.27.3)의 Go 표준 라이브러리 CVE-2026-97054(MEDIUM) 1건이 남아 있습니다. 상위 `yq`에 수정된 Go로 빌드한 릴리스가 아직 없기 때문이며, 스캔 예외는 추가하지 않았습니다.
 
 ## 배포 체크리스트
 
 ### 릴리스 전 (Pre-release)
-- [ ] 로컬 빌드 검증 (`packer build` 및 `vagrant up` 테스트 성공)
-- [ ] CHANGELOG.md에 신규 버전 작성 및 Release Notes 갱신 (예: v0.3.0 - 2026-11-01 기준 최신, CVE 재빌드)
-- [ ] Box 파일 크기 검증 (1–2 GiB 내외, root LV는 설치 시 16 GiB이며 첫 부팅 때 전체 디스크로 확장)
-- [ ] 박스 버전이 기존에 배포된 버전보다 높은지 확인 (Vagrant는 높은 버전을 우선)
+- [ ] amd64: `build-amd64.yml`을 24.04 / 26.04로 실행해 빌드·부팅 테스트 통과
+- [ ] arm64: `tools/release/build-arm64.sh`로 직렬 빌드
+- [ ] 박스마다 `tools/release/verify-candidate.sh` 통과 (scan PASS, arm64 boot PASS)
+- [ ] `tools/release/evidence.py`로 `BOX-SHA256SUMS`와 evidence JSON 생성, `docs/releases/`에 커밋
+- [ ] CHANGELOG.md와 `docs/security-response.md`에 새 버전 기록
+- [ ] 박스 버전이 기존에 배포된 버전보다 높은지 확인 (이미 공개된 버전은 덮어쓰지 않음)
 
 ### 릴리스 후 (Post-release)
-- [ ] GitHub Release에 `.box` asset과 체크섬이 올라갔는지 확인
-- [ ] GitHub Pages 카탈로그 JSON이 새 버전과 asset URL을 가리키는지 확인
-- [ ] `config.vm.box_url`로 로컬 다운로드 및 구동 테스트
-- [ ] 주간 `box-cve-scan` 워크플로우 결과 확인 (CRITICAL/HIGH 시 재빌드)
+- [ ] draft Release에 올린 asset digest가 로컬 SHA-256과 일치하는지 확인 후 publish
+- [ ] `tools/box-catalog.py verify site/boxes` 후 카탈로그 PR 머지 (`pages.yml` 배포)
+- [ ] `curl -sI <카탈로그 URL>`이 `content-type: application/json`인지 확인
+- [ ] 깨끗한 환경에서 `vagrant box add <카탈로그 URL>`과 `vagrant up` 테스트
+- [ ] 다음 날 `box-cve-scan` 결과 확인 (CRITICAL/HIGH 시 재빌드)

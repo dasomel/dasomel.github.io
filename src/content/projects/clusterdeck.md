@@ -1,20 +1,22 @@
 ---
 title: "ClusterDeck"
-description: "변하는 VM·Kubernetes 환경을 Profile 중심으로 발견하고 SSH·kubeconfig 연결을 자동화하는 macOS 데스크톱 도구"
+description: "변하는 VM·Kubernetes 환경을 Profile 중심으로 발견하고 SSH·kubeconfig 연결, 로컬 VM 인벤토리, 로컬 DNS까지 묶는 macOS 데스크톱 도구"
 github: "https://github.com/dasomel/clusterdeck"
-tags: ["macOS", "Tauri", "Rust", "React", "TypeScript", "SSH", "Kubernetes", "kubeconfig", "ProxyJump"]
+tags: ["macOS", "Tauri", "Rust", "React", "TypeScript", "SSH", "Kubernetes", "kubeconfig", "ProxyJump", "Local DNS", "Colima", "Vagrant"]
 order: 5
 type: "own"
 featured: true
-problem: "로컬 VM과 Kubernetes 실습·개발 환경을 자주 생성·삭제하면 IP가 바뀌고 SSH alias, Bastion/ProxyJump, 원격 kubeconfig, context 이름을 매번 수동으로 다시 연결해야 함"
-solution: "사용자가 IP 대신 안정적인 Profile 이름을 유지하도록 하고 host discovery → SSH bootstrap → alias/ProxyJump → kubeconfig fetch/normalize → Kubernetes connectivity check 흐름을 하나의 macOS 데스크톱 UX로 묶음"
+problem: "로컬 VM과 Kubernetes 실습·개발 환경을 자주 생성·삭제하면 IP가 바뀌고 SSH alias, Bastion/ProxyJump, 원격 kubeconfig, context 이름, 브라우저용 호스트 이름을 매번 수동으로 다시 연결해야 함"
+solution: "사용자가 IP 대신 안정적인 Profile 이름을 유지하도록 하고 host discovery → SSH bootstrap → alias/bastion → kubeconfig fetch/normalize → Kubernetes connectivity check 흐름을 하나의 macOS 데스크톱 UX로 묶음. 로컬 VM 인벤토리에서 바로 Profile을 만들고, 로컬 DNS로 Safari까지 클러스터 호스트를 해석"
 ---
 
 ## 프로젝트 소개
 
+> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+
 **ClusterDeck**은 자주 재생성되는 VM 및 Kubernetes 환경에 대한 로컬 접속 경로를 안정적으로 유지하기 위한 macOS 중심 데스크톱 도구입니다.
 
-일반적인 Kubernetes 관리자 콘솔이 아니라, **원격 환경을 발견하고 접속 가능한 상태로 만드는 workstation access layer**에 집중합니다. 사용자는 매번 달라지는 IP를 기억하는 대신 Profile 이름을 유지하고, ClusterDeck이 SSH와 kubeconfig 경계를 정리합니다.
+일반적인 Kubernetes 관리자 콘솔이 아니라, **원격 환경을 발견하고 접속 가능한 상태로 만드는 workstation access layer**에 집중합니다. 사용자는 매번 달라지는 IP를 기억하는 대신 Profile 이름을 유지하고, ClusterDeck이 SSH와 kubeconfig 경계를 정리합니다. v0.5.0에서 InfraDeck을 흡수해 로컬 VM 인벤토리 관찰까지 범위가 넓어졌습니다.
 
 ```text
 IP / Host Discovery
@@ -23,7 +25,7 @@ SSH Connectivity
       ↓
 SSH Bootstrap (optional)
       ↓
-SSH Alias / ProxyJump
+SSH Alias / Bastion
       ↓
 Remote kubeconfig Fetch
       ↓
@@ -36,41 +38,51 @@ Kubernetes Connectivity Check
 
 ## 핵심 설계
 
-- **Tauri 2 + Rust**: SSH orchestration, filesystem, process execution, kubeconfig 처리 등 로컬 시스템 작업의 보안 경계를 backend에 둡니다.
-- **React + TypeScript**: Profile, Host, Connect, Status 중심의 간결한 데스크톱 UI를 제공합니다.
-- **Native OpenSSH 우선**: 자체 SSH stack을 다시 구현하지 않고 `ssh`, `scp`, `ssh-copy-id`, ProxyJump 같은 검증된 동작을 활용합니다.
+- **Tauri 2 + Rust**: SSH orchestration, filesystem, process execution, kubeconfig 처리 등 로컬 시스템 작업의 보안 경계를 backend에 둡니다. 외부 명령은 `CommandRunner`로 argv 실행하고, 탐색 명령은 timeout과 출력 상한을 둡니다.
+- **React + TypeScript**: Overview, Infrastructure, Clusters, Kubeconfig, Settings 다섯 화면의 데스크톱 UI를 제공합니다.
+- **Native OpenSSH 우선**: 자체 SSH stack을 다시 구현하지 않습니다. bastion은 생성 config에서 명시적 `ProxyCommand`로 연결하고, bastion 뒤 API server는 앱 관리 SSH 터널로 닿습니다.
 - **Profile 중심 모델**: IP 주소보다 사람에게 안정적인 environment identity를 유지합니다.
-- **ClusterDeck-owned config**: 사용자 전체 `~/.ssh/config`를 덮어쓰지 않고 `~/.clusterdeck/` 아래의 생성 파일만 소유합니다.
+- **ClusterDeck-owned config**: 사용자 전체 `~/.ssh/config`나 `~/.kube/config`를 덮어쓰지 않고 `~/.clusterdeck/` 아래의 생성 파일만 소유합니다.
+
+## 주요 기능 (v0.9.2)
+
+- **연결**: host별 key/password 인증, 선택적 key bootstrap, bastion, kubeconfig fetch·normalize, `kubectl` 검증, 원할 때만 `~/.kube/config` 병합(백업 후)
+- **로컬 VM 인벤토리**: Colima·VirtualBox·VMware Fusion·Vagrant 관찰, 리소스 합계, 증거 기반 Kubernetes 감지, 원클릭 Set up cluster, Colima/Lima Start/Stop/Restart·shell, 두 단계 확인 삭제, Demo 모드
+- **이름 해석**: `/etc/hosts` 마커 블록, 또는 `/etc/resolver` + loopback 응답기로 Safari까지 동작하는 로컬 DNS
+- **엔드포인트**: APISIX·Ingress·Istio·Gateway API·Service 발견, 사설 CA 신뢰, Argo CD·Grafana·Harbor·Gitea·Superset·Keycloak 초기 로그인 Reveal(사용자 RBAC 범위)
+- **앱**: 실행 시 업데이트 확인(설치는 수동), 브라우저·터미널 선택
 
 ## 보안 경계
 
-초기 비밀번호는 bootstrap용으로만 사용하고 저장하거나 로그에 남기지 않는 것을 원칙으로 합니다. 생성 kubeconfig는 제한된 파일 권한을 사용하고, 사용자 관리 SSH/Kubernetes 설정을 파괴적으로 덮어쓰지 않습니다.
+초기 비밀번호는 bootstrap·password 인증용으로만 쓰고 저장하거나 로그에 남기지 않습니다. 생성 kubeconfig는 0600 권한을 쓰고, 사용자 관리 SSH/Kubernetes 설정을 파괴적으로 덮어쓰지 않습니다.
 
-ClusterDeck이 `~/.clusterdeck/` 바깥에서 실제로 건드리는 것은 네 가지뿐이며, 전부 opt-in이거나 자기 소유 블록만 씁니다.
+ClusterDeck이 `~/.clusterdeck/` 바깥에서 건드리는 것은 다음뿐이며, 전부 opt-in이거나 자기 소유 블록·파일만 씁니다.
 
-- **로그인 키체인** — 클러스터 내부 CA를 신뢰하도록 선택하면(엔드포인트별 opt-in, 또는 Settings → Trusted CAs) System이 아닌 **로그인 키체인**에 SSL/TLS 신뢰 정책 범위로만 추가합니다. Keychain Access.app에서 확인하거나 ClusterDeck에서 직접 해지할 수 있습니다.
-- **`/etc/hosts`** — 기본 off, Profile별 opt-in. 켜면 `# >>> ClusterDeck BEGIN (profile: <id>) >>>` 마커로 감싼 자기 블록만 admin 권한 프롬프트로 씁니다.
-- **로컬 DNS** (v0.5.0, Profile별 opt-in) — `host_mapping: local_dns`를 켜면 `# managed by ClusterDeck (profile: <id>)` 마커가 붙은 `/etc/resolver/<zone>` 파일만 admin 권한 프롬프트로 쓰고, 사용자 LaunchAgent `com.clusterdeck.dns`가 `127.0.0.1:15353`에서 loopback 전용 DNS 응답기를 실행합니다. Safari·URLSession이 `/etc/hosts`를 무시하는 환경을 위한 경로입니다.
-- **`~/.ssh/config`** — `Include ~/.clusterdeck/ssh/*.conf` 한 줄만 추가하고, 실제 per-profile SSH 옵션은 그 include 디렉터리 안에 둡니다.
+- **로그인 키체인** — 클러스터 내부 CA를 신뢰하도록 선택하면(엔드포인트별, 또는 Kubeconfig → Trusted CAs) System이 아닌 **로그인 키체인**에 SSL/TLS 신뢰 정책 범위로만 추가합니다. Keychain Access.app이나 ClusterDeck에서 해지할 수 있습니다.
+- **`/etc/hosts`** — 기본 off, Profile별 opt-in(`host_mapping: hosts`). `# >>> ClusterDeck BEGIN (profile: <id>) >>>` 마커로 감싼 자기 블록만 admin 권한 프롬프트로 씁니다.
+- **로컬 DNS** — Profile별 opt-in(`host_mapping: local_dns`). `# managed by ClusterDeck (profile: <id>)` 마커가 붙은 `/etc/resolver/<zone>` 파일만 admin 권한 프롬프트로 쓰고, 사용자 LaunchAgent `com.clusterdeck.dns`가 `127.0.0.1:15353`에서 loopback 전용 응답기를 실행합니다. v0.6.0부터 노드 alias는 `*.clusterdeck.internal`을 씁니다.
+- **`~/.ssh/config`** — `Include ~/.clusterdeck/ssh/*.conf` 한 줄만 추가합니다.
+- **`~/.kube/config`** — 사용자가 Merge를 눌렀을 때만, `~/.kube/bak/`에 백업한 뒤 해당 Profile 항목만 갱신합니다.
+
+외부 네트워크 호출은 실행 시 GitHub Releases API에 보내는 인증 없는 업데이트 확인 한 번이며, 앱 이름·버전 외 식별 정보는 보내지 않습니다.
 
 ## 다운로드
 
-최신 릴리스 [v0.5.0](https://github.com/dasomel/clusterdeck/releases/tag/v0.5.0)(2026-10-26)이 macOS Apple Silicon(`aarch64`)과 Intel(`x64`) `.dmg`로 배포됩니다(CHANGELOG 기준 Intel 빌드는 Apple Silicon CI 러너에서 빌드되었고 Intel 하드웨어에서는 아직 실행 검증되지 않음). 서명되지 않은 ad-hoc 빌드이며 Apple Developer ID 서명이 아직 없어 최초 실행 시 "확인되지 않은 개발자" 경고가 뜨므로, 앱을 우클릭 후 열기로 실행해야 합니다.
+최신 릴리스 [v0.9.2](https://github.com/dasomel/clusterdeck/releases/tag/v0.9.2)(2026-11-25)이 macOS Apple Silicon(`aarch64`)과 Intel(`x64`) `.dmg`로 배포됩니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며, CHANGELOG의 알려진 제약에 따르면 Intel 빌드는 Intel 하드웨어에서 실행 검증되지 않았습니다. 서명되지 않은 ad-hoc 빌드여서 최초 실행 시 "확인되지 않은 개발자" 경고가 뜨므로, 앱을 우클릭 후 열기로 실행하거나 quarantine 속성을 지워야 합니다.
 
-v0.5.0은 내장 로컬 DNS, bastion 뒤 클러스터 API용 앱 관리 SSH 터널, 로컬 VM 인벤토리(Colima·VirtualBox·VMware Fusion·Vagrant)와 Demo 모드(InfraDeck 흡수)를 추가했습니다.
+v0.5.0 이후 주요 변화:
 
-## MVP 범위
-
-1. Profile CRUD
-2. Multi-host discovery와 SSH bootstrap
-3. SSH alias 생성
-4. Bastion / ProxyJump
-5. Remote kubeconfig fetch 및 normalization
-6. Profile별 kubeconfig 저장
-7. Kubernetes connectivity verification
-8. 최소 클릭 중심 macOS UI
-
-Cross-platform 지원과 provider-specific discovery는 core workflow 안정화 이후 범위입니다.
+| 버전 | 날짜 | 변화 |
+|---|---|---|
+| v0.6.0 | 2026-11-04 | 노드 alias·zone을 `.clusterdeck.local` → `.clusterdeck.internal`로 이동(BREAKING), VMware Vagrant 주소·host key 처리 수정 |
+| v0.6.1 | 2026-11-05 | DNS 응답기 교체 전 self-test, EKU 없는 leaf 인증서 오경고 제거 |
+| v0.7.0 | 2026-11-15 | 업데이트 확인과 Check for Updates… 메뉴, 패널 카드 접기, 재부팅 후 로컬 DNS 유지 |
+| v0.7.1 | 2026-11-16 | 앱 업데이트 후 DNS 응답기 갱신 실패 수정 |
+| v0.8.0 | 2026-11-16 | 서비스 초기 로그인 Reveal, curl 경로 강화, Profile 이름 `<name> (<Provider>)` |
+| v0.8.1–0.8.2 | 2026-11-16, 11-18 | Grafana·Gitea Secret 해석, Colima 안 k3s 감지, Keycloak 영구 admin·realm 사용자 |
+| v0.8.3 | 2026-11-22 | 브라우저·터미널 선택 Settings, Colima/Lima 재시작 후 SSH 엔드포인트 갱신 |
+| v0.9.0 | 2026-11-23 | 로컬 런타임·인벤토리 머신·환경 그룹 삭제 |
+| v0.9.1–0.9.2 | 2026-11-25 | Test connection이 검증 결과를 덮어쓰지 않음, Vagrant 루프백 주소 자동 입력 방지 |
 
 ## 개발
 
@@ -80,6 +92,7 @@ pnpm tauri dev
 
 pnpm build
 cargo check --manifest-path src-tauri/Cargo.toml
+make verify
 ```
 
 소스 실행이 여전히 권장 경로이며, `.dmg` 배포는 개발용 실행을 대체하지 않는 보조 경로입니다.
@@ -88,9 +101,12 @@ cargo check --manifest-path src-tauri/Cargo.toml
 
 | 주제 | 문서 | 내용 |
 |---|---|---|
-| Overview | [개요](/oss/clusterdeck/overview) | 문제 정의, 범위, Profile 중심 모델 |
-| Architecture | [아키텍처](/oss/clusterdeck/architecture) | Tauri/Rust, SSH, kubeconfig 경계 |
-| Getting Started | [시작하기](/oss/clusterdeck/getting-started) | 개발 환경과 기본 연결 흐름 |
+| Overview | [개요](/oss/clusterdeck/overview) | 문제 정의, 화면 구성, 현재 범위 |
+| Architecture | [아키텍처](/oss/clusterdeck/architecture) | Rust 서비스, SSH·kubeconfig·터널, 신뢰 경계 |
+| Getting Started | [시작하기](/oss/clusterdeck/getting-started) | 설치, 클러스터 추가, 연결 흐름, 설정 |
+| Infrastructure | [인프라와 로컬 VM](/oss/clusterdeck/infrastructure) | VM 인벤토리, Set up cluster, 수명주기·삭제 |
+| Local DNS | [이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns) | `host_mapping`, `/etc/hosts`, 로컬 DNS 응답기 |
+| Endpoints | [엔드포인트, CA 신뢰, 서비스 로그인](/oss/clusterdeck/endpoints) | 엔드포인트 발견, 사설 CA, 로그인 Reveal |
 
 ## 프로젝트 관계
 

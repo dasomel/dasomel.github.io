@@ -1,37 +1,74 @@
 ---
 title: Packer Builds & Releases
-description: HashiCorp Packer build pipelines and GitHub Release/Pages distribution and weekly CVE scanning.
+description: Packer builds with build.sh, tools/release release builds and candidate gate, GitHub Release/Pages distribution, and the daily CVE scan.
 project: Kube-Ready-Box
 path: kube-ready-box/operations
 order: 1403
-lastModified: 2026-11-03
+lastModified: 2026-12-11
 ---
 
 # Packer Builds & Releases
 
-Packer box builds and the GitHub Release/Pages distribution pipeline.
+> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+
+The Packer box build and the GitHub Release/Pages distribution pipeline.
 
 ## Packer Build Commands
+
+Builds run through `packer/build.sh`. Templates are one file per provider and architecture (`vmware-arm64.pkr.hcl`, `virtualbox-amd64.pkr.hcl`, `rocky-vmware-arm64.pkr.hcl`, and so on); the Ubuntu version and filesystem are options.
 
 ```bash
 cd packer
 
-# Validate HCL template
-packer validate ubuntu-26.04.pkr.hcl
+# Install Packer plugins
+./build.sh init
 
-# Build ARM64 VMware box
-packer build -only=vmware-iso.arm64 ubuntu-26.04.pkr.hcl
+# Validate templates (includes the template consistency check)
+./build.sh validate
+./build.sh validate --version=26.04
 
-# Build AMD64 VirtualBox box
-packer build -only=virtualbox-iso.amd64 ubuntu-26.04.pkr.hcl
+# Ubuntu 24.04 (default) ARM64 VMware, ext4 / xfs
+./build.sh vmware-arm64
+./build.sh vmware-arm64 --fs=xfs
+
+# Ubuntu 26.04
+./build.sh vmware-arm64 --version=26.04 --fs=xfs
+
+# VirtualBox AMD64 on an Intel/AMD host
+./build.sh virtualbox-amd64 --version=26.04
+
+# Rocky 9 (arm64 only)
+./build.sh --os=rocky vmware-arm64 --fs=xfs
 ```
 
-## Release Distribution (GitHub Release + Pages)
+- Requirements: Packer 1.10+ (CI pins 1.15.4), VMware Fusion or VirtualBox 7.1+, 20 GB+ disk per box.
+- Timeouts: `ssh_timeout` 1h (2h for `vmware-arm64` and the Rocky templates), CI job 90 minutes.
+- `RESTRICT_BUILD_EGRESS=1` limits build-time egress to an allowlist of domains (unrestricted by default).
+- The NixOS box is not built by Packer: the `nixos/` flake builds a disk image and `package-box.sh` wraps it.
 
-- After verifying the SHA256 checksums of the built `.box` artifacts, they are uploaded as GitHub Release assets and the `boxes/<name>.json` catalog on GitHub Pages is updated. Consumers set `config.vm.box = "dasomel/ubuntu-24.04-ext4"` and `config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04-ext4.json"`.
-- The latest release is [v0.3.1](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.1) (2026-11-02, Ubuntu boxes rebuilt). Ubuntu ships `vmware_desktop` arm64 and `virtualbox` amd64 (added 2026-11-03); Rocky ships `vmware_desktop` arm64 and NixOS `libvirt` arm64. The amd64 boxes are built on GitHub's x86 runners (`build-amd64.yml`) and shipped only after they boot-verify with VirtualBox on the same runner. There are no VMware amd64, VirtualBox arm64, or Rocky/NixOS amd64 boxes.
-- The Ubuntu version line was reset to 0.3.0. Because the Vagrant Cloud-only 1.1.0 ranks above 0.3.x, existing users must run `vagrant box remove dasomel/<box> --box-version 1.1.0`.
-- HCP Vagrant (Vagrant Cloud) is being shut down: new creation stopped 2026-10-01, support ends 2026-11-02, hosted boxes are decommissioned 2026-12-31 ([announcement](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)).
-- The weekly `.github/workflows/box-cve-scan.yml` downloads the shipped boxes from the catalog, verifies checksums, extracts the dpkg/rpm databases and runs Trivy (fixable CVEs only). CRITICAL/HIGH fail the run as a rebuild signal; NixOS is reported `UNKNOWN` (no dpkg/rpm database).
+## Release Build Flow
 
-See [Release & Distribution](/oss/en/kube-ready-box/release) for the full flow.
+Release boxes are built and checked with the scripts in `tools/release/`. Published versions are never overwritten; a rebuild always gets a new version.
+
+<Mermaid chart={`flowchart LR
+  AMD["build-amd64.yml<br/>(GitHub x86 runner, VirtualBox)"] --> DIST["packer/dist/*.box"]
+  ARM["tools/release/build-arm64.sh<br/>(local Apple Silicon, VMware)"] --> DIST
+  DIST --> GATE["verify-candidate.sh<br/>(Trivy scan → boot)"]
+  GATE --> EVI["evidence.py<br/>(BOX-SHA256SUMS + evidence JSON)"]
+  EVI --> REL["GitHub Release asset"]
+  REL --> CAT["box-catalog.py → site/boxes<br/>(deployed by pages.yml)"]`} />
+
+1. **amd64**: dispatch `build-amd64.yml` for Ubuntu 24.04 and 26.04. It builds with VirtualBox on GitHub's x86 runners (`ubuntu-22.04`) and boot-tests with `vagrant up` on the same runner; only boxes that pass are taken as artifacts.
+2. **arm64**: `tools/release/build-arm64.sh --ubuntu-version 0.3.8 --rocky-version 0.1.6` builds the targets one at a time, retries each target once, and skips targets already in `packer/dist`.
+3. **Candidate gate**: `tools/release/verify-candidate.sh` runs a Trivy scan (only PASS passes) and a VMware Fusion boot check (guest check, `vagrant reload`) per box. For amd64 the boot evidence is the CI run from step 1.
+4. **Evidence**: `tools/release/evidence.py` writes `BOX-SHA256SUMS` and `v<version>-evidence.json` and refuses if any scan or boot is not PASS. The evidence is committed under `docs/releases/`.
+5. **Publish**: upload the `.box` files, `BOX-SHA256SUMS` and the evidence JSON to a draft Release, compare the uploaded asset digests with the local SHA-256, then publish. `tools/box-catalog.py` updates the `site/boxes/` catalogs; merging to main lets `pages.yml` deploy GitHub Pages.
+
+For the Rust verifier `kube-ready-verifier`, `release-verifier.yml` attaches x86_64/aarch64 binaries and a separate `SHA256SUMS` on every `v*` tag.
+
+## Distribution and Daily CVE Scan
+
+- `.box` files are GitHub Release assets; the Vagrant catalog JSON lives under `https://dasomel.github.io/kube-ready-box/boxes/`, one JSON per box name. A catalog checksum must be the SHA-256 of the exact file attached to the Release.
+- The latest release is [v0.3.8](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8) (2026-12-08), holding all 11 boxes: Ubuntu 0.3.8, Rocky 9 0.1.6 and NixOS 0.2.5. See [Release & Distribution](/oss/en/kube-ready-box/release) for the version history.
+- `.github/workflows/box-cve-scan.yml` runs **daily** (01:17 UTC). It downloads the boxes the catalogs point to, checks their SHA-256, and runs Trivy on the package database extracted from the disk plus allowlisted standalone binaries (`yq`, gVisor components). A fixable CRITICAL/HIGH fails the run, which is the rebuild signal. Results are synced to a single `security` issue (opened or updated on FAIL/UNKNOWN, closed only when every box scans PASS).
+- The Vagrant Cloud upload paths (`upload-boxes.sh`, `nixos/upload-nixos.sh`, `packer/scripts/upload-all.sh`) are deprecated, and the CI `Publish to Vagrant Cloud` jobs were removed on 2026-11-04.

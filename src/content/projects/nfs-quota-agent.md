@@ -12,6 +12,8 @@ solution: "NFS 서버 노드에서 PV를 감시하고 파일시스템 Project Qu
 
 ## 프로젝트 소개
 
+> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+
 **NFS Quota Agent**는 Kubernetes의 NFS PersistentVolume에 정의된 저장공간 용량을 실제 NFS 서버 파일시스템에서도 강제하기 위한 경량 Kubernetes 에이전트입니다.
 
 일반적인 NFS 프로비저너는 PVC/PV 객체에 용량을 기록할 수 있지만, 그 숫자가 NFS 서버의 디렉터리 사용량을 자동으로 제한하는 것은 아닙니다. NFS Quota Agent는 이 **Kubernetes Storage API와 실제 Filesystem 사이의 제어 공백**을 해결합니다.
@@ -71,7 +73,7 @@ PV annotation을 통해 quota가 `pending`, `applied`, `failed` 중 어떤 상�
     HOST --> FS
   end`} />
 
-이 배포 방식은 호스트 파일시스템 접근이 필요하기 때문에 일반적인 cluster-wide controller보다 보안 경계가 큽니다. 따라서 `nodeSelector`, hostPath, hostPID 등 privileged access를 실제 NFS 서버 노드로 좁히는 것이 핵심입니다.
+이 배포 방식은 호스트 파일시스템 접근이 필요하기 때문에 일반적인 cluster-wide controller보다 보안 경계가 큽니다. 따라서 `nodeSelector`, hostPath, privileged 컨테이너 같은 권한을 실제 NFS 서버 노드로 좁히는 것이 핵심입니다. chart는 비어 있는 `nodeSelector`를 거부하고, `hostPID`는 기본으로 끕니다.
 
 ## 운영 기능
 
@@ -88,9 +90,11 @@ PV annotation을 통해 quota가 `pending`, `applied`, `failed` 중 어떤 상�
 - 선택적 NetworkPolicy 템플릿
 - Air-gapped(offline bundle) 설치와 cosign 서명 검증
 - RollingUpdate 기반 DaemonSet 배포
+- NFS 서버 active/standby 환경을 위한 HA 게이트(`--ha-active-file`)
+- Kubernetes API 클라이언트 한도 조정(`--kube-api-qps`/`--kube-api-burst`, 기본 50/100)
 - Helm chart를 통한 환경별 설정
 
-Namespace 정책을 사용할 때는 LimitRange, Namespace annotation, global default와 같은 Kubernetes 정책 모델을 활용해 quota의 기본값과 최대값을 관리할 수 있습니다(이 policy는 advisory 뷰일 뿐 실제 quota 크기에는 영향을 주지 않습니다). 실제로 quota 상한/하한을 강제하려면 아래 `QuotaPolicy` CRD를 사용합니다.
+Namespace 정책 뷰는 LimitRange, Namespace annotation(`nfs.io/default-quota`, `nfs.io/max-quota`), ResourceQuota 같은 Kubernetes 정책 모델을 Web UI에 보여줍니다(이 policy는 advisory 뷰일 뿐 실제 quota 크기에는 영향을 주지 않습니다). 실제로 quota 상한/하한을 강제하려면 아래 `QuotaPolicy` CRD를 사용합니다.
 
 ### Helm 설정값 (주요 항목)
 
@@ -100,10 +104,12 @@ Namespace 정책을 사용할 때는 LimitRange, Namespace annotation, global de
 | `config.provisionerName` | `nfs.csi.k8s.io` | 필터링할 provisioner |
 | `config.processAllNFS` | `false` | provisioner 무관하게 모든 NFS PV 처리 |
 | `config.syncInterval` | `30s` | quota 동기화 주기 |
+| `kubeAPI.qps` / `kubeAPI.burst` | 미설정 | Kubernetes API 클라이언트 한도, 미설정 시 바이너리 기본값 50/100 |
 | `webUI.enabled` | `false` | Web UI 대시보드 |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | 자동 orphan cleanup, 기본은 dry-run |
 | `policy.enabled` | `false` | Web UI의 advisory namespace quota policy 뷰 (informational only) |
 | `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | `QuotaPolicy` CRD 기반 강제 enforcement 활성화, status write-back을 담당할 단일 writer 지정 |
+| `ha.activeFile` | `""` | HA active 표시 파일(컨테이너 기준 경로), 비어 있으면 HA 게이트 비활성 |
 | `events.enabled` | `false` | PV별 quota 결과를 Kubernetes Event로 발행 (RBAC 권한 확장 동반, 멀티테넌트 클러스터에서는 검토 필요) |
 | `dashboard.enabled` | `false` | Grafana 대시보드 ConfigMap 배포 |
 | `networkPolicy.enabled` | `false` | NetworkPolicy 템플릿 활성화 |
@@ -131,7 +137,7 @@ spec:
   enforceMax: true
 ```
 
-`selector`는 `pvcName`(가장 구체적, priority 무관하게 우선), `labelSelector`, `storageClassNames`(PV spec에서만 읽음, AND 조건)를 지원하며, `status.conditions`가 `Ready`/`Applied`/`Degraded`/`Drifted`/`LimitRangeConflict`/`StorageClassBinding`을 보고합니다.
+`selector`는 `pvcName`(가장 구체적, priority 무관하게 우선), `labelSelector`, `storageClassNames`(PV spec에서만 읽음, AND 조건)를 지원합니다. 같은 구체성끼리는 `priority` 값이 낮은 정책이 이기며, `status.conditions`가 `Ready`/`Applied`/`Degraded`/`Drifted`/`LimitRangeConflict`/`StorageClassBinding`을 보고합니다.
 
 ### CLI 명령
 
@@ -142,11 +148,13 @@ nfs-quota-agent top --path=/data -n 10 --watch                                  
 nfs-quota-agent report --path=/data --format=json|yaml|csv                      # 리포트 생성
 nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config [--dry-run=false] [--force]
 nfs-quota-agent ui --path=/data --addr=:8080                                    # Web UI
+nfs-quota-agent audit --action=CREATE --fails-only                              # 감사 로그 조회
+source <(nfs-quota-agent completion bash)                                       # 셸 자동완성
 ```
 
 ### Prometheus 메트릭
 
-`:9090/metrics`에서 `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, 디렉터리별 `nfs_quota_used_bytes`/`nfs_quota_limit_bytes`/`nfs_quota_used_percent`, 요약 지표 `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`를 노출합니다.
+`:9090/metrics`에서 `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, 디렉터리별 `nfs_quota_used_bytes`/`nfs_quota_limit_bytes`/`nfs_quota_used_percent`, 요약 지표 `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`를 노출합니다. 에이전트 상태용으로 reconcile 처리량·오류·재시도·큐 깊이, read-back 검증 실패, HA active 여부, 마지막 full sync 시각, 그리고 v0.6.0에서 추가된 단계별 소요 시간 히스토그램(`nfs_quota_agent_reconcile_phase_duration_seconds{phase}`)도 함께 노출합니다.
 
 ## 보안과 운영상의 핵심 경계
 
@@ -180,9 +188,11 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 
 ## 현재 상태
 
-최신 릴리스는 **v0.5.0**(2026-09-22)이며, 프로젝트는 **Beta** 상태입니다. XFS/ext4/Btrfs quota enforcement 핵심 기능은 완성되어 실제 커널 위에서 CI로 검증되고 릴리스는 서명·재현 가능하지만, `QuotaPolicy` CRD는 아직 `v1alpha1`이라 v1.0 이전에 호환성 없이 바뀔 수 있습니다 — 운영 환경에서는 차트 버전을 고정하세요.
+최신 릴리스는 **v0.6.0**(2026-11-14)이며, 프로젝트는 **Beta** 상태입니다. XFS/ext4/Btrfs quota enforcement 핵심 기능은 완성되어 실제 커널 위에서 CI로 검증되고 릴리스는 서명·재현 가능하지만, `QuotaPolicy` CRD는 아직 `v1alpha1`이라 v1.0 이전에 호환성 없이 바뀔 수 있습니다 — 운영 환경에서는 차트 버전을 고정하세요.
 
-- **v0.5.0**: Grafana 대시보드 ConfigMap과 메트릭 이름 lint, `events.k8s.io/v1` Events + retry metrics(`events.enabled`), 선택적 NetworkPolicy 템플릿, ext4 repquota 프로젝트 선택자 읽기/검증 수정과 ext4·btrfs 실커널 quota enforcement E2E 매트릭스, OpenSSF Scorecard 워크플로 및 이미지 Trivy 스캔 추가.
+- **v0.6.0**: PV가 많은 환경을 위한 성능·관측성 개선 — `/etc/projects`·`/etc/projid` 파싱 결과 캐시(`NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 비활성화), XFS 적용 후 read-back을 단일 project로 축소, `--kube-api-qps`/`--kube-api-burst` 추가와 기본값 50/100 상향, reconcile 단계별 소요 시간 히스토그램 추가, Go 1.27.4 빌더.
+- **v0.5.1**(2026-11-08): `golang.org/x/net`·Go stdlib 보안 업데이트와 CI·E2E 안정화(기능 변경 없음).
+- **v0.5.0**(2026-09-22): Grafana 대시보드 ConfigMap과 메트릭 이름 lint, `events.k8s.io/v1` Events + retry metrics(`events.enabled`), 선택적 NetworkPolicy 템플릿, ext4 repquota 프로젝트 선택자 읽기/검증 수정과 ext4·btrfs 실커널 quota enforcement E2E 매트릭스, OpenSSF Scorecard 워크플로 및 이미지 Trivy 스캔 추가.
 - **v0.4.0~v0.4.3**: 릴리스 서명 파이프라인 안정화에 집중 — v0.4.0은 Helm chart OCI 서명 단계에서 cosign이 GHCR에 로그인하지 못해 partial release로 남았고(컨테이너 이미지·바이너리·SBOM은 정상 배포, 서명·release-manifest.json·offline bundle은 누락), v0.4.1~v0.4.3에서 로그인 수정과 egress-block 모드를 안정화해 완전한 릴리스로 마무리했습니다.
 
 ## 상세 기술 문서
@@ -191,10 +201,10 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 |---|---|---|
 | Overview | [에이전트 개요](/oss/nfs-quota-agent/overview) | 문제 정의와 filesystem enforcement 모델 |
 | Architecture | [스토리지 아키텍처](/oss/nfs-quota-agent/architecture) | PV → 경로 매핑 → quota 실행 구조 |
-| Feature Guide | [기능 가이드](/oss/nfs-quota-agent/feature-guide) | filesystem, policy, metrics 기능 |
+| Feature Guide | [기능 및 CRD 가이드](/oss/nfs-quota-agent/feature-guide) | QuotaPolicy, annotation, Events, metrics |
 | Getting Started | [설치 및 설정](/oss/nfs-quota-agent/getting-started) | Helm 및 환경 준비 |
-| Features | [기능 상세](/oss/nfs-quota-agent/features) | UI, history, policy 등 확장 기능 |
-| Operations | [운영 가이드](/oss/nfs-quota-agent/operations) | 모니터링, cleanup, 장애 대응 |
+| Features | [부가 기능 가이드](/oss/nfs-quota-agent/features) | orphan 정리, history, audit, CLI |
+| Operations | [운영 및 모니터링](/oss/nfs-quota-agent/operations) | 헬스 체크, 알림, 튜닝, HA, 장애 대응 |
 | Web UI | [웹 UI](/oss/nfs-quota-agent/web-ui) | 저장공간 상태와 운영 화면 |
 
 ## 프로젝트 관계

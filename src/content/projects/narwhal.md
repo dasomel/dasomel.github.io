@@ -7,8 +7,10 @@ order: 6
 type: "own"
 featured: true
 problem: "수십 개 Cloud Native 프로젝트를 개별적으로 설치하면 DNS, TLS, identity, networking, startup order, version compatibility 같은 integration seam에서 반복적인 장애가 발생하고 업그레이드 때 다시 검증해야 함"
-solution: "35개 GitOps-managed application을 하나의 reproducible IDP로 통합하고, 440건의 incident knowledge를 393개 regression checks와 live verification suite로 연결"
+solution: "48개 GitOps-managed ArgoCD application을 하나의 reproducible IDP로 통합하고, 날짜별 incident 기록(532행)을 400여 개의 static regression checks와 live verification suite로 연결"
 ---
+
+> 기준 버전: narwhal v1.5.0 (2026-11-14 릴리스) · 2026-12-11 확인
 
 ## 프로젝트 소개
 
@@ -30,33 +32,35 @@ Developer / Operator Experience
 
 ## 현재 규모
 
-README 기준 현재 reference implementation은 다음과 같은 상태입니다.
+v1.5.0 소스와 CHANGELOG에서 직접 확인한 수치입니다. README 본문의 일부 수치(35 apps, 440 incidents, 51 checks, 104 images, 27 charts)는 갱신되지 않은 값이라 아래 값과 다릅니다.
 
 | 항목 | 현황 |
 |---|---|
-| Activity | 2026-02-08 이후 1,207 commits (v1.3.0 기준), 5 releases, latest v1.3.0 |
-| Integration | 35 GitOps-managed applications |
-| Regression | 393 regression checks (`regression-check-kakao.sh`), CI에서는 매 push마다 51-check suite 실행 |
-| Live verification | Cluster 120+ checks, SSO 49 checks |
-| Integration knowledge | 440 documented incidents |
-| Deployment | Vagrant ARM64, Kakao Cloud AMD64, air-gapped |
-| Offline bundle | Architecture별 104 container images, 27 Helm charts, binaries, manifests, OS packages |
+| Activity | 2026-02-08 이후 개발, CHANGELOG 기준 0.1.0~1.5.0, latest v1.5.0 (2026-11-14) |
+| Integration | ArgoCD application 48개 (`narwhal-apps` 47개 + app-of-apps, v1.5.0 검증에서 48/48 Synced/Healthy) |
+| Regression | `regression-check-kakao.sh --static`의 정적 검사 400여 개(R1~R345), CI에서 push·PR마다 실행 |
+| Live verification | `verify-cluster.sh` 17개 섹션, `test-sso.sh` 160/160 (HA)·144/144 (single) 통과 |
+| Integration knowledge | `lessons-log.md` 날짜 행 532개 |
+| Deployment | Vagrant ARM64 (HA 3+3 또는 single-node), Kakao Cloud AMD64, air-gapped |
+| Offline bundle | `images.txt` 이미지 108개(아키텍처 공용 목록), Helm 차트 26개, binaries, manifests, OS packages |
 
 이 수치는 commit 수를 강조하기 위한 것이 아니라, **통합 복잡성을 얼마나 반복해서 검증했는지**를 설명하는 운영 증거입니다.
 
 ## 현재 상태
 
-최신 릴리스는 **v1.3.0**(2026-10-22)으로, v1.2.0 이후 main에 쌓인 보안 하드닝을 묶은 **hardening release**입니다. 핵심은 air-gap/오프라인 업그레이드 번들에 무결성 체인을 붙이고, 컴포넌트 간 trust boundary를 좁힌 뒤 static CI gate로 고정한 것입니다.
+최신 릴리스는 **v1.5.0**(2026-11-14)입니다. 기본 HA 토폴로지에 single-node 로컬 개발 프로파일을 추가하고, 개편된 Portal 1.1.15와 알림 채널·인증·암호화 백업 연동을 배포한 릴리스입니다.
 
-- **Air-gap 번들 무결성 체인**: 저장 시점 이미지별 digest inventory(`images.digests.json`), OCI layout 바이트 검증, image config의 `os/architecture` 검증을 `09` 관문에서 fail-closed로 확인
-- **오프라인 업그레이드 번들 파이프라인**: JSON schema·verifier·승인 기반 promotion gate·dry-run diff, 번들 age/provenance 검증. cert-manager가 첫 오케스트레이션 파일럿
-- **Trust boundary 축소**: Keycloak 클라이언트별 정확한 `webOrigins`, Velero·Portal RBAC least-privilege, `database` default-deny ingress, APISIX Admin API를 pod CIDR로 제한, gateway가 클라이언트가 보낸 `X-WEBAUTH-USER`를 더 이상 신뢰하지 않음, `root_squash` NFS export
-- **공급망 CI gate**: mutable 이미지 태그·패키지 설치 차단, pip hash 강제, license policy gate, 오프라인 번들 CycloneDX SBOM
-- **Service mesh static gate**(R242~R244): `PeerAuthentication` PERMISSIVE 예외를 검토된 allowlist로 고정
-- **OpenBao raft snapshot 암호화 백업**(Velero 연동) 추가 — 아직 어떤 클러스터에도 활성화되지 않았고 라이브 동작은 미검증
-- 컴포넌트: Kubernetes 1.35.7, nfs-quota-agent 0.5.0, Portal 이미지 1.1.0
+- **로컬 토폴로지 명시**(#662, #664): 기본은 HA(컨트롤 플레인 3대 + 워커 3대). `NARWHAL_TOPOLOGY=single ./scripts/up.sh`는 10 vCPU / 24GB VM 한 대와 CNPG 인스턴스 1개를 쓰며 HA를 제공하지 않음
+- **알림 채널**: Portal이 관리하는 Alertmanager receiver로 채널 설정과 발화 경보 조회(#612, #614)
+- **Keycloak**: 사용자 로그인 이벤트 30일 보존과 Portal 서비스 계정 `view-events` 권한(#648, #652)
+- **OpenBao 암호화 스냅샷**(#613): GitOps가 수신자 지문을 고정하고 개인키는 오프라인 보관. 복원은 런북에 따라 별도 검증 필요
+- **Harbor 보안 DB**: `trivy-db-refresh` 보존·GC 호출의 일시적 5xx 재시도(#670)
+- **검증**: 새 설치에서 HA는 앱 48/48 Synced/Healthy·`test-sso.sh` 160/160, single은 앱 48/48·`test-sso.sh` 144/144
+- 컴포넌트: Kubernetes 1.35.7, nfs-quota-agent 0.5.0, Portal 이미지 1.1.15
 
-릴리스 노트의 Known issues도 그대로 남겨 둡니다. Kyverno 이미지 서명 정책은 `Audit` 전용이라 아직 아무것도 차단하지 않고, 부트스트랩 중에는 ArgoCD가 reconcile할 때까지 mesh-wide PERMISSIVE가 유지됩니다. 기존 클러스터·번들은 Upgrade notes의 운영자 조치가 필요합니다(예: digest inventory 이전에 만든 번들은 `02`를 다시 실행해야 `09`를 통과).
+직전 v1.4.0(2026-11-09)은 워커 VM 8GB, master-1 전용 NFS 데이터 디스크, CNPG·Velero·Trivy 경보를 더한 안정화 릴리스이고, v1.3.0(2026-10-22)은 air-gap 번들 무결성 체인과 trust boundary를 좁힌 hardening 릴리스입니다.
+
+v1.5.0의 알려진 한계도 그대로 남겨 둡니다. 전체 백업 성공은 #657에서 추적 중이라 `PartiallyFailed`를 실패로 취급해야 하고, API 연결 장애 뒤 Keycloak Operator가 NotReady로 남을 수 있으며(#656), 팀 매핑이 없는 개발자의 기본 namespace 범위가 넓습니다(#659).
 
 ## 핵심 구성
 
@@ -88,7 +92,7 @@ README 기준 현재 reference implementation은 다음과 같은 상태입니�
 - Harbor **v2.15.x**
 - OpenBao **v2.5.x**
 - Kyverno **v1.18.x**
-- Headlamp **v0.42.x**
+- Headlamp **v0.46.x**
 - SeaweedFS **v4.34.x**
 - Velero **v1.18.x**
 - CloudNative-PG **v1.29.x**
@@ -130,7 +134,7 @@ Regression Check
 Future Upgrade Gate
 ```
 
-각 incident에는 원인뿐 아니라 비슷하게 보이는 장애와 구분하기 위한 **discriminator**와 실패했던 접근까지 기록합니다. 이 방식이 누적되며 440건의 integration knowledge와 393개 regression checks로 연결되었습니다.
+각 incident에는 원인뿐 아니라 비슷하게 보이는 장애와 구분하기 위한 **discriminator**와 실패했던 접근까지 기록합니다. v1.5.0 기준으로 이 기록은 날짜 행 532개, 정적 regression check는 400여 개입니다. 여러 incident가 한 check로 묶이거나 라이브에서만 관찰 가능한 incident는 cluster·SSO suite로 가므로 두 수는 같지 않습니다.
 
 ## 검증 계층
 
@@ -138,9 +142,9 @@ Narwhal은 “pod가 Running인가?”만 검증하지 않습니다.
 
 | Layer | Scope | Question |
 |---|---:|---|
-| Cluster Verification | 120+ | 클러스터와 플랫폼 application이 실제로 건강한가? |
-| SSO Verification | 49 | 여러 application의 identity flow가 end-to-end로 동작하는가? |
-| Regression | 393 | 과거에 해결한 integration failure가 다시 발생하지 않았는가? |
+| Cluster Verification | 17개 섹션 | 클러스터와 플랫폼 application이 실제로 건강한가? |
+| SSO Verification | 160/160 (HA, v1.5.0) | 여러 application의 identity flow가 end-to-end로 동작하는가? |
+| Regression | 400+ (static) | 과거에 해결한 integration failure가 다시 발생하지 않았는가? |
 
 실제 cluster 검증과 CI 회귀 검증을 분리함으로써 빠른 regression gate와 live environment verification을 동시에 유지합니다.
 
@@ -166,7 +170,7 @@ ARM64와 AMD64에 맞는 bundle을 사전에 만들고, upstream artifact identi
 
 Narwhal은 **Narwhal Portal**을 함께 사용해 day-2 운영을 제공합니다.
 
-Portal은 dashboard, Argo CD status, security, cost, governance, catalog, architecture 등의 platform-level context를 하나의 UI로 제공합니다. 포털 코드는 별도 저장소(`narwhal-portal`, 현재 아카이브)에서 이 저장소의 `portal/` 디렉토리로 이동했고, 릴리스는 `portal/vX.Y.Z` 태그(최신 Portal v1.1.2)로 발행됩니다.
+Portal(Next.js 16 + React 19)은 dashboard, Argo CD status, alerts, security, cost, governance, catalog, architecture 등의 platform-level context를 하나의 UI로 제공합니다. 포털 코드는 ADR-0001에 따라 별도 저장소 `narwhal-portal`에서 narwhal 저장소의 `portal/` 디렉터리로 통합되었고(2026-10-15), 릴리스는 `portal/vX.Y.Z` 태그와 이미지 `ghcr.io/dasomel/narwhal-portal`로 발행됩니다. narwhal v1.5.0은 Portal 이미지 1.1.15를 고정합니다.
 
 즉,
 
@@ -183,14 +187,18 @@ Narwhal Portal = developer / operator experience
 git clone https://github.com/dasomel/narwhal.git
 cd narwhal
 
-vagrant up --provider=vmware_desktop
+# 호스트 아키텍처용 bundle을 한 번 생성 (Apple Silicon 기준)
+AIRGAP_ARCH=arm64 scripts/airgap/07-save-binaries.sh
+AIRGAP_ARCH=linux/arm64 scripts/airgap/03-save-helm-charts.sh
+
+# 권장 진입점 (bundle 사전 검사 포함). single-node는 NARWHAL_TOPOLOGY=single
+./scripts/up.sh
 
 vagrant ssh master-1 -c "kubectl get nodes"
-vagrant ssh master-1 -c "kubectl get applications -A"
 vagrant ssh master-1 -c "bash /home/vagrant/scripts/test/verify-cluster.sh"
 ```
 
-지원 환경에는 Vagrant 기반 ARM64/AMD64 개발 환경과 Kakao Cloud deployment가 있으며, air-gapped install profile도 별도로 운영합니다.
+검증된 로컬 경로는 Apple Silicon(arm64)의 VMware Fusion이며, HA 프로파일은 호스트 RAM 48GB 이상이 필요합니다. Kakao Cloud(AMD64) deployment와 air-gapped install profile도 별도로 운영합니다.
 
 ## 상세 기술 문서
 
@@ -214,7 +222,7 @@ kube-ready-box
    Narwhal IDP
    ├── nfs-quota-agent
    ├── ldapium
-   └── Narwhal Portal
+   └── Narwhal Portal (portal/)
 
 OpenForge
    └── shared engineering / supply-chain practices

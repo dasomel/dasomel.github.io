@@ -2,7 +2,7 @@
 title: "KubeMetal"
 description: "An Apple Silicon hybrid MLOps desktop app separating Kubernetes control from native macOS MLX compute"
 github: "https://github.com/dasomel/kubemetal"
-tags: ["Apple Silicon", "macOS", "Tauri", "Rust", "React", "Kubernetes", "K3s", "Colima", "MLX", "MLOps"]
+tags: ["Apple Silicon", "macOS", "Tauri", "Rust", "React", "Kubernetes", "K3s", "Colima", "MLX", "MLOps", "Prefect"]
 order: 13
 type: "own"
 featured: true
@@ -12,67 +12,84 @@ solution: "Run the MLOps control plane on K3s/Colima while executing GPU-bound M
 
 ## Project Overview
 
-**KubeMetal** is an Apple Silicon MLOps workstation implemented as a desktop application.
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
 
-Its defining architecture is **control/compute separation**: Kubernetes remains the control-plane environment for services such as MLflow and SeaweedFS, while GPU-bound MLX workloads execute directly on the macOS host where Apple Silicon Metal and Unified Memory are available.
+**KubeMetal** is a hybrid desktop application that turns an Apple Silicon Mac into a local MLOps workstation.
+
+The core idea is not to treat Kubernetes as the place where every job runs. **Control-plane and platform services such as MLflow, SeaweedFS and Prefect run in K3s on Colima**, while the actual ML computation that uses the Apple Silicon GPU/Metal runs **as macOS host processes**.
+
+This avoids the limits of simply passing the GPU through to a Linux VM on Apple Silicon, while keeping the declarative deployment, service management and observability patterns Kubernetes provides.
+
+## Control / Compute Separation
 
 <Mermaid chart={`flowchart TB
-  UI["KubeMetal Desktop\nTauri v2 + React UI\nDashboard · Pipeline · Model Hub · MLX Studio"]
-  UI -->|"Kubernetes client"| K8S["Kubernetes Control Plane\nK3s / Colima\nMLflow · SeaweedFS · manifests/services"]
-  UI -->|"Tauri IPC"| HOST["macOS Host Compute\nMLX / Metal\nLoRA fine-tuning · model serving · host resources"]
-  HOST -.->|"model artifacts / runtime state"| K8S`} />
+  UI["KubeMetal Desktop<br/>Tauri v2 + React UI<br/>Dashboard · Pipeline · Model Hub · MLX Studio"]
+  UI -->|"kubectl / helm / colima"| K8S["Kubernetes Control Plane<br/>K3s on Colima (profile kubemetal)<br/>MLflow · SeaweedFS · Prefect"]
+  UI -->|"Tauri IPC"| HOST["macOS Host Compute<br/>MLX / Metal<br/>LoRA fine-tuning · mlx_lm.server · oMLX"]
+  HOST -.->|"experiment logs / artifacts"| K8S
+  K8S -.->|"mac-gpu-service bridge → loopback runtime"| HOST`} />
 
-## User Workspaces
+Kubernetes handles experiment tracking, artifact storage and orchestration, and compute-heavy model work happens on the host. The default, verified compute backend is `host-mlx`; CuMetal (`host-cumetal`) and the Colima krunkit GPU container (`krunkit-container`) are experimental, and remote accelerator clusters (`remote-kubernetes`) are an extension path.
+
+## Eight User Workspaces
 
 | Tab | Purpose |
 |---|---|
-| Dashboard | RAM/CPU, Colima lifecycle, MLOps provisioning, port forwarding |
-| kagent Ops | Agent-based diagnostics and AI-assisted operations for external clusters |
-| Pipeline | End-to-end model workflow visualization |
-| Model Hub | Hugging Face search, host download, SeaweedFS upload, MLflow registration |
-| MLX Studio | Host MLX environment, LoRA fine-tuning, model serving |
-| Data | Ingestion DAGs, chunking, LanceDB RAG, SeaweedFS backup, DVC |
-| Access Console | Service access and health checks |
-| Air-Gap Management | Offline bundle installation and asset verification |
+| Dashboard | RAM/CPU, Colima cluster lifecycle, MLOps stack provisioning, port forwarding, health panel and support bundle |
+| kagent Ops | Cluster diagnostics and AI agent management (security / promql / observability / rca) |
+| Pipeline | cluster → provisioning → model → fine-tuning → registration → serving flow, Prefect orchestration and lm-eval evaluation |
+| Model Hub | Hugging Face search → staged (resumable) download → SeaweedFS upload → MLflow registration |
+| MLX Studio | Environment / Runtime (oMLX) / Training (LoRA, adapter staging) / Serving & Chat |
+| Data | Ingestion DAG, chunking, LanceDB RAG (dense, BM25, hybrid, exact, auto), SeaweedFS backup, DVC |
+| Access Console | Access to provisioned services such as MLflow / SeaweedFS |
+| Air-Gap Management | Download, install and version verification of image/chart/binary offline bundles |
 
-## External Cluster Integration
+## External Kubernetes Integration
 
-The default D30 path is **agent-only**. The external Kubernetes cluster remains separate from KubeMetal's local MLOps stack and is connected for diagnostics and operations rather than being re-provisioned.
+KubeMetal does not try to pull existing Kubernetes clusters into its local stack. The default path is **agent-only integration (L1)**.
 
 <Mermaid chart={`flowchart TB
-  EXT["Existing Kubernetes Cluster"] -->|"kagent agent"| OPS["KubeMetal kagent Ops"]
-  OPS --> DIAG["diagnostics · security · PromQL · observability"]
-  LOCAL["KubeMetal local k3s"] --> MLOPS["MLflow · SeaweedFS · local MLOps control plane"]
+  EXT["Existing Kubernetes Cluster"] -->|"L1: kagent agent"| OPS["KubeMetal kagent Ops"]
+  EXT -->|"L0: read-only ServiceAccount"| LOCALK["local kagent tool server"]
+  LOCALK --> OPS
+  OPS --> DIAG["diagnostics · security · PromQL · observability · RCA"]
+  LOCAL["KubeMetal local k3s"] --> MLOPS["MLflow · SeaweedFS · Prefect"]
   EXT -.->|"observe / diagnose, do not re-provision"| LOCAL`} />
 
-A full-stack D26 external deployment path is opt-in and performs preflight checks for kubeconfig context, storage class, Kyverno enforcement, Argo CD ownership, and verified host-bridge reachability before applying manifests.
+Real-world testing confirmed the diagnostics/preflight path on a 6-node K3s HA cluster, and the app's default integration model was settled as "attach the cluster as an observation/diagnostics target" rather than "redeploy the existing cluster". For clusters that cannot even take kagent, there is also **L0 remote read**: a single read-only ServiceAccount on the cluster, with local kagent doing the diagnosis.
 
-## macOS Security Boundary
+Full-stack external deployment (L2) is offered separately as an opt-in path. It checks the target kubeconfig context, StorageClass, Kyverno policy, Argo CD ownership and host-bridge reachability beforehand, and refuses to render without a verified bridge address.
 
-Because KubeMetal is a desktop application that can access local networks and Kubernetes APIs, code signing and macOS permission identity are part of the runtime model. Ad-hoc signing can produce unstable permission identity across builds; a stable signing identity is required for repeatable LAN access and distribution.
+## Why a Signed macOS App Matters
 
-## Air-Gapped MLOps
+KubeMetal is a desktop application that reaches Kubernetes APIs and the local network, so macOS network and code-signing boundaries are part of how it actually works.
 
-Air-gap management covers bundles containing:
+Ad-hoc signing changes identity on every build, so local network permission is not pinned. The `.dmg` on GitHub releases is ad-hoc signed (not notarized): open it with right-click → Open on first launch, and build it yourself with a stable code-signing identity if you need LAN cluster access.
 
-- container images
+## Air-Gap and Supply Chain
+
+KubeMetal includes air-gapped environments as something to manage from the desktop UI.
+
+- container images (locked to registry digests)
 - Helm charts
 - binaries
-- asset versions
-- verification metadata
+- a required SBOM (SPDX) for every bundled image; bundles without a manifest are refused at install
+- asset version verification
 
-This makes the project useful not only as a local ML launcher but as an edge/disconnected MLOps workstation control surface.
+Releases likewise ship license notices, SBOMs (CycloneDX, SPDX) and a `release-manifest.json` with the sha256 of every asset alongside the `.dmg`, gated on license policy and HIGH/CRITICAL vulnerabilities. The aim is a control surface that extends to an **edge / disconnected MLOps workstation**, not just a "local ML launcher".
 
-## Measured Reference Performance
+## What the Measurements Mean
 
-The repository documents packaged-app measurements from an Apple M4 Pro / 64GB system on 2026-07-27–28:
+Measured values serve as a reference for the project's hardware characteristics.
 
-- VLM serving: **196–198 tok/s**
+The following packaged-app measurements on an Apple M4 Pro / 64GB system (2026-07-27–28) are documented:
+
+- VLM serving: about **196–198 tok/s**
 - VLM TTFT: **442–767 ms**
-- LoRA fine-tuning: **674.5M trainable parameters**, peak memory **8.7GB**
-- 64GB host profile: K8s VM around 12GB / 6 CPU
+- LoRA fine-tuning: **674.5M trainable params**, peak memory **8.7GB**
+- 64GB host profile: K8s VM at about 12GB / 6 CPU
 
-These values are hardware/model-specific references, not universal benchmarks. Their value is demonstrating the behavior of the hybrid architecture on real Apple Silicon hardware.
+These are not benchmarks guaranteeing absolute performance for a model, but a **local MLOps baseline for separating host-native compute from a VM control plane**. The app has since gained a local inference benchmark (including streaming TTFT) and a GPU matmul benchmark, so the same measurements can be repeated in-app.
 
 ## Development Environment
 
@@ -83,30 +100,49 @@ pnpm install
 pnpm tauri dev
 ```
 
-Requirements include macOS 14+, Apple Silicon, Homebrew, Colima, kubectl, Node 22+, pnpm, and Rust.
+Requirements are macOS 14+ on Apple Silicon, Homebrew, Colima, kubectl, Node 22+, pnpm and the Rust toolchain, plus Python 3.11 or later for the MLX environment.
 
-## Current Development Scope
+## Development Status
 
-The latest release is **v0.2.0** (2026-08-09, Apple Silicon `aarch64` zip). The repository README marks the core Phase 1–3 capabilities as complete, including Tauri/Colima lifecycle, MLflow/SeaweedFS provisioning, Model Hub, host MLX fine-tuning, serving, pipeline visualization, packaged app output, and resource/thermal guardrails.
+The latest release is **v0.3.8** (2026-12-07, Apple Silicon `aarch64` `.dmg`). After v0.1.0 (2026-07-30) → v0.2.0 (2026-08-09) → v0.3.0 (2026-11-27), v0.3.x patches continue.
 
-Subsequent work continues around external-cluster integration, signing, GitOps boundaries, and real-world operational constraints.
+Per the README, Phases 1–3 are complete.
+
+- Tauri v2 + Colima lifecycle, sysinfo-based monitoring
+- MLflow / SeaweedFS provisioning and automatic wiring
+- Model Hub, host MLX LoRA fine-tuning, model serving, pipeline visualization, unified access console
+- packaged `.app` / `.dmg`, memory pressure / battery / sleep / thermal guardrails
+
+Main additions in v0.3.x:
+
+- dedicated Colima profile (`kubemetal`) and a pinned K3s API port
+- oMLX-first local inference runtime, a private K3s → host bridge, KV-cache inspection
+- training output staging → manifest verification → promotion, checkpoint resume, serving rollback
+- resource admission gates before training, serving and model loads
+- health panel, support bundles, cleanup of leftover MLX processes
+- cluster pods running non-root with a read-only root filesystem and default-deny NetworkPolicy
+
+Compute-backend research (CuMetal, K3s scheduling of krunkit GPU containers, policy-aware routing) is ongoing, and Kubernetes DRA/Kueue integration is deferred until a real schedulable accelerator resource has been demonstrated.
 
 ## Documentation Index
 
 | Topic | Document | Purpose |
 |---|---|---|
-| Overview | [KubeMetal Overview](/oss/en/kubemetal/overview) | Product scope and architecture |
-| Architecture | [System Architecture](/oss/en/kubemetal/architecture) | Tauri ↔ K3s ↔ host MLX boundaries |
-| MLOps | [MLOps Pipelines](/oss/en/kubemetal/mlops) | Model lifecycle and fine-tuning |
-| Integration | [External Cluster Integration](/oss/en/kubemetal/integration) | D30/D26 integration paths |
-| Usage | [Usage Guide](/oss/en/kubemetal/usage) | End-user workflow |
-| Operations | [Operations](/oss/en/kubemetal/operations) | Signing, guardrails, troubleshooting |
+| Overview | [KubeMetal Overview](/oss/en/kubemetal/overview) | Product scope and control/compute separation |
+| Architecture | [System Architecture](/oss/en/kubemetal/architecture) | Tauri ↔ K3s ↔ host MLX boundaries, ports, bridge |
+| MLOps | [MLOps Pipelines](/oss/en/kubemetal/mlops) | Model lifecycle, fine-tuning, serving, RAG |
+| Getting Started | [App Setup & Installation](/oss/en/kubemetal/getting-started) | Installation and first run |
+| Operations | [Performance & Operations](/oss/en/kubemetal/operations) | Guardrails, diagnostics, quality gates |
+| Usage | [Usage Guide](/oss/en/kubemetal/usage) | Desktop workflow |
+| Integration | [External Cluster Integration](/oss/en/kubemetal/integration) | L0/L1/L2 integration model |
 
 ## Project Relationship
 
 <Mermaid chart={`flowchart TB
+  READY["Kube-Ready-Box / Kubernetes experience"] --> NARWHAL["Narwhal · cloud-native IDP"]
   MAC["Apple Silicon Mac"] --> KUBE["KubeMetal"]
   KUBE --> CTRL["Kubernetes control plane"]
   KUBE --> MLX["native MLX compute"]
   CTRL --> EDGE["local / edge MLOps"]
-  MLX --> EDGE`} />
+  MLX --> EDGE
+  KUBE -.->|"L1·L2 measured verification · GitOps export"| NARWHAL`} />

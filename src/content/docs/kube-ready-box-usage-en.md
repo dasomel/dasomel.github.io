@@ -3,21 +3,26 @@ title: "Usage"
 description: "Vagrantfile configuration, provider selection, and K8s post-installation guide for Kube-Ready-Box"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-07-17
+lastModified: 2026-12-11
 ---
+
+# Usage
+
+> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
 
 ## Vagrantfile Configuration and Usage
 
-Kube-Ready-Box is designed to be highly suitable for both single-node and multi-node Kubernetes cluster environments.
+Kube-Ready-Box is designed for both single-node and multi-node Kubernetes cluster environments. Every example needs `config.vm.box_url` (the GitHub Pages catalog). For a multi-node example see the [Vagrantfile Guide](/oss/en/kube-ready-box/getting-started).
 
 ### Single Node Example
 
-When setting up a single node, selecting the appropriate Provider according to the host machine's architecture (Intel/AMD or Apple Silicon) is essential.
+Pick the provider that matches the host architecture. The published boxes are `vmware_desktop` for Apple Silicon (arm64) and `virtualbox` for Intel/AMD (amd64).
 
 ```ruby
 Vagrant.configure("2") do |config|
   # Select OS and filesystem variant (e.g., 24.04 ext4)
   config.vm.box = "dasomel/ubuntu-24.04-ext4"
+  config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04-ext4.json"
 
   host_arch = `uname -m`.strip
 
@@ -42,35 +47,41 @@ end
 
 ### Basic Commands
 
-- `vagrant up`: Download the Box and boot the VM
-- `vagrant ssh`: Connect to the VM
-- `vagrant halt`: Stop the VM
-- `vagrant destroy -f`: Force delete the VM
+- `vagrant up` (Intel/AMD: `vagrant up --provider virtualbox`): download the box and boot the VM
+- `vagrant ssh`: connect to the VM
+- `vagrant halt`: stop the VM
+- `vagrant destroy -f`: force delete the VM
+- `vagrant box outdated` / `vagrant box update`: check and update against the catalog
 
 ## Provider Specific Tips
 
 ### VirtualBox
-Used primarily in Intel/AMD-based environments. Changing the network interface type to `virtio` greatly improves throughput.
-- Tip: `vb.customize ["modifyvm", :id, "--nictype1", "virtio"]`
+The provider for Intel/AMD hosts; only the Ubuntu boxes ship for amd64. Switch the NIC type to `virtio` and enable nested virtualization if needed.
+- `vb.customize ["modifyvm", :id, "--nictype1", "virtio"]`
+- `vb.customize ["modifyvm", :id, "--nested-hw-virt", "on"]`
+
+VirtualBox arm64 boxes are not published (VirtualBox SSH cannot be verified on the build host). Building an arm64 VirtualBox box from source requires VirtualBox 7.1 or later.
 
 ### VMware Fusion
-Provides optimal performance on Apple Silicon (ARM64) environments. (If using VirtualBox on ARM, version 7.2.6 or higher is strictly required.)
+The provider for Apple Silicon (arm64). The Ubuntu and Rocky arm64 boxes ship as `vmware_desktop`. Enable nested virtualization with `v.vmx["vhv.enable"] = "TRUE"`.
 
 ## K8s Post-Install
 
-Kube-Ready-Box does not package Kubernetes itself, allowing the user to install their desired version.
+Kube-Ready-Box does not package Kubernetes or a container runtime, so install the versions you want. The version values below are examples.
 
 ### 1. Configure cgroup driver (Mandatory)
-Ubuntu 26.04 is strictly cgroup v2-only. You must unify the cgroup driver for both containerd and kubelet to `systemd`.
+Ubuntu 26.04 removed cgroup v1 and is v2-only (systemd 259, containerd 2.2 / runc 1.4). Align the cgroup driver of containerd and kubelet on `systemd`.
 
 ```bash
-# Enable systemd cgroup in containerd
+# Install containerd and enable SystemdCgroup
 sudo apt-get update && sudo apt-get install -y containerd
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
 sudo systemctl restart containerd && sudo systemctl enable containerd
 ```
+
+After installing, `sudo containerd config dump | grep -i SystemdCgroup` shows the effective value, and the box's `k8s-node-preflight` checks it as `containerd_systemdcgroup`.
 
 ### 2. Install Kubelet and Control Plane
 
@@ -86,18 +97,22 @@ sudo apt-get update && sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 
 # Initialize cluster (Master Node)
-sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+sudo kubeadm init --apiserver-advertise-address=192.168.56.10 --pod-network-cidr=10.244.0.0/16
 ```
 
 ### 3. Apply CNI
-After initialization is complete, install your preferred CNI plugin. (You can utilize eBPF-based Cilium, or Flannel for a simple setup.)
+After initialization, install your preferred CNI plugin. (eBPF-based Cilium or the simpler Flannel both work; the box keeps `/sys/fs/bpf` mounted persistently.)
 
 ```bash
 # Example applying Flannel
 kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
 ```
 
+### Ubuntu 26.04 AppArmor Note
+Ubuntu 26.04's apparmor package turns on `kernel.apparmor_restrict_unprivileged_unconfined`, which makes runc container labels stack as `//&unconfined` and denies signals between processes in the same container (for example, PostgreSQL checkpoints fail). Since Ubuntu box 0.3.6 the box sets it to 0 in `/etc/sysctl.d/20-apparmor.conf` on kernels that have the knob, so nothing is needed. Nodes created from 0.3.5 or older boxes need the same file and a reboot.
+
 ## Troubleshooting Tips
 
-- **Box Download Cache Issues**: After running `vagrant box remove`, manually delete the `~/.vagrant.d/boxes/` cache folder and try again.
-- **Network Connection Fails**: Inside the VM, check via `ip addr` to ensure the `192.168.56.x` subnet is correctly assigned.
+- **Box download/cache issues**: run `vagrant box remove dasomel/ubuntu-24.04-ext4 --all`, delete `~/.vagrant.d/boxes/dasomel-VAGRANTSLASH-ubuntu-24.04-ext4`, and re-add with `vagrant box add <catalog URL>`.
+- **New version not picked up**: a leftover Vagrant Cloud 1.1.0 ranks above 0.3.x. Run `vagrant box remove dasomel/<box> --box-version 1.1.0`.
+- **Network connection fails**: inside the VM, check with `ip addr` that the `192.168.56.x` address is assigned. The Ubuntu boxes set `dhcp-identifier: mac` in netplan so the IP does not change after install and drop SSH.

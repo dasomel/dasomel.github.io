@@ -3,21 +3,26 @@ title: "사용법"
 description: "Kube-Ready-Box를 활용한 Vagrantfile 작성, Provider 설정 및 K8s 설치 가이드"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-07-17
+lastModified: 2026-12-11
 ---
+
+# 사용법
+
+> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
 
 ## Vagrantfile 설정 및 활용
 
-Kube-Ready-Box는 단일 노드는 물론, 멀티 노드 Kubernetes 클러스터 구성에 적합하도록 설계되었습니다.
+Kube-Ready-Box는 단일 노드는 물론, 멀티 노드 Kubernetes 클러스터 구성에 적합하도록 설계되었습니다. 모든 예제에는 `config.vm.box_url`(GitHub Pages 카탈로그)이 필요합니다. 멀티 노드 예시는 [Vagrantfile 가이드](/oss/kube-ready-box/getting-started)를 참고하세요.
 
 ### 단일 노드 구성 예시
 
-단일 노드 구성 시 호스트 머신의 아키텍처(Intel/AMD 또는 Apple Silicon)에 따라 적절한 Provider를 선택하는 것이 중요합니다.
+호스트 아키텍처에 맞는 provider를 골라야 합니다. 배포 박스는 Apple Silicon(arm64)용 `vmware_desktop`과 Intel/AMD(amd64)용 `virtualbox`입니다.
 
 ```ruby
 Vagrant.configure("2") do |config|
   # 사용할 OS 및 파일시스템 변형 선택 (예: 24.04 ext4)
   config.vm.box = "dasomel/ubuntu-24.04-ext4"
+  config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04-ext4.json"
 
   host_arch = `uname -m`.strip
 
@@ -42,35 +47,41 @@ end
 
 ### 기본 명령어
 
-- `vagrant up`: Box 다운로드 및 VM 구동
+- `vagrant up` (Intel/AMD: `vagrant up --provider virtualbox`): Box 다운로드 및 VM 구동
 - `vagrant ssh`: 가상 머신 접속
 - `vagrant halt`: VM 중지
 - `vagrant destroy -f`: VM 강제 삭제
+- `vagrant box outdated` / `vagrant box update`: 카탈로그 기준 새 버전 확인 및 갱신
 
 ## Provider별 설정 팁
 
 ### VirtualBox
-Intel/AMD 기반 환경에서 주로 사용합니다. 네트워크 인터페이스 타입을 `virtio`로 변경하면 처리량이 크게 향상됩니다.
-- 팁: `vb.customize ["modifyvm", :id, "--nictype1", "virtio"]`
+Intel/AMD 호스트에서 쓰는 provider이며 Ubuntu 박스만 amd64로 배포됩니다. 네트워크 인터페이스 타입을 `virtio`로 바꾸고, 필요하면 nested virtualization을 켭니다.
+- `vb.customize ["modifyvm", :id, "--nictype1", "virtio"]`
+- `vb.customize ["modifyvm", :id, "--nested-hw-virt", "on"]`
+
+VirtualBox arm64 박스는 배포하지 않습니다(빌드 호스트에서 VirtualBox SSH를 검증할 수 없음). 소스에서 직접 arm64 VirtualBox 박스를 빌드할 때는 VirtualBox 7.1 이상이 필요합니다.
 
 ### VMware Fusion
-Apple Silicon(ARM64) 환경에서 최적의 성능을 제공합니다. (ARM 환경에서 VirtualBox 사용 시 7.2.6 이상 버전이 필수입니다.)
+Apple Silicon(arm64)에서 쓰는 provider입니다. Ubuntu와 Rocky arm64 박스가 `vmware_desktop`으로 배포됩니다. nested virtualization은 `v.vmx["vhv.enable"] = "TRUE"`로 켭니다.
 
 ## K8s 설치 (Post-Install)
 
-Kube-Ready-Box는 Kubernetes 패키지 자체를 포함하지 않으므로 사용자가 원하는 버전을 직접 설치해야 합니다.
+Kube-Ready-Box는 Kubernetes 패키지와 container runtime을 포함하지 않으므로 원하는 버전을 직접 설치합니다. 아래 버전 값은 예시입니다.
 
 ### 1. cgroup 드라이버 설정 (필수)
-Ubuntu 26.04는 cgroup v2 전용입니다. containerd와 kubelet의 cgroup 드라이버를 `systemd`로 통일해야 합니다.
+Ubuntu 26.04는 cgroup v1이 제거된 v2 전용 환경입니다(systemd 259, containerd 2.2 / runc 1.4). containerd와 kubelet의 cgroup 드라이버를 `systemd`로 맞춰야 합니다.
 
 ```bash
-# containerd 시스템 cgroup 활성화
+# containerd 설치 및 SystemdCgroup 활성화
 sudo apt-get update && sudo apt-get install -y containerd
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
 sudo systemctl restart containerd && sudo systemctl enable containerd
 ```
+
+설치 후 `sudo containerd config dump | grep -i SystemdCgroup`로 실제 값을 확인할 수 있고, 박스의 `k8s-node-preflight`도 `containerd_systemdcgroup` 항목으로 이를 점검합니다.
 
 ### 2. Kubelet 및 컨트롤 플레인 설치
 
@@ -86,18 +97,22 @@ sudo apt-get update && sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 
 # 클러스터 초기화 (Master Node)
-sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+sudo kubeadm init --apiserver-advertise-address=192.168.56.10 --pod-network-cidr=10.244.0.0/16
 ```
 
 ### 3. CNI 적용
-초기화 완료 후 사용할 CNI 플러그인을 설치합니다. (eBPF 기반의 Cilium이나 간단한 설정의 Flannel 등을 활용할 수 있습니다.)
+초기화 완료 후 사용할 CNI 플러그인을 설치합니다. (eBPF 기반의 Cilium이나 간단한 설정의 Flannel 등을 활용할 수 있습니다. 박스는 `/sys/fs/bpf`를 영구 마운트해 둡니다.)
 
 ```bash
 # Flannel 적용 예시
 kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
 ```
 
+### Ubuntu 26.04 AppArmor 주의
+Ubuntu 26.04의 apparmor 패키지는 `kernel.apparmor_restrict_unprivileged_unconfined`를 켜는데, 이 상태에서는 runc 컨테이너 라벨이 `//&unconfined`로 쌓여 같은 컨테이너 안 프로세스 간 signal이 거부됩니다(예: PostgreSQL checkpoint 실패). Ubuntu 박스 0.3.6부터는 커널에 이 설정이 있으면 `/etc/sysctl.d/20-apparmor.conf`로 0을 지정해 두므로 따로 할 일이 없습니다. 0.3.5 이하 박스로 만든 노드는 같은 파일을 넣고 재부팅해야 합니다.
+
 ## 문제 해결 팁
 
-- **Box 다운로드 캐시 문제**: `vagrant box remove` 후 `~/.vagrant.d/boxes/` 캐시 폴더를 직접 삭제하고 다시 시도하세요.
-- **네트워크 연결 안됨**: VM 내부에서 `ip addr`로 `192.168.56.x` 대역이 정상적으로 할당되었는지 확인합니다.
+- **Box 다운로드/캐시 문제**: `vagrant box remove dasomel/ubuntu-24.04-ext4 --all` 후 `~/.vagrant.d/boxes/dasomel-VAGRANTSLASH-ubuntu-24.04-ext4`를 지우고 `vagrant box add <카탈로그 URL>`로 다시 받습니다.
+- **새 버전이 안 잡힘**: Vagrant Cloud 시절 1.1.0이 남아 있으면 0.3.x보다 높게 취급됩니다. `vagrant box remove dasomel/<box> --box-version 1.1.0`을 실행하세요.
+- **네트워크 연결 안됨**: VM 내부에서 `ip addr`로 `192.168.56.x` 대역이 할당됐는지 확인합니다. Ubuntu 박스는 netplan에 `dhcp-identifier: mac`을 설정해 설치 후 IP가 바뀌어 SSH가 끊기는 문제를 막습니다.

@@ -1,48 +1,124 @@
 ---
 title: Storage Architecture
-description: Linux XFS Project Quotas, gRPC daemon internals, and provisioning flows.
+description: Internals of nfs-quota-agent, from the PV watch and reconcile queue to filesystem quota backends, project files and the HA gate.
 project: NFS Quota Agent
 path: nfs-quota-agent/architecture
 order: 1301
-lastModified: 2026-08-27
+lastModified: 2026-12-11
 ---
 
 # Storage Architecture
 
-NFS Quota Agent runs as a lightweight, single-binary Go daemon on the NFS host server with root privileges.
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
 
-## Architecture Diagram
+NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state from the Kubernetes API and runs quota commands against the local filesystem of the NFS server node. There is no separate gRPC/CSI interface: its external surfaces are the Kubernetes API, the Prometheus metrics HTTP server, and the optional Web UI HTTP server.
+
+## System Context
+
+<Mermaid chart={`flowchart LR
+  K["Kubernetes API\nPV · QuotaPolicy · Events"] --> A["nfs-quota-agent\nDaemonSet on NFS server"]
+  A --> R["Path and policy resolver"]
+  R --> Q["Quota engine\nxfs_quota · setquota · btrfs"]
+  Q --> F["NFS backing filesystem\nhostPath export"]
+  A -->|"annotations · Events · status"| K
+  A --> M[":9090 metrics · health"]
+  A --> U[":8080 Web UI (optional)"]`} />
+
+| Boundary | Responsibility |
+|---|---|
+| Kubernetes | PV capacity, annotations, Events, optional `QuotaPolicy` resources |
+| Agent reconcile | Path translation, project-ID allocation, retries, drift detection, status |
+| Filesystem | Actual enforcement through XFS/ext4 project quota or Btrfs qgroup limits |
+| Advisory policy view | Shows namespace policy; never sizes a quota |
+| Operator | Export layout, mount options, recovery, approval of destructive cleanup |
+
+## Package Layout
+
+| Package | Role |
+|---|---|
+| `internal/agent` | PV watch, reconcile queue, `ensureQuota`, periodic full sync, orphan detection, HA gate, phase timings |
+| `internal/quota` | Filesystem detection, XFS/ext4/Btrfs apply, `/etc/projects` / `/etc/projid` handling and mapping cache, report parsing |
+| `internal/pvpath` | PV to local path translation |
+| `internal/quotapolicy` | `QuotaPolicy` listing, precedence, effective quota, status write-back |
+| `internal/apis/quota/v1alpha1` | `QuotaPolicy` API types |
+| `internal/policy` | Advisory namespace policy from LimitRange/annotations |
+| `internal/events` | `events.k8s.io/v1` Event emission with de-duplication |
+| `internal/metrics` | `/metrics`, `/health`, `/ready` |
+| `internal/ui` | Built-in dashboard and `/api/*` |
+| `internal/audit`, `internal/history`, `internal/cleanup`, `internal/status` | Audit log, usage history, CLI cleanup, usage queries and reports |
+
+## Reconcile Flow
+
+<Mermaid chart={`sequenceDiagram
+  autonumber
+  participant K as Kubernetes API
+  participant W as PV watch
+  participant Q as reconcile queue
+  participant E as ensureQuota
+  participant FS as quota backend
+  K->>W: PV add / update event
+  W->>Q: enqueue PV key (duplicates coalesced)
+  Q->>E: worker picks it up
+  E->>E: take global mutex, check HA active
+  E->>E: resolve path · project ID · size
+  E->>FS: update project files + apply limit
+  FS-->>E: done
+  E->>FS: read-back verification
+  E->>K: update nfs.io/quota-status and related annotations
+  Note over Q,E: on failure, rate-limited retry (backoff up to 30s)`} />
+
+- **Filtering**: only PVs that are `Bound`, have an NFS source (native or `nfs.csi.k8s.io`), and match the provisioner (or `--process-all-nfs`) are processed.
+- **Reconcile queue**: decouples watch events from filesystem work. Duplicate events for the same PV are coalesced, and failed items are retried with a backoff that starts at 5ms and is capped at 30 seconds.
+- **Global mutex**: `ensureQuota` holds one lock for its whole body, preserving the single-writer assumption for `/etc/projects` and `/etc/projid` on a node.
+- **Periodic full sync**: every `--sync-interval` (default 30s) all PVs are listed again to repair missed events and drift. `QuotaPolicy` objects are re-resolved on this cadence as well.
+- **Verification**: after applying, the quota tool's report is read back to confirm the configured limit. Mismatches are counted in `nfs_quota_agent_verification_failures_total`. This confirms the tool's own bookkeeping; it does not prove that the directory's inode is bound to that project.
+- **Shrink guard**: a change that would set a limit below current usage (including a directory that already holds data but has no recorded quota) is refused and the previous limit stays in force. If usage cannot be read, the change is refused as well (fail-closed).
+
+## Project IDs and Project Files
+
+- The project name is the `nfs.io/project-name` annotation value, or `pv_` plus the PV name (hyphens become underscores, max 32 characters).
+- The project ID starts from an FNV-style hash of the name; if another name already owns that ID, the next value is probed. IDs left behind by orphans are treated as taken.
+- XFS and ext4 use `/etc/projects` (ID:path) and `/etc/projid` (name:ID) mounted from the host via hostPath. Before rewriting them, the agent keeps a backup in `--state-dir` (default `/var/lib/nfs-quota-agent`) and fsyncs, so a crash mid-rewrite is recoverable.
+- Since v0.6.0 the parsed contents of both files are cached and validated against file metadata (device, inode, size, mtime, ctime). This cuts the repeated read-and-parse cost that grew with the number of PVs; set `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` to disable it.
+
+## Filesystem Backends
+
+The filesystem type of the export is detected at startup and the matching backend is selected.
+
+| Backend | Commands | Notes |
+|---|---|---|
+| XFS | `xfs_quota -x -c 'project -s -p <path> <id>'` then `limit -p bhard=<KiB>k <id>` | Requires a `prjquota` mount |
+| ext4 | `chattr -R +P -p <id> <path>` then `setquota -P ...` | Falls back to per-directory `chattr` if the recursive call fails |
+| Btrfs | `btrfs qgroup limit <size> <path>` | Errors out if the target is not a subvolume |
+
+XFS and ext4 tools take KB values, so the requested bytes are floored to whole KiB. The value actually enforced is recorded in the PV's `nfs.io/enforced-limit-bytes` annotation.
+
+```bash
+# Example: 10GiB (=10485760KiB) hard limit for project 101 on XFS
+xfs_quota -x -c 'project -s -p /export/default/my-pvc 101' /export
+xfs_quota -x -c 'limit -p bhard=10485760k 101' /export
+```
+
+Writes beyond the limit are rejected by the kernel. On ext4 this usually surfaces as `EDQUOT` (Disk quota exceeded), on XFS as `ENOSPC` (No space left on device).
+
+## HA Gate
+
+With `--ha-active-file` (Helm `ha.activeFile`) set, the agent acts as active only while a file exists at that path. Without the file it is standby and refuses every quota mutation: `ensureQuota`, orphan removal, and Web UI orphan-delete requests. The agent only reads the file; leader election, fencing and data replication belong to external tools such as Pacemaker or DRBD hooks. The state is exposed through the `nfs_quota_agent_ha_active` metric and a standby badge in the Web UI.
+
+## Deployment Layout
 
 <Mermaid chart={`flowchart TB
-  CSI["Kubernetes CSI Driver / Client"] -->|"gRPC :50051 / HTTP :8080"| AGENT["nfs-quota-agent Daemon · Go"]
-
-  subgraph CAP["Agent capabilities"]
-    GRPC["gRPC Server\nCreateQuota · SetQuota · DeleteQuota"]
-    HTTP["HTTP REST + Prometheus metrics"]
-    PID["Project ID Allocator\n/etc/projects · /etc/projid"]
-    CTRL["XFS Quota Controller\nxfs_quota CLI / ioctl"]
+  subgraph NODE["NFS Server Node (nodeSelector nfs-server=true)"]
+    POD["nfs-quota-agent Pod · privileged"]
+    EXP["hostPath export → /export"]
+    PRJ["/etc/projects · /etc/projid"]
+    DEV["/dev"]
+    ST["/var/lib/nfs-quota-agent (state)"]
+    POD --> EXP
+    POD --> PRJ
+    POD --> DEV
+    POD --> ST
   end
+  POD --> API["Kubernetes API"]`} />
 
-  AGENT --> GRPC
-  AGENT --> HTTP
-  AGENT --> PID
-  AGENT --> CTRL
-  CTRL -->|"Linux VFS / XFS enforcement"| FS["/srv/nfs filesystem\nmounted with pquota"]
-  FS --> P1["pvc-aaaa · Project 1001 · 10 GiB"]
-  FS --> P2["pvc-bbbb · Project 1002 · 50 GiB"]
-  FS --> P3["pvc-cccc · Project 1003 · 5 GiB"]`} />
-
-The diagram separates **Kubernetes requests → agent control logic → Linux/XFS kernel enforcement**. Capacity limits are ultimately enforced by XFS Project Quotas in the kernel rather than by application-level checks.
-
-## XFS Project Quota Kernel Mechanics
-
-1. **Mount Option**: The XFS filesystem must be mounted with the `pquota` (or `prjquota`) option.
-2. **Directory Association**: When a new PVC is created, a unique `Project ID` is assigned and linked to the directory:
-   ```bash
-   xfs_quota -x -c 'project -s -p /srv/nfs/pvc-12345 101' /srv/nfs
-   ```
-3. **Limit Enforcement**: Hard and soft byte thresholds are established:
-   ```bash
-   xfs_quota -x -c 'limit -p bhard=10g 101' /srv/nfs
-   ```
-4. **Kernel-Level Blocking**: Any write attempting to exceed the 10GiB limit immediately fails with `EDQUOT (Disk quota exceeded)`.
+The Helm chart deploys a DaemonSet, and `nodeSelector` may not be empty. Updates use `RollingUpdate` (`maxUnavailable: 1`); `maxSurge` is rejected at render time so two agents never overlap on one node. `hostPID` defaults to `false`.

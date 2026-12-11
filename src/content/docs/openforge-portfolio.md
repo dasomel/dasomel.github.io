@@ -1,0 +1,86 @@
+---
+title: 포트폴리오 컨트롤 플레인
+description: 하위 저장소가 PR로 게시한 검증 상태를 공식 포트폴리오 상태로 만드는 OpenForge 레지스트리, 생명주기, 관계 그래프, 유지보수·외부 기여·보안 준비도 데이터.
+project: OpenForge
+path: openforge/portfolio
+order: 1041
+lastModified: 2026-12-11
+---
+
+# 포트폴리오 컨트롤 플레인
+
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+
+OpenForge는 OSS 포트폴리오의 엔지니어링 상태를 **리뷰 가능하고 증거에 기반한 컨트롤 플레인**으로 관리합니다. 각 저장소는 자신의 구현에 대한 권위 소스로 남고, OpenForge는 상태 업데이트가 리뷰·병합된 뒤의 **공식 교차 프로젝트 상태**를 기록합니다.
+
+## 상태 흐름
+
+```text
+Downstream repository
+  implementation + tests + runtime/security evidence
+            ↓
+openforge-project-status/v1
+            ↓
+OpenForge status PR
+            ↓
+registry / identity / transition / evidence / impact validation
+            ↓
+merge = official portfolio state
+            ↓
+dashboard / dependency graph / site data
+```
+
+하위 저장소의 코드 병합이 곧 기능 완료는 아닙니다. 해당 기능에 필요한 증거 등급이 통과한 뒤에 상태를 게시합니다. 스키마는 저장소가 실제로 가진 증거를 보고하도록 허용하며, 초록색 상태를 얻으려고 더 강한 증거 등급을 지어내서는 안 됩니다. 하위 저장소는 `templates/workflows/publish-openforge-status.yml`로 상태 PR을 열 수 있습니다.
+
+## 생명주기
+
+```text
+planned → designing → implementing → verifying → implemented → adopted
+```
+
+추가 상태로 `maintenance`(기능 개발이 주 모드가 아니지만 유지보수 지속), `blocked`(검증된 차단 요인), `deprecated`(이력으로만 유지)가 있습니다. `implemented`는 저장소가 자기 경계에서 기능을 구현·검증했다는 뜻이고, `adopted`는 공유 OpenForge 표준이나 기능이 포트폴리오 수준 채택을 주장할 만큼 통합되었다는 뜻입니다.
+
+## 권위 파일 (`portfolio/`)
+
+| 파일 | 역할 |
+|---|---|
+| `projects.json` | 프로젝트 레지스트리와 개발 상태 (`openforge-portfolio/v1`) |
+| `relationships.json` | 교차 프로젝트 관계와 영향 간선 |
+| `milestones.json` | 포트폴리오 마일스톤과 허용 상태 |
+| `status.schema.json` | 하위 저장소 상태 게시 계약 |
+| `dashboard.json` | 생성된 대시보드 데이터 (`openforge-dashboard/v1`) |
+| `maintenance.json` | 유지보수 소유자, 전략적 역할, 영향 범위, 출구 경로 |
+| `capability-ownership.json` | 기능 소유 관계 |
+| `agent-audit.json` | 저장소별 에이전트 엔지니어링 감사 결과와 스킬 인벤토리 |
+| `skill-catalog.json` | 에이전트 스킬 참조 카탈로그 ([에이전트 스킬](/oss/openforge/standards/agent-skills)) |
+| `external-contributions.json` | 외부 기여자의 공개 토론·기여 기록 |
+| `security-readiness/` | 저장소별 보안 준비도 증거 ([보안 준비도 증거](/oss/openforge/standards/security-readiness-evidence)) |
+| `legacy-evidence-catalog.json`, `research-evidence-scope.json` | 연구·레거시 증거 ([연구 증거](/oss/openforge/standards/research-evidence)) |
+
+생성된 대시보드와 다이어그램은 표현 계층이며 독립적인 권위 소스가 되어서는 안 됩니다. 이 블로그의 `/oss` 포트폴리오 페이지는 `dashboard.json`을 주기적으로 가져와 렌더링하므로, `openforge-dashboard/v1`과 `projects[]` 형태는 두 저장소 사이의 호환성 계약입니다.
+
+## 현재 레지스트리 요약
+
+`projects.json`(updated_at 2026-11-22)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, CKA Lab, dasomel.github.io, Kairos 등 13개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
+
+| 항목 | 값 |
+|---|---|
+| 표준 메트릭 수 | 35 |
+| 표준 성숙도 | 96.9% |
+| 채택률 / 목표 | 61.6% / 70.0% |
+| ADR 수 | 16 |
+
+이 점수는 **표준 준수 증거**이지 제품 품질이나 인기도가 아닙니다.
+
+## 유지보수와 외부 기여
+
+- **유지보수 인텔리전스**: 구현 완료를 유지보수 생명주기의 시작으로 봅니다. 각 프로젝트는 영향 범위, 유지보수 소유자, 전략적 역할(differentiator, enabler, utility, experiment, temporary-gap), 출구 경로에 답합니다.
+- **외부 기여 레지스트리**: 저장소 소유자·메인테이너·봇이 아닌 계정의 공개 GitHub 토론과 기여를 기록합니다. 스레드에서 확인되지 않는 계정은 기록하지 않으며, 품질 평가나 채택 약속이 아닌 관심과 기여 인정의 기록입니다.
+
+## 원문 및 권위 소스 (Canonical Source)
+
+- [Portfolio Governance](https://github.com/dasomel/openforge/blob/main/docs/portfolio-governance.md)
+- [Portfolio Dashboard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-dashboard.md)
+- [Portfolio Maintenance](https://github.com/dasomel/openforge/blob/main/docs/portfolio-maintenance.md)
+- [External Contributions Registry](https://github.com/dasomel/openforge/blob/main/docs/external-contributions.md)
+- [`portfolio/`](https://github.com/dasomel/openforge/tree/main/portfolio)

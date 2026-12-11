@@ -1,37 +1,74 @@
 ---
 title: Packer 빌드 & 릴리스
-description: HashiCorp Packer 빌드 파이프라인 및 GitHub Release/Pages 배포 및 주간 CVE 스캔.
+description: build.sh 기반 Packer 빌드, tools/release 릴리스 빌드·후보 게이트, GitHub Release/Pages 배포와 일일 CVE 스캔.
 project: Kube-Ready-Box
 path: kube-ready-box/operations
 order: 1403
-lastModified: 2026-11-03
+lastModified: 2026-12-11
 ---
 
 # Packer 빌드 & 릴리스
+
+> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
 
 Packer 박스 빌드와 GitHub Release/Pages 배포 파이프라인입니다.
 
 ## Packer 빌드 명령어
 
+빌드는 `packer/build.sh`로 실행합니다. 템플릿은 provider·아키텍처별 파일(`vmware-arm64.pkr.hcl`, `virtualbox-amd64.pkr.hcl`, `rocky-vmware-arm64.pkr.hcl` 등)이고 Ubuntu 버전과 파일시스템은 옵션으로 고릅니다.
+
 ```bash
 cd packer
 
-# HCL 템플릿 검증
-packer validate ubuntu-26.04.pkr.hcl
+# Packer 플러그인 설치
+./build.sh init
 
-# ARM64 VMware 이미지 빌드
-packer build -only=vmware-iso.arm64 ubuntu-26.04.pkr.hcl
+# 템플릿 검증 (template-consistency-check 포함)
+./build.sh validate
+./build.sh validate --version=26.04
 
-# AMD64 VirtualBox 이미지 빌드
-packer build -only=virtualbox-iso.amd64 ubuntu-26.04.pkr.hcl
+# Ubuntu 24.04 (기본) ARM64 VMware, ext4 / xfs
+./build.sh vmware-arm64
+./build.sh vmware-arm64 --fs=xfs
+
+# Ubuntu 26.04
+./build.sh vmware-arm64 --version=26.04 --fs=xfs
+
+# Intel/AMD 호스트에서 VirtualBox AMD64
+./build.sh virtualbox-amd64 --version=26.04
+
+# Rocky 9 (arm64만 지원)
+./build.sh --os=rocky vmware-arm64 --fs=xfs
 ```
 
-## 릴리스 배포 (GitHub Release + Pages)
+- 요구사항: Packer 1.10+ (CI는 1.15.4 고정), VMware Fusion 또는 VirtualBox 7.1+, 박스당 20GB 이상 디스크.
+- 타임아웃: `ssh_timeout` 1시간(`vmware-arm64`와 Rocky 템플릿은 2시간), CI job 90분.
+- `RESTRICT_BUILD_EGRESS=1`을 주면 빌드 중 외부 접속을 allowlist 도메인으로 제한합니다(기본은 제한 없음).
+- NixOS 박스는 Packer가 아니라 `nixos/` flake로 디스크 이미지를 만들고 `package-box.sh`로 포장합니다.
 
-- 빌드 완료된 `.box` 아티팩트의 SHA256 체크섬을 검증하고 GitHub Release asset으로 올린 뒤, GitHub Pages의 `boxes/<name>.json` 카탈로그를 갱신합니다. 사용 시에는 `config.vm.box = "dasomel/ubuntu-24.04-ext4"`와 `config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04-ext4.json"`을 지정합니다.
-- 최신 릴리스는 [v0.3.1](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.1)(2026-11-02, Ubuntu 박스만 재빌드)입니다. Ubuntu는 `vmware_desktop` arm64와 `virtualbox` amd64(2026-11-03 추가), Rocky는 `vmware_desktop` arm64, NixOS는 `libvirt` arm64입니다. amd64 박스는 GitHub x86 러너(`build-amd64.yml`)에서 빌드하고 같은 러너에서 VirtualBox로 부팅 검증을 통과한 것만 배포합니다. VMware amd64, VirtualBox arm64, Rocky/NixOS amd64 박스는 없습니다.
-- Ubuntu 버전 라인은 0.3.0으로 초기화됐습니다. Vagrant Cloud에만 있던 1.1.0이 0.3.x보다 높게 취급되므로 기존 사용자는 `vagrant box remove dasomel/<box> --box-version 1.1.0`을 실행해야 합니다.
-- HCP Vagrant(Vagrant Cloud)는 종료 중입니다: 신규 생성 중단 2026-10-01, 지원 종료 2026-11-02, 호스팅 box 폐기 2026-12-31 ([공지](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)).
-- 주간 `.github/workflows/box-cve-scan.yml`이 카탈로그의 박스를 내려받아 체크섬을 검증하고 dpkg/rpm DB를 추출해 Trivy(수정 가능 CVE만)로 스캔합니다. CRITICAL/HIGH는 재빌드 신호로 실행을 실패시키며, NixOS는 DB가 없어 `UNKNOWN`으로 보고됩니다.
+## 릴리스 빌드 흐름
 
-자세한 흐름은 [릴리스 & 배포](/oss/kube-ready-box/release) 문서를 참고하세요.
+릴리스용 박스는 `tools/release/`의 스크립트로 만들고 검증합니다. 기존 버전은 덮어쓰지 않고 항상 새 버전을 만듭니다.
+
+<Mermaid chart={`flowchart LR
+  AMD["build-amd64.yml<br/>(GitHub x86 러너, VirtualBox)"] --> DIST["packer/dist/*.box"]
+  ARM["tools/release/build-arm64.sh<br/>(로컬 Apple Silicon, VMware)"] --> DIST
+  DIST --> GATE["verify-candidate.sh<br/>(Trivy scan → boot)"]
+  GATE --> EVI["evidence.py<br/>(BOX-SHA256SUMS + evidence JSON)"]
+  EVI --> REL["GitHub Release asset"]
+  REL --> CAT["box-catalog.py → site/boxes<br/>(pages.yml 배포)"]`} />
+
+1. **amd64**: `build-amd64.yml`을 Ubuntu 24.04와 26.04로 dispatch합니다. GitHub x86 러너(`ubuntu-22.04`)에서 VirtualBox로 빌드한 뒤 같은 러너에서 `vagrant up` 부팅 테스트까지 통과한 박스만 artifact로 받습니다.
+2. **arm64**: `tools/release/build-arm64.sh --ubuntu-version 0.3.8 --rocky-version 0.1.6`이 대상을 하나씩 직렬로 빌드합니다. 대상마다 한 번 재시도하고, 이미 `packer/dist`에 있는 대상은 건너뜁니다.
+3. **후보 게이트**: `tools/release/verify-candidate.sh`가 박스마다 Trivy 스캔(PASS만 통과)과 VMware Fusion 부팅 검증(guest check, `vagrant reload`)을 실행합니다. amd64의 부팅 증거는 1번의 CI run입니다.
+4. **증거**: `tools/release/evidence.py`가 `BOX-SHA256SUMS`와 `v<버전>-evidence.json`을 만들고, 스캔이나 부팅이 하나라도 PASS가 아니면 거부합니다. evidence는 `docs/releases/`에 커밋됩니다.
+5. **배포**: draft Release에 `.box`, `BOX-SHA256SUMS`, evidence JSON을 올리고 업로드된 asset digest를 로컬 SHA-256과 비교한 뒤 publish합니다. `tools/box-catalog.py`로 `site/boxes/` 카탈로그를 갱신해 main에 머지하면 `pages.yml`이 GitHub Pages에 배포합니다.
+
+Rust 검증기 `kube-ready-verifier`는 `v*` 태그마다 `release-verifier.yml`이 x86_64/aarch64 바이너리와 별도 `SHA256SUMS`를 릴리스에 올립니다.
+
+## 배포와 일일 CVE 스캔
+
+- `.box`는 GitHub Release asset, Vagrant catalog JSON은 `https://dasomel.github.io/kube-ready-box/boxes/` 아래 박스 이름별 JSON입니다. 카탈로그 checksum은 Release에 올린 바로 그 파일의 SHA-256이어야 합니다.
+- 최신 릴리스는 [v0.3.8](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8)(2026-12-08)로 Ubuntu 0.3.8, Rocky 9 0.1.6, NixOS 0.2.5 박스 11개를 모두 담고 있습니다. 버전 이력은 [릴리스 & 배포](/oss/kube-ready-box/release)를 참고하세요.
+- `.github/workflows/box-cve-scan.yml`은 **매일**(01:17 UTC) 실행됩니다. 카탈로그가 가리키는 박스를 내려받아 SHA-256을 확인하고, 디스크에서 추출한 패키지 DB와 허용 목록의 단독 바이너리(`yq`, gVisor 구성 요소)를 Trivy로 스캔합니다. 수정 가능한 CRITICAL/HIGH가 있으면 실패하며 이것이 재빌드 신호입니다. 결과는 `security` 이슈 하나로 동기화됩니다(FAIL/UNKNOWN이면 열거나 갱신, 모든 박스가 PASS일 때만 닫음).
+- Vagrant Cloud 업로드 경로(`upload-boxes.sh`, `nixos/upload-nixos.sh`, `packer/scripts/upload-all.sh`)는 폐기되었고, CI의 `Publish to Vagrant Cloud` 작업은 2026-11-04에 제거됐습니다.

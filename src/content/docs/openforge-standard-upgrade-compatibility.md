@@ -1,22 +1,50 @@
 ---
 title: 업그레이드 및 호환성 엔지니어링 표준
-description: 지원 주기, 하위 호환성 검증 및 버전 드리프트 방지 표준.
+description: 업그레이드를 엔지니어링 변경으로 다루기 위한 분류, 워크플로 영향 분석, 롤백 경로와 증거 체인.
 project: OpenForge
 path: openforge/standards/upgrade-compatibility
 order: 1022
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 업그레이드 및 호환성 엔지니어링 표준
 
-호환성 보장은 사용자와 생태계가 안정적으로 프로젝트를 채택할 수 있는 기반입니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 호환성 규칙
+업그레이드는 버전 치환이 아니라 **엔지니어링 변경**입니다. 호환성은 필요조건이지만 채택의 충분한 증거는 아닙니다.
 
-- **지원 주기(Support Window) 명시**: 지원하는 최소 런타임/OS/쿠버네티스 버전 범위를 README에 명시합니다.
-- **하위 호환성 검증**: 마이너/패치 버전 릴리스 시 기존 API 및 설정 매니페스트와의 하위 호환성을 테스트합니다.
-- **폐기(Deprecation) 정책**: 주요 인터페이스 폐기 시 최소 1개 마이너 버전 이전 사전 경고를 거칩니다.
+## 요구 사항
+
+- 해당되는 경우 지원 버전/호환성 매트릭스를 유지합니다.
+- 업그레이드를 patch, minor, major, 런타임/툴체인, 보안, 마이그레이션 변경으로 분류합니다.
+- 일상적인 업그레이드에 의존성 cooling/리뷰 정책을 적용합니다.
+- 이전·대상 버전, 의존성 그래프 변화, 알려진 breaking change를 기록합니다.
+- 병합 전에 영향받는 빌드, 테스트, 패키지, 배포, 릴리스 워크플로를 식별합니다.
+- 변경에 맞는 clean build, 회귀, 호환성 검증을 실행합니다.
+- 릴리스에 중요한 업그레이드는 last-known-good 버전과 결정론적 롤백 경로를 보존합니다.
+- major/런타임/툴체인 변경은 가능한 곳에서 canary나 단계적 채택을 사용합니다.
+- deprecation과 마이그레이션 조치를 문서화합니다.
+- 호환성 테스트가 무결성, provenance, 보안 실패를 덮어쓰지 못하게 합니다.
+
+## 런타임/툴체인 마이그레이션
+
+npm → pnpm, Node → Bun 같은 마이그레이션은 이전 툴체인에 의존하는 모든 워크플로, 스크립트, 개발자 문서, 컨테이너, 릴리스 경로를 점검해야 합니다(MUST). 이 요구는 [ADR-0005](https://github.com/dasomel/openforge/blob/main/docs/adr/0005-require-workflow-impact-analysis-for-upgrades.md)의 결정입니다.
+
+## 증거
+
+업그레이드 증거에는 다음 흐름이 포함되는 것이 좋습니다(SHOULD).
+
+```text
+previous version
+→ target version
+→ dependency diff
+→ compatibility matrix
+→ build/test result
+→ security result
+→ artifact digest
+→ rollback reference
+```
 
 ## 원문 및 권위 소스 (Canonical Source)
 
-- [Upgrade & Compatibility Engineering](https://github.com/dasomel/openforge/blob/main/docs/upgrade-compatibility.md)
+- [Upgrade and Compatibility Engineering Standard](https://github.com/dasomel/openforge/blob/main/docs/upgrade-compatibility.md)

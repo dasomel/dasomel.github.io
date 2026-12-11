@@ -1,27 +1,31 @@
 ---
 title: "Kube-Ready-Box"
-description: "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Base Boxes for ARM64/AMD64, ext4/XFS, and local hypervisors"
+description: "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Base Boxes for ARM64/AMD64, ext4/XFS, and local hypervisors, plus Rocky 9 and NixOS variants"
 github: "https://github.com/dasomel/kube-ready-box"
-tags: ["Kubernetes", "Vagrant", "Packer", "Ubuntu", "ARM64", "AMD64", "XFS", "ext4", "VMware", "VirtualBox"]
+tags: ["Kubernetes", "Vagrant", "Packer", "Ubuntu", "Rocky Linux", "NixOS", "ARM64", "AMD64", "XFS", "ext4", "VMware", "VirtualBox"]
 order: 9
 type: "own"
 featured: true
 problem: "Local Kubernetes projects repeatedly rebuild the same OS, kernel, networking, storage, and diagnostic baseline across architectures and hypervisors"
-solution: "Reproducible Ubuntu Vagrant base boxes built with Packer and distributed via GitHub Releases and a GitHub Pages catalog so higher-level Kubernetes projects can start from a consistent node-ready operating system"
+solution: "Reproducible Vagrant base boxes built with Packer, published via GitHub Releases and a GitHub Pages catalog only after a CVE scan and boot test, so higher-level Kubernetes projects can start from a consistent node-ready operating system"
 ---
 
 ## Project Overview
+
+> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
 
 **Kube-Ready-Box** provides the operating-system baseline required before Kubernetes is installed on local VMs.
 
 It deliberately does **not** include Kubernetes itself. Instead, it standardizes the repetitive work around kernel modules, networking, storage prerequisites, filesystem choices, diagnostics, time synchronization, and disk expansion so projects such as Narwhal and Beluga can focus on cluster bootstrap.
 
-The project provides Ubuntu **24.04 LTS** and **26.04 LTS** variants for ext4 and XFS, with templates for ARM64 and AMD64 and common local hypervisors such as VirtualBox and VMware Fusion. The latest release (v0.3.1) ships the Ubuntu boxes for arm64 (`vmware_desktop`) and amd64 (`virtualbox`) (see [Current Status](#current-status)).
+The core line is Ubuntu **24.04 LTS** (default) and **26.04 LTS**, split into ext4 and XFS variants. A **Rocky Linux 9** box and a declarative **NixOS** box that follow the same readiness contract are published alongside. The latest release (v0.3.8) ships Ubuntu for arm64 (`vmware_desktop`) and amd64 (`virtualbox`), Rocky for arm64 (`vmware_desktop`), and NixOS for arm64 (`libvirt`) (see [Current Status](#current-status)).
+
+> Kube-Ready-Box is not a Kubernetes installer. `kubelet`, `kubeadm`, `kubectl`, the CNI and the container runtime are installed afterwards in the versions you choose (the NixOS box includes containerd, kubectl and similar tools in its declarative configuration).
 
 ## Why the Layer Exists
 
 ```text
-Ubuntu Cloud Image
+Ubuntu / Rocky install image
       ↓
 filesystem / disk setup
       ↓
@@ -40,14 +44,16 @@ Kube-Ready-Box standardizes the left side of this boundary and leaves Kubernetes
 
 ## Published Variants
 
-| Ubuntu | Filesystem | Typical use |
+| OS | Filesystem | Typical use |
 |---|---|---|
-| 24.04 LTS | ext4 | Stable general-purpose Kubernetes nodes |
-| 24.04 LTS | XFS | Storage/quota and large-file workloads |
-| 26.04 LTS | ext4 | Latest LTS / cgroup v2-only environment |
-| 26.04 LTS | XFS | Latest LTS with project quota use cases |
+| Ubuntu 24.04 LTS | ext4 | Stable general-purpose Kubernetes nodes |
+| Ubuntu 24.04 LTS | XFS | Storage/quota and large-file workloads |
+| Ubuntu 26.04 LTS | ext4 | Latest LTS / cgroup v2-only environment |
+| Ubuntu 26.04 LTS | XFS | Latest LTS with project quota use cases |
+| Rocky Linux 9 | ext4 / XFS | dnf, SELinux and firewalld based nodes (arm64) |
+| NixOS | — | declarative immutable node (`nixos-kube-ready`, libvirt arm64) |
 
-Besides Ubuntu, the same catalog also serves Rocky 9 (ext4/XFS, 0.1.1) and NixOS (`nixos-kube-ready`, 0.2.2, libvirt). Catalog (GitHub Pages) box names include:
+Catalog (GitHub Pages) box names:
 
 ```text
 ubuntu-24.04-ext4   ubuntu-24.04-xfs
@@ -64,14 +70,17 @@ The boxes include OS-level preparation such as:
 
 - disabled swap
 - Kubernetes kernel modules (`br_netfilter`, `overlay`, `iscsi_tcp`)
-- IP forwarding and bridge networking
-- conntrack and network buffer tuning
+- IP forwarding and bridge networking, `vm.max_map_count=1048576`, inotify and nofile limits
+- conntrack and network buffer tuning, NIC ring buffers, disk I/O scheduler and read-ahead
 - persistent `/sys/fs/bpf` mount (keeps Cilium eBPF resources across reboots)
 - `open-iscsi` (with `iscsid` enabled), `cryptsetup`, `dmsetup` for Longhorn V1 · `nfs-common`
 - `chrony` time synchronization — replaces the `systemd-timesyncd` default on Ubuntu 25.10+/26.04, with Korean NTP servers preconfigured (`/etc/chrony/sources.d/kr-ntp.sources`) for etcd's clock-skew sensitivity
-- security hardening: `needrestart` removed (addresses 5 Qualys local-privilege-escalation CVEs), `unattended-upgrades` fully purged (avoids conflicting with kubelet Graceful Node Shutdown), `auditd` installed but disabled by default (CIS-ready, bounded I/O), `apparmor-utils` added
-- Kubernetes/network/performance CLI utilities
-- automatic disk/partition/LVM/filesystem expansion (boxes are 1–2 GiB; the root LV is 16 GiB at install and grows to the full disk on first boot)
+- security hardening: `needrestart` removed (Qualys local-privilege-escalation CVEs), `unattended-upgrades` fully purged (avoids conflicting with kubelet Graceful Node Shutdown), `auditd` installed but disabled by default (CIS-ready, bounded I/O), `apparmor-utils` added
+- Ubuntu 26.04 AppArmor fix: `kernel.apparmor_restrict_unprivileged_unconfined = 0` (since 0.3.6, prevents denied signals inside containers)
+- netplan `dhcp-identifier: mac` (avoids the SSH timeout caused by an IP change after install on 26.04)
+- `jq`, `yq`, network diagnostics (`ipvsadm`, `conntrack`, `tcpdump`, ...), performance tools (`bpfcc-tools`, `bpftrace`, ...)
+- automatic disk/partition/LVM/filesystem expansion: 1 TB thin-provisioned disk; the root LV is 16 GiB in the image and `kube-ready-growroot.service` grows it to the full disk on first boot
+- machine-id and SSH host keys regenerated on first boot; SBOM/package inventory and `k8s-node-preflight` built in
 
 Container runtimes and Kubernetes packages are intentionally left to the consumer project.
 
@@ -81,30 +90,31 @@ Ubuntu 26.04 is a cgroup v2-only environment. Kubernetes installations using it 
 
 | Item | Ubuntu 24.04 | Ubuntu 26.04 |
 |---|---|---|
-| Kernel | 6.8 | 7.0 |
-| cgroup | v2 default | v2-only |
-| Focus | Stability | New LTS / newer kernel |
+| Kernel (box 0.3.8) | 6.8 (`6.8.0-155-generic`) | 7.0 (`7.0.0-48-generic`) |
+| init / cgroup | systemd 255, cgroup v2 default | systemd 259, v2-only (cgroup v1 removed) |
+| Distro containerd | 1.7 | 2.2 / runc 1.4 |
+| Focus | Stability (default) | New LTS / newer kernel |
 | Kubernetes note | Standard setup | Verify `SystemdCgroup=true` |
 
 ## Build and Release Model
 
 ```text
-Ubuntu Cloud Image
+Ubuntu live-server ISO (autoinstall) / Rocky minimal ISO (kickstart)
        ↓
-     Packer
+     Packer (packer/build.sh, tools/release/build-arm64.sh, build-amd64.yml)
        ↓
 OS configuration + filesystem tuning
        ↓
-provider / architecture validation
+candidate gate: Trivy CVE scan + provider boot test
        ↓
-Vagrant Box
+Vagrant Box + BOX-SHA256SUMS + evidence JSON
        ↓
 GitHub Release (.box) + GitHub Pages (catalog JSON)
        ↓
 Narwhal / Beluga / local Kubernetes
 ```
 
-Packer defines the image construction process, while CI validates and publishes the provider/architecture combinations.
+The arm64 `vmware_desktop` boxes are built locally on Apple Silicon; the amd64 `virtualbox` boxes are built on GitHub's x86 runners and used only after passing a boot test on the same runner. NixOS builds a disk image from its flake and wraps it as a libvirt box. After release, `box-cve-scan.yml` rescans the published boxes every day.
 
 ## Filesystem Choice
 
@@ -112,7 +122,7 @@ Packer defines the image construction process, while CI validates and publishes 
 A broad default for general Kubernetes development, with familiar Linux tooling and online operations appropriate to common workloads.
 
 ### XFS
-Useful for large files and filesystem quota scenarios. It is also the natural companion for NFS Quota Agent when XFS project quotas are required.
+Useful for large files and filesystem quota scenarios. The root is mounted with `prjquota`, so `--local-storage-capacity-isolation` works, and it is the natural companion for NFS Quota Agent when XFS project quotas are required.
 
 ## Getting Started
 
@@ -124,10 +134,11 @@ config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04
 ```
 
 ```bash
-vagrant up --provider=vmware_desktop
+vagrant up --provider=vmware_desktop   # Apple Silicon
+vagrant up --provider=virtualbox       # Intel/AMD
 ```
 
-For the XFS / quota-oriented environment or Ubuntu 26.04, swap the box name and catalog JSON for `ubuntu-24.04-xfs`, `ubuntu-26.04-ext4`, and so on.
+For the XFS / quota-oriented environment, Ubuntu 26.04 or Rocky, swap the box name and catalog JSON for `ubuntu-24.04-xfs`, `ubuntu-26.04-ext4`, `rocky-9-xfs`, and so on.
 
 > If you previously pulled 1.1.0 from Vagrant Cloud, run `vagrant box remove dasomel/<box> --box-version 1.1.0` first: Vagrant ranks 1.1.0 above 0.3.x.
 
@@ -136,39 +147,38 @@ After boot, install the Kubernetes/runtime versions required by the consuming pr
 ## Verification
 
 ```bash
-vagrant ssh -c "cat /etc/vagrant-box/info.json"
-vagrant ssh -c "/bin/bash /etc/vagrant-box/check-tuning.sh"
+vagrant ssh -c "cat /etc/vagrant-box/info.txt"
+vagrant ssh -c "sudo /usr/local/bin/k8s-node-preflight text"
 ```
 
-The goal is to verify OS readiness, not merely whether the VM starts.
+The goal is to verify OS readiness, not merely whether the VM starts. Results are `PASS`/`FAIL`/`UNKNOWN`, and anything not established is never counted as healthy. See [Node Verification](/oss/en/kube-ready-box/verification) for the checks.
 
 ## Current Status
 
-The latest release is [**v0.3.1**](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.1) (2026-11-02). It rebuilds only the Ubuntu boxes to remove the kernel arguments the installer left in GRUB (`autoinstall ds=nocloud-net;s=http://<build-host>/`) and the leftover installer kernel after the upgrade. A Trivy scan right after release again found 0 fixable CVEs on all four Ubuntu boxes. On 2026-11-03 the same v0.3.1 gained four Ubuntu VirtualBox amd64 boxes, built on GitHub's x86 runners and shipped only after they boot-verified with VirtualBox on the same runner; their scan also found 0 fixable CVEs.
+The latest release is [**v0.3.8**](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8) (2026-12-08). The daily Box CVE scan had been failing since 2026-12-01, mainly on kernel CRITICAL/HIGH CVEs in Rocky 9 0.1.5, so all boxes were rebuilt. All 11 boxes — Ubuntu 24.04/26.04 0.3.8, Rocky 9 0.1.6 and NixOS 0.2.5 — are assets of this release. Every Ubuntu and Rocky candidate passed the Trivy scan (0 fixable OS-package CVEs) and the boot check; the only remaining finding is Go standard-library CVE-2026-97054 (MEDIUM) in `yq` v4.54.3, which has no fixed upstream release yet. NixOS cannot be scanned by Trivy, so its scan status is `UNKNOWN`.
 
-The previous release, [v0.3.0](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.0) (2026-11-01), was a CVE rebuild: every box has 0 distro-fixable CVEs per Trivy at release (the previously shipped Rocky 9 0.1.0 line had 438, 5 critical; an unpublished Ubuntu 26.04 build had 1,141, 2 critical). Kernel CVE-2026-98432 has no Ubuntu/Rocky fix yet and is tracked in [security-response.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/security-response.md).
+There have been nine releases from v0.3.0 (2026-11-01) to v0.3.8, mostly security rebuilds triggered by the daily CVE scan. Functional changes include the daily scan with automatic security issue sync (v0.3.2), standalone-binary scanning and extended readiness checks (v0.3.3), the `tools/release/` release tooling (v0.3.5), and the Ubuntu 26.04 AppArmor fix (v0.3.6). See [Release & Distribution](/oss/en/kube-ready-box/release) for per-release details.
 
-Versions are Ubuntu boxes 0.3.1, Rocky 9 boxes 0.1.1, and NixOS 0.2.2 (libvirt). The Ubuntu version line was reset because 1.1.0 was a Vagrant Cloud-only upload. The security hardening, chrony migration, CSI/Longhorn prerequisites, and persistent bpffs mount described above are all still included.
-
-HashiCorp is shutting down HCP Vagrant (Vagrant Cloud): new box/registry creation stopped on 2026-10-01, support ends 2026-11-02, and all hosted boxes are decommissioned on 2026-12-31 ([announcement](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)). Distribution therefore moved to GitHub Releases and GitHub Pages.
+HashiCorp is shutting down HCP Vagrant (Vagrant Cloud): new box/registry creation stopped on 2026-10-01, support ended on 2026-11-02, and all hosted boxes are deleted after 2026-12-31 ([announcement](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)). Distribution therefore moved to GitHub Releases and GitHub Pages in v0.3.0, and the Ubuntu version line was reset from the Vagrant Cloud-only 1.1.0 to 0.3.x.
 
 | Provider | AMD64 | ARM64 | Notes |
 |---|---|---|---|
-| VirtualBox | ✅ (Ubuntu) | template only* | AMD64 built and boot-verified on GitHub's x86 runners; VirtualBox 7.1+ required for ARM64, *not shipped because VirtualBox SSH cannot be verified on the build host |
-| VMware Fusion | template only* | ✅ | Apple Silicon supported; *AMD64 not shipped because the runners cannot run VMware (local builds still work) |
+| VirtualBox | ✅ (Ubuntu) | template only* | AMD64 built and boot-verified on GitHub's x86 runners; *not shipped because VirtualBox SSH cannot be verified on the build host (local builds need VirtualBox 7.1+) |
+| VMware Fusion | template only* | ✅ (Ubuntu, Rocky) | Apple Silicon supported; *AMD64 not shipped because the runners cannot run VMware (local builds still work) |
+| libvirt / qemu | — | ✅ (NixOS) | via `vagrant-qemu` on Apple Silicon |
 
-- Ubuntu ships `vmware_desktop` (arm64) and `virtualbox` (amd64), Rocky `vmware_desktop` (arm64), and NixOS `libvirt` (arm64). On Intel/AMD hosts use `vagrant up --provider virtualbox`.
-- A declarative NixOS variant, `dasomel/nixos-kube-ready`, is distributed from the same catalog (libvirt/arm64; usable on Apple Silicon via `vagrant-qemu`).
-- Building from source requires Packer 1.10+ (CI pins 1.15.4); build timeouts are `ssh_timeout` 1h (2h for `vmware-arm64`), with a 90-minute CI job timeout.
+- Building from source requires Packer 1.10+ (CI pins 1.15.4); build timeouts are `ssh_timeout` 1h (2h for `vmware-arm64` and Rocky), with a 90-minute CI job timeout.
 
 ## Documentation Index
 
 | Topic | Document | Purpose |
 |---|---|---|
 | Overview | [Box Overview](/oss/en/kube-ready-box/overview) | Goals and supported scope |
-| Architecture | [System Architecture](/oss/en/kube-ready-box/architecture) | Packer → Box → Vagrant |
-| Getting Started | [Usage Guide](/oss/en/kube-ready-box/getting-started) | Provider and filesystem selection |
-| Operations | [Builds & Releases](/oss/en/kube-ready-box/operations) | Packer and GitHub Release/Pages distribution |
+| Architecture | [System Architecture](/oss/en/kube-ready-box/architecture) | ISO → Packer → Box → release gate |
+| Getting Started | [Vagrantfile Guide](/oss/en/kube-ready-box/getting-started) | Catalog URLs, provider and filesystem selection |
+| Usage | [Usage](/oss/en/kube-ready-box/usage) | Provider settings and K8s post-install |
+| Operations | [Builds & Releases](/oss/en/kube-ready-box/operations) | Packer, release tooling, GitHub Release/Pages distribution |
+| Release | [Release & Distribution](/oss/en/kube-ready-box/release) | Release history, daily CVE scan, checklist |
 | Verification | [Node Verification](/oss/en/kube-ready-box/verification) | Readiness checks and release validation |
 
 ## Project Relationship

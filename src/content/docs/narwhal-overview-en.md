@@ -1,36 +1,52 @@
 ---
 title: Platform Overview
-description: Narwhal IDP architectural philosophy, three-tier integration model, and 35 components.
+description: Narwhal IDP design principles, three-tier model, HA/single topologies, and v1.5.0 component versions.
 project: Narwhal
 path: narwhal/overview
 order: 1100
-lastModified: 2026-10-22
+lastModified: 2026-12-11
 ---
 
 # Platform Overview
 
-**Narwhal** is an open-source **Internal Developer Platform (IDP)** built on Kubernetes v1.35, integrating GitOps, IAM/SSO, Service Mesh, Observability, Artifact Registry, Storage, Backup, Policy, API Gateway, and a Management Portal into a single reproducible unit.
+> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+
+**Narwhal** is an open-source **Internal Developer Platform (IDP)** that integrates GitOps, IAM/SSO, Service Mesh, Observability, Registry, Storage, Backup, Policy, API Gateway, and a Management Portal on Kubernetes v1.35.7, delivering **one reproducible platform from install through verification and day-2 operations**. It is not a Kubernetes installer: it is the integration layer that makes independently developed projects work together on DNS, certificates, identity, networking, startup order, and version compatibility.
 
 ## Core Engineering Philosophy
 
-1. **Integration as a Product**: Rather than installing disparate tools separately, Narwhal resolves integration seam complexities (TLS, DNS, OIDC authentication, network routing) upfront.
-2. **Knowledge Codification**: 440 incident lessons documented in `lessons-log.md` are directly linked to 51 automated CI regression checks, preventing regression across upgrades.
-3. **Environment-Agnostic Reproducibility**: Runs identically across local developer workstations (Vagrant + Kube-Ready-Box), public cloud (Kakao Cloud AMD64), and air-gapped disconnected environments.
+1. **Integration is the product**: Narwhal scripts and CI-verifies the seams between components (the OIDC `aud` claim the API server accepts, SSO cookies the mesh can break, chart repositories that vanish in an air gap, policies that will reject a pod) rather than the components themselves.
+2. **Incident → Lesson → Discriminator → Regression Test**: integration failures are recorded with a discriminator in `docs/common/lessons-log.md` (532 dated rows at v1.5.0). Those records feed the checks in `regression-check-kakao.sh --static` (more than 400 static checks numbered R1–R345), which the CI lint workflow runs on every push.
+3. **Deployment-target agnostic**: the same platform layer runs on Vagrant (Apple Silicon arm64), Kakao Cloud (AMD64), and fully air-gapped networks. The air-gap bundle carries container images, Helm charts, binaries, remote manifests, and OS packages, and `AIRGAP=1 scripts/up.sh` installs with the default route removed.
 
 ## Three-Tier Architecture Model
 
 <Mermaid chart={`flowchart TB
-  L3["L3 · Management & Developer Experience\nNarwhal Portal · Self-Service Workbenches · Release Tracking"]
-  L2["L2 · Platform Services & Governance\nArgo CD + Gitea · Keycloak + APISIX · Prometheus/Grafana/Loki/Tempo · NFS/SeaweedFS · OpenBao/Kyverno"]
-  L1["L1 · Infrastructure & Core Networking\nKubernetes v1.35 HA · kube-vip · Cilium · Istio Ambient · Kube-Ready-Box"]
+  L3["L3 · Management & Developer Experience\nNarwhal Portal 1.1.15 (portal/) · metrics · GitOps status · security · cost · self-service catalog"]
+  L2["L2 · Platform Services & Governance\nArgo CD + Gitea · Keycloak + APISIX · Prometheus/Grafana/Loki/Tempo · Harbor · NFS/SeaweedFS/CNPG · Velero · OpenBao/Kyverno/Falco"]
+  L1["L1 · Infrastructure & Core Networking\nKubernetes v1.35.7 (HA 3+3 or single) · kube-vip · Cilium · MetalLB · Istio Ambient · Ubuntu 26.04 XFS box"]
   L3 -->|"platform APIs / identity / telemetry"| L2
   L2 -->|"cluster services / policy / storage / networking"| L1`} />
 
-This is not just a stack inventory. It separates responsibilities into **experience → platform services → infrastructure**, so higher layers consume stable platform contracts instead of exposing every implementation detail.
+Higher layers consume stable platform contracts instead of exposing lower-layer implementation details. Per ADR-0001, the management portal source now lives in the narwhal repository under `portal/`, and the cluster pins the image `ghcr.io/dasomel/narwhal-portal:1.1.15`.
 
-## Baseline Specifications
+## Topologies and Baseline
 
-- **Kubernetes**: v1.35 HA Control Plane (etcd 3-node quorum)
-- **Node Allocation**: 3 Masters (2 vCPU, 4GB RAM) + 3 Workers (4 vCPU, 8GB RAM)
-- **Network CIDRs**: Node (`192.168.56.0/24`), Pod (`10.244.0.0/16`), Service (`10.96.0.0/12`), LoadBalancer (`192.168.56.200~220`)
-- **DNS Standard**: `*.local.narwhal.internal` (built-in dnsmasq resolution)
+- **HA (default)**: 3 masters (2 vCPU / 6GB) + 3 workers (4 vCPU / 8GB). The VMs total 18 vCPU and 42GB, so the host needs 48GB+ RAM. A 3-member etcd quorum tolerates the loss of one control-plane node.
+- **single (new in v1.5.0)**: `NARWHAL_TOPOLOGY=single ./scripts/up.sh` creates one 10 vCPU / 24GB VM. It runs one CNPG instance and reduced replica counts and is a development profile with no HA.
+- **Network CIDRs**: Node `192.168.56.0/24`, API VIP `192.168.56.100`, Pod `10.244.0.0/16`, Service `10.96.0.0/12`, MetalLB pool `192.168.56.200-220`
+- **DNS**: `*.local.narwhal.internal` → `192.168.56.200` (dnsmasq on the master nodes)
+- **Base box**: `dasomel/ubuntu-26.04-xfs` 0.3.1 (Ubuntu 26.04, kernel 7.0). The validated local path is VMware Fusion on Apple Silicon.
+
+## Key Component Versions (from VERSIONS.md)
+
+| Area | Components |
+|---|---|
+| Networking | Cilium 1.19.4, kube-vip 1.1.2, MetalLB 0.16.1, APISIX 3.15.0 |
+| Mesh | Istio 1.30.1 (ambient) |
+| GitOps | Argo CD 3.4.4, Gitea 1.26.2 |
+| Identity & security | Keycloak 26.5.7, cert-manager 1.20.2, OpenBao 2.5.4, Kyverno 1.18.1, Falco 0.45.1 |
+| Data & backup | CloudNative-PG 1.29.1 (PostgreSQL 18.3), SeaweedFS 4.34, Velero 1.18.1 |
+| Observability & registry | kube-prometheus-stack chart 86.2.3, Loki 3.7.3, Tempo 2.9.0, Alloy 1.17.0, Harbor 2.15.1 |
+
+Kubernetes deliberately trails the newest upstream minor, giving the integrated components time to ship compatible releases. The 1.35 branch is supported until 2027-02-28.

@@ -1,31 +1,119 @@
 ---
 title: ClusterDeck Architecture
-description: Local systems architecture across Tauri UI, Rust core, OpenSSH, and kubeconfig boundaries.
+description: Local systems architecture across the Tauri UI, Rust core, OpenSSH, kubeconfig, local DNS, and keychain trust boundaries.
 project: ClusterDeck
 path: clusterdeck/architecture
 order: 1451
-lastModified: 2026-09-22
+lastModified: 2026-12-11
 ---
 
 # ClusterDeck Architecture
 
-ClusterDeck keeps security-sensitive local systems operations in the Rust backend while React presents Profile and connection state.
+> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+
+ClusterDeck keeps every security-sensitive local systems operation (process execution, file writes, network calls) in the Rust backend, while React presents Profile and connection state. The stack is Tauri 2.12, Rust, React 19, and TypeScript.
+
+<Mermaid chart={`flowchart TB
+  UI["Tauri UI (React / TypeScript)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
+  UI -->|Tauri commands| CORE
+  subgraph CORE["Rust application core"]
+    PROF["Profile store (lossless YAML)"]
+    CONN["Connection: SSH · bootstrap · bastion"]
+    KUBE["Kubeconfig fetch · normalize · merge"]
+    TUN["SSH API tunnel"]
+    EP["Endpoint discovery · CA trust · service login"]
+    DNS["Hosts block · local DNS"]
+    INV["VM inventory · local runtime lifecycle"]
+    UPD["Update check · app settings"]
+  end
+  CORE --> RUN["CommandRunner (bounded process execution)"]
+  RUN --> TOOLS["ssh · kubectl · curl · security · osascript · colima · limactl · vagrant · VBoxManage · vmrun"]
+  CORE --> FS["~/.clusterdeck/ and opt-in system files"]
+`} />
+
+## Services
+
+Main modules under `src-tauri/src/services/`:
+
+| Area | Modules | Role |
+|---|---|---|
+| Profiles | `store`, `profile_document`, `config` | Read/write `profiles.yaml`, schema migration |
+| Connection | `ssh`, `ssh_config`, `discovery`, `verify` | SSH probe and bootstrap, alias generation, `kubectl` verification |
+| kubeconfig | `kubeconfig`, `kube_import` | Fetch and normalize, `~/.kube/config` merge and backups, reading existing contexts |
+| Tunnel | `tunnel` | SSH local forwarding for API servers behind a bastion |
+| Endpoints | `k8s_endpoints`, `ca_trust`, `service_login` | Endpoint discovery, CA trust, revealing logins |
+| Name resolution | `hosts_file`, `resolver_files`, `local_dns` | `/etc/hosts` block, `/etc/resolver`, DNS responder |
+| Infrastructure | `inventory`, `local_runtime*` | VM inventory, Colima/Lima lifecycle, delete plans |
+| Other | `update_check`, `app_settings`, `clipboard`, `validate`, `process` | Update check, browser/terminal settings, input validation, process execution |
+
+## Process execution boundary
+
+Every external command goes through `CommandRunner` and runs as argv, never as a built shell string. Discovery commands such as provider CLIs use `run_bounded`: a 10-second timeout, a 2 MiB cap on each of stdout and stderr, `LC_ALL=C`, null stdin, and `kill_on_drop`. Names joined into file paths pass `is_safe_path_segment`, which rejects `/`, `..`, a leading `-`, NUL, and newlines.
+
+An app launched from Finder or the Dock does not inherit the shell `PATH`, so ClusterDeck resolves CLIs from fixed directories and then the absolute entries of `$PATH`.
+
+## SSH boundary
+
+ClusterDeck uses native OpenSSH rather than its own SSH client. It never rewrites `~/.ssh/config`; it adds a single Include line and manages only its own files.
 
 ```text
-Tauri UI (React / TypeScript)
-        ↓ Tauri Commands
-Rust Application Core
-  ├─ Profile Service
-  ├─ Discovery Service
-  ├─ SSH / Bastion Service
-  ├─ Kubeconfig Service
-  └─ Cluster Health Service
-        ↓
-OpenSSH / kubectl / local filesystem
+~/.ssh/config
+  Include ~/.clusterdeck/ssh/*.conf
 ```
 
-The MVP prefers native OpenSSH rather than implementing a full SSH client, owns generated files only under `~/.clusterdeck/`, and keeps generated kubeconfigs separate from unrelated user-managed configuration.
+- **Bastion**: since v0.5.0 generated configs use an explicit `ProxyCommand` instead of `ProxyJump`, because on Terminal's `ssh://` path OpenSSH 10.3 broke the implicit ProxyJump command. The bastion hop also carries the bastion's own key (`-i`, `IdentitiesOnly=yes`).
+- **Auth mode**: per host, `key` (default) or `password`. Password mode passes the secret only through `sshpass -e` and the `SSHPASS` environment variable, never in argv, config, logs, or YAML, and is bounded by a 30-second timeout. Password mode is refused for Profiles with a bastion.
+- **known_hosts**: when a recreated VM's host key changes, ClusterDeck prunes it with `ssh-keygen -R`; since v0.6.0 pruning is serialized process-wide so concurrent runs cannot undo each other's removals.
 
-## Trust boundary (Keychain / `/etc/hosts`)
+## kubeconfig boundary
 
-Outside kubeconfig and SSH, ClusterDeck touches only two things, both opt-in. Trusting a cluster's CA adds it to the **login keychain** (never System), scoped to the SSL/TLS trust policy only. `/etc/hosts` is written only when opted in per Profile, confined to one marked block (`# >>> ClusterDeck BEGIN (profile: <id>) >>>`) via an admin-privileged prompt.
+ClusterDeck reads the kubeconfig from a remote control-plane host over SSH exec (`sudo -n cat`, falling back to `cat`), parses and validates it, then normalizes the endpoint and cluster/user/context names around the Profile. Candidates without auth settings or with broken context references are skipped. The result lives at `~/.clusterdeck/kubeconfigs/<id>.yaml` (0600).
+
+ClusterDeck does not write `~/.kube/config` on its own. When the user explicitly merges a Profile from the Clusters screen, it first writes a backup to `~/.kube/bak/` and upserts only that Profile's entries by name. For a Profile that is already merged, later Connect runs and tunnel restores refresh only that Profile's entries. The Kubeconfig screen switches and deletes contexts and restores or deletes backups.
+
+## Bastion API tunnel
+
+When the control plane sits on a private address behind a bastion, the fetched kubeconfig's server is unusable from the Mac. ClusterDeck starts a background `ssh -N -L 127.0.0.1:<port>:<host>:<port>` tunnel through the generated Profile SSH config and rewrites the stored kubeconfig server to loopback while keeping `tls-server-name` set to the original host.
+
+- The local port is derived from an FNV-1a hash of the Profile id within a 1000-port range starting at 16443, with a fallback on collision.
+- To protect loopback traffic, tunnels are used only with kubeconfigs that pin an inline CA certificate.
+- Tunnel metadata lives in `~/.clusterdeck/tunnels/`. On startup ClusterDeck reaps orphaned tunnels with a PID-reuse check, then restores tunnels for previously connected bastion Profiles in the background. Tunnels live only while the app runs.
+
+## Trust boundary (outside `~/.clusterdeck/`)
+
+| Target | When | How |
+|---|---|---|
+| Login keychain | Opt-in per CA | Adds trust to the login keychain (never System), scoped to the SSL/TLS policy, behind a macOS auth prompt |
+| `/etc/hosts` | `host_mapping: hosts` | Writes only the `# >>> ClusterDeck BEGIN (profile: <id>) >>>` marker block, via an admin prompt |
+| `/etc/resolver/<zone>` | `host_mapping: local_dns` | Writes only files carrying `# managed by ClusterDeck (profile: <id>)` |
+| `~/Library/LaunchAgents/com.clusterdeck.dns.plist` | When local DNS is used | User LaunchAgent, loopback responder on `127.0.0.1:15353` |
+| `~/.ssh/config` | Always | One Include line |
+| `~/.kube/config` | On explicit merge | Backup first, then upsert only that Profile's entries |
+
+The only outbound call ClusterDeck makes on its own is the launch update check: one unauthenticated GET to the GitHub Releases API with no identifiers beyond `User-Agent: ClusterDeck/<version>`. A newer release is opened in the browser; nothing is installed.
+
+## Local state
+
+```text
+~/.clusterdeck/
+├── profiles.yaml      # Profile store (keeps unknown keys and invalid Profiles)
+├── state.json         # verification cache, tunnel targets
+├── settings.json      # browser/terminal choice (0600)
+├── ssh/<id>.conf      # per-Profile SSH config
+├── kubeconfigs/<id>.yaml
+├── tunnels/<id>.json
+├── bin/clusterdeck-dns
+└── dns/               # zones.json, status.json, generation, endpoints.json
+```
+
+`profiles.yaml` is written atomically (temp file, then rename), and saves carry a fingerprint so concurrent edits cannot overwrite each other. Unknown fields and Profiles that fail validation are kept across saves and deletes; while such Profiles exist, ClusterDeck runs in a protection mode that blocks sweeping resolver cleanup.
+
+## Verification
+
+The rail on the Clusters screen separates five steps:
+
+```text
+Discover → Bootstrap → SSH → Kubeconfig → Verify
+```
+
+If `kubectl` fails (for example when macOS Local Network Privacy blocks a Homebrew `kubectl`), Kubernetes verification retries once through `/usr/bin/curl`. That path verifies TLS with `--cacert` and never uses `-k`, ignores `~/.curlrc` (`-q`), and passes a bearer token through an owner-only header file instead of argv. Since v0.9.1, Test connection updates only the SSH step and keeps the last persisted Kubeconfig/Verify result.

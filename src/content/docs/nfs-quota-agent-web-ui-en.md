@@ -1,60 +1,86 @@
 ---
 title: "Web UI"
-description: "Guide to the built-in dashboard of the NFS Quota Agent, including its tab layout and API endpoints"
+description: "How to enable the NFS Quota Agent's built-in dashboard, its tabs and conveniences, and the REST API behind it"
 project: "NFS Quota Agent"
 path: nfs-quota-agent/web-ui
-order: 403
-lastModified: 2026-07-17
+order: 1306
+lastModified: 2026-12-11
 ---
 
-## Enabling the Embedded Dashboard
+# Web UI
 
-The NFS Quota Agent includes a built-in web dashboard that visualizes storage management. It can be enabled at runtime using the following flags.
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
 
-- **Via CLI**: `nfs-quota-agent run --enable-ui --ui-addr=:8080`
-- **Via Helm**: Set `webUI.enabled=true` and `webUI.addr=":8080"` in your `values.yaml`
+The agent binary embeds a single-page HTML dashboard and the `/api/*` endpoints behind it. It runs in the same process as the agent, with no separate frontend deployment.
 
-Once activated, you can access the dashboard through your browser at `http://<node-ip>:8080`.
+## Enabling
 
-## Main Tab Layout
+- **With the agent**: `nfs-quota-agent run --enable-ui --ui-addr=:8080`
+- **Helm**: `webUI.enabled=true`, `webUI.addr=":8080"` — the UI port is added to the Service
+- **Standalone**: `nfs-quota-agent ui --path=/data --addr=:8080` — no Kubernetes connection; shows only disk, quota and audit log data
 
-### 1. Quotas (Main View)
-Displays the status of all directories with applied quotas in a table format.
-- Click on any column header to sort by usage, directory name, etc.
-- Clicking a directory row expands an **inline file browser** that shows subdirectories (📁) and files with their sizes (📄).
-- The top section features summary cards providing quick insights into total disk capacity and overall usage percentage.
+Open `http://<node-ip>:8080`.
 
-### 2. Orphans (Orphan Directory Management)
-Lists orphaned directories found on the filesystem that lack a corresponding PV in the cluster.
-- Requires the `--enable-auto-cleanup` feature.
-- When running in `Live` mode, you can select specific orphaned directories via checkboxes and immediately delete them using the "Delete Selected" button.
-- Indicates deletion eligibility based on the grace period ("Can Delete" or "In Grace Period").
+> **Security note**: in v0.6.0 the Web UI has no authentication wired up. The UI server code contains a Bearer-token check middleware, but no CLI flag or Helm value sets it. In Live mode the UI can delete orphan directories, so do not expose the port; narrow access with `networkPolicy.enabled` or use port-forward.
 
-### 3. Trends
-Analyzes storage usage trends based on historically collected snapshots.
-- Requires the `--enable-history` feature.
-- Displays the usage changes over 24-hour, 7-day, and 30-day periods, and uses directional trend arrows to help gauge directory growth rates.
+## Layout
 
-### 4. Policies
-Aggregates and displays quota configurations per namespace (such as LimitRange and Annotations) along with any policy violations.
-- Requires the `--enable-policy` feature.
+Summary cards at the top (disk total, used, remaining capacity, number of directories with quotas) sit next to a per-namespace usage panel. A disk usage donut chart and a bar chart of the top 8 directories by usage (the rest folded into "Other") follow; clicking a bar filters the search to that directory.
 
-### 5. Audit Logs
-Provides a historical log of quota creations, updates, and deletions.
-- Requires the `--enable-audit` feature.
-- Filters at the top of the screen allow you to easily search for specific records, such as isolating failed actions ("Fails only") or targeting creations ("CREATE").
+Tabs appear according to the enabled features.
 
-## Convenience Features
+| Tab | Requires | Contents |
+|---|---|---|
+| Quotas | always | Per-directory PV/PVC, usage, quota, remaining, enforcement status (`Applied` / `Pending` / `Failed`), usage status |
+| Orphans | `--enable-auto-cleanup` | Orphan list, grace-period state (Can Delete / In Grace Period), Scan Now, Clean Up |
+| Trends | `--enable-history` | Usage trend chart (24h / 7d / 30d / custom range), 24h/7d/30d changes |
+| Policies | `--enable-policy` | Advisory namespace policy (LimitRange, annotations, ResourceQuota) and violations |
+| Quota Policies | `--enable-quota-policy` | `QuotaPolicy` list: priority, default/min/max, enforceMax, matched/applied/shadowed, conditions (read-only) |
+| Audit Logs | `--enable-audit` | Audit log with action and failures-only filters, CSV export |
 
-- **Dark Mode**: Toggle between light and dark themes using the moon icon in the top right corner. The preference is stored in localStorage.
-- **Keyboard Shortcuts**: Supports `R` for refresh, number keys `1-5` for quick tab switching, and `/` to focus the search bar.
+### Quotas tab
 
-## REST API Reference
+- Sort by clicking column headers (kept across refreshes); search by directory name or path
+- Expand a row for a file browser showing subdirectories and file sizes
+- **Export CSV** saves the current list as CSV in the browser
 
-All dashboard data is exposed via REST APIs, allowing for integration with external monitoring tools or custom scripting.
+### Orphans tab
 
-- `/api/status`: Overall disk and quota summary info (GET)
-- `/api/quotas`: Complete quota list including PV/PVC information (GET)
-- `/api/files?path=/export/default`: Browse contents within a specific directory (GET)
-- `/api/orphans/delete`: Force delete orphaned directories (POST, functions only in Live mode)
-- Others: `/api/audit`, `/api/trends`, `/api/policies`, etc.
+- **Scan Now**: run an orphan scan immediately
+- **Clean Up**: shows the dry-run result first, then asks for confirmation before bulk cleanup
+- **Delete Selected**: shown with checkboxes only in Live mode (`--cleanup-dry-run=false`); deletes the selected directories after confirmation
+- Delete requests are refused with 409 on an HA standby instance
+
+## Conveniences
+
+- **Language toggle**: switch between English and Korean from the header; the choice is stored in `localStorage`
+- **Dark mode**: toggle the theme with the moon icon
+- **Auto-refresh**: pause/resume button and a 5s / 10s (default) / 30s / 60s interval; only the APIs needed by the current tab are polled
+- **HA standby badge**: when the instance is standby, the header shows a "quota mutations refused" badge
+- **Shortcuts**: `R` refresh, `/` focus search, `1`–`5` switch tabs (Quotas, Orphans, Trends, Policies, Audit; the Quota Policies tab has no number). Disabled while an input has focus
+
+## REST API
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/status` | GET | Disk and quota summary |
+| `/api/quotas` | GET | Quota list with PV/PVC info |
+| `/api/config` | GET | Enabled feature flags |
+| `/api/files?path=...` | GET | Directory contents |
+| `/api/audit` | GET | Audit log (filters `limit`, `action`, `fails_only`, `pv`, `namespace`, `start_time`, `end_time`) |
+| `/api/orphans` | GET | Orphan list and cleanup settings |
+| `/api/orphans/scan` | POST | Scan now |
+| `/api/orphans/cleanup` | POST | Bulk cleanup (`dryRun` in body, dry-run by default) |
+| `/api/orphans/delete` | POST | Delete a single orphan (Live mode only) |
+| `/api/history?path=...` | GET | Usage history for a path |
+| `/api/history/stats` | GET | History store statistics |
+| `/api/trends` | GET | Usage trends |
+| `/api/policies` | GET | Advisory namespace policies |
+| `/api/violations` | GET | Policy violations |
+| `/api/quota-policies` | GET | `QuotaPolicy` list (read-only) |
+
+```bash
+curl http://localhost:8080/api/status
+curl "http://localhost:8080/api/audit?limit=100&action=CREATE"
+curl http://localhost:8080/api/quota-policies
+```

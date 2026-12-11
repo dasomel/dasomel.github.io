@@ -1,45 +1,116 @@
 ---
 title: Operations & Monitoring
-description: Web UI administration, Alertmanager rules, XFS diagnostics, and DR.
+description: Health checks, built-in alert rules and Grafana dashboard, API limit tuning, HA operation, and per-filesystem troubleshooting.
 project: NFS Quota Agent
 path: nfs-quota-agent/operations
 order: 1304
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Operations & Monitoring
 
-Operational guidelines, alerting thresholds, and disaster recovery runbooks.
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
 
-## Web UI Management Dashboard
+Signals, alerts, tuning points and troubleshooting steps for running NFS Quota Agent. For the full metric list, see [Features & CRD Guide](/oss/en/nfs-quota-agent/feature-guide).
 
-Access the built-in administration dashboard on port `8080`:
-- `http://192.168.56.10:8080`
-- Real-time PV list, path mappings, capacity charts, and threshold indicators
+## Health Checks
 
-## Prometheus Alerting Rules
+The metrics server (default `:9090`) serves three endpoints, and the Helm chart uses them for startup, liveness and readiness probes.
+
+| Endpoint | Purpose | Fails when |
+|---|---|---|
+| `/metrics` | Prometheus scrape | — |
+| `/health` | liveness | The periodic sync heartbeat has stalled for more than 4× `--sync-interval` |
+| `/ready` | startup, readiness | Filesystem not detected, quota subsystem unavailable, export path not accessible, initial sync not done, or 3 consecutive sync failures |
+
+The startup probe allows about 5 minutes by default (10s × 30) for a slow NFS mount and the initial sync. The failure reason is returned as plain text in the response body.
+
+## Alerts and Dashboard
+
+`metrics.prometheusRule.enabled=true` deploys these built-in rules.
+
+| Alert | Condition | Severity |
+|---|---|---|
+| `NFSQuotaUsageHigh` | `nfs_quota_used_percent > 90` for 5m | warning |
+| `NFSQuotaUsageExceeded` | `nfs_quota_used_percent >= 100` for 5m | critical |
+| `NFSQuotaAgentDown` | `absent(nfs_quota_agent_info) == 1` for 1m | critical |
+
+Examples of additional operational rules (not shipped by the repository):
 
 ```yaml
 groups:
-- name: nfs-quota-alerts
+- name: nfs-quota-agent-extra
   rules:
-  - alert: NFSQuotaNearlyFull
-    expr: (nfs_quota_used_bytes / nfs_quota_limit_bytes) * 100 > 85
+  - alert: NFSQuotaFullSyncStale
+    expr: time() - nfs_quota_agent_last_full_sync_timestamp_seconds > 300
     for: 5m
     labels:
       severity: warning
-    annotations:
-      summary: "NFS PV quota usage exceeds 85%"
-      description: "PV at {{ $labels.path }} is currently at {{ $value }}% capacity."
+  - alert: NFSQuotaVerificationFailures
+    expr: increase(nfs_quota_agent_verification_failures_total[15m]) > 0
+    labels:
+      severity: warning
+  - alert: NFSQuotaReconcileErrors
+    expr: increase(nfs_quota_agent_reconcile_errors_total[15m]) > 0
+    labels:
+      severity: warning
 ```
 
-## Troubleshooting & Diagnostics
+With `dashboard.enabled=true`, a ConfigMap holding the Grafana dashboard JSON is deployed with the `grafana_dashboard: "1"` label so a Grafana sidecar can pick it up. Enable the ServiceMonitor with `metrics.serviceMonitor.enabled`.
 
-1. **Resync Quotas**:
-   ```bash
-   xfs_quota -x -c 'quotacheck' /srv/nfs
-   ```
-2. **Generate Usage Report**:
-   ```bash
-   xfs_quota -x -c 'report -pbih' /srv/nfs
-   ```
+## Performance Tuning
+
+Points to check when there are many PVs or PVs are created in bursts.
+
+- **Kubernetes API limits**: since v0.6.0 the default QPS/burst is 50/100. If client-side rate-limit waits are the bottleneck, adjust `--kube-api-qps` / `--kube-api-burst` (Helm `kubeAPI.qps` / `kubeAPI.burst`). To reduce API server load, `5` / `10` matches the client-go defaults.
+- **Per-phase timing**: `nfs_quota_agent_reconcile_phase_duration_seconds{phase}` shows where time goes. A large `lock_wait` means waiting on the global lock; `apply` is quota commands and project-file writes; `verify` is the read-back; `status_update` is the PV annotation update (including API limiter waits).
+- **Queue state**: watch retries with `nfs_quota_agent_reconcile_queue_depth`, `_retries_total{reason}` and `_backoff_seconds`.
+- **Mapping cache**: if you suspect external edits to `/etc/projects` / `/etc/projid` are not picked up, set `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` to turn the cache off and compare.
+
+## HA (Active/Standby) Operation
+
+For an active/standby NFS server pair, have the external HA tool (a Pacemaker resource agent, DRBD promote/demote hooks, etc.) create a marker file only on the active node, and point the agent at it with `ha.activeFile`.
+
+```yaml
+ha:
+  activeFile: /var/lib/nfs-quota-agent/ha-active   # container-side path (under state.path)
+```
+
+- The path must be the **container-side path**. A host path will never be found, and the agent silently stays standby.
+- The agent checks the file every 2 seconds and, on a standby-to-active transition, reconciles immediately instead of waiting for the next sync tick.
+- Check the state with `nfs_quota_agent_ha_active` (1 = active, 0 = standby); it is always 1 when HA is not configured.
+- The agent does no fencing or data replication; preventing split-brain is the HA layer's job.
+
+## Troubleshooting
+
+### Quota not applied (`nfs.io/quota-status=failed` or `pending`)
+
+```bash
+kubectl -n nfs-quota-agent logs -l app.kubernetes.io/name=nfs-quota-agent
+kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}: {.metadata.annotations.nfs\.io/quota-status}{"\n"}{end}'
+
+# Check quota state on the server
+xfs_quota -x -c 'state' /data                # XFS
+quotaon -p /data; tune2fs -l /dev/sdb1 | grep -i project   # ext4
+btrfs qgroup show -re /data                   # Btrfs
+```
+
+- Confirm the provisioner name matches the PV (`--provisioner-name`), and for static PVs that `--process-all-nfs` is on.
+- Confirm the PV path is under `--nfs-server-path` and the translated path under `--nfs-base-path` exists in the container.
+- The `/ready` response body shows the failure reason directly.
+
+### Per-filesystem checks
+
+- **XFS**: without a `prjquota` mount, quotas do not work.
+- **ext4**: `tune2fs -l` features must include `project`, and a `prjquota` mount is required. On minimal kernels check the `quota_tree` / `quota_v2` modules. Root workloads bypass the hard limit, so confirm `root_squash`.
+- **Btrfs**: `btrfs quota enable` must be done and each PV directory must be a subvolume.
+
+### Verification failures and rejected shrinks
+
+- A `QuotaVerificationFailed` Event or a rising `verification_failures_total`: the apply command succeeded, but the quota tool reports a different value. Compare the server's quota report with the contents of `/etc/projects` / `/etc/projid`.
+- `QuotaShrinkRejected`: the new limit was below current usage, so the previous limit stays. It clears on the next reconcile once data is reduced or the limit is raised again.
+
+### Upgrade notes
+
+- `helm upgrade` does not update the `QuotaPolicy` CRD under `crds/`. When moving to a release that changes the CRD schema, apply the CRD separately.
+- The DaemonSet is replaced node by node with RollingUpdate; quota application on that node pauses briefly during the swap. Limits already set on the filesystem stay in place.
