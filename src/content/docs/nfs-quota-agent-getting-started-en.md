@@ -1,56 +1,169 @@
 ---
 title: Installation & Setup
-description: systemd service installation, binary compilation, and Helm deployment.
+description: NFS server node preparation, filesystem quota prerequisites, Helm deployment, air-gapped install, and first-enforcement verification.
 project: NFS Quota Agent
 path: nfs-quota-agent/getting-started
 order: 1303
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Installation & Setup
 
-Step-by-step installation and cluster integration guide for NFS Quota Agent.
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
 
-## 1. Source Compilation & Host Setup
+How to deploy NFS Quota Agent to an NFS server node and confirm that quotas are actually enforced.
+
+## 1. Prerequisites
+
+- The agent must run on the **actual NFS server node**, not on an NFS client.
+- The export must live on XFS, ext4 or Btrfs with quota support.
+- Kubernetes: the README lists v1.20+, but the `QuotaPolicy` CRD's validation rules use CEL `quantity()` (Kubernetes 1.29+). The repository's compatibility record lists k3s 1.35 and 1.36 as verified.
+- Architectures: linux/amd64 and linux/arm64 are recorded as verified.
+
+### Filesystem Preparation
 
 ```bash
-# Clone and build binary
-git clone https://github.com/dasomel/nfs-quota-agent.git
-cd nfs-quota-agent
+# Check the filesystem and mount options
+findmnt -T /data -o TARGET,FSTYPE,OPTIONS
+```
+
+**XFS** — mount with `prjquota`.
+
+```bash
+mount -o remount,prjquota /data
+# /etc/fstab
+/dev/sdb1  /data  xfs  defaults,prjquota  0 0
+```
+
+**ext4** — enable the project feature and mount with `prjquota` (kernel 4.5+, e2fsprogs 1.43+).
+
+```bash
+umount /data
+tune2fs -O project,quota /dev/sdb1
+mount -o prjquota /dev/sdb1 /data
+```
+
+On minimal kernels the `quota_tree` and `quota_v2` modules may live in a separate package (for example `linux-modules-extra`). If an ext4 mount fails, check `dmesg` and the kernel modules before assuming filesystem corruption. ext4 hard limits are also not enforced for a root writer (`CAP_SYS_RESOURCE`), so keep `root_squash` (the default) on the export and run workloads as non-root.
+
+**Btrfs** — enable qgroups and make each PV directory a subvolume. The agent returns an error if the target is not a subvolume.
+
+```bash
+btrfs quota enable /data
+btrfs subvolume show /data/<pv-directory>
+```
+
+## 2. Helm Deployment
+
+```bash
+kubectl label node <nfs-server-node> nfs-server=true
+
+helm install nfs-quota-agent ./charts/nfs-quota-agent \
+  --namespace nfs-quota-agent --create-namespace \
+  --set config.nfsBasePath=/export \
+  --set config.nfsServerPath=/data \
+  --set nfsExport.hostPath=/data \
+  --set config.provisionerName=nfs.csi.k8s.io
+```
+
+- The image is `ghcr.io/dasomel/nfs-quota-agent`; the tag defaults to the chart's `appVersion` (0.6.0).
+- `nodeSelector` (default `nfs-server: "true"`) cannot be empty; rendering fails if it is.
+- The container runs `privileged: true` to execute quota commands and mounts the export, `/dev`, `/etc/projects`, `/etc/projid` and the state directory (`/var/lib/nfs-quota-agent`) via hostPath.
+- When upgrading from an older Deployment-based release, `helm upgrade` deletes the Deployment and creates the DaemonSet.
+
+### Key Values
+
+| Key | Default | Description |
+|---|---|---|
+| `config.nfsBasePath` | `/export` | Export mount path inside the container |
+| `config.nfsServerPath` | `/data` | NFS server's export path |
+| `nfsExport.hostPath` | `/data` | Actual export directory on the host |
+| `config.provisionerName` | `nfs.csi.k8s.io` | Provisioner to process (the binary flag defaults to `cluster.local/nfs-subdir-external-provisioner`) |
+| `config.processAllNFS` | `false` | Process every NFS PV regardless of provisioner (for static PVs) |
+| `config.syncInterval` | `30s` | Periodic full-sync interval |
+| `kubeAPI.qps` / `kubeAPI.burst` | unset | When unset, the binary defaults of 50/100 apply |
+| `image.digest` | `""` | Pin the image by digest (`tag` ignored when set) |
+| `webUI.enabled` / `webUI.addr` | `false` / `:8080` | Web UI |
+| `audit.enabled` | `false` | Audit log (`/var/log/nfs-quota-agent/audit.log`) |
+| `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | Automatic orphan cleanup, dry-run by default |
+| `history.enabled` | `false` | Usage history (5m interval, 720h retention) |
+| `policy.enabled` | `false` | Advisory namespace policy view in the Web UI |
+| `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | QuotaPolicy enforcement / status write-back owner |
+| `events.enabled` | `false` | Kubernetes Events plus an RBAC widening |
+| `ha.activeFile` | `""` | HA active marker path (container-side, under `state.path`) |
+| `metrics.serviceMonitor.enabled` / `metrics.prometheusRule.enabled` | `false` | Prometheus Operator integration |
+| `dashboard.enabled` | `false` | Grafana dashboard ConfigMap |
+| `networkPolicy.enabled` | `false` | NetworkPolicy template |
+| `hostPID` | `false` | Share the host PID namespace (off by default) |
+
+See `charts/nfs-quota-agent/values.yaml` in the repository for the full list.
+
+### Using csi-driver-nfs
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-csi
+provisioner: nfs.csi.k8s.io
+parameters:
+  server: nfs-server.example.com
+  share: /data
+  subDir: ${pvc.metadata.namespace}/${pvc.metadata.name}
+reclaimPolicy: Delete
+mountOptions:
+  - nfsvers=4.1
+  - hard
+```
+
+Here `/data/default/my-pvc` is translated to `/export/default/my-pvc` inside the container, and the quota is applied there.
+
+## 3. Air-gapped Installation
+
+Every tagged release also ships `nfs-quota-agent-<version>-offline.tar.gz` for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
+
+```bash
+# Use a separately obtained, trusted checkout — not the verifier inside the bundle
+git clone --depth 1 --branch v0.6.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
+
+python3 /tmp/nqa-verify/hack/verify-release.py \
+  --bundle nfs-quota-agent-0.6.0-offline.tar.gz \
+  --manifest release-manifest.json \
+  --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
+  --require-signatures
+```
+
+After verification, copy the image into your private registry (`skopeo copy`) and pin the chart with `image.digest`. The bundle's `BUNDLE-README.md` has the full walkthrough.
+
+## 4. Verify First Enforcement
+
+A Running DaemonSet is not success. The repository's Adoption Guide defines first success as **the filesystem actually rejecting an over-limit write**.
+
+```bash
+# 1) Placement — pods only on NFS server nodes
+kubectl -n nfs-quota-agent get daemonset,pods -o wide
+
+# 2) After creating a test PVC, check the PV annotations
+kubectl get pv <pv-name> -o jsonpath='{.metadata.annotations.nfs\.io/quota-status}{" "}{.metadata.annotations.nfs\.io/enforced-limit-bytes}{"\n"}'
+
+# 3) Server-side quota report
+xfs_quota -x -c 'report -p -h' /data     # XFS
+repquota -P -s /data                     # ext4
+btrfs qgroup show -re /data              # Btrfs
+
+# 4) Write past the limit (10Gi PVC example)
+kubectl exec -it <pod> -- dd if=/dev/zero of=/data/test bs=1M count=15000
+```
+
+You need an `applied` status, a positive `nfs.io/enforced-limit-bytes`, a matching server-side report, and a write that fails near the limit.
+
+## 5. NFS Server Outside the Cluster
+
+If the NFS server is not a Kubernetes node, you can run the binary directly on the server (for example under systemd), run it as a `--privileged` container, or join the server as a worker node and target it with `nodeSelector`. When running it directly, provide kubeconfig, quota commands, access to `/etc/projects` / `/etc/projid`, and a `--state-dir` path at the same level as the DaemonSet.
+
+```bash
 make build
-
-# Install binary
-sudo cp bin/nfs-quota-agent /usr/local/bin/
-```
-
-## 2. systemd Service Registration
-
-Create `/etc/systemd/system/nfs-quota-agent.service`:
-
-```ini
-[Unit]
-Description=NFS Quota Agent for Kubernetes
-After=network.target nfs-server.service
-
-[Service]
-Type=simple
-User=root
-ExecStart=/usr/local/bin/nfs-quota-agent --nfs-root=/srv/nfs --port=8080 --grpc-port=50051
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now nfs-quota-agent
-sudo systemctl status nfs-quota-agent
-```
-
-## 3. Helm Deployment to Kubernetes
-
-```bash
-helm install nfs-quota-agent ./charts/nfs-quota-agent   --namespace storage   --create-namespace   --set agent.server="192.168.56.10"   --set agent.grpcPort=50051
+sudo ./bin/nfs-quota-agent run \
+  --kubeconfig=/etc/kubernetes/admin.conf \
+  --nfs-base-path=/data --nfs-server-path=/data \
+  --provisioner-name=nfs.csi.k8s.io
 ```

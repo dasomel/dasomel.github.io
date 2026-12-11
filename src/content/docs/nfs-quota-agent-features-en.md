@@ -1,76 +1,110 @@
 ---
-title: "Feature Guide"
-description: "Guide to the automatic quota management, cleanup, trends, policies, and audit features provided by the NFS Quota Agent"
+title: "Optional Features Guide"
+description: "Guide to NFS Quota Agent's usage status rules, orphan cleanup, usage history, advisory policy view, audit log, and CLI commands"
 project: "NFS Quota Agent"
 path: nfs-quota-agent/features
-order: 402
-lastModified: 2026-07-17
+order: 1305
+lastModified: 2026-12-11
 ---
 
-## Quota Monitoring (Quota)
+# Optional Features Guide
 
-Monitors the real-time disk usage and quota limits for all quota-enabled directories under the NFS export path (`--nfs-base-path`).
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
 
-- **Usage Assessment (Status Badges)**: Classifies the current capacity usage percentage into three states:
-  - **OK** (Green): Usage is under 90% of the limit.
-  - **Warning** (Yellow): Usage is 90% or above, but under 100%.
-  - **Exceeded** (Red): Usage has exceeded the 100% quota limit.
-- **Metrics Monitoring**: Exports Prometheus-compatible status metrics (such as `nfs_disk_used_bytes`, `nfs_quota_used_percent`).
+Separate from quota enforcement itself, these are optional features used in day-to-day operations. All are off by default and enabled with a flag (or Helm value). For their Web UI screens, see [Web UI](/oss/en/nfs-quota-agent/web-ui).
 
-## Orphan Directory Cleanup (Orphans)
+| Feature | Flag | Helm |
+|---|---|---|
+| Automatic orphan cleanup | `--enable-auto-cleanup` | `cleanup.enabled` |
+| Usage history | `--enable-history` | `history.enabled` |
+| Advisory namespace policy | `--enable-policy` | `policy.enabled` |
+| Audit log | `--enable-audit` | `audit.enabled` |
 
-Identifies and manages 'orphaned' directories that persist on the filesystem after their corresponding PersistentVolumes have been removed from the Kubernetes cluster. (This feature is enabled via the `--enable-auto-cleanup` flag).
+## Usage Status Rules
 
-- **Grace Period**: To prevent accidental data loss, detected orphans are not deleted immediately but are kept for a default grace period of 24 hours.
-- **Dry-Run and Live Mode**: In Dry-Run mode (`--cleanup-dry-run=true`), the agent merely detects orphans without deleting them. When Live mode (`false`) is set, actual deletion occurs. This can be executed directly from the UI or via the `cleanup` CLI subcommand.
+For every directory under `--nfs-base-path` that has a quota, the agent computes the usage ratio and assigns a status. Metrics, the Web UI and the `report` command share these thresholds.
 
-## Usage Trends (Trends)
+| Status | Condition |
+|---|---|
+| **OK** | below 90% of the quota |
+| **Warning** | 90% up to 100% |
+| **Exceeded** | 100% or more |
+| **No Quota** | directory without a quota |
 
-Periodically takes snapshots of quota usage to record storage consumption patterns and growth trends. (Requires `--enable-history`)
+## Orphan Cleanup
 
-- Tracks usage changes over recent 24-hour (24H), 7-day (7D), and 30-day (30D) periods.
-- Trends are visualized with arrows (↑, →, ↓), aiding administrators in predicting when capacity will run out and effectively planning for storage expansion.
+This handles directories and quota entries left on the export after their PV was deleted. There are two paths with different deletion scopes, so keep them apart.
 
-## Namespace Policies (Policies)
+### Agent auto-cleanup (`--enable-auto-cleanup`)
 
-Enforces quota limits according to prioritized rules based on cluster Namespace and PVC configurations. (Requires `--enable-policy`) The following flowchart illustrates the precedence order and how the final quota policy is determined.
+- Every `--cleanup-interval` (default 1h), the agent looks for directories without a matching PV.
+- A directory becomes eligible only after `--orphan-grace-period` (default 24h) from first detection.
+- With `--cleanup-dry-run` (default `true`) it only logs.
+- With dry-run off, it clears the project file entries and quota and then **deletes the directory itself**. That removes data, so observe the dry-run output first.
+- An HA standby instance refuses deletion.
+
+### CLI `cleanup` command
+
+```bash
+nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config                  # dry-run (default)
+nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false  # delete after a prompt
+nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
+```
+
+- It compares the cluster's NFS PVs with `/etc/projects` / `/etc/projid` and removes **quota entries** with no matching PV. It does not delete directories; the output shows each as `dir missing` or `dir exists (size)`.
+- If the active PV list cannot be confirmed, nothing is removed (fail-closed).
+- Btrfs does not use project files, so this cleanup path is not supported there.
+
+## Usage History (Trends)
+
+With `--enable-history`, the agent writes a directory usage snapshot every `--history-interval` (default 5m) to `--history-path` (default `/var/lib/nfs-quota-agent/history.json`) and drops data older than `--history-retention` (default 720h, 30 days). The Web UI Trends tab shows 24-hour, 7-day and 30-day changes with a direction marker (↑, →, ↓).
+
+## Advisory Namespace Policy
+
+`--enable-policy` **only displays** per-namespace PVC size policy. It does not affect quota size; for enforcement use the [QuotaPolicy CRD](/oss/en/nfs-quota-agent/feature-guide).
 
 <Mermaid chart={`flowchart TB
-  START["Start Quota Evaluation"]
-  CHK_LR{"Exists<br/>LimitRange Object?"}
-  VAL_LR["Apply LimitRange<br/>(max, min, default)"]
-  CHK_NS{"Exists Namespace<br/>Annotation?"}
-  VAL_NS["Apply Annotation<br/>(nfs.io/default-quota)"]
-  VAL_GLOB["Apply Global Default<br/>(--default-quota flag)"]
-  END["Determine Final Quota Size"]
+  START["Look up namespace policy"]
+  CHK_LR{"LimitRange for PVCs present?"}
+  VAL_LR["Show LimitRange values (min · default · max)"]
+  CHK_NS{"Namespace annotations present?"}
+  VAL_NS["Show annotation values (nfs.io/default-quota · nfs.io/max-quota)"]
+  NONE["No policy (Source: None)"]
+  VIOL["Compare with PVC requests and flag violations (exceeds_max · below_min)"]
 
   START --> CHK_LR
   CHK_LR -->|"Yes"| VAL_LR
   CHK_LR -->|"No"| CHK_NS
-  VAL_LR --> END
   CHK_NS -->|"Yes"| VAL_NS
-  CHK_NS -->|"No"| VAL_GLOB
-  VAL_NS --> END
-  VAL_GLOB --> END
+  CHK_NS -->|"No"| NONE
+  VAL_LR --> VIOL
+  VAL_NS --> VIOL`} />
 
-  style START fill:#f9fafb,stroke:#d1d5db,color:#111
-  style CHK_LR fill:#f0fdf4,stroke:#059669,color:#111
-  style CHK_NS fill:#f0fdf4,stroke:#059669,color:#111
-  style VAL_LR fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
-  style VAL_NS fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
-  style VAL_GLOB fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#111
-  style END fill:#f9fafb,stroke:#d1d5db,color:#111
-`} />
+- Precedence is `LimitRange > Namespace annotation`. The global default tier (`--default-quota`) described in older docs does not exist in the current code.
+- ResourceQuota `requests.storage` usage is shown alongside.
 
-- **Resolution Priority**: `LimitRange > Namespace Annotation > Global Default`
-  1. The agent first scans Kubernetes `LimitRange` objects (where `type: PersistentVolumeClaim`) to determine max, min, and default capacities.
-  2. Next, it evaluates Namespace annotations (`nfs.io/default-quota`, `nfs.io/max-quota`).
-  3. If no specific limits are found, the global agent flag `--default-quota` serves as the fallback.
-- If a PVC violates these rules (e.g., requests exceed the `max`), it is reported as a policy violation.
+## Audit Log
 
-## Audit Logs (Audit Logs)
+With `--enable-audit`, quota operations are written as JSON lines to `--audit-log-path` (default `/var/log/nfs-quota-agent/audit.log`). The Helm chart mounts the host's `/var/log/nfs-quota-agent` so the log survives restarts.
 
-Preserves a complete history of all quota-modifying actions made by the system. (Requires `--enable-audit`)
+- Main actions: `CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, plus the QuotaPolicy-related `binding_rejected` and `decision_updated`
+- Main fields: timestamp, PV/PVC/namespace, path, project ID/name, old and new quota, actually enforced bytes (`enforced_quota_bytes`), filesystem, success and error, node name, `correlation_id`, and applied policy details
 
-- Operations executed by the agent, such as `CREATE`, `UPDATE`, `DELETE`, and `CLEANUP`, are logged.
-- The logs capture both successful and failed transactions, providing value for post-incident troubleshooting and compliance documentation. By default, logs are written to `/var/log/nfs-quota-agent/audit.log`.
+```bash
+nfs-quota-agent audit --file=/var/log/nfs-quota-agent/audit.log --action=CREATE --fails-only
+nfs-quota-agent audit --pv=pvc-1234 --start=2026-12-01T00:00:00Z --format=json --limit=50
+```
+
+## CLI Commands
+
+| Command | Purpose |
+|---|---|
+| `run` | Run the agent (same as running with no command) |
+| `status --path=/data [--all]` | Disk and per-directory usage with status |
+| `top --path=/data -n 10 [--watch]` | Top directories by usage; `--watch` refreshes every 5 seconds |
+| `report --path=/data --format=json --output=report.json` | Generate a report (`--format`: table, json, yaml, csv) |
+| `cleanup` | Remove orphaned quota entries (see above) |
+| `ui --path=/data --addr=:8080` | Standalone Web UI without a Kubernetes connection |
+| `audit` | Query and filter the audit log |
+| `completion bash` | Shell completion script (bash, zsh, fish) |
+| `version` | Print the version |

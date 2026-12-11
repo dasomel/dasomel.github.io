@@ -1,67 +1,70 @@
 ---
 title: Documentation Overview
-description: OSS Project Blueprint, reusable engineering standards, templates, and reference practices.
+description: Guide to the OSS project blueprint, engineering standards, reusable templates, executable maturity assessment, and portfolio control plane.
 project: OpenForge
 path: openforge/overview
 order: 1000
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
-# Documentation Overview
+# OpenForge Documentation Overview
 
-**OpenForge** is a shared **Project Blueprint + Engineering Standards + Reusable Templates** foundation for creating, evolving, deploying, operating, and maintaining high-quality open-source software.
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
 
-It turns recurring OSS engineering foundations—repository structure, documentation guidelines, GitHub operations, CI/CD pipelines, supply chain security, release governance, and operational runbooks—into reusable standards and production-ready templates.
+**OpenForge** is a **Project Blueprint + Engineering Standards** foundation for creating, evolving, deploying, and maintaining open-source projects on a consistent engineering baseline. It is not a framework and does not prescribe a language, cloud, runtime, or application architecture.
 
-## Engineering Lifecycle Loop
+The repository is designed to be used in five forms:
+
+- **Repository blueprint**: directory layout, documentation pairs, GitHub operating rules
+- **Engineering standards**: documentation, CI/CD, security and supply chain, release, agent engineering, design system, and more
+- **Reusable templates**: documents, workflows, scripts, and Kubernetes baselines under `templates/`
+- **Executable maturity assessment**: the `openforge` Rust CLI, which turns the standards into deterministic, evidence-based results
+- **OSS portfolio control plane**: the `portfolio/` registry and dashboard, fed by verified status that downstream repositories publish by pull request
+
+## Engineering Loop
 
 ```text
-Project Definition (Purpose, scope, license definition)
-      ↓
-Repository Bootstrap (Directory layout, GitHub templates)
-      ↓
-Documentation / Architecture (README pairs, ADR structure, inventory)
-      ↓
-Standards + Templates (CI/CD, Docker, K8s, security baseline)
-      ↓
-Implementation / CI / Security (Language toolchain, build, security scan)
-      ↓
-Release / Operations (SemVer, SBOM, signing, observability, backup)
-      ↓
-Evidence / Lessons / Metrics (Maturity Scorecard evaluation)
-      ↓
-OpenForge Improvement (Feedback into shared standards and templates)
-      ↺
+OpenForge
+    ↓
+OSS Project
+    ↓
+Implementation / Incident / Review
+    ↓
+Lessons / Metrics
+    ↓
+OpenForge Improvement
+    ↺
 ```
 
-OpenForge does not prescribe a specific programming language or application framework. Projects adapt the baseline to their own operational context and record intentional architectural deviations through [ADRs (Architecture Decision Records)](/oss/en/openforge/adr).
+Standards are validated against active projects and improved when repeatable practices, incidents, or reviews reveal a better approach. Intentional deviations are recorded as [ADRs](/oss/en/openforge/adr) and time-bounded.
 
-## What This Portal Adds
+The lifecycle of a single change is covered by the [engineering operating model](/oss/en/openforge/concepts). A change is not complete because code was generated or merged; it is complete when the intended behavior exists at the relevant boundary, verification passed, evidence is retained, and release/recovery implications are understood.
 
-While the OpenForge GitHub repository serves as the **authoritative source of truth for implementation assets**, the `/oss/en/openforge/` web portal focuses on technical context:
+## Role of This Portal
 
-- **Why a standard is necessary**: The fundamental engineering motivation behind each requirement
-- **Adoption context**: When and in which architectural phases the standard should be applied
-- **Engineering trade-offs**: Costs, operational overhead, and benefits introduced by the standard
-- **Real-world adoption**: How standards are deployed and maintained across active OSS projects
-- **Continuous learning**: Lessons codified from changes, incident reviews, and maturity scorecard metrics
+The OpenForge GitHub repository is the **source of truth**; this portal summarizes it in Korean and English. For exact wording, follow the canonical source link at the end of each page.
 
-## Core Documents
+## Guide
 
-- **[Concepts](/oss/en/openforge/concepts)** — Three-tier model, trust boundaries, change model, and governance principles
-- **[Getting Started](/oss/en/openforge/getting-started)** — Step-by-step adoption guide for existing and new OSS projects
-- **[Standards Portfolio](/oss/en/openforge/standards)** — Complete index and directory of all 29 engineering standards
-- **[Templates Catalog](/oss/en/openforge/templates)** — Reusable starting points for GitHub, CI/CD, Container, and Kubernetes assets
-- **[Architecture Blueprints](/oss/en/openforge/blueprints)** — Combined architectural patterns across platform and service scenarios
-- **[Operations Guide](/oss/en/openforge/operations)** — Post-deployment observability, health checks, backup/recovery, and incident runbooks
-- **[Reference Map](/oss/en/openforge/reference)** — Authoritative source mapping across standards, templates, and evidence
-- **[Maturity Metrics](/oss/en/openforge/reference/metrics)** — Maturity scorecard metrics and assessment checkpoints
-- **[Troubleshooting](/oss/en/openforge/troubleshooting)** — Evidence-first symptom-cause-action debugging methodology
-- **[Architecture Decision Records](/oss/en/openforge/adr)** — Key architectural decisions and design trade-offs
+- **[Core Concepts](/oss/en/openforge/concepts)** — core principles, operating model, decision-history structure
+- **[Getting Started](/oss/en/openforge/getting-started)** — start from the smallest useful adoption
+- **[Engineering Standards](/oss/en/openforge/standards)** — full list of standards by category
+- **[Maturity Assessment CLI](/oss/en/openforge/assessment)** — `openforge assess` and the L1/L2/L3 layers
+- **[Portfolio Control Plane](/oss/en/openforge/portfolio)** — status PR flow, registry, dashboard
+- **[Ontology](/oss/en/openforge/ontology)** — concept/relationship graph and impact queries
+- **[Template Catalog](/oss/en/openforge/templates)** — the `templates/` tree
+- **[Architecture Blueprints](/oss/en/openforge/blueprints)** — combining Kubernetes, offline, and observability baselines
+- **[Operations Guide](/oss/en/openforge/operations)** — observability, backup/restore, operational evidence
+- **[Reference & Source Map](/oss/en/openforge/reference)** — authoritative sources by repository directory
+- **[Reference Metrics](/oss/en/openforge/reference/metrics)** — reference implementation scorecard
+- **[Troubleshooting](/oss/en/openforge/troubleshooting)** — symptom-evidence-cause-action model
+- **[ADRs](/oss/en/openforge/adr)** — ADR 0001–0016
 
 ## Source of Truth
 
-- **Implementation Repository**: [dasomel/openforge](https://github.com/dasomel/openforge)
-- **Engineering Standards**: [docs/](https://github.com/dasomel/openforge/tree/main/docs)
-- **Reusable Templates**: [templates/](https://github.com/dasomel/openforge/tree/main/templates)
-- **Reference Implementations**: Narwhal, KubeMetal, nfs-quota-agent, Beluga Manager (beluga `manager/`)
+- **Repository**: [dasomel/openforge](https://github.com/dasomel/openforge)
+- **Standards**: [docs/](https://github.com/dasomel/openforge/tree/main/docs)
+- **Templates**: [templates/](https://github.com/dasomel/openforge/tree/main/templates)
+- **Assessment rules**: [rules/](https://github.com/dasomel/openforge/tree/main/rules)
+- **Portfolio state**: [portfolio/](https://github.com/dasomel/openforge/tree/main/portfolio)
+- **Reference projects**: Narwhal (including its Portal), nfs-quota-agent, kube-ready-box, KubeMetal, ldapium, Beluga (including its Manager), and others. These projects are references, not dependencies of OpenForge.

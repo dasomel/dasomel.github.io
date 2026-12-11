@@ -12,6 +12,8 @@ solution: "A node-local agent that watches NFS PVs and applies filesystem Projec
 
 ## Project Overview
 
+> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+
 **NFS Quota Agent** closes the gap between Kubernetes storage objects and the filesystem that actually stores NFS data.
 
 A PVC may request `10Gi`, but a normal NFS provisioner does not automatically turn that request into a hard limit on the NFS server directory. The agent watches NFS PersistentVolumes, maps them to their local export paths, and applies the appropriate filesystem quota.
@@ -55,7 +57,7 @@ The agent runs as a **DaemonSet on the NFS server node** because quota operation
     HOST --> FS
   end`} />
 
-This creates a larger privilege boundary than a normal Kubernetes controller, so node placement and hostPath scope are part of the security design.
+This creates a larger privilege boundary than a normal Kubernetes controller, so node placement and hostPath scope are part of the security design. The chart rejects an empty `nodeSelector`, and `hostPID` is off by default.
 
 ## Operational Features
 
@@ -72,11 +74,13 @@ The project includes optional operational capabilities around the core enforceme
 - optional NetworkPolicy template
 - air-gapped (offline bundle) install with cosign signature verification
 - configurable sync interval
+- HA gate for active/standby NFS servers (`--ha-active-file`)
+- tunable Kubernetes API client limits (`--kube-api-qps` / `--kube-api-burst`, default 50/100)
 - Helm-based deployment and rolling upgrades
 
 ## Storage Policy
 
-When policy support is enabled, Kubernetes-native resources can be used to express quota defaults and limits. This keeps storage governance close to the existing Kubernetes resource model instead of inventing a completely separate configuration language. This advisory policy view is informational only and does not change actual quota sizing — the `QuotaPolicy` CRD below is what actually enforces limits.
+When policy support is enabled, the Web UI shows Kubernetes-native quota defaults and limits from LimitRange, namespace annotations (`nfs.io/default-quota`, `nfs.io/max-quota`) and ResourceQuota. This keeps storage governance close to the existing Kubernetes resource model instead of inventing a completely separate configuration language. This advisory policy view is informational only and does not change actual quota sizing — the `QuotaPolicy` CRD below is what actually enforces limits.
 
 ### Helm Values (selected)
 
@@ -86,10 +90,12 @@ When policy support is enabled, Kubernetes-native resources can be used to expre
 | `config.provisionerName` | `nfs.csi.k8s.io` | Provisioner to filter |
 | `config.processAllNFS` | `false` | Process all NFS PVs regardless of provisioner |
 | `config.syncInterval` | `30s` | Quota sync interval |
+| `kubeAPI.qps` / `kubeAPI.burst` | unset | Kubernetes API client limits; unset uses the binary defaults of 50/100 |
 | `webUI.enabled` | `false` | Enable the web UI dashboard |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | Auto orphan cleanup, dry-run by default |
 | `policy.enabled` | `false` | Advisory namespace quota policy/violations views in the web UI (informational only) |
 | `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | Enable `QuotaPolicy` CRD enforcement; designate the single writer responsible for status write-back |
+| `ha.activeFile` | `""` | HA active marker file (container-side path); empty disables the HA gate |
 | `events.enabled` | `false` | Emit per-PV quota outcomes as Kubernetes Events (widens RBAC — review before enabling on multi-tenant clusters) |
 | `dashboard.enabled` | `false` | Deploy the Grafana dashboard ConfigMap |
 | `networkPolicy.enabled` | `false` | Enable the NetworkPolicy template |
@@ -117,7 +123,7 @@ spec:
   enforceMax: true
 ```
 
-`selector` supports `pvcName` (most specific, wins regardless of priority), `labelSelector`, and `storageClassNames` (read only from the bound PV's spec, ANDed with other selectors). `status.conditions` reports `Ready`, `Applied`, `Degraded`, `Drifted`, `LimitRangeConflict`, and `StorageClassBinding`.
+`selector` supports `pvcName` (most specific, wins regardless of priority), `labelSelector`, and `storageClassNames` (read only from the bound PV's spec, ANDed with other selectors). Among equally specific matches, the lower `priority` value wins. `status.conditions` reports `Ready`, `Applied`, `Degraded`, `Drifted`, `LimitRangeConflict`, and `StorageClassBinding`.
 
 ### CLI Commands
 
@@ -128,11 +134,13 @@ nfs-quota-agent top --path=/data -n 10 --watch                                  
 nfs-quota-agent report --path=/data --format=json|yaml|csv                      # generate a report
 nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config [--dry-run=false] [--force]
 nfs-quota-agent ui --path=/data --addr=:8080                                    # web UI
+nfs-quota-agent audit --action=CREATE --fails-only                              # query the audit log
+source <(nfs-quota-agent completion bash)                                       # shell completion
 ```
 
 ### Prometheus Metrics
 
-`:9090/metrics` exposes `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, per-directory `nfs_quota_used_bytes` / `nfs_quota_limit_bytes` / `nfs_quota_used_percent`, and summary counters `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`.
+`:9090/metrics` exposes `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, per-directory `nfs_quota_used_bytes` / `nfs_quota_limit_bytes` / `nfs_quota_used_percent`, and summary counters `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`. For the agent itself it also exposes reconcile throughput, errors, retries and queue depth, read-back verification failures, HA active state, the last full-sync time, and the per-phase timing histogram added in v0.6.0 (`nfs_quota_agent_reconcile_phase_duration_seconds{phase}`).
 
 ## Safety Boundaries
 
@@ -164,9 +172,11 @@ Every tagged release also publishes `nfs-quota-agent-<version>-offline.tar.gz` f
 
 ## Current Status
 
-The latest release is **v0.5.0** (2026-09-22), and the project is at **Beta**. Core quota enforcement for XFS, ext4, and Btrfs is complete and exercised against real kernels in CI, and releases are signed and reproducible — but the `QuotaPolicy` CRD is still `v1alpha1` and may change incompatibly before v1.0, so production use should pin a chart version.
+The latest release is **v0.6.0** (2026-11-14), and the project is at **Beta**. Core quota enforcement for XFS, ext4, and Btrfs is complete and exercised against real kernels in CI, and releases are signed and reproducible — but the `QuotaPolicy` CRD is still `v1alpha1` and may change incompatibly before v1.0, so production use should pin a chart version.
 
-- **v0.5.0**: Grafana dashboard ConfigMap and a metric-name lint, `events.k8s.io/v1` Events plus retry metrics (`events.enabled`), an opt-in NetworkPolicy template, fixes to ext4 repquota project-selector resolution and validation, a real-kernel ext4/btrfs quota-enforcement E2E matrix, an OpenSSF Scorecard workflow, and Trivy image scanning.
+- **v0.6.0**: performance and observability for clusters with many PVs — cached parsing of `/etc/projects` / `/etc/projid` (disable with `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`), XFS post-apply read-back narrowed to a single project, new `--kube-api-qps` / `--kube-api-burst` flags with defaults raised to 50/100, a per-phase reconcile timing histogram, and the Go 1.27.4 builder.
+- **v0.5.1** (2026-11-08): `golang.org/x/net` and Go stdlib security updates plus CI/E2E stabilization (no functional changes).
+- **v0.5.0** (2026-09-22): Grafana dashboard ConfigMap and a metric-name lint, `events.k8s.io/v1` Events plus retry metrics (`events.enabled`), an opt-in NetworkPolicy template, fixes to ext4 repquota project-selector resolution and validation, a real-kernel ext4/btrfs quota-enforcement E2E matrix, an OpenSSF Scorecard workflow, and Trivy image scanning.
 - **v0.4.0–v0.4.3**: focused on stabilizing release signing — v0.4.0 shipped as a partial release because cosign failed to log in to GHCR when signing the Helm chart OCI artifact (the container image, binaries, and SBOMs published fine, but signatures, `release-manifest.json`, and the offline bundle did not), and v0.4.1–v0.4.3 fixed the login and stabilized egress-block mode into a complete release.
 
 ## Documentation Index
@@ -175,10 +185,10 @@ The latest release is **v0.5.0** (2026-09-22), and the project is at **Beta**. C
 |---|---|---|
 | Overview | [Agent Overview](/oss/en/nfs-quota-agent/overview) | Problem and enforcement model |
 | Architecture | [Storage Architecture](/oss/en/nfs-quota-agent/architecture) | PV mapping and quota execution |
-| Feature Guide | [Features](/oss/en/nfs-quota-agent/feature-guide) | Filesystems, policies, metrics |
+| Feature Guide | [Features & CRD Guide](/oss/en/nfs-quota-agent/feature-guide) | QuotaPolicy, annotations, Events, metrics |
 | Getting Started | [Installation & Setup](/oss/en/nfs-quota-agent/getting-started) | Helm and host preparation |
-| Features | [Feature Details](/oss/en/nfs-quota-agent/features) | Optional operational features |
-| Operations | [Operations & Monitoring](/oss/en/nfs-quota-agent/operations) | Monitoring, cleanup, troubleshooting |
+| Features | [Optional Features Guide](/oss/en/nfs-quota-agent/features) | Orphan cleanup, history, audit, CLI |
+| Operations | [Operations & Monitoring](/oss/en/nfs-quota-agent/operations) | Health checks, alerts, tuning, HA, troubleshooting |
 | Web UI | [Web UI](/oss/en/nfs-quota-agent/web-ui) | Storage administration surface |
 
 ## Project Relationship

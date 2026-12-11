@@ -1,45 +1,116 @@
 ---
 title: 운영 및 모니터링
-description: Web UI 운영, Alertmanager 알림 설정, XFS 점검 및 장애 복구 절차.
+description: 헬스 체크, 기본 알림 규칙과 Grafana 대시보드, API 한도 튜닝, HA 운영, 파일시스템별 장애 대응.
 project: NFS Quota Agent
 path: nfs-quota-agent/operations
 order: 1304
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 운영 및 모니터링
 
-NFS Quota Agent의 일일 운영, 알림 규칙 및 장애 복구 지침입니다.
+> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
 
-## Web UI 관리 대시보드
+NFS Quota Agent를 운영할 때 보는 지표, 알림, 튜닝 포인트, 장애 대응 절차입니다. 메트릭 목록은 [기능 및 CRD 가이드](/oss/nfs-quota-agent/feature-guide)를 참고하세요.
 
-데몬이 실행 중인 호스트의 포트 `8080`으로 접속하여 웹 대시보드를 확인합니다:
-- `http://192.168.56.10:8080`
-- 활성 PVC 쿼터 목록, 디렉토리 경로, 사용량 그래프 및 임계치 경고 확인
+## 헬스 체크
 
-## Prometheus Alertmanager 알림 규칙
+메트릭 서버(기본 `:9090`)가 세 엔드포인트를 제공하며, Helm chart는 이를 startup·liveness·readiness probe로 사용합니다.
+
+| Endpoint | 용도 | 실패 조건 |
+|---|---|---|
+| `/metrics` | Prometheus scrape | — |
+| `/health` | liveness | 주기 sync의 heartbeat가 `--sync-interval`의 4배 넘게 멈춤 |
+| `/ready` | startup·readiness | 파일시스템 미감지, quota 기능 사용 불가, export 경로 접근 불가, 최초 sync 미완료, sync 3회 연속 실패 |
+
+startup probe는 기본 약 5분(10s × 30회)의 여유를 두어 느린 NFS 마운트와 최초 sync를 기다립니다. 실패 사유는 응답 본문에 텍스트로 나옵니다.
+
+## 알림과 대시보드
+
+`metrics.prometheusRule.enabled=true`로 다음 기본 규칙이 배포됩니다.
+
+| Alert | 조건 | 심각도 |
+|---|---|---|
+| `NFSQuotaUsageHigh` | `nfs_quota_used_percent > 90`, 5분 지속 | warning |
+| `NFSQuotaUsageExceeded` | `nfs_quota_used_percent >= 100`, 5분 지속 | critical |
+| `NFSQuotaAgentDown` | `absent(nfs_quota_agent_info) == 1`, 1분 지속 | critical |
+
+운영 관점에서 추가로 걸어 둘 만한 규칙 예시입니다(저장소 기본 규칙 아님).
 
 ```yaml
 groups:
-- name: nfs-quota-alerts
+- name: nfs-quota-agent-extra
   rules:
-  - alert: NFSQuotaNearlyFull
-    expr: (nfs_quota_used_bytes / nfs_quota_limit_bytes) * 100 > 85
+  - alert: NFSQuotaFullSyncStale
+    expr: time() - nfs_quota_agent_last_full_sync_timestamp_seconds > 300
     for: 5m
     labels:
       severity: warning
-    annotations:
-      summary: "NFS PV quota usage exceeds 85%"
-      description: "PV at {{ $labels.path }} is currently at {{ $value }}% capacity."
+  - alert: NFSQuotaVerificationFailures
+    expr: increase(nfs_quota_agent_verification_failures_total[15m]) > 0
+    labels:
+      severity: warning
+  - alert: NFSQuotaReconcileErrors
+    expr: increase(nfs_quota_agent_reconcile_errors_total[15m]) > 0
+    labels:
+      severity: warning
 ```
 
-## 장애 복구 및 XFS 파일시스템 점검
+`dashboard.enabled=true`이면 Grafana 대시보드 JSON을 담은 ConfigMap이 `grafana_dashboard: "1"` 라벨과 함께 배포되어, Grafana sidecar가 자동으로 가져갈 수 있습니다. ServiceMonitor는 `metrics.serviceMonitor.enabled`로 켭니다.
 
-1. **쿼터 불일치 시 재동기화**:
-   ```bash
-   xfs_quota -x -c 'quotacheck' /srv/nfs
-   ```
-2. **실시간 쿼터 리포트 확인**:
-   ```bash
-   xfs_quota -x -c 'report -pbih' /srv/nfs
-   ```
+## 성능 튜닝
+
+PV 수가 많거나 PV가 한꺼번에 생성되는 환경에서 볼 지점입니다.
+
+- **Kubernetes API 한도**: v0.6.0부터 기본 QPS/Burst가 50/100입니다. 클라이언트 측 rate limit 대기가 병목이면 `--kube-api-qps`/`--kube-api-burst`(Helm `kubeAPI.qps`/`kubeAPI.burst`)로 조정합니다. API 서버 부하를 줄여야 하면 `5`/`10`으로 client-go 기본값에 맞출 수 있습니다.
+- **단계별 소요 시간**: `nfs_quota_agent_reconcile_phase_duration_seconds{phase}`로 시간이 어디서 쓰이는지 봅니다. `lock_wait`가 크면 전역 lock 대기, `apply`는 quota 명령과 project 파일 쓰기, `verify`는 read-back, `status_update`는 PV annotation 갱신(API 한도 대기 포함)입니다.
+- **큐 상태**: `nfs_quota_agent_reconcile_queue_depth`, `_retries_total{reason}`, `_backoff_seconds`로 재시도 누적을 확인합니다.
+- **매핑 캐시**: `/etc/projects`·`/etc/projid`를 외부에서 수정했는데 반영되지 않는 의심이 들면 `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 캐시를 끄고 비교합니다.
+
+## HA(active/standby) 운영
+
+NFS 서버를 active/standby로 운영할 때는 외부 HA 도구(Pacemaker 리소스 에이전트, DRBD promote/demote 훅 등)가 active 노드에만 표시 파일을 만들게 하고, 에이전트는 `ha.activeFile`로 그 경로를 지정합니다.
+
+```yaml
+ha:
+  activeFile: /var/lib/nfs-quota-agent/ha-active   # 컨테이너 안 경로(state.path 아래)
+```
+
+- 경로는 **컨테이너 안 경로**여야 합니다. 호스트 경로를 적으면 파일을 찾지 못해 조용히 standby로만 동작합니다.
+- 에이전트는 2초마다 파일을 확인하고, standby에서 active로 바뀌면 sync 주기를 기다리지 않고 바로 reconcile을 실행합니다.
+- `nfs_quota_agent_ha_active`(1=active, 0=standby)로 상태를 확인합니다. HA를 설정하지 않으면 항상 1입니다.
+- 에이전트는 fencing이나 데이터 복제를 하지 않습니다. split-brain 방지는 HA 계층의 책임입니다.
+
+## 장애 대응
+
+### quota가 적용되지 않음 (`nfs.io/quota-status=failed` 또는 `pending`)
+
+```bash
+kubectl -n nfs-quota-agent logs -l app.kubernetes.io/name=nfs-quota-agent
+kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}: {.metadata.annotations.nfs\.io/quota-status}{"\n"}{end}'
+
+# 서버에서 quota 상태 확인
+xfs_quota -x -c 'state' /data                # XFS
+quotaon -p /data; tune2fs -l /dev/sdb1 | grep -i project   # ext4
+btrfs qgroup show -re /data                   # Btrfs
+```
+
+- provisioner 이름이 PV와 맞는지(`--provisioner-name`), static PV라면 `--process-all-nfs`가 켜져 있는지 확인합니다.
+- PV 경로가 `--nfs-server-path` 아래인지, `--nfs-base-path`로 변환된 경로가 컨테이너에 존재하는지 확인합니다.
+- `/ready` 응답 본문에서 실패 사유를 바로 확인할 수 있습니다.
+
+### 파일시스템별 확인 사항
+
+- **XFS**: `prjquota` 없이 마운트되어 있으면 quota가 동작하지 않습니다.
+- **ext4**: `tune2fs -l`의 features에 `project`가 있어야 하고 `prjquota` 마운트가 필요합니다. 최소 커널에서는 `quota_tree`/`quota_v2` 모듈을 확인합니다. root 워크로드는 hard limit을 우회하므로 `root_squash`를 확인합니다.
+- **Btrfs**: `btrfs quota enable`이 되어 있고 PV 디렉터리가 subvolume이어야 합니다.
+
+### 검증 실패·축소 거부
+
+- `QuotaVerificationFailed` Event 또는 `verification_failures_total` 증가: 적용 명령은 성공했지만 quota 도구가 보고한 값이 다릅니다. 서버의 quota 리포트와 `/etc/projects`·`/etc/projid` 내용을 비교합니다.
+- `QuotaShrinkRejected`: 새 limit이 현재 사용량보다 작아 이전 limit이 유지된 상태입니다. 데이터를 줄이거나 limit을 다시 올리면 다음 reconcile에서 해소됩니다.
+
+### 업그레이드 시 유의점
+
+- `helm upgrade`는 `crds/`의 `QuotaPolicy` CRD를 갱신하지 않습니다. CRD 스키마가 바뀐 릴리스로 올릴 때는 CRD를 별도로 apply합니다.
+- DaemonSet은 노드 단위 RollingUpdate로 교체되며, 교체 중 해당 노드의 quota 적용은 잠시 멈춥니다. 이미 설정된 파일시스템 limit은 그대로 유지됩니다.

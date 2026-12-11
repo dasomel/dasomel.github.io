@@ -1,22 +1,42 @@
 ---
 title: 참조 자료 및 소스 맵
-description: OpenForge 기준 문서, 템플릿, 참고 구현체 및 증거 자산의 권위 소스 맵.
+description: OpenForge 저장소의 디렉터리별 권위 소스와 이 포털의 역할, 레퍼런스 프로젝트.
 project: OpenForge
 path: openforge/reference
 order: 1007
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 참조 자료 및 소스 맵 (Reference)
 
-OpenForge는 모든 자산을 한곳에 복사해 두는 것이 아니라, 자산의 성격에 따라 **권위 있는 원본(Source of Truth)**을 명확히 분리하여 관리합니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 권위 소스 맵 (Source Map)
+OpenForge는 자산을 한곳에 복사해 두지 않고, 성격에 따라 **권위 있는 원본**을 분리해 관리합니다. 이 포털은 원본을 설명하고 링크하며, 원본을 대신하지 않습니다.
 
-| 자산 유형 | 권위 있는 원본 위치 | 포털(`/oss/openforge/`)의 역할 |
+## 저장소 소스 맵
+
+| 디렉터리 | 내용 | 포털에서 |
 |---|---|---|
-| **[Engineering Standards](/oss/openforge/standards)** | `dasomel/openforge/docs/` | 표준의 목적, 적용 시점, 트레이드오프 해설 |
-| **[Reusable Templates](/oss/openforge/templates)** | `dasomel/openforge/templates/` | 템플릿 사용법 및 대상 프로젝트 커스터마이징 가이드 |
-| **[Maturity Metrics](/oss/openforge/reference/metrics)** | `dasomel/openforge/docs/reference-metrics.md` | 저장소 엔지니어링 성숙도 채점 및 체크포인트 |
-| **Reference Implementations** | 실제 OSS 저장소 (Narwhal, KubeMetal 등) | 표준 적용 사례, 실측 데이터 및 장애 학습 공유 |
-| **Architecture Decisions** | `openforge/docs/adr/` | 아키텍처 핵심 결정 기록 및 기술적 배경 |
+| `docs/` | 엔지니어링 표준, 평가 문서, 포트폴리오 문서 | [표준](/oss/openforge/standards) |
+| `docs/adr/` | ADR 0001–0016 (영어 정식 + `-ko.md`) | [ADR](/oss/openforge/adr) |
+| `templates/` | 프로젝트 계약, 워크플로, 스크립트, 운영 베이스라인 | [템플릿](/oss/openforge/templates) |
+| `src/`, `Cargo.toml` | `openforge` Rust CLI (assess, compare, calibrate, baseline, ontology) | [성숙도 평가 CLI](/oss/openforge/assessment) |
+| `rules/` | 버전 관리되는 평가 규칙 세트(`maturity-v0.1.json`) | [성숙도 평가 CLI](/oss/openforge/assessment) |
+| `crates/openforge-ontology`, `ontology/` | 온톨로지 엔진과 개념·관계 데이터 | [온톨로지](/oss/openforge/ontology) |
+| `portfolio/` | 프로젝트 레지스트리, 관계, 마일스톤, 대시보드, 보안 준비도 증거 | [포트폴리오](/oss/openforge/portfolio) |
+| `schemas/` | 스킬 카탈로그, 보안 준비도 증거, 연구 증거, 외부 기여, harness dataset 등의 JSON Schema | 각 표준 페이지 |
+| `prompts/` | 선택적 AI 분석 프롬프트 | [성숙도 평가 CLI](/oss/openforge/assessment) |
+| `examples/` | 평가 정책, 보정(calibration), 사후 복구 검증, 런타임 fixture 예시 | [성숙도 평가 CLI](/oss/openforge/assessment) |
+| `research/` | 연구 증거 기록 | [연구 증거](/oss/openforge/standards/research-evidence) |
+| `.agents/behaviors/` | 저장소 자체의 에이전트 행동 정의 7종 | [에이전트 엔지니어링](/oss/openforge/standards/agent-engineering) |
+
+저장소 라이선스는 Apache License 2.0입니다.
+
+## 레퍼런스 프로젝트
+
+Narwhal(Portal 포함), Beluga(Manager 포함), KubeMetal, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher 등이 OpenForge 표준을 적용한 저장소입니다. 이들은 OpenForge의 의존성이 아니라 레퍼런스이며, 각 저장소가 검증한 상태는 [포트폴리오 컨트롤 플레인](/oss/openforge/portfolio)에 PR로 게시됩니다. 레퍼런스에서 확인된 관행은 [레퍼런스 관행 감사](/oss/openforge/standards/reference-practices)와 [레퍼런스 구현 메트릭](/oss/openforge/reference/metrics)에 정리되어 있습니다.
+
+## 원문 및 권위 소스 (Canonical Source)
+
+- [dasomel/openforge](https://github.com/dasomel/openforge)
+- [Implementation Status](https://github.com/dasomel/openforge/blob/main/docs/IMPLEMENTATION-STATUS.md)

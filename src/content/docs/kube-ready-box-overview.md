@@ -1,18 +1,37 @@
 ---
 title: 박스 개요
-description: Kubernetes 최적화 Ubuntu Vagrant 베이스 박스의 아키텍처 지원 및 설계 원칙.
+description: Kubernetes용 OS baseline을 미리 갖춘 Vagrant 베이스 박스(Ubuntu 24.04/26.04, Rocky 9, NixOS)의 지원 범위와 설계 원칙.
 project: Kube-Ready-Box
 path: kube-ready-box/overview
 order: 1400
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 박스 개요
 
-**Kube-Ready-Box**는 Kubernetes 클러스터를 로컬 환경에서 지연 없이 즉시 부트스트랩할 수 있도록 사전 최적화된 Ubuntu 24.04 / 26.04 LTS 기반 Vagrant 베이스 박스입니다.
+> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+
+**Kube-Ready-Box**는 로컬 VM에서 Kubernetes 클러스터를 바로 부트스트랩할 수 있도록 OS 수준 준비 작업을 이미지에 미리 넣어 둔 Vagrant 베이스 박스입니다. 중심은 Ubuntu 24.04 LTS(기본)와 26.04 LTS이며, 같은 readiness contract를 따르는 Rocky Linux 9 박스와 선언형 NixOS 박스도 같은 카탈로그로 배포합니다.
 
 ## 핵심 가치
 
-1. **부트스트랩 시간 0초 단축**: 매번 VM을 켤 때마다 패키지 설치와 커널 파라미터 설정을 반복할 필요 없이 즉시 `kubeadm` 또는 K8s 오케스트레이터를 실행할 수 있습니다.
-2. **XFS Project Quota 사전 활성화**: 루트 및 스토리지 파티션에 `pquota` 옵션이 적용되어 디렉토리별 스토리지 용량 제한을 완벽 지원합니다.
-3. **Multi-Arch & Multi-Provider**: Apple Silicon (ARM64)과 Intel/AMD (AMD64) 아키텍처를 모두 지원하며, VMware Desktop, VirtualBox, Libvirt 프로바이더를 지원합니다.
+1. **반복 준비 작업 제거**: VM을 만들 때마다 패키지 설치, 커널 모듈, sysctl, limits 설정을 되풀이하지 않고 바로 container runtime과 `kubeadm` 같은 설치 도구를 올릴 수 있습니다.
+2. **Filesystem별 artifact 분리**: ext4와 XFS를 별도 박스로 제공합니다. XFS 박스는 루트 파일시스템을 `prjquota`로 마운트해 Kubernetes ephemeral storage quota(`--local-storage-capacity-isolation`)를 쓸 수 있습니다.
+3. **Multi-Arch & Multi-Provider**: 템플릿은 AMD64/ARM64와 VirtualBox/VMware를 모두 정의합니다. 실제로 배포하는 조합은 부팅 검증을 통과한 것뿐입니다(아래 표).
+4. **검증 기록을 함께 배포**: 박스마다 CVE 스캔과 부팅 검증 결과를 릴리스 evidence(JSON)로 남기고, 박스 안에는 SBOM과 preflight baseline을 둡니다.
+
+## 현재 배포 박스 (v0.3.8)
+
+| Box | 버전 | Provider (arch) |
+|---|---|---|
+| `dasomel/ubuntu-24.04-ext4`, `dasomel/ubuntu-24.04-xfs` | 0.3.8 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
+| `dasomel/ubuntu-26.04-ext4`, `dasomel/ubuntu-26.04-xfs` | 0.3.8 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
+| `dasomel/rocky-9-ext4`, `dasomel/rocky-9-xfs` | 0.1.6 | `vmware_desktop` (arm64) |
+| `dasomel/nixos-kube-ready` | 0.2.5 | `libvirt` (arm64, macOS는 `vagrant-qemu`) |
+
+- VMware amd64, VirtualBox arm64, Rocky/NixOS amd64 박스는 배포하지 않습니다. 템플릿은 있지만 GitHub x86 러너는 VMware를 돌릴 수 없고, arm64 빌드 호스트에서는 VirtualBox SSH를 검증할 수 없기 때문입니다.
+- 가상 디스크는 1,000,000 MB(약 1TB) thin provisioning입니다. 루트 LV는 이미지 안에서 16 GiB이고 첫 부팅 때 디스크 전체로 확장됩니다. `.box` 다운로드 크기는 v0.3.8 기준 1.45–1.98 GiB(NixOS 0.97 GiB)입니다.
+
+## 포함하지 않는 것
+
+Ubuntu와 Rocky 박스는 container runtime(containerd, CRI-O), Kubernetes(kubeadm, kubelet, kubectl), CNI를 포함하지 않습니다. 이 구성 요소는 박스를 쓰는 클러스터 프로젝트가 원하는 버전으로 설치합니다. NixOS 박스는 예외로, 선언형 구성에 `containerd`, `kubectl`, `helm`, `cri-tools` 등을 미리 넣어 둡니다.

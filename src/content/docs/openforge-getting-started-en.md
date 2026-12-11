@@ -1,72 +1,78 @@
 ---
 title: Getting Started
-description: Step-by-step roadmap for adopting OpenForge standards and templates in new or existing OSS projects.
+description: Start from the smallest useful adoption, apply OpenForge standards with verification, and use the maturity assessment CLI to see the gaps.
 project: OpenForge
 path: openforge/getting-started
 order: 1002
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Getting Started
 
-OpenForge recommends a progressive adoption path: starting from the smallest viable baseline and expanding coverage as empirical evidence accumulates.
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
 
-## 4-Step Progressive Roadmap
+The OpenForge adoption guide opens with: **"OpenForge succeeds when one repository can adopt one engineering standard, verify it, and understand the gap — not when every template is copied at once."**
 
-```text
-[Step 1] Repository Inventory Assessment
-      ↓
-[Step 2] Bootstrap Directory & GitHub Templates
-      ↓
-[Step 3] CI Quality Gates & Toolchain Automation
-      ↓
-[Step 4] Security Governance & Maturity Scorecard
-```
+## 1. Smallest Useful Adoption
 
----
+Choose **one concrete need**, such as documentation structure, security policy, ADR governance, agent behavior, CI/supply-chain policy, or design-system governance.
 
-## Step-by-Step Guide
+1. Read the corresponding standard/template.
+2. Apply the smallest coherent change to one repository.
+3. Run the relevant validator/audit.
+4. Review the evidence and gaps.
+5. Adopt the next standard only when it solves a real repository need.
 
-### Step 1: Inventory Assessment
+Prefer **Time to First Verified Success** over document count. Do not mass-copy controls a repository cannot maintain; adopt standards with repository-specific runtime, security, and evidence boundaries intact.
 
-Audit the target repository's current state:
+## 2. Use Templates as Starting Points
 
-- Repository directory layout and root invariants (`LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`)
-- Programming languages, runtime versions, package managers, and lockfile pinning
-- GitHub Issue/PR templates and branch protection rules
-- CI/CD pipelines (build, test, lint) and container build configurations
-
-### Step 2: Template Adoption (Bootstrap)
-
-Copy baseline templates into your repository:
+Templates are adaptable baselines, not drop-in configuration ([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
 
 ```bash
-# 1. Clone OpenForge
 git clone https://github.com/dasomel/openforge.git
 
-# 2. Copy GitHub Issue and PR templates
-cp -r openforge/templates/github/ .github/
+# Example: repository instructions and PR template
+cp openforge/templates/AGENTS.md AGENTS.md
+mkdir -p .github
+cp openforge/templates/github/pull_request_template.md .github/
 
-# 3. Adopt dual README templates
+# Example: README skeleton (write the Korean pair README-ko.md yourself)
 cp openforge/templates/design/README-template.md README.md
-cp openforge/templates/design/README-template-ko.md README-ko.md
-```
 
-### Step 3: CI Toolchain & Quality Gating
-
-Deploy language-specific linters and automated CI workflows:
-
-```bash
-# Copy CI workflow
+# Example: CI workflow starting point
+mkdir -p .github/workflows
 cp openforge/templates/workflows/ci.yml .github/workflows/ci.yml
 ```
 
-- **Go**: `gofumpt`, `staticcheck`, `golangci-lint`
-- **TypeScript/Node**: `eslint`, `prettier`, `typescript`
-- **Python**: `ruff`, `mypy`, `pytest`
+`templates/github/` has no issue templates; it contains a PR template, a security CODEOWNERS sample, an agent contract gate, and a merged-branch cleanup workflow. See the [Template Catalog](/oss/en/openforge/templates) for the full tree.
 
-### Step 4: Security Governance & Maturity Measurement
+## 3. Check the Gaps with the Maturity Assessment
 
-- Enable Dependabot and secret scanning
-- Harden container builds with multi-stage files and non-root execution
-- Evaluate against the [Reference Implementation Metrics](/oss/en/openforge/reference/metrics) scorecard
+The `openforge` CLI evaluates the standards as deterministic rules. There are no release tags yet, so build from source:
+
+```bash
+cd openforge
+cargo build --locked --release --bin openforge
+./target/release/openforge assess /path/to/repo --format json --output assessment.json
+./target/release/openforge assess /path/to/repo --fail-under 70
+```
+
+L2 execution probes (`--run-execution`) and L3 Kubernetes runtime evidence (`--runtime`) must be enabled explicitly. See the [Maturity Assessment CLI](/oss/en/openforge/assessment).
+
+## 4. Reading Portfolio Scores
+
+OpenForge portfolio scores are **standards-compliance evidence**, not product maturity, quality, popularity, or external-adoption scores. A lower score can simply mean a standard is not applicable or not yet adopted.
+
+## 5. Agent Engineering Path
+
+```text
+Instructions -> Skills -> Behaviors -> Evidence -> Traces -> Evals -> CI/Policy
+```
+
+Behavior/eval tooling evaluates observable structured evidence; it does not require or inspect hidden chain-of-thought. Start with the [Agent Engineering standard](/oss/en/openforge/standards/agent-engineering).
+
+## Canonical Source
+
+- [OpenForge Adoption Guide](https://github.com/dasomel/openforge/blob/main/docs/ADOPTION-GUIDE.md)
+- [Maturity Assessment](https://github.com/dasomel/openforge/blob/main/docs/maturity-assessment.md)

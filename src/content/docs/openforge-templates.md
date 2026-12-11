@@ -1,52 +1,93 @@
 ---
 title: 템플릿 카탈로그
-description: OpenForge 저장소에서 제공하는 즉시 활용 가능한 재사용 구현 템플릿 카탈로그.
+description: OpenForge templates/ 디렉터리의 실제 구조와 프로젝트 계약, 워크플로, 스크립트, 운영 베이스라인 템플릿 안내.
 project: OpenForge
 path: openforge/templates
 order: 1004
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 템플릿 카탈로그 (Templates)
 
-템플릿은 실무에서 검증된 안전하고 보수적인 구현 출발점입니다. 대상 프로젝트의 환경, 권한, 이미지 레지스트리 및 도메인에 맞춰 파라미터를 조정한 뒤 배포합니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 디렉토리 구조
+템플릿은 의도적으로 **보수적인 시작점**입니다. 버전, 권한, 경로, 명령, 도메인, 이미지, 신원, 생태계별 통제를 프로젝트에 맞게 조정해야 하며, 범용 drop-in 설정으로 다루지 않습니다([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
+
+## 디렉터리 구조
 
 ```text
 templates/
-├── github/          # Issue / PR Templates, CODEOWNERS
-├── workflows/       # CI, Release, SBOM, Supply Chain 검증 워크플로
-├── scripts/         # Toolchain 검증, Lockfile 검사, 헬퍼 스크립트
-├── policy/          # 의존성 정책, 플러그인 Intake 정책, 보안 예외 양식
-├── container/       # 경량 Multi-stage Dockerfile 베이스라인
-├── kubernetes/      # Deployment, Service, Ingress, NetworkPolicy, PDB, Kustomize
-├── gitops/          # Argo CD App-of-Apps 및 GitOps 배포 패턴
-├── identity/        # OIDC / Keycloak / OAuth2 통합 규격
-├── observability/   # /healthz, /readyz, Prometheus 메트릭, OpenTelemetry 규격
-├── backup/          # 백업 및 복구 검증 Runbook
-├── offline/         # Air-gap 번들 매니페스트 및 신뢰 플러그인 카탈로그
-└── design/          # README 디자인, 아키텍처 다이어그램 템플릿, 상태 배지
+├── AGENTS.md / BEHAVIOR.md / CLAUDE.md / SKILL.md
+├── CODING_STANDARDS.md / DESIGN.md
+├── ADR.md / ADR-ko.md
+├── change/          # Change Package: CHANGE.md, TASKS.md (+ -ko)
+├── agent-eval/      # trace 예시, baseline eval, risk policy, harness dataset
+├── github/          # PR 템플릿, CODEOWNERS 보안 샘플, agent-contract-gate, 병합 브랜치 정리
+├── workflows/       # ci, supply-chain, sbom, release-security, publish-openforge-status, research-evidence-backfill
+├── scripts/         # 감사·검증·증거 스크립트
+├── policy/          # dependency-policy, plugin-intake-policy
+├── container/       # Dockerfile 베이스라인
+├── kubernetes/      # base/, bootstrap/, security/
+├── gitops/          # Argo CD Application
+├── identity/        # OIDC / SSO 계약
+├── observability/   # OpenTelemetry 베이스라인
+├── backup/          # 백업/복구 런북
+├── offline/         # 에어갭 번들 매니페스트, 신뢰 플러그인 카탈로그
+├── documentation/   # OSS 문서 포털 blueprint
+├── design/          # README 템플릿, 랜딩 페이지, 아키텍처, 상태, 디자인 토큰
+├── go/              # Go Makefile
+└── portfolio/       # openforge-project-status 예시
 ```
 
----
+## 프로젝트 수준 계약
 
-## 주요 템플릿 카테고리
+- `AGENTS.md` — 간결한 에이전트 실행 계약. `CLAUDE.md`는 얇은 어댑터, `BEHAVIOR.md`/`SKILL.md`는 행동·스킬 정의 양식입니다([에이전트 엔지니어링](/oss/openforge/standards/agent-engineering)).
+- `CODING_STANDARDS.md` — 상세 코딩/리뷰 규칙
+- `DESIGN.md` — 프로젝트 디자인 시스템 계약([디자인 시스템](/oss/openforge/standards/design-system))
+- `ADR.md` / `ADR-ko.md` — 영어 정식 ADR과 한국어 쌍
+- `change/CHANGE.md`, `change/TASKS.md` — Class C/D와 복잡한 Class B 작업의 단기 Change Package([변경 관리](/oss/openforge/standards/change-management))
 
-### 1. GitHub & Workflow 템플릿 (`templates/github/`, `templates/workflows/`)
-- **Issue Templates**: 버그 리포트, 기능 제안, 아키텍처 토론 템플릿
-- **PR Template**: 변경 내용, 테스트 증거, 체크리스트 표준 서식
-- **CI Workflow**: 린트, 테스트, 빌드, 보안 검사를 단일 파이프라인으로 자동화
-- **Release Workflow**: Git 태그 기반 자동 빌드, CHANGELOG 추출, SBOM 생성 및 GitHub Release 발행
+## GitHub와 워크플로
 
-### 2. 컨테이너 & 쿠버네티스 템플릿 (`templates/container/`, `templates/kubernetes/`)
-- **Multi-stage Dockerfile**: 빌드 도구와 런타임을 분리하여 이미지 크기를 최소화하고 취약점 노출 표면 축소
-- **K8s Manifests**: `Deployment`, `Service`, `Ingress`, `NetworkPolicy`, `PodDisruptionBudget` 표준 매니페스트
-- **Kustomize / Argo CD**: 환경별 설정 분리 및 GitOps 선언적 배포 구성
+- `github/pull_request_template.md`, `github/CODEOWNERS.security-sample`
+- `github/agent-contract-gate.yml` — 에이전트 계약 검증 게이트
+- `github/cleanup-merged-branch.yml` — 병합된 브랜치 정리([브랜치 보호 및 정리](/oss/openforge/standards/branch-protection))
+- `workflows/ci.yml`, `supply-chain.yml`, `sbom.yml`, `release-security.yml`
+- `workflows/publish-openforge-status.yml` — 하위 저장소가 검증 상태를 OpenForge에 PR로 게시([포트폴리오](/oss/openforge/portfolio))
+- `workflows/research-evidence-backfill.yml` — 연구 증거 보강
 
-### 3. 보안 & 거버넌스 템플릿 (`templates/policy/`, `templates/identity/`)
-- **Dependency Policy**: 패키지 매니저 라이선스 및 취약점 허용 기준
-- **OIDC Configuration**: 클라우드 제공업체 및 Keycloak 연동 규격
-- **Security Exception Waiver**: 시한부 보안 예외 신청 및 승인 서식
+이슈 템플릿은 `templates/github/`에 포함되어 있지 않습니다.
 
-> **템플릿 적용 원칙**: 템플릿은 범용 만능 설정이 아닙니다. 버전 고정, 권한 최소화, 시크릿 분리를 프로젝트 환경에 맞게 반드시 커스터마이징해야 합니다.
+## 스크립트 (`templates/scripts/`)
+
+| 분류 | 예 |
+|---|---|
+| 공급망·툴체인 | `verify-supply-chain.sh`, `verify-toolchain.sh`, `check-mutable-inputs.py` |
+| 브랜치 보호 | `plan-branch-protection.sh`, `check-branch-protection.sh` |
+| ADR·문서 | `validate-adrs.sh`, `validate-doc-impact.py` |
+| 포트폴리오 | `audit-portfolio.py`, `generate-portfolio.py`, `apply-portfolio-status.py`, `validate-portfolio-maintenance.py`, `validate-external-contributions.py` |
+| 에이전트 | `audit-agent-engineering.py`, `audit-agent-skills.py`, `audit-instruction-debt.py`, `evaluate-agent-trace.py`, `compare-agent-evals.py`, `compare-agent-harness-runs.py`, `skill-install.py`, `validate-skill-catalog.py` |
+| 보안·연구 증거 | `validate-security-readiness.py`, `import-scorecard.py`, `check-research-evidence.py`, `record-evidence.py` |
+
+## 운영 베이스라인
+
+- `container/Dockerfile` — non-root 사용자(UID 10001), production 전 base image digest 고정 안내
+- `kubernetes/base/` — Deployment, ServiceAccount, Service, Ingress, NetworkPolicy, PodDisruptionBudget, Kustomization
+- `kubernetes/bootstrap/README.md` — 배포판 중립 클러스터 부트스트랩 체크리스트
+- `kubernetes/security/` — Zero Trust 프로필 예시, Pod Security·default-deny 베이스라인, 선택적 Istio Ambient STRICT 매핑, 읽기 전용 호스트 점검 스크립트([Kubernetes Zero Trust](/oss/openforge/standards/kubernetes-zero-trust))
+- `gitops/argocd-application.yaml`, `identity/oidc-sso.md`, `observability/otel-baseline.yml`, `backup/restore-runbook.md`, `offline/bundle-manifest.yml`
+
+## 적용 순서
+
+1. 가장 가까운 생태계 템플릿에서 시작합니다.
+2. placeholder를 바꾸고 보안 민감 입력을 고정합니다.
+3. 재사용 OpenForge 기본값을 바꾸는 경우 ADR 기준을 넘는지 판단합니다.
+4. Class C/D와 복잡한 Class B 작업은 넓은 구현 전에 Change Package를 사용합니다.
+5. 프로젝트의 CI, 보안, 호환성 검사를 실행합니다.
+6. OSS 문서는 `templates/documentation/blueprint.md`를 계약으로 삼아 공유 `/oss/` 허브로 노출합니다.
+7. 기준에서의 의도적 이탈을 문서화합니다.
+8. SVG export 같은 파생 자산은 가능하면 소스 관리되는 정의에서 생성합니다.
+
+## 원문 및 권위 소스 (Canonical Source)
+
+- [OpenForge Templates](https://github.com/dasomel/openforge/tree/main/templates)

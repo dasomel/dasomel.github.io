@@ -1,22 +1,41 @@
 ---
 title: Secrets & Machine Identity
-description: Short-lived tokens, OIDC federation, secret scanning, and zero hardcoded credentials.
+description: Short-lived credentials and OIDC, narrowly scoped credentials, and separated developer, CI, release, and production identities.
 project: OpenForge
 path: openforge/standards/secrets-identity
 order: 1030
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Secrets & Machine Identity
 
-Secrets and machine identities must minimize lifetime and exposure surfaces.
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
 
-## Management Principles
+Credentials used by development, CI, release, and deployment are **supply-chain assets**.
 
-- **Zero Hardcoded Secrets**: Static credentials never exist in source code or configuration files.
-- **Short-Lived Identities**: Long-lived API keys replaced with temporary tokens via OIDC federation.
-- **Automated Rotation**: Secrets rotated periodically with verified emergency revocation workflows.
+## Requirements
+
+- Prefer short-lived credentials and OIDC over long-lived tokens.
+- Scope credentials to repository, environment, job, and action as narrowly as practical.
+- Separate developer, CI, release, and production identities.
+- Grant publish permissions only to the release jobs that need them.
+- Never store secrets in source, generated artifacts, cache, or logs.
+- Apply secret scanning to source and generated release material where practical.
+- Rotate or revoke credentials immediately after suspected exposure.
+- Document emergency credential recovery and replacement.
+
+## Identity Separation
+
+```text
+developer
+  ≠ CI build
+  ≠ release
+  ≠ package publish
+  ≠ production deployment
+```
+
+Identity changes, OIDC trust changes, and publishing configuration changes are security-sensitive. Identity separation on agent execution paths (human, agent, and workload identity, policy decision, capability grant) is covered in the [Agent Execution Security Contract](/oss/en/openforge/standards/agent-execution-security).
 
 ## Canonical Source
 
-- [Secrets & Machine Identity](https://github.com/dasomel/openforge/blob/main/docs/secrets-identity.md)
+- [Secrets and Machine Identity](https://github.com/dasomel/openforge/blob/main/docs/secrets-identity.md)

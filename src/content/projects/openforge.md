@@ -12,6 +12,8 @@ solution: "공통 Standards와 Templates에 더해 executable audit, evidence-dr
 
 ## 프로젝트 소개
 
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+
 **OpenForge**는 오픈소스 프로젝트를 시작하기 위한 템플릿 모음에서 출발해, 현재는 여러 OSS의 엔지니어링 상태를 일관되게 정의하고 검증하는 **Blueprint + Engineering Standards + Evidence-driven Operating Model + Portfolio Control Plane**으로 발전하고 있습니다.
 
 표준의 개수처럼 쉽게 낡는 숫자를 이 페이지에 복제하지 않습니다. 현재 standards, templates, ADR, portfolio 상태의 source of truth는 항상 [OpenForge GitHub 저장소](https://github.com/dasomel/openforge)와 그 안의 canonical registry입니다.
@@ -94,7 +96,7 @@ resolve concrete invocation once
   → recomputable evidence
 ```
 
-이 계약은 Narwhal Portal의 node Auto-Fix, KubeMetal의 future L3 execution contract, Beluga의 read-only Operations Agent, kube-ready-box의 sandbox enforcement evidence provider 등 각 프로젝트의 실제 boundary에 맞는 profile로 적용됐습니다.
+원문은 프로젝트 경계별 adoption profile을 정의합니다. Control-plane/portal(예: Narwhal, Narwhal Portal)은 전체 authorization/grant/approval/evidence lifecycle을, local AI/agent runtime(예: KubeMetal)은 ChatOps·remediation·host/Kubernetes 작업에 같은 계약을, data/operations agent(예: Beluga)는 데이터 플랫폼 작업과 외부 egress에, sandbox/node foundation(예: kube-ready-box)은 policy source of truth가 되지 않고 machine-readable enforcement evidence를 제공하는 역할을, service-specific mutation(예: nfs-quota-agent, ldapium, ClusterDeck)은 축소된 profile을 적용합니다.
 
 ### Portfolio Control Plane
 
@@ -118,9 +120,19 @@ canonical portfolio state
 
 Portfolio dashboard는 development status, adoption, relationship/impact, milestone뿐 아니라 maintenance lifecycle과 blast radius, review/exit-path readiness도 함께 표현합니다.
 
-Canonical portfolio state는 `portfolio/` 아래 `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`으로 구조화돼 있습니다. 이 registry에는 **Siqoq**도 `category: Physical AI / Edge AI`, `role: experiment`, `development_status: active`로 등록되어 있어, portfolio governance가 kube-ready-box류의 인프라 프로젝트뿐 아니라 초기 단계의 실험적 프로젝트도 같은 evidence 계약으로 다룬다는 것을 보여줍니다.
+Canonical portfolio state는 `portfolio/` 아래 `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`, `skill-catalog.json`, `external-contributions.json`, `research-evidence-scope.json`, `security-readiness/`로 구조화돼 있고, `generate-portfolio.py`가 이를 `dashboard.json`으로 합칩니다. 기준 시점의 `dashboard.json`은 등록 프로젝트 13개, 표준 지표 35개, 표준 성숙도 96.9%, 포트폴리오 adoption 61.6%(목표 70.0%), ADR 16개를 보고합니다. beluga-manager와 narwhal-portal은 2026-10-15 각각 상위 프로젝트로 통합되어 registry에서 빠졌습니다. 이 registry에는 **Siqoq**도 `category: Physical AI / Edge AI`, `role: experiment`, `development_status: active`로 등록되어 있어, portfolio governance가 kube-ready-box류의 인프라 프로젝트뿐 아니라 초기 단계의 실험적 프로젝트도 같은 evidence 계약으로 다룹니다.
 
-별도로 Python 기반 `templates/scripts/audit-portfolio.py` compliance audit engine이 존재해, 공유 엔지니어링 standards를 기준으로 reproducible scorecard와 delta comparison, actionable GitHub gap issue를 생성합니다. 현재 [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md)는 14개 저장소의 adoption 상태를, [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md)는 35개 표준 엔지니어링/성숙도 지표를 추적합니다.
+Python 기반 `templates/scripts/audit-portfolio.py` compliance audit engine은 공유 standards를 기준으로 reproducible scorecard와 delta comparison, actionable GitHub gap issue를 생성합니다. 다만 저장소의 [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md) 문서는 아직 14개 프로젝트 기준 70.6%를 보여 주므로, 현재 수치는 `dashboard.json`을 기준으로 읽습니다. [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md)는 35개 표준 지표를 정의합니다.
+
+### 보안 준비도 증거와 Kubernetes Zero Trust
+
+[보안 준비도 증거](/oss/openforge/standards/security-readiness-evidence) 계약(`openforge-security-readiness-evidence/v1`)은 OpenSSF Scorecard 같은 업스트림 도구 결과를 재구현하지 않고 6개 신호로 정규화하며, 만료된 예외를 CI 오류로 처리합니다. 현재 narwhal, kubemetal, clusterdeck 세 저장소의 관찰 기록이 있습니다. Kubernetes를 다루는 프로젝트에는 ADR-0014의 [Kubernetes Zero Trust 기준선](/oss/openforge/standards/kubernetes-zero-trust)이 적용됩니다.
+
+### Ontology, Skill Registry, Design System
+
+- [Ontology](/oss/openforge/ontology): `ontology/` 데이터와 Rust crate `crates/openforge-ontology`가 portfolio registry의 의미와 관계를 검증합니다(Phase 1-2 구현, Phase 3-4는 로드맵).
+- [Agent Skills](/oss/openforge/standards/agent-skills): ADR-0016에 따라 `portfolio/skill-catalog.json`이 skill의 canonical copy와 scope를 기록합니다.
+- [Design System](/oss/openforge/standards/design-system): ADR-0007에 따라 시각적 정체성이 아니라 의미(semantic)를 표준화합니다.
 
 ### Documentation Freshness
 
@@ -153,4 +165,5 @@ OpenForge는 개별 OSS 구현을 대신하는 control plane이 아닙니다. �
 
 - [GitHub Repository](https://github.com/dasomel/openforge)
 - [/oss Portfolio Dashboard](/oss)
+- [OpenForge 문서](/oss/openforge/overview)
 - [AI 에이전트 시대 OSS에서 완료를 증명하는 방법](/posts/proving-completion-agent-assisted-oss)

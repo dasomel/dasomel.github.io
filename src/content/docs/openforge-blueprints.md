@@ -1,46 +1,68 @@
 ---
 title: 아키텍처 블루프린트
-description: OpenForge 표준과 템플릿을 조합한 권장 플랫폼 및 서비스 아키텍처 패턴.
+description: OpenForge 템플릿을 서비스 배포 경로, Kubernetes 보안 베이스라인, 오프라인 번들, OSS 문서 포털로 조합하는 방법.
 project: OpenForge
 path: openforge/blueprints
 order: 1005
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # 아키텍처 블루프린트 (Blueprints)
 
-블루프린트는 개별 표준과 템플릿을 하나의 유기적인 엔지니어링 시나리오로 통합한 아키텍처 청사진입니다.
+> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
 
-## 1. OSS 서비스 블루프린트 (Service Blueprint)
+OpenForge 저장소에는 하나의 정해진 "서비스 아키텍처"가 있는 것이 아니라, 조합해서 쓰는 템플릿과 표준이 있습니다. 이 페이지는 그 조합 방식을 정리합니다. 각 단계의 실제 파일은 [템플릿 카탈로그](/oss/openforge/templates)를 참고하세요.
 
-일반적인 클라우드 네이티브 애플리케이션 및 마이크로서비스를 위한 엔드투엔드 파이프라인:
+## 1. 서비스 배포 경로
 
 ```text
-Repository Bootstrap (표준 디렉토리, README 쌍)
+Repository / README pair / AGENTS.md
       ↓
-CI Pipeline (린트, 단위 테스트, 정적 분석)
+CI (templates/workflows/ci.yml)
       ↓
-Security Gate (시크릿 탐지, SBOM 생성, 취약점 스캔)
+Supply chain + SBOM (supply-chain.yml, sbom.yml, policy/dependency-policy.yml)
       ↓
-Container Build (Multi-stage 경량 이미지 빌드)
+Container image (container/Dockerfile, non-root, digest pin)
       ↓
-Artifact Registry (서명된 컨테이너 이미지 푸시)
+Release security (release-security.yml)
       ↓
-Kubernetes / GitOps (Argo CD 선언적 동기화 배포)
+Kubernetes workload (kubernetes/base: Deployment, Service, Ingress, NetworkPolicy, PDB)
       ↓
-Identity & Security (OIDC 인증, NetworkPolicy 격리)
+GitOps (gitops/argocd-application.yaml)
       ↓
-Observability (Prometheus 메트릭, 구조화된 로그, /healthz)
+Identity (identity/oidc-sso.md) + Observability (observability/otel-baseline.yml)
       ↓
-Backup & Runbooks (백업 검증 및 장애 복구 자동화)
+Backup / restore validation (backup/restore-runbook.md)
 ```
 
----
+각 단계의 기준은 [CI/CD](/oss/openforge/standards/ci-cd), [공급망 보안](/oss/openforge/standards/supply-chain), [컨테이너·K8s·IaC 보안](/oss/openforge/standards/container-iac-security), [릴리스 보안](/oss/openforge/standards/release-security) 표준에 있습니다.
 
-## 2. 플랫폼 컴포넌트 블루프린트 (Platform Blueprint)
+## 2. Kubernetes 보안 베이스라인
 
-인프라, 데몬셋(DaemonSet), 시스템 데몬 및 베어메탈 제어 컴포넌트를 위한 패턴:
+`templates/kubernetes/security/`는 [Kubernetes Zero Trust 보안 베이스라인](/oss/openforge/standards/kubernetes-zero-trust)의 재사용 부분입니다. 권장 채택 순서는 다음과 같습니다.
 
-- **호스트 및 시스템 통합**: systemd 유닛 파일 템플릿, 커널 파라미터 최적화, cgroup/스토리지 쿼터 제어
-- **오프라인/에어갭 지원**: 외부 인터넷 연결이 차단된 환경을 위한 패키지 번들링 및 미러 레지스트리 매니페스트
-- **하드웨어 호환성 매트릭스**: 다양한 CPU 아키텍처(amd64/arm64) 및 커널 버전 호환성 검증
+1. `security-profile.example.yml`을 프로젝트 설계/채택 기록에 복사하고 프로필을 고릅니다.
+2. 대표 Linux 노드에서 `check-host-security.sh`(읽기 전용)를 실행합니다. 아직 방화벽이나 LSM 상태를 바꾸지 않습니다.
+3. 워크로드 런타임 통제를 적용하고 애플리케이션 호환성을 확인합니다.
+4. 필요한 allow 규칙을 먼저 준비한 뒤 default-deny 정책을 적용합니다.
+5. External/Internal Gateway와 주소 풀을 구성합니다.
+6. Cilium Host Firewall을 쓰면 audit 모드로 시작해 필요한 트래픽을 검증한 뒤 enforce합니다.
+7. Istio Ambient를 쓰면 mesh 등록/mTLS를 검증한 뒤 `STRICT`를 적용합니다.
+8. egress를 제한하고 필요한 외부 의존성을 기록합니다.
+9. 결정론적 allow/deny 회귀 검사와 롤백 증거를 추가합니다.
+
+클러스터 자체는 `kubernetes/bootstrap/README.md` 체크리스트(버전·CNI·스토리지·Ingress/Gateway·인증서·시간 동기화 사전 점검과 기본 애드온)를 따릅니다. 특정 배포판(kubeadm, Kubespray, RKE2, Talos, k3s 등)에 묶이지 않습니다.
+
+## 3. 오프라인 / 에어갭 번들
+
+`templates/offline/bundle-manifest.yml`은 이미지, 차트, SBOM, provenance, 체크섬을 digest와 함께 나열하고 소스·빌드 리비전을 기록합니다. 번들은 공개 인터넷에 접속하지 않고 독립적으로 검증 가능해야 하며, 누락되거나 검증되지 않은 입력은 fail-closed로 처리합니다([공급망 보안 표준](/oss/openforge/standards/supply-chain)). 에어갭 환경의 플러그인은 `trusted-plugin-catalog.yml`과 [플러그인 공급망 인테이크](/oss/openforge/standards/plugin-supply-chain)를 따릅니다.
+
+## 4. OSS 문서 포털
+
+`templates/documentation/blueprint.md`는 소스 저장소와 공개 문서 포털을 두 계층으로 나눕니다. 표준, 설정, 스크립트, 정확한 구현 예시는 저장소에 두고, 포털은 이를 설명하고 링크합니다. URL 모델은 `/oss/{project}/` 아래 concepts, getting-started, reference, operations, troubleshooting, adr 섹션과 `/oss/en/` 영어 경로입니다. 이 포털 자체가 그 blueprint를 따릅니다.
+
+## 원문 및 권위 소스 (Canonical Source)
+
+- [Templates README](https://github.com/dasomel/openforge/blob/main/templates/README.md)
+- [Kubernetes security templates](https://github.com/dasomel/openforge/blob/main/templates/kubernetes/security/README.md)
+- [Documentation Site Blueprint](https://github.com/dasomel/openforge/blob/main/templates/documentation/blueprint.md)

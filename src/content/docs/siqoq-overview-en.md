@@ -4,12 +4,14 @@ description: Goals and current implementation boundary of simulation-to-edge Phy
 project: Siqoq
 path: siqoq/overview
 order: 1700
-lastModified: 2026-09-14
+lastModified: 2026-12-11
 ---
 
 # Siqoq Overview
 
-Siqoq does not replace model-training frameworks, robot SDKs, ROS 2, or Kubernetes. It connects them where useful while stabilizing contracts between simulation and real edge runtimes.
+> Based on Siqoq main ce73e0a (2026-12-07) · checked 2026-12-11
+
+Siqoq does not replace model-training frameworks, robot SDKs, ROS 2, or Kubernetes. It connects them where useful while stabilizing contracts between simulation and real edge runtimes. The README labels the current state "Early bootstrap / architecture validation"; the package version is `0.1.0.dev0` and there are no release tags.
 
 ## Problems being addressed
 
@@ -20,10 +22,37 @@ Siqoq does not replace model-training frameworks, robot SDKs, ROS 2, or Kubernet
 
 ## Implemented versus planned
 
+Many items that the 2026-09 docs listed as "next validation" or "planned" have since landed as mock/fixture-level code with tests. No path has yet been verified on real devices, brokers, or clusters.
+
 | State | Scope |
 |---|---|
-| Implemented | Python package, CLI, semantic event model, and test/CI foundation |
-| Next validation | recorded media/webcam, OpenCV and ONNX Runtime baseline, mock actions |
-| Planned | simulators, Jetson/TensorRT, NATS/MQTT, ROS 2, and fleet/GitOps |
+| Implemented and backed by tests | Python package and CLI, `SemanticEvent` schema v1, generated/fixture/recorded-video sensors, mock/fixture LiDAR, depth, and IMU sensors, deterministic scenario runner and 7-entry catalog, mock policy, safety gate, actuator, and GPIO, capability discovery, workload spec, placement, fleet inventory and result aggregation, local/cloud routing (cloud is a mock), skill catalog, decision trace, optional OpenTelemetry, read-only local web dashboard, amd64/arm64 container builds |
+| Code exists, not verified in a real environment | `UsbWebcamFrameSensor` (real USB device), `OnnxCvInferenceAdapter` (model output parsing not implemented), `NatsTransport`/`MqttTransport` (real brokers), running the arm64 image on real hardware |
+| Planned or evaluation documents only | Isaac Sim/Gazebo, Jetson/TensorRT, ROS 2 bridge, MCU and real GPIO, K3s/Kubernetes and GitOps, execution sandbox (smolvm), digital twin, LeRobot and MCP bridge, Windows support |
+
+The last change under `src/siqoq/` is from 2026-09-29; later commits cover docs, agent instructions, and research evidence collection.
+
+## Position on the maturity tiers
+
+<Mermaid chart={`flowchart LR
+  S0["S0 Laptop / generated, recorded"] --> S1["S1 Laptop / real USB sensor"]
+  S0 --> S2["S2 Simulation / deterministic scenarios"]
+  S1 --> S3["S3 Edge / Jetson, ARM, x86"]
+  S2 --> S3
+  S3 --> S4["S4 Physical action"]
+  S4 --> S5["S5 Fleet / GitOps"]`} />
+
+| Tier | Current state |
+|---|---|
+| S0 | Backed by tests (`siqoq demo`, generated/fixture input) |
+| S1 | USB webcam adapter code only, no real-device evidence |
+| S2 | Backed by tests (the scenario catalog runs in CI's `pytest`) |
+| S3 | arm64 image only build-verified under QEMU; Jetson profile is an evaluation document |
+| S4 | Only a mock actuator and mock GPIO; real GPIO/LiDAR are `NotImplementedError` stubs |
+| S5 | Only a single-process fleet model; no real multi-node or GitOps |
+
+## Evaluation documents
+
+`docs/evaluations/` holds evaluations written to scope work before implementing it: Isaac Sim, Gazebo, ROS 2 bridge, TensorRT, Jetson deployment profile, K3s/Kubernetes, LeRobot, MCP bridge, Windows support, digital-twin validation, a smolvm-based execution sandbox (Phase A), and the sim-to-edge skill re-verification. The smolvm evaluation confirms that the current code has no dynamic code-execution path and records the conclusion that a sandbox would be new infrastructure introduced ahead of a feature that does not exist yet.
 
 The documentation describes the target architecture without presenting planned work as executable behavior.

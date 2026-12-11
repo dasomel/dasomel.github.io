@@ -12,6 +12,8 @@ solution: "Combine shared standards and templates with executable audits, eviden
 
 ## Project Overview
 
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+
 **OpenForge** started as a reusable OSS project blueprint and now acts as a **Blueprint + Engineering Standards + Evidence-driven Operating Model + Portfolio Control Plane** for governing the engineering state of multiple open-source projects.
 
 This page deliberately avoids copying fast-aging counts such as the number of standards or template categories. The source of truth for the current standards, templates, ADRs, and portfolio state is the [OpenForge GitHub repository](https://github.com/dasomel/openforge) and its canonical registries.
@@ -94,7 +96,7 @@ resolve concrete invocation once
   → recomputable evidence
 ```
 
-Profiles have been applied at real or future execution boundaries including Narwhal Portal node Auto-Fix, KubeMetal's future L3 contract, Beluga's read-only Operations Agent, and kube-ready-box sandbox enforcement evidence.
+The source defines adoption profiles by project boundary. Control-plane/portal projects (for example Narwhal and Narwhal Portal) implement the full authorization/grant/approval/evidence lifecycle; local AI/agent runtimes (for example KubeMetal) use the same contract for ChatOps, remediation, and host/Kubernetes operations; data/operations agents (for example Beluga) apply it to data-platform operations and external egress; sandbox/node foundations (for example kube-ready-box) do not become the policy source of truth but provide machine-readable enforcement evidence; and service-specific mutation projects (for example nfs-quota-agent, ldapium, and ClusterDeck) adopt a reduced profile.
 
 ### Portfolio Control Plane
 
@@ -118,9 +120,19 @@ canonical portfolio state
 
 The dashboard represents development/adoption, project relationships and impact, milestones, and maintenance intelligence such as lifecycle stage, blast radius, review cadence, and exit-path readiness.
 
-The canonical portfolio state under `portfolio/` is structured as `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, and `legacy-evidence-catalog.json`. **Siqoq** is registered in this registry as well, with `category: Physical AI / Edge AI`, `role: experiment`, and `development_status: active` — showing that portfolio governance applies the same evidence contract to early-stage experimental projects, not only infrastructure projects like kube-ready-box.
+The canonical portfolio state is structured under `portfolio/` as `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`, `skill-catalog.json`, `external-contributions.json`, `research-evidence-scope.json`, and `security-readiness/`, which `generate-portfolio.py` merges into `dashboard.json`. At the base revision, `dashboard.json` reports 13 registered projects, 35 standard metrics, 96.9% standard maturity, 61.6% portfolio adoption (target 70.0%), and 16 ADRs. beluga-manager and narwhal-portal were folded into their parent projects on 2026-10-15 and left the registry. **Siqoq** is registered in this registry as well, with `category: Physical AI / Edge AI`, `role: experiment`, and `development_status: active`, so portfolio governance applies the same evidence contract to early-stage experimental projects, not only infrastructure projects like kube-ready-box.
 
-A separate Python-based compliance audit engine, `templates/scripts/audit-portfolio.py`, generates reproducible scorecards, delta comparisons, and actionable GitHub gap issues against the shared engineering standards. The current [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md) tracks adoption across 14 repositories, and [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md) tracks 35 standard engineering/maturity metrics.
+The Python `templates/scripts/audit-portfolio.py` compliance audit engine produces a reproducible scorecard, delta comparison, and actionable GitHub gap issues against the shared standards. The repository's [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md) document still shows 70.6% across 14 projects, so read current figures from `dashboard.json`. [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md) defines the 35 standard metrics.
+
+### Security Readiness Evidence and Kubernetes Zero Trust
+
+The [Security Readiness Evidence](/oss/en/openforge/standards/security-readiness-evidence) contract (`openforge-security-readiness-evidence/v1`) normalizes upstream results such as OpenSSF Scorecard into six signals without re-implementing them, and treats an expired exception as a CI error. Observed records currently exist for narwhal, kubemetal, and clusterdeck. Projects that touch Kubernetes follow the ADR-0014 [Kubernetes Zero Trust baseline](/oss/en/openforge/standards/kubernetes-zero-trust).
+
+### Ontology, Skill Registry, Design System
+
+- [Ontology](/oss/en/openforge/ontology): data in `ontology/` and the Rust crate `crates/openforge-ontology` validate the meaning and relations of the portfolio registry (Phases 1-2 implemented, Phases 3-4 on the roadmap).
+- [Agent Skills](/oss/en/openforge/standards/agent-skills): per ADR-0016, `portfolio/skill-catalog.json` records each skill's canonical copy and scope.
+- [Design System](/oss/en/openforge/standards/design-system): per ADR-0007, it standardizes semantics, not visual identity.
 
 ### Documentation Freshness
 
@@ -153,4 +165,5 @@ The goal is not to make every project identical. It is to preserve product ident
 
 - [GitHub Repository](https://github.com/dasomel/openforge)
 - [/oss Portfolio Dashboard](/oss)
+- [OpenForge documentation](/oss/en/openforge/overview)
 - [Proving Completion in Agent-Assisted Open Source Engineering](/en/posts/proving-completion-agent-assisted-oss)

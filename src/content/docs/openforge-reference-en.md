@@ -1,22 +1,42 @@
 ---
 title: Reference & Source Map
-description: Authoritative source mapping across OpenForge standards, templates, reference implementations, and evidence.
+description: Authoritative sources by directory in the OpenForge repository, the role of this portal, and reference projects.
 project: OpenForge
 path: openforge/reference
 order: 1007
-lastModified: 2026-08-23
+lastModified: 2026-12-11
 ---
 
 # Reference & Source Map
 
-OpenForge establishes clear **Sources of Truth** separated by asset type, avoiding monolithic duplication while ensuring traceability.
+> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
 
-## Authoritative Source Map
+OpenForge does not copy every asset into one place; it keeps an **authoritative original** for each kind of asset. This portal explains and links to the originals and does not replace them.
 
-| Asset Type | Authoritative Source | Portal Role (`/oss/en/openforge/`) |
+## Repository Source Map
+
+| Directory | Contents | On this portal |
 |---|---|---|
-| **[Engineering Standards](/oss/en/openforge/standards)** | `dasomel/openforge/docs/` | Purpose, adoption context, and trade-off analysis |
-| **[Reusable Templates](/oss/en/openforge/templates)** | `dasomel/openforge/templates/` | Usage guidelines and customization parameters |
-| **[Maturity Metrics](/oss/en/openforge/reference/metrics)** | `dasomel/openforge/docs/reference-metrics.md` | Repository maturity scorecard and evaluation rubrics |
-| **Reference Implementations** | Live OSS repos (Narwhal, KubeMetal, etc.) | Real-world application case studies and metrics |
-| **Architecture Decisions** | `openforge/docs/adr/` | Architectural context, decisions, and trade-offs |
+| `docs/` | engineering standards, assessment docs, portfolio docs | [Standards](/oss/en/openforge/standards) |
+| `docs/adr/` | ADR 0001–0016 (English canonical + `-ko.md`) | [ADRs](/oss/en/openforge/adr) |
+| `templates/` | project contracts, workflows, scripts, operational baselines | [Templates](/oss/en/openforge/templates) |
+| `src/`, `Cargo.toml` | the `openforge` Rust CLI (assess, compare, calibrate, baseline, ontology) | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
+| `rules/` | versioned assessment ruleset (`maturity-v0.1.json`) | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
+| `crates/openforge-ontology`, `ontology/` | ontology engine and concept/relationship data | [Ontology](/oss/en/openforge/ontology) |
+| `portfolio/` | project registry, relationships, milestones, dashboard, security readiness evidence | [Portfolio](/oss/en/openforge/portfolio) |
+| `schemas/` | JSON Schemas for skill catalog, security readiness evidence, research evidence, external contributions, harness dataset, and more | each standard page |
+| `prompts/` | optional AI analysis prompt | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
+| `examples/` | assessment policy, calibration, post-restore verification, runtime fixture examples | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
+| `research/` | research evidence records | [Research Evidence](/oss/en/openforge/standards/research-evidence) |
+| `.agents/behaviors/` | the repository's own seven agent behavior definitions | [Agent Engineering](/oss/en/openforge/standards/agent-engineering) |
+
+The repository is licensed under the Apache License 2.0.
+
+## Reference Projects
+
+Narwhal (including its Portal), Beluga (including its Manager), KubeMetal, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, and others apply OpenForge standards. They are references, not dependencies of OpenForge; each repository publishes its verified status to the [Portfolio Control Plane](/oss/en/openforge/portfolio) by PR. Practices confirmed in these projects are summarized in the [Reference Practices Audit](/oss/en/openforge/standards/reference-practices) and [Reference Implementation Metrics](/oss/en/openforge/reference/metrics).
+
+## Canonical Source
+
+- [dasomel/openforge](https://github.com/dasomel/openforge)
+- [Implementation Status](https://github.com/dasomel/openforge/blob/main/docs/IMPLEMENTATION-STATUS.md)

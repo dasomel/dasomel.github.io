@@ -1,0 +1,99 @@
+---
+title: ClusterDeck Name Resolution and Local DNS
+description: The three host_mapping modes, the managed /etc/hosts block, and a built-in local DNS responder that also works for Safari.
+project: ClusterDeck
+path: clusterdeck/local-dns
+order: 1454
+lastModified: 2026-12-11
+---
+
+# ClusterDeck Name Resolution and Local DNS
+
+> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+
+How the Mac resolves cluster node and ingress host names is chosen per Profile with `host_mapping`. It replaced the old `manage_hosts_file: bool` in v0.5.0; existing files migrate automatically and a one-time backup is kept at `~/.clusterdeck/profiles.yaml.pre-local-dns.bak`.
+
+| Mode | `host_mapping` | Mechanism | Admin prompt | Safari / URLSession |
+|---|---|---|---|---|
+| Off | `off` | No name mapping | None | n/a |
+| Hosts | `hosts` | Per-Profile marker block in `/etc/hosts` | On every IP or endpoint change | Depends on the macOS setup |
+| Local DNS | `local_dns` | User LaunchAgent responder + `/etc/resolver/<zone>` | Only when the zone set changes | Works |
+
+## Why local DNS exists
+
+macOS resolves names along two paths. libinfo (`getaddrinfo`), used by terminal tools, `curl`, `kubectl`, Chrome and others, honors `/etc/hosts`, but the Network.framework path used by Safari and `URLSession` ignores `/etc/hosts` on some setups. The result is an ingress host that works in the terminal but not in Safari. Both paths honor `/etc/resolver/<zone>`, so ClusterDeck uses those files to delegate zones to a loopback responder (ADR-0011).
+
+## Hosts mode
+
+- Nodes and the bastion get names of the form `<host>.<profile-id>.clusterdeck.internal`.
+- Writes are confined to the `# >>> ClusterDeck BEGIN (profile: <id>) >>>` … `END` block, with one admin prompt per Connect. Cancelling the prompt fails only that stage; the rest of the pipeline continues.
+- Right after the write, in the same privileged step, ClusterDeck flushes the DNS cache with `dscacheutil -flushcache` and an `mDNSResponder` HUP.
+- When two Profiles map the same ingress host, the Endpoints tab shows which block wins and which loses, and **Resolve…** clears the shadowed blocks.
+- Endpoints map to the cluster's LoadBalancer IP (or the control-plane address as a fallback). When that is wrong, as with private nodes behind an external LB, set the Profile's `gateway_address` (IP only) to send every discovered endpoint to that IP. For a local runtime whose ingress VIP is not routable from the Mac, `127.0.0.1` can target a host-side listener (ADR-0010).
+
+## Local DNS mode
+
+### Zones
+
+- **Node alias zone**: a `local_dns` Profile automatically gets a `<label>.clusterdeck.internal` zone (the label is derived from the Profile id). No approval needed.
+- **Ingress zones**: domains of discovered endpoints are served only after approval. The Endpoints tab has an Approve button per zone in the Suggested zones strip and on each endpoint row, usable without a prior Sync. Approving installs `/etc/resolver/<zone>` behind one admin prompt.
+- **Private-TLD rule**: a zone must be lowercase ASCII with at least three labels and end in `.internal`, `.test`, `.example`, `.local`, `.home.arpa`, `.localhost`, or `.invalid`, so a tenant's ingress (say, `github.com`) cannot hijack a public domain. `clusterdeck.internal` and the legacy `clusterdeck.local` are reserved and cannot be approved.
+- **One owner Profile per zone**: if several Profiles claim the same zone, it enters a conflict state and is not served.
+
+### What gets installed
+
+```text
+~/Library/LaunchAgents/com.clusterdeck.dns.plist   # RunAtLoad, KeepAlive, runs as the user
+~/.clusterdeck/bin/clusterdeck-dns                 # responder binary
+~/.clusterdeck/dns/zones.json                      # zones and A records
+~/.clusterdeck/dns/status.json, generation, endpoints.json
+/etc/resolver/<zone>                               # marker + nameserver 127.0.0.1 + port 15353
+```
+
+The responder answers authoritatively on `127.0.0.1:15353` for approved zones only and does no recursion. Records live in the user-owned `zones.json`, so IP or endpoint changes need no admin prompt.
+
+### Safeguards
+
+- **Marker ownership**: resolver files without `# managed by ClusterDeck (profile: <id>)` are never modified; a foreign file with the same name only raises a warning.
+- **Make-before-break**: resolver writes and hosts additions run before any removal in a single privileged script, so a failure midway still leaves a working mapping. Each file is written atomically as root.
+- **Ownership gate**: resolver files are written or kept only while the LaunchAgent PID matches the actual loopback listener, because a resolver pointing at a dead responder stalls lookups for about 30 seconds. If the responder is gone or another process holds the port (D-DEAD), ClusterDeck prompts to remove the dangling resolver files.
+- **Startup wait**: after login or reboot the app can start before the LaunchAgent, so it waits up to 30 seconds for the responder before treating it as dead (v0.7.0).
+- **Binary self-test**: a responder candidate must pass a side-effect-free `--dns-responder-selftest` (5-second bound) before it replaces the installed binary (v0.6.1; the comparison bug was fixed in v0.7.1).
+- **Scoping**: on save, Sync, and delete, `/etc/resolver` changes are limited to that Profile, and invalid Profiles put ClusterDeck in a protection mode that blocks global cleanup.
+- **Partial discovery**: when endpoint discovery fails or only partly succeeds, the last records are kept per resource kind and a warning is shown.
+
+### From `.local` to `.internal` (v0.6.0, BREAKING)
+
+macOS waits about 5 seconds on every negative answer (NXDOMAIN) under mDNS `.local` (measured 5003–5043 ms versus 1–2 ms under `.internal`). Node aliases and Profile zones therefore moved from `*.clusterdeck.local` to `*.clusterdeck.internal`. The next apply removes ClusterDeck's own legacy resolver files and hosts lines (one admin prompt); bookmarks, SSH settings, and scripts that use the old names must be updated by hand.
+
+## Troubleshooting
+
+```bash
+launchctl print gui/$(id -u)/com.clusterdeck.dns
+cat ~/.clusterdeck/dns/status.json
+dig @127.0.0.1 -p 15353 <host>.<zone>
+cat ~/.clusterdeck/dns/agent.err.log
+```
+
+The Endpoints tab shows the name-resolution mode, whether the responder runs with its PID and generation, and each zone's state (served, not served, owned by another Profile, conflict).
+
+## Manual removal
+
+Remove the resolver files before stopping the responder so lookups do not stall.
+
+```bash
+for f in /etc/resolver/*; do
+  if [ -f "$f" ] && [ ! -L "$f" ] && head -n 1 "$f" | grep -q "^# managed by ClusterDeck (profile: "; then
+    sudo rm "$f"
+  fi
+done
+sudo dscacheutil -flushcache
+sudo killall -HUP mDNSResponder
+launchctl bootout gui/$(id -u)/com.clusterdeck.dns 2>/dev/null || true
+rm -f ~/Library/LaunchAgents/com.clusterdeck.dns.plist ~/.clusterdeck/bin/clusterdeck-dns
+rm -rf ~/.clusterdeck/dns
+```
+
+## Known limitations
+
+Per the CHANGELOG, some local DNS lifecycle paths (the agent surviving logout/login, port-squatter cleanup, cancelling the admin prompt, removing the last local DNS Profile) are covered by unit tests but not yet verified on a real Mac (#95). The repository ships verification scripts for this: `scripts/verify-local-dns-lifecycle.sh` and `scripts/test-real-mac-local-dns.sh`.
