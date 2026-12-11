@@ -27,6 +27,8 @@ xattr -d com.apple.quarantine /Applications/ClusterDeck.app
 
 업데이트 후 Documents 같은 파일 접근 권한을 다시 허용해야 할 수 있습니다. 새 버전은 실행 시 확인되고 메뉴바 **ClusterDeck → Check for Updates…**로도 확인할 수 있지만, 내려받기와 교체는 직접 합니다.
 
+앱 번들의 `Info.plist`는 `NSLocalNetworkUsageDescription`(클러스터 노드 탐색과 Kubernetes API 연결용)을 선언합니다. macOS가 로컬 네트워크 접근을 물으면 허용해야 사설 대역의 노드와 API에 닿습니다.
+
 ### 소스 실행
 
 Node.js 24 이상, pnpm, Rust 툴체인이 필요합니다.
@@ -44,6 +46,24 @@ cargo check --manifest-path src-tauri/Cargo.toml
 make verify
 ```
 
+`Makefile` 타깃(`make help`로도 볼 수 있음):
+
+| 타깃 | 실행 내용 |
+|---|---|
+| `install` | `pnpm install` |
+| `dev` | `pnpm tauri dev` (데스크톱 앱 실행) |
+| `release` | `pnpm tauri build` (`.app`·`.dmg` 번들 생성, ad-hoc 서명) |
+| `verify` | `format` → `lint` → `test` → `build` (CI와 같은 관문) |
+| `format` / `fmt` | `cargo fmt --check` / 포맷 적용 |
+| `lint` | `cargo clippy --all-targets --all-features -D warnings` |
+| `test` | `cargo test --all-targets --all-features` |
+| `build` | `pnpm build` (frontend 자산만, 앱 바이너리 아님) |
+| `clean` | `cargo clean`, `dist/` 삭제 |
+| `evidence` | verify 단계를 돌리며 단계별 소요 시간·결과만 `research/evidence/<YYYY-MM>.jsonl`에 기록(출력 내용은 남기지 않음) |
+| `research-check` | `research/evidence` 기록을 스키마로 검증 |
+
+연결 흐름(SSH·bastion·kubeconfig·검증)을 고치는 기여자를 위한 Agent Skill이 `.agents/skills/clusterdeck-connection-workflow/`에 있습니다. `CommandRunner` 경유, 입력 검증, 사용자 설정 파일 소유 범위, 실제 SSH/kubectl 증거를 지키는 작업 절차를 담고 있습니다.
+
 ## 클러스터 추가
 
 Profile을 만드는 길은 세 가지입니다.
@@ -51,6 +71,8 @@ Profile을 만드는 길은 세 가지입니다.
 1. **Clusters → Add cluster** (`⌘N`)에서 직접 입력합니다. 편집기의 **Detect local VM**은 Colima·Lima·Vagrant를 찾아 host 칸을 미리 채우며, 저장하기 전까지는 아무것도 기록하지 않습니다.
 2. **Infrastructure → Set up cluster**는 관찰된 로컬 VM 환경에서 Profile을 바로 저장하고 선택합니다. 자세한 내용은 [인프라와 로컬 VM](/oss/clusterdeck/infrastructure)을 봅니다.
 3. **Overview**의 빈 화면에서도 Detect local VMs / Add cluster manually로 시작할 수 있습니다.
+
+편집기 각 칸이 `profiles.yaml`의 어느 필드가 되는지, 기본값과 검증 규칙은 [Profile 설정 레퍼런스](/oss/clusterdeck/configuration)에 정리했습니다.
 
 v0.9.2부터 Vagrant VM의 사설 IP를 알 수 없을 때 휘발성 `127.0.0.1:<forwarded port>`를 host로 채우지 않고, VM 시작·`private_network` 추가·Set up cluster·직접 입력 중 하나를 하라는 안내를 보여줍니다.
 
@@ -60,7 +82,7 @@ Clusters 화면에서 **Connect / Sync** (`⌘Enter`)를 누르면 다음이 이
 
 1. Profile의 host마다 SSH connectivity를 확인합니다(Colima/Lima에서 만든 Profile은 매번 현재 SSH 주소·포트를 다시 확인).
 2. 필요하면 일회성 비밀번호로 public key를 배포합니다(key 인증 host만).
-3. `~/.clusterdeck/ssh/<id>.conf`에 alias와 bastion `ProxyCommand`를 씁니다.
+3. `~/.clusterdeck/ssh/<id>.conf`에 alias(`<id>-<host name>`, `<id>-bastion`)와 bastion `ProxyCommand`를 씁니다.
 4. control-plane host에서 kubeconfig를 가져와 Profile 기준으로 normalize합니다. bastion 뒤 API면 SSH API 터널을 띄웁니다.
 5. local Profile kubeconfig로 Kubernetes API를 검증합니다.
 6. 엔드포인트를 발견하고, `host_mapping`에 따라 `/etc/hosts` 블록이나 로컬 DNS를 갱신합니다.
@@ -81,7 +103,7 @@ Settings(`⌘,`)에서 URL을 열 브라우저와 SSH 세션·VM shell을 열 �
 - 브라우저: Safari, Chrome, Firefox, Edge, Brave, Arc, Vivaldi, Opera, Whale, Orion, Zen
 - 터미널: Terminal, iTerm2, Ghostty, WezTerm, kitty, Alacritty, Tabby
 
-선택한 앱이 삭제되면 시스템 기본값으로 열고 안내를 표시합니다.
+선택한 앱이 삭제되면 시스템 기본값으로 열고 안내를 표시합니다. 단축키와 화면별 동작은 [화면과 단축키 레퍼런스](/oss/clusterdeck/ui-reference)를 봅니다.
 
 ## 보안 주의
 

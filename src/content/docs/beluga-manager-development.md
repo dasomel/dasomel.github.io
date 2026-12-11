@@ -41,7 +41,7 @@ npm run dev:all        # 둘을 함께 실행, 한쪽이 끝나면 다른 쪽도
 npm run dev:upstreams  # 가짜 Flink/Trino/Lakekeeper (더미 데이터)
 ```
 
-`dev:api`는 `NODE_ENV=development`, `AUTH_MODE=disabled`, 루프백 바인딩으로 실행합니다. 인증을 끄는 것은 개발 모드에서만 허용되고, 프로덕션 모드에서 `AUTH_MODE=disabled`를 주면 기동이 거부됩니다. 어댑터 환경변수(`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*` 등)를 주지 않으면 API는 `packages/domain-api/src/stub-data/`의 fixture를 반환하므로 클러스터 없이 실행됩니다. fixture로 통과한 테스트는 실제 upstream 동작의 증거가 아닙니다. 웹 origin(5180)과 API 주소(8787)는 CORS와 `public/config.json`에 고정되어 있습니다.
+`dev:api`는 `NODE_ENV=development`, `AUTH_MODE=disabled`, 루프백 바인딩으로 실행합니다. 인증을 끄는 것은 개발 모드에서만 허용되고, 프로덕션 모드에서 `AUTH_MODE=disabled`를 주면 기동이 거부됩니다. 어댑터 환경변수(`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*` 등)를 주지 않으면 API는 `packages/domain-api/src/stub-data/`의 fixture를 반환하므로 클러스터 없이 실행됩니다. fixture로 통과한 테스트는 실제 upstream 동작의 증거가 아닙니다. 웹 origin(5180)과 API 주소(8787)는 CORS와 `public/config.json`에 고정되어 있습니다. 환경변수 전체 목록과 제약은 [Domain API 레퍼런스](/oss/beluga/manager-api)에 있습니다.
 
 ## 컨테이너 스택
 

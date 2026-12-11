@@ -53,4 +53,4 @@ VM/컨테이너에서 GPU에 접근된다고 해서 K3s가 그 GPU를 리소스�
 
 스택의 집은 앱 자신의 K3s입니다. 이미 운영 중인 클러스터는 기본적으로 kagent 에이전트만 올려 관찰·진단 대상으로 붙이고(L1), 읽기 전용 ServiceAccount 하나로 진단만 하는 경로(L0)와 MLOps 스택을 통째로 배포하는 옵트인 경로(L2)가 따로 있습니다. 자세한 내용은 [외부 클러스터 연동](/oss/kubemetal/integration)을 참고하세요.
 
-관련 문서: [시스템 아키텍처](/oss/kubemetal/architecture) · [앱 설치 및 설정](/oss/kubemetal/getting-started) · [MLOps 파이프라인](/oss/kubemetal/mlops) · [성능 최적화 & 운영](/oss/kubemetal/operations)
+관련 문서: [시스템 아키텍처](/oss/kubemetal/architecture) · [앱 설치 및 설정](/oss/kubemetal/getting-started) · [MLOps 파이프라인](/oss/kubemetal/mlops) · [성능 최적화 & 운영](/oss/kubemetal/operations) · [로컬 추론 런타임](/oss/kubemetal/local-inference) · [Make 타깃·스크립트 레퍼런스](/oss/kubemetal/cli-reference)

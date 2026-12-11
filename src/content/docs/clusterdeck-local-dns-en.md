@@ -94,6 +94,33 @@ rm -f ~/Library/LaunchAgents/com.clusterdeck.dns.plist ~/.clusterdeck/bin/cluste
 rm -rf ~/.clusterdeck/dns
 ```
 
-## Known limitations
+## Responder binary and arguments
 
-Per the CHANGELOG, some local DNS lifecycle paths (the agent surviving logout/login, port-squatter cleanup, cancelling the admin prompt, removing the last local DNS Profile) are covered by unit tests but not yet verified on a real Mac (#95). The repository ships verification scripts for this: `scripts/verify-local-dns-lifecycle.sh` and `scripts/test-real-mac-local-dns.sh`.
+`~/.clusterdeck/bin/clusterdeck-dns` is not a separate program but a copy of the ClusterDeck app executable. It is copied again only when its SHA-256 differs, and the same executable runs as the responder instead of the GUI when given these arguments:
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `--dns-responder` | - | Responder mode |
+| `--zones <path>` | (required) | Zone and A-record file (`zones.json`) |
+| `--status <path>` | `status.json` next to the zones file | Where status is written |
+| `--port <port>` | `15353` | Loopback listening port |
+| `--dns-responder-selftest` | - | Must be used alone. Changes nothing, prints `clusterdeck-dns-responder-ok v1`, and exits |
+
+The LaunchAgent plist runs the binary as `--dns-responder --zones ~/.clusterdeck/dns/zones.json --status ~/.clusterdeck/dns/status.json --port 15353` and sends standard error to `~/.clusterdeck/dns/agent.err.log`.
+
+## Real-Mac verification scripts
+
+Per the CHANGELOG, some local DNS lifecycle paths (the agent surviving logout/login, port-squatter cleanup, cancelling the admin prompt, removing the last local DNS Profile) are covered by unit tests but not yet verified on a real Mac (#95). The repository's `scripts/` directory has scripts for this. None of them use `sudo` or write to `/etc`, `~/.clusterdeck`, or `~/Library`.
+
+| Script | Purpose |
+|---|---|
+| `test-real-mac-local-dns.sh [--teardown] [--expect-failure <host>]... [<host>[=<ipv4>]]...` | Read-only checks: the LaunchAgent is running, `status.json`, ownership of port 15353, managed resolver files, `dig`, then the Safari-path probe. `--teardown` checks that the agent, port, and resolver files are all gone after **Remove from local DNS**. `CLUSTERDECK_DNS_DIR` overrides the dns directory |
+| `verify-local-dns-lifecycle.sh <command>` | Guided run of the #95 items: `snapshot`, `restore-check <dir>`, `item1-before` / `item1-after <dir>` (logout/login), `item3` (port squatter; after an explicit `y` it boots out the agent and starts a temporary squatter), `item4` (cancelled prompt), `item5` (removing the last Profile), `safari`. Privileged changes are left to the UI |
+| `verify-safari-resolution.swift <hostname> [--expect-ip <ipv4>] [--expect-failure]` | Checks resolution through the Network.framework / URLSession path. Exit codes: 0 pass, 2 resolver stall, 3 wrong IP, 4 unexpected result, 5 URLSession probe failed |
+
+```bash
+scripts/test-real-mac-local-dns.sh argocd.lab.example.internal=192.0.2.20
+swift scripts/verify-safari-resolution.swift argocd.lab.example.internal --expect-ip 192.0.2.20
+```
+
+Snapshots contain private infrastructure data, so keep them local.

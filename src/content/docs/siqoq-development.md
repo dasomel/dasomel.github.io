@@ -49,7 +49,7 @@ Optional extra가 없으면 ONNX/OpenCV, NATS/MQTT, OpenTelemetry 실제 backend
 |---|---|---|
 | `ci.yml` | main push, 모든 PR | test job과 container job. 같은 PR의 중복 실행은 concurrency로 취소 |
 | `research-evidence.yml` | `research/**`, `scripts/research/**` 변경 시 | `make research-check` |
-| `research-evidence-backfill.yml` | 매주 월요일 00:17 UTC, 수동 실행 | GitHub Actions 실행 이력을 evidence로 backfill한 뒤 검증하고 main에 push |
+| `research-evidence-backfill.yml` | 매주 월요일 00:17 UTC, 수동 실행 | GitHub Actions 실행 이력을 evidence로 backfill한 뒤 검증하고 전달. `EVIDENCE_DELIVERY`가 `push`(현재 값)면 main에 직접 push, `pr`이면 `bot/research-evidence-backfill` 브랜치로 PR |
 | `cleanup-merged-branch.yml` | merge 후 | merge된 브랜치 정리 |
 
 ## Simulation 회귀 게이트
@@ -80,7 +80,7 @@ siqoq trace build --event-json <path> [--action-json <path>] [--include-metadata
 siqoq ui serve --fleet-inventory examples/fleet/inventory.jsonl --scenario-catalog examples/scenarios/catalog.json
 ```
 
-`trace build`는 기본으로 event metadata를 제외합니다. `ui serve`는 `127.0.0.1`에 바인딩되고 인증이 없으므로, 다른 주소로 노출할 때는 앞단에 인증 계층을 두는 것이 운영자 몫입니다.
+이 밖에 `fleet list`, `fleet query`, `skills list`, `skills classify`가 있습니다. 모든 옵션과 입력 파일 형식은 [CLI 레퍼런스](/oss/siqoq/cli)에 정리했습니다. `trace build`는 기본으로 event metadata를 제외합니다. `ui serve`는 `127.0.0.1`에 바인딩되고 인증이 없으므로, 다른 주소로 노출할 때는 앞단에 인증 계층을 두는 것이 운영자 몫입니다.
 
 ## Green 결과가 증명하는 것과 아닌 것
 
@@ -103,6 +103,24 @@ Hardware 지원은 adapter 뒤에 구현하고 simulator, fake/mock, recorded te
 ## Research evidence
 
 `research/evidence/`에 월별 JSONL로 build·test·runtime·agent task 등의 기록을 남깁니다. `scripts/research/record-evidence.py`는 명령을 실행하고 한 줄을 추가하며, `check-research-evidence.py`는 OpenForge v1 schema로 검증합니다. 시뮬레이션/녹화 입력 evidence와 실제 장치 evidence를 구분하고, 실패·부분 결과도 보존하는 것이 원칙입니다.
+
+```bash
+python3 scripts/research/record-evidence.py --task "make verify" --event-type test -- make verify
+python3 -m pip install 'jsonschema==4.25.1'   # CI와 같은 버전
+make research-check
+```
+
+| 스크립트 | 주요 옵션과 동작 |
+|---|---|
+| `record-evidence.py` | `--task`, `--event-type` 필수. Event type은 `build`, `test`, `install`, `deploy`, `runtime`, `recovery`, `agent_task`, `release`, `benchmark`이고 `verification`은 `test`로 저장됨. `agent_task`는 `--human-interventions`, `--review-corrections`가 필요. 그 밖에 `--environment`, `--attempt`(기본 1), `--ci-retries`(기본 0)와 `--pass-count` 같은 정해진 metadata 옵션. 명령은 `--` 뒤에 둠 |
+| `check-research-evidence.py` | `--root`(기본 현재 디렉터리). `jsonschema` 패키지가 필요하며 `dev` extra에는 포함되어 있지 않음. `research/evidence/known-invalid.json`에 파일·줄·SHA-256·사유로 등록한 줄만 검증 실패를 허용 |
+| `backfill-actions-evidence.py` | `--repo-root`, `--output-dir`, `--since YYYY-MM-DD`, `--exclude-path`(반복 가능), `--dry-run`. `gh api`로 실행 이력을 읽고, 이미 있는 `(gh_run_id, gh_run_attempt)`는 건너뛰며, 모든 레코드가 검증을 통과해야 기록 |
+
+`record-evidence.py`는 명령의 종료 코드로 `pass`/`fail`(Ctrl+C는 `cancelled`)을 정하고, 저장 위치는 `RESEARCH_EVIDENCE_DIR` 환경변수로 바꿀 수 있습니다(기본 `research/evidence`). Environment label은 GitHub Actions에서는 runner OS·아키텍처로, 로컬에서는 OS·머신 이름으로 자동 생성됩니다. Task·environment label에 secret 패턴이 있으면 기록을 거부하고, 문자열 metadata 안의 secret 패턴은 `[REDACTED]`로 바꿉니다. 파일은 권한 0600으로 append됩니다.
+
+## 모델·정책 artifact 로딩 규칙
+
+`docs/security/model-and-policy-loading.md`는 다운로드한 모델 가중치나 정책·설정 artifact를 실행하기 전에 loader가 지켜야 할 규칙을 draft로 정합니다: 실행 코드가 없는 형식만 허용(`pickle` 등 금지), digest나 불변 revision으로 고정, provenance 기록, 로드 전 무결성 검증과 실패 시 중단, 출처 allowlist, 원격 코드 실행 금지, 최소 권한, 오프라인 경로, actuator 경로의 fail-closed입니다. 서명 방식, 구체적인 allowlist, 키 관리는 미정으로 남아 있습니다. 현재 `OnnxCvInferenceAdapter`는 로컬 경로의 ONNX 파일을 그대로 열며 이 규칙의 검증 단계는 아직 구현되어 있지 않습니다.
 
 ## 완료 증거
 

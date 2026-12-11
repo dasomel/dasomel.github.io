@@ -31,12 +31,16 @@ quota 적용 자체와 별개로, 운영에 쓰는 선택 기능들입니다. �
 | **Exceeded** | 100% 이상 |
 | **No Quota** | quota가 없는 디렉터리 |
 
+`status` CLI 명령의 행별 표시는 예외입니다. v0.6.0은 90% 조건을 먼저 검사해 100% 이상도 `WARNING`으로 표시합니다(하단 Summary의 초과 개수는 정확함). 자세한 내용은 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
+
 ## Orphan 정리
 
 PV는 삭제되었지만 export에 남아 있는 디렉터리·quota 항목을 다룹니다. 두 가지 경로가 있고 삭제 범위가 다르므로 구분해서 씁니다.
 
 ### 에이전트 자동 정리 (`--enable-auto-cleanup`)
 
+- 탐색 범위는 `--nfs-base-path` 바로 아래 디렉터리와 그 한 단계 아래 디렉터리(예: `<namespace>/<pvc>`)입니다. 클러스터의 어떤 PV 경로와도 일치하지 않으면 orphan으로 봅니다. 최상위 디렉터리는 하위 디렉터리가 없을 때만 대상이 되고, `.`으로 시작하는 이름과 `projects`, `projid`는 제외합니다.
+- PV 목록 조회에 실패하면 orphan을 하나도 보고하지 않습니다.
 - `--cleanup-interval`(기본 1h)마다 대응하는 PV가 없는 디렉터리를 찾습니다.
 - 처음 발견한 시점부터 `--orphan-grace-period`(기본 24h)가 지나야 삭제 대상이 됩니다.
 - `--cleanup-dry-run`(기본 `true`)이면 로그만 남깁니다.
@@ -51,13 +55,19 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
 ```
 
-- 클러스터의 NFS PV와 `/etc/projects`·`/etc/projid`를 비교해, 대응하는 PV가 없는 **quota 항목**을 제거합니다. 디렉터리는 지우지 않으며, 출력에 `dir missing` 또는 `dir exists (크기)`로 상태를 보여줍니다.
+- 클러스터의 NFS PV와 `--path` 아래의 `projects`·`projid` 파일(예: `/data/projects`)을 비교해, 대응하는 PV가 없는 **quota 항목**을 제거합니다. 에이전트가 쓰는 `/etc/projects`·`/etc/projid`를 읽는 것이 아니므로 호스트에서 실행할 때 파일 위치를 확인합니다. 디렉터리는 지우지 않으며, 출력에 `dir missing` 또는 `dir exists (크기)`로 상태를 보여줍니다.
+- 실제 삭제는 `--dry-run=false`일 때만 일어납니다. dry-run 출력의 "Run with --force" 안내와 달리 `--force`는 확인 프롬프트만 건너뜁니다.
+- 여러 PV에 걸친 모호한 경로나 `--path` 밖으로 해석되는 경로는 `[SKIP]`으로 건너뛰고, 삭제 직전에 PV를 다시 조회해 그사이 활성화된 항목을 제외합니다.
 - 활성 PV 목록을 확인할 수 없으면 아무것도 지우지 않습니다(fail-closed).
 - Btrfs는 project 파일을 쓰지 않으므로 이 정리 경로를 지원하지 않습니다.
 
 ## 사용량 이력 (Trends)
 
 `--enable-history`를 켜면 `--history-interval`(기본 5m)마다 디렉터리 사용량 스냅샷을 `--history-path`(기본 `/var/lib/nfs-quota-agent/history.json`)에 기록하고, `--history-retention`(기본 720h, 30일)이 지난 데이터는 버립니다. Web UI Trends 탭에서 24시간·7일·30일 변화량과 증감 방향(↑, →, ↓)을 보여줍니다.
+
+- 각 스냅샷 항목은 시각, 경로, 디렉터리 이름, 사용량, quota, 사용률을 담습니다.
+- 보존 기간과 별개로 전체 항목 수는 최대 100,000개로 제한되며, 넘으면 오래된 항목부터 버립니다. 디렉터리가 많을수록 실제로 남는 기간이 짧아질 수 있습니다.
+- 변화량은 기준 시점 직전의 스냅샷과 최신 스냅샷의 차이이며, 증감 방향은 24시간 변화량의 부호로 정합니다.
 
 ## Advisory namespace 정책
 
@@ -88,12 +98,17 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 `--enable-audit`를 켜면 quota 작업을 JSON 라인으로 `--audit-log-path`(기본 `/var/log/nfs-quota-agent/audit.log`)에 기록합니다. Helm은 호스트의 `/var/log/nfs-quota-agent`를 마운트해 로그를 보존합니다.
 
 - 주요 action: `CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, 그리고 QuotaPolicy 관련 `binding_rejected`, `decision_updated`
-- 주요 필드: 시각, PV·PVC·네임스페이스, 경로, project ID/이름, 이전·새 quota, 실제 적용 바이트(`enforced_quota_bytes`), 파일시스템, 성공 여부와 에러, 노드 이름, `correlation_id`, 적용된 정책 정보
+- 주요 필드: `timestamp`(UTC), `action`, `pv_name`, `pvc_name`, `namespace`, `path`, `project_id`, `project_name`, `old_quota_bytes`, `new_quota_bytes`, 실제 적용 바이트 `enforced_quota_bytes`, `fs_type`, `success`, `error`, `correlation_id`, 적용된 정책 정보 `policy`(`name`, `uid`, `generation`, `outcome`, `decision_id`)
+- `correlation_id`는 한 번의 reconcile 시도에서 나온 감사 항목과 로그 줄을 묶습니다.
+- 로그 디렉터리는 `0750`, 파일은 `0640` 권한으로 만들어집니다.
+- 코드에는 100MB 크기 회전과 `node_name`·`agent_id` 필드가 정의되어 있지만, v0.6.0의 `run` 명령은 이 값들을 설정하지 않습니다. 그래서 감사 로그는 자동으로 회전되지 않고 두 필드도 기록되지 않습니다. 장기 운영 시 호스트에서 파일 크기를 관리해야 하며, 에이전트가 파일을 계속 열어 두므로 logrotate를 쓴다면 `copytruncate` 방식이 맞습니다.
 
 ```bash
 nfs-quota-agent audit --file=/var/log/nfs-quota-agent/audit.log --action=CREATE --fails-only
 nfs-quota-agent audit --pv=pvc-1234 --start=2026-12-01T00:00:00Z --format=json --limit=50
 ```
+
+`audit` 명령의 출력 형식(`table`, `json`, 한 줄 텍스트)과 필터는 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)에 정리되어 있습니다.
 
 ## CLI 명령
 
@@ -108,3 +123,5 @@ nfs-quota-agent audit --pv=pvc-1234 --start=2026-12-01T00:00:00Z --format=json -
 | `audit` | 감사 로그 조회·필터 |
 | `completion bash` | 셸 자동완성 스크립트 (bash, zsh, fish) |
 | `version` | 버전 출력 |
+
+명령별 전체 플래그, 기본값, 출력 형식은 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.

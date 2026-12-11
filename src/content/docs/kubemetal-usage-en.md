@@ -46,6 +46,12 @@ Apple Silicon only. There is no MLX compute path on Intel Macs. For installation
 
 Until the MLX environment is installed, the training and serving cards are shown as locked previews.
 
+### Common Screen Elements
+
+- **Header**: host memory use (used/total GB and percentage), GPU utilization when it can be read, a `VM: vz + virtiofs` badge, and a Korean/English toggle.
+- **Sidebar**: next to the tab list, the chip name, CPU core count, GPU core count (when read) and memory. The hardware spec is read once per app run.
+- **Status summary strip (Dashboard)**: four dots for Cluster / Stack / Integration / Forwarding, shown as "All Stacks Ready" when all are ready.
+
 ## How to Run
 
 ### 1. Launch the app
@@ -154,4 +160,4 @@ kubectl --context "$COLIMA_CONTEXT" get pods -n default
 kubectl --context <context> get pods -n kubemetal
 ```
 
-Related: [Architecture](/oss/en/kubemetal/architecture) · [External Cluster Integration](/oss/en/kubemetal/integration) · [Performance & Operations](/oss/en/kubemetal/operations)
+Related: [Architecture](/oss/en/kubemetal/architecture) · [External Cluster Integration](/oss/en/kubemetal/integration) · [Performance & Operations](/oss/en/kubemetal/operations) · [Local Inference Runtime](/oss/en/kubemetal/local-inference) · [Make Targets & Scripts Reference](/oss/en/kubemetal/cli-reference)

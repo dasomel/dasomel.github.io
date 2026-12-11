@@ -60,3 +60,19 @@ pnpm test             # vitest run (단위·API 회귀 테스트)
 pnpm lint             # eslint
 pnpm test:e2e         # Playwright 브라우저 테스트 (로그인·세션, API 권한 경계)
 ```
+
+## 4. 보조 스크립트
+
+`package.json`과 `Makefile`에 있는, 개발·릴리스 과정에서 쓰는 보조 명령입니다.
+
+| 명령 | 동작 |
+|---|---|
+| `pnpm run harbor:setup` | `scripts/harbor-kaniko-setup.sh`. Harbor 관리자 비밀번호로 Kaniko push용 Secret `devtools/idp-portal-kaniko-harbor`를 만들고, Narwhal Root CA Secret을 `platform-system`에서 `devtools`로 복제합니다. 재실행해도 안전하며 비밀번호 회전이나 CA 갱신 후 다시 실행합니다 |
+| `pnpm run notices` | 운영 의존성의 라이선스 원문을 모은 `THIRD-PARTY-NOTICES.md`를 다시 생성합니다. CI는 커밋된 파일이 오래되면 실패합니다 |
+| `pnpm run check:supply-chain` | 빌드 시점 의존성 신뢰 경계(설치 스크립트 금지 등 설정 한 줄짜리 통제)가 그대로인지 검사합니다 |
+| `pnpm run check:cooling` | lockfile에 새로 들어온 패키지 버전이 쿨링 기간(기본 7일, `COOLING_DAYS`로 변경) 이상 지났는지 검사합니다 |
+| `pnpm run design:lint` | `DESIGN.md`를 `@google/design.md@0.3.0` 린터로 검사합니다 |
+| `make build` / `make push` / `make all` / `make login` | 로컬 Docker로 `harbor.local.narwhal.internal/library/narwhal-portal:v<버전>`과 `latest`를 빌드·push합니다 |
+| `make research-check` | `scripts/research/check-research-evidence.py`로 연구 기록의 증거 형식을 검사합니다 |
+
+생성 데이터 동기화 스크립트도 있습니다. `node scripts/gen-oss-versions.mjs --check`는 저장소 루트 `VERSIONS.md`와 OSS 업데이트 탭이 쓰는 `src/data/oss-versions.generated.json`이 일치하는지 확인하고, `scripts/gen-kisa-policy-baseline.mjs`와 `scripts/gen-trivy-check-catalogue.mjs`는 KISA 탭의 Kyverno·NetworkPolicy 기준선과 Trivy 점검 카탈로그를 GitOps 매니페스트와 고정된 trivy-checks 버전에서 생성합니다.

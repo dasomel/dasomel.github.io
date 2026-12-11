@@ -92,7 +92,7 @@ lastModified: 2026-12-11
 
 ## 자동화된 포트폴리오 준수 감사
 
-`templates/scripts/audit-portfolio.py`는 포트폴리오 저장소를 감사해 scorecard와 GitHub 이슈 manifest를 생성합니다. 감사 메트릭은 AGENT, ARCH, CI, DOC, GH, SEC 계열의 35개 ID입니다.
+`templates/scripts/audit-portfolio.py`는 포트폴리오 저장소를 감사해 scorecard와 GitHub 이슈 manifest를 생성합니다. 기준 버전 코드는 AGENT, ARCH, CI, DOC, GH, SEC, DESIGN, I18N 계열의 38개 메트릭 ID를 정의하며(대시보드·scorecard는 이전 실행 기준 35개), 전체 목록과 점수 계산은 [포트폴리오 감사 메트릭 카탈로그](/oss/openforge/reference/audit-metrics)에 있습니다.
 
 ```bash
 python3 templates/scripts/audit-portfolio.py

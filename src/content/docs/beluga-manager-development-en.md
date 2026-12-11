@@ -41,7 +41,7 @@ npm run dev:all        # both together; when one exits the other is stopped
 npm run dev:upstreams  # fake Flink/Trino/Lakekeeper (dummy data)
 ```
 
-`dev:api` runs with `NODE_ENV=development`, `AUTH_MODE=disabled` and a loopback bind. Turning authentication off is allowed only in development mode; `AUTH_MODE=disabled` is refused in production mode. Without adapter variables (`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*`, ...), the API returns the fixtures in `packages/domain-api/src/stub-data/`, so it runs without a cluster. Tests that pass on fixtures are not evidence of real upstream behavior. The web origin (5180) and API address (8787) are fixed in CORS and `public/config.json`.
+`dev:api` runs with `NODE_ENV=development`, `AUTH_MODE=disabled` and a loopback bind. Turning authentication off is allowed only in development mode; `AUTH_MODE=disabled` is refused in production mode. Without adapter variables (`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*`, ...), the API returns the fixtures in `packages/domain-api/src/stub-data/`, so it runs without a cluster. Tests that pass on fixtures are not evidence of real upstream behavior. The web origin (5180) and API address (8787) are fixed in CORS and `public/config.json`. The full list of environment variables and their constraints is in the [Domain API Reference](/oss/en/beluga/manager-api).
 
 ## Container stack
 

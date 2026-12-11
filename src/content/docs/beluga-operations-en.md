@@ -60,8 +60,14 @@ Alertmanager is internal-only and its default receiver is null. Until you config
 
 - Both Applications run with `selfHeal: true`. To change the cluster, commit and push; a `kubectl apply` without a commit is reverted.
 - A commit that changes only hooks still turns the Application OutOfSync thanks to the `*-hook-revision` ConfigMap hashes, so a full automated sync re-runs the hooks. Do not patch an Application's `operation` while an automated sync may be running; that creates a partial sync that skips hooks.
-- `make drift-live` checks GitOps drift on the live cluster read-only (needs `KUBECONFIG`).
+- `make drift-live` checks GitOps drift on the live cluster read-only (needs `KUBECONFIG`). Its classes and exit codes are in the [Operations Tooling Reference](/oss/en/beluga/tooling).
 - OpenMetadata and the Trino worker of the 48/64GB profiles are managed by Argo CD through `gitops/values/profile-full.yaml` and the `gitops/profiles/full` overlay. When the profile changes, bootstrap applies only the root Application.
+
+## PostgreSQL backups
+
+The CNPG cluster `postgres-main` of `beluga-data` (namespace `database`) keeps WAL and data, gzip-compressed, in the SeaweedFS bucket `beluga-postgres-backups` through the barman object store, with a retention policy of `30d`. The `ScheduledBackup` `postgres-main-backup` runs daily with cron `0 0 2 * * *` (six fields, seconds included). The bucket is created by a hook Job using a dedicated identity that has Admin rights on that bucket only; the backup identity itself has no Admin rights. The bucket is created without Object Lock.
+
+`scripts/ci/check-postgres-backup-config.py` checks the backup settings (secretKeyRef, WAL archiving, retention) statically in `make validate`. The v0.2.0 repository has no script or manifest that automates a restore, and the Manager audit DB (`manager-db`) has no backup configured.
 
 ## Resource bounds
 
@@ -69,4 +75,4 @@ Since v0.2.0 every disk-backed `emptyDir` has a `sizeLimit`, every container has
 
 ## Release evidence
 
-Pushing a SemVer tag (`vX.Y.Z`) starts the release workflow. After it checks main ancestry and passes vulnerability scans, `make lint` and `make validate` (including the license-change gate), it produces a CycloneDX SBOM, a license inventory, a platform asset inventory, a checksummed evidence bundle and GitHub build provenance. Locally, `make release-evidence` (needs `RELEASE_VERSION` and `RELEASE_COMMIT`) builds the same bundle.
+Pushing a SemVer tag (`vX.Y.Z`) starts the release workflow. After it checks main ancestry and passes vulnerability scans, `make lint` and `make validate` (including the license-change gate), it produces a CycloneDX SBOM, a license inventory, a platform asset inventory, a checksummed evidence bundle and GitHub build provenance. Locally, `make release-evidence` (needs `RELEASE_VERSION` and `RELEASE_COMMIT`) builds the same bundle, and `make release-evidence-verify` verifies it offline. The full list of gates is in [Validation & Security Gates](/oss/en/beluga/validation-gates).

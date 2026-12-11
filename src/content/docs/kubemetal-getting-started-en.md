@@ -19,6 +19,7 @@ The steps to install KubeMetal, run it for the first time and confirm that the l
 - Homebrew
 - colima, kubectl — `brew install colima kubectl`
 - Python 3.11 or later for the MLX environment (without one, MLX setup stops and reports what it found and how to install one, e.g. `brew install python@3.13`)
+  - The scan runs every `python3` and `python3.<N>` on the CLI search path, measures the real version and picks the newest stable release at 3.11 or later (pre-releases are skipped). To use a specific interpreter, set `KUBEMETAL_PYTHON=<absolute path>`. Its version is still checked, and if it does not qualify setup fails instead of falling back to another Python.
 - syft — only needed to build air-gap bundles (for the required SBOMs)
 - For source builds: Node 22+, pnpm, Rust (rustup)
 
@@ -71,7 +72,7 @@ The repository's adoption guide recommends the same order — external-cluster i
 
 ## The Same from the CLI
 
-`make help` is the entry point and the Makefile recipes are canonical.
+`make help` is the entry point and the Makefile recipes are canonical. All targets and variables are listed in the [Make Targets & Scripts Reference](/oss/en/kubemetal/cli-reference).
 
 ```bash
 make cluster-up       # start the dedicated-profile VM (6 CPU / 12GB — the 64GB-host value)
@@ -81,4 +82,4 @@ make status           # cluster and pod status summary
 make cluster-down
 ```
 
-Related: [Usage](/oss/en/kubemetal/usage) · [MLOps Pipelines](/oss/en/kubemetal/mlops) · [Performance & Operations](/oss/en/kubemetal/operations)
+Related: [Usage](/oss/en/kubemetal/usage) · [MLOps Pipelines](/oss/en/kubemetal/mlops) · [Performance & Operations](/oss/en/kubemetal/operations) · [Make Targets & Scripts Reference](/oss/en/kubemetal/cli-reference)

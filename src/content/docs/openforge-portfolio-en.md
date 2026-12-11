@@ -30,7 +30,7 @@ merge = official portfolio state
 dashboard / dependency graph / site data
 ```
 
-A code merge in a downstream repository is not automatically feature completion; status is published after the evidence class required for the capability has passed. The schema lets repositories report the evidence they actually have and must not be used to invent a stronger class for a green status. Downstream repositories can open status PRs with `templates/workflows/publish-openforge-status.yml`.
+A code merge in a downstream repository is not automatically feature completion; status is published after the evidence class required for the capability has passed. The schema lets repositories report the evidence they actually have and must not be used to invent a stronger class for a green status. Downstream repositories can open status PRs with `templates/workflows/publish-openforge-status.yml` or by calling OpenForge's reusable workflow `publish-project-status.yml` (inputs and the required token are on the [Workflow and Automation Reference](/oss/en/openforge/reference/workflows)). In the apply step, `apply-portfolio-status.py` rejects payloads whose `evidence.ci` is not pass by default.
 
 ## Lifecycle
 
@@ -61,7 +61,7 @@ Generated dashboards and diagrams are presentation views and must not become ind
 
 ## Current Registry Summary
 
-`projects.json` (updated_at 2026-11-22) registers 13 projects, including OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, CKA Lab, dasomel.github.io, and Kairos. On 2026-10-15 Beluga Manager was folded into Beluga and Narwhal Portal into Narwhal. Portfolio summary values:
+`projects.json` (updated_at 2026-11-22) registers 13 projects, including OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, and Kairos. On 2026-10-15 Beluga Manager was folded into Beluga and Narwhal Portal into Narwhal. Portfolio summary values:
 
 | Item | Value |
 |---|---|
@@ -71,6 +71,29 @@ Generated dashboards and diagrams are presentation views and must not become ind
 | ADR count | 16 |
 
 These scores are **standards-compliance evidence**, not product quality or popularity.
+
+## Generated Views and Evidence Freshness
+
+`generate-portfolio.py` generates `docs/portfolio-dashboard.md`, `docs/portfolio-architecture.md` (a Mermaid relationship graph) and `docs/portfolio-impact.md` (influence ranking and per-standard blast radius) from the registry, and CI checks with `--check` that these outputs are not stale. The impact score adds each relationship edge's impact (high 3, medium 2, low 1) to both endpoint projects; it is a coordination indicator, not a product quality score.
+
+`--check-freshness` treats status and security-readiness evidence older than 90 days as stale and fails, and only warns from 14 days before expiry. It also runs as a weekly scheduled workflow and is warn-only in PR CI.
+
+## Capability Ownership
+
+`portfolio/capability-ownership.json` gives each shared capability exactly one implementation owner. A project that needs an owned capability opens an integration, adapter or consumer-contract issue instead of reimplementing it, and Portal/Manager repositories own control surfaces, not the underlying platform capability.
+
+| Capability | Owner |
+|---|---|
+| Portfolio engineering governance | OpenForge |
+| Kubernetes platform control plane | Narwhal |
+| Data platform / lakehouse | Beluga |
+| Local / edge AI runtime | KubeMetal |
+| Node runtime foundation | kube-ready-box |
+| Directory identity data plane | ldapium |
+| Filesystem quota enforcement | nfs-quota-agent |
+| Local Kubernetes operations client | ClusterDeck |
+| eGovFrame developer tooling | eGovFrame Launcher |
+| Physical / edge AI experimentation | Siqoq |
 
 ## Maintenance and External Contributions
 

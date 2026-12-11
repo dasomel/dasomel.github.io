@@ -86,3 +86,41 @@ chart README에는 throwaway pod에 PVC를 붙여 `slapadd -n 0`(config) → `sl
 
 - `ldap.lastBind.enabled`는 multi-provider에서 끄십시오. 분할 중의 bind 기록이 다른 노드의 비밀번호 변경을 되돌린 사례가 관찰되었습니다.
 - 복제 지연과 발산은 `metrics.prometheusRule.enabled`가 만드는 `LDAPiumReplicationLag`, `LDAPiumContextCSNDivergence` 알림과 opt-in `replication.check.divergence.enabled`로 감시합니다.
+- `replication.check.*` 점검 CronJob(발산 감지 포함)은 `replication.identity=dedicated`일 때만 렌더됩니다. `admin` 모드 클러스터는 알림 규칙으로 감시합니다.
+- data 볼륨만 사라지고 config 볼륨이 남은 노드는 어느 모드에서도 기동을 거부하고(누락된 `olcDbDirectory`를 알림) 아무것도 만들지 않습니다. 그 노드의 data와 config PVC를 **둘 다** 지우고 빈 상태로 올리면 peer에서 다시 채워집니다.
+
+## 잠긴 계정 해제
+
+기본 password policy는 `pwdMaxFailure`(기본 5)번 연속 실패하면 `pwdAccountLockedTime`을 기록하고, 그 뒤로는 올바른 비밀번호도 `Invalid credentials (49)`로 거부합니다. 잠금은 `pwdLockoutDuration`(기본 900초) 뒤 풀립니다. 즉시 풀려면 관리 UI의 잠금 해제(`POST /api/users/unlock`)를 쓰거나, `pwdAccountLockedTime` **하나만** 삭제합니다.
+
+```bash
+# PWF: 관리자 비밀번호가 든 0600 파일 (-w 인자는 ps에 보임)
+ldapmodify -x -H "ldapi://%2Fvar%2Flib%2Fopenldap%2Frun%2Fldapi" -D "$LDAP_ADMIN_DN" -y "$PWF" <<'EOF2'
+dn: uid=alice,ou=people,dc=example,dc=org
+changetype: modify
+delete: pwdAccountLockedTime
+EOF2
+```
+
+`pwdFailureTime`은 NO-USER-MODIFICATION이라 같은 modify에 넣으면 전체가 `Constraint violation (19)`로 거부되어 잠금이 풀리지 않습니다. 잠금과 해제 모두 replication으로 전파됩니다.
+
+## 전용 복제 신원 전환 (opt-in, 부분 구현)
+
+기본(`replication.identity: admin`)은 모든 노드가 공유 관리자 비밀번호로 replication bind를 합니다. `prepare`와 `dedicated`는 기존 multi-provider 클러스터를 읽기 전용 신원 `cn=replicator,<rootDN>`으로 옮깁니다. 프로젝트 문서는 이 모드를 "동작하지만 아직 지원하는 운영 모드는 아님"으로 표시하며, 복원된 클러스터와 Kubernetes 수락 경로는 검증되지 않았다고 적습니다.
+
+| 모드 | 동작 |
+|---|---|
+| `admin` | 기존 동작 그대로 |
+| `prepare` | 신원의 읽기 전용 ACL을 첫 `olcAccess`로, `olcLimits`를 설치하지만 replication은 여전히 관리자로. 신원 항목은 만들지 않음. 새 serverID 1 bootstrap은 거부(새 클러스터는 `admin`으로 시작) |
+| `dedicated` | 모든 노드가 consumer로만 동작하며 검증된 LDAPS 위에서 `cn=replicator`로 bind. base DIT를 만들지 않으므로 빈 노드는 peer를 기다리며 비어 있음 |
+
+전제 조건: 모든 peer 인증서를 검증하는 CA로 TLS 활성화(`tls.enabled`, `tls.existingSecret`, `tls.caFile`), `LDAP_TLS_MUTUAL_AUTH` 없음, `olcAuthzRegexp`/`olcAuthIDRewrite` 없음, `authzTo`/`authzFrom` 항목 없음, 관리자 DN이 예약 DN과 다름. 하나라도 어긋나면 이미지가 기동을 거부합니다. `dedicated`의 복제 비밀번호는 32자 이상, 서로 다른 문자 10개 이상, 관리자 비밀번호와 다른 인쇄 가능한 ASCII여야 하며, peer는 정확히 `ldaps://host[:port]` 형식이어야 합니다.
+
+1. **prepare**: 모든 노드를 하나씩 `prepare`로 롤링합니다(복제 비밀번호는 넣지 않음).
+2. **G1 설정 게이트**: 노드마다 `scripts/check-replication-identity.sh --configuration-only`가 `PASS`를 내야 합니다.
+3. **ensure**: 살아 있는 노드에 `scripts/replication-identity.sh ensure --base <root> --admin-password-file ... --out <새 0600 파일>`을 한 번 실행하고, 결과 파일을 `replication.existingSecret`이 가리킬 Secret으로 저장합니다. chart는 이 Secret을 만들지 않습니다.
+4. **G2 권한·전파 게이트**: `--identity-password-file --require-converged`로 모든 노드를 점검해 종료 코드 0을 확인합니다.
+5. **dedicated**: `replication.identity=dedicated`와 `replication.existingSecret`을 설정하고 `replication.bindDN`은 비워 둡니다. 노드를 하나씩 재시작하며 `--dedicated` 점검을 다시 돌립니다. 자격 증명이 틀리면 크게 실패하지 않고 그 consumer가 rc 49로 멈춥니다.
+6. **롤백**: `replication-identity.sh rollback-admin`이 게이트입니다(아무것도 바꾸지 않고, 모든 노드에 데이터가 있고 재동기화 중인 노드가 없으며 관리자 비밀번호가 모든 peer에서 유효할 때만 통과). 그 뒤 신원과 Secret을 함께 `admin`으로 되돌립니다. `dedicated`에서 바로 `prepare`로 갈 수는 없고, 빈 serverID 1을 `admin`으로 띄우면 새 디렉터리 트리를 만들어 버리므로 피합니다.
+
+자격 증명 회전은 `rotate`, 회전 이전 백업을 복원한 뒤에는 `reconcile`을 씁니다. 명령별 옵션은 [운영 스크립트와 make 타깃](/oss/ldapium/operator-scripts)에 있습니다. `replication.existingSecret` 내용만 바꿔서는 pod가 재시작되지 않으므로, 새 자격 증명을 신원에 먼저 넣고 확인한 뒤 통제된 롤아웃을 합니다.

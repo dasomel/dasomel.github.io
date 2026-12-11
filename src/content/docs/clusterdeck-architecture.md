@@ -67,7 +67,7 @@ Finder·Dock에서 실행된 앱은 셸 `PATH`를 물려받지 않으므로, Clu
 
 ## kubeconfig 경계
 
-remote control-plane host에서 SSH exec(`sudo -n cat`, 실패 시 `cat`)로 kubeconfig를 읽고, parse·validation 후 endpoint와 cluster/user/context 이름을 Profile 기준으로 normalize합니다. 인증 정보가 없거나 context 참조가 깨진 후보 파일은 건너뜁니다. 결과는 `~/.clusterdeck/kubeconfigs/<id>.yaml`(0600)에 둡니다.
+remote control-plane host에서 SSH exec(`sudo -n cat`, 실패 시 `cat`)로 kubeconfig를 읽고, parse·validation 후 endpoint와 cluster/user/context 이름을 Profile 기준으로 normalize합니다. Profile의 `remote_path`를 먼저 읽고, 실패하면 k3s·RKE2·kubeadm·k0s·`~/.kube/config`·MicroK8s의 기본 위치를 차례로 시도합니다(목록은 [Profile 설정 레퍼런스](/oss/clusterdeck/configuration)). 인증 정보가 없거나 context 참조가 깨진 후보 파일은 건너뜁니다. 결과는 `~/.clusterdeck/kubeconfigs/<id>.yaml`(0600)에 둡니다.
 
 `~/.kube/config`에는 자동으로 쓰지 않습니다. 사용자가 클러스터 화면에서 명시적으로 병합을 누르면 먼저 `~/.kube/bak/`에 백업을 만들고, 해당 Profile 항목만 이름 기준으로 upsert합니다. 이미 병합된 Profile은 이후 Connect나 터널 복원 시 그 Profile 항목만 다시 갱신합니다. Kubeconfig 화면에서 context 전환·삭제, 백업 복원·삭제를 할 수 있습니다.
 

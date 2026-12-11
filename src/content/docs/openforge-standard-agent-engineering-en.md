@@ -78,6 +78,29 @@ Activity is not progress. A failed attempt is useful only when it narrows the pr
 
 Tool-specific files such as `CLAUDE.md` and `GEMINI.md` are thin adapters for runtime syntax, hooks, and unique capabilities; generic engineering rules are not forked per model. Commits follow the repository's existing convention first.
 
+## Agent Engineering Audit and False-Green
+
+`audit-agent-engineering.py` collects a repository's instruction files, canonical commands (verify/build/test/lint), deterministic controls (formatting, lint, tests, static analysis, security policy, generated files), Agent Skills and repository-local CI gate into an `openforge-agent-audit/v1` report. It reports two classes of false-green.
+
+- **Missing owner**: instructions exist but no deterministic control is detected, instructions mention lint or tests with no matching owner, the Agent Skills audit reports errors, or agent contract changes have no local CI gate.
+- **Owner present but verdict discarded**: `swallowed_failure_detector.py` finds validators whose exit status is unconditionally thrown away. The patterns are a trailing `|| true`, `|| :` or `|| exit 0`, make's `-` recipe prefix, `continue-on-error: true`, `set +e` whose status is never read, and `&& echo ... || echo ...` branches that print a verdict but always exit 0. It classifies the program, not the idiom, so `grep ... || true`, where a non-zero exit is data, is not reported, and neither is an unrecognized program. A false positive can be excluded with the comment `# openforge: allow-swallow`.
+
+The detector reads `.github/workflows/*.yml`, the scripts of a root `package.json`, Makefiles and `.mk` files, `.sh` and `.bash` files, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `CODING_STANDARDS.md`, `SKILL.md` under `.agents/skills/` and `.claude/skills/`, and markdown under `.claude/commands/` and `.agents/commands/`. In markdown it scans fenced code blocks only, so prose that describes these patterns does not report itself. High-risk paths, bug reproduction automation, duplicated or obsolete prompt rules and architecture boundary guidance remain manual review items (`review-required`).
+
+`generate-agent-audit-matrix.py` turns the per-repository audits into a table (`docs/agent-audit-matrix.md`) with Repository, Revision, Instructions, Verify/Build/Test/Lint, Deterministic controls, Local gate, Swallowed, False-green and Manual review columns. Arguments are in the [Script Reference](/oss/en/openforge/reference/scripts).
+
+## Shared Instructions in AGENTS.md and CLAUDE.md
+
+`AGENTS.md` is the canonical repository-wide instruction contract and `CLAUDE.md` is an optional thin Claude Code adapter. A repository with both files should satisfy the following.
+
+1. `AGENTS.md` exists and owns the repository-wide contract.
+2. If `CLAUDE.md` exists, it has an active `@AGENTS.md` import outside code fences and code spans. If it does not, the repository needs no Claude-only instructions and its supported Claude runtimes are verified to use the native `AGENTS.md` fallback.
+3. Generic engineering policy is not duplicated in the adapter (copying all of `AGENTS.md` into `CLAUDE.md` creates two policy owners).
+4. Claude-only additions do not weaken or contradict the canonical contract.
+5. Repository correctness does not depend on a personal `~/.claude/CLAUDE.md`.
+
+The source describes Claude Code v2.1.277's `AGENTS.md` support as a fallback used when no `CLAUDE.md` exists, so a dual-file repository keeps the explicit import at the top of `CLAUDE.md`. `.claude/` and `.agents/` are not interchangeable: portable skills and workflows go under `.agents/`, and Claude-only commands, hooks, rules, agents and runtime configuration go under `.claude/`. `audit-instruction-debt.py` reports an informational `CLAUDE-ADAPTER-REDUNDANT` finding when `CLAUDE.md`, apart from the `@AGENTS.md` import and headings, has no Claude-specific content (such as `.claude/`, hooks, commands, permissions or runtimes).
+
 ## Related Standards
 
 - [Agent Execution Security Contract](/oss/en/openforge/standards/agent-execution-security)

@@ -30,7 +30,7 @@ merge = official portfolio state
 dashboard / dependency graph / site data
 ```
 
-하위 저장소의 코드 병합이 곧 기능 완료는 아닙니다. 해당 기능에 필요한 증거 등급이 통과한 뒤에 상태를 게시합니다. 스키마는 저장소가 실제로 가진 증거를 보고하도록 허용하며, 초록색 상태를 얻으려고 더 강한 증거 등급을 지어내서는 안 됩니다. 하위 저장소는 `templates/workflows/publish-openforge-status.yml`로 상태 PR을 열 수 있습니다.
+하위 저장소의 코드 병합이 곧 기능 완료는 아닙니다. 해당 기능에 필요한 증거 등급이 통과한 뒤에 상태를 게시합니다. 스키마는 저장소가 실제로 가진 증거를 보고하도록 허용하며, 초록색 상태를 얻으려고 더 강한 증거 등급을 지어내서는 안 됩니다. 하위 저장소는 `templates/workflows/publish-openforge-status.yml`로 상태 PR을 열거나, OpenForge의 재사용 워크플로 `publish-project-status.yml`을 호출할 수 있습니다(입력과 필요한 토큰은 [워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows)). 반영 단계의 `apply-portfolio-status.py`는 `evidence.ci`가 pass가 아닌 payload를 기본적으로 거부합니다.
 
 ## 생명주기
 
@@ -61,7 +61,7 @@ planned → designing → implementing → verifying → implemented → adopted
 
 ## 현재 레지스트리 요약
 
-`projects.json`(updated_at 2026-11-22)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, CKA Lab, dasomel.github.io, Kairos 등 13개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
+`projects.json`(updated_at 2026-11-22)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, Kairos 13개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
 
 | 항목 | 값 |
 |---|---|
@@ -71,6 +71,29 @@ planned → designing → implementing → verifying → implemented → adopted
 | ADR 수 | 16 |
 
 이 점수는 **표준 준수 증거**이지 제품 품질이나 인기도가 아닙니다.
+
+## 생성 뷰와 증거 최신성
+
+`generate-portfolio.py`는 레지스트리에서 `docs/portfolio-dashboard.md`, `docs/portfolio-architecture.md`(관계 Mermaid 그래프), `docs/portfolio-impact.md`(영향 순위와 표준별 영향 범위)를 생성하고, CI는 `--check`로 생성물이 낡지 않았는지 확인합니다. 영향 순위의 점수는 관계 간선의 영향도(high 3, medium 2, low 1)를 양 끝 프로젝트에 더한 조정 지표이며 제품 품질 점수가 아닙니다.
+
+`--check-freshness`는 상태와 보안 준비도 증거의 관측일이 90일을 넘으면 낡은 것으로 보고 실패하고, 만료 14일 전부터는 경고만 냅니다. 이 검사는 매주 예약 워크플로로도 돌며, PR CI에서는 경고 전용입니다.
+
+## 기능 소유권
+
+`portfolio/capability-ownership.json`은 공유 기능마다 구현 소유자를 하나로 둡니다. 소유한 기능이 필요한 프로젝트는 다시 구현하지 않고 통합·어댑터·소비자 계약 이슈를 만들며, Portal·Manager는 제어 화면을 소유할 뿐 하부 플랫폼 기능을 소유하지 않습니다.
+
+| 기능 | 소유자 |
+|---|---|
+| 포트폴리오 엔지니어링 거버넌스 | OpenForge |
+| Kubernetes 플랫폼 컨트롤 플레인 | Narwhal |
+| 데이터 플랫폼 / 레이크하우스 | Beluga |
+| 로컬 / 엣지 AI 런타임 | KubeMetal |
+| 노드 런타임 기반 | kube-ready-box |
+| 디렉터리 신원 데이터 플레인 | ldapium |
+| 파일시스템 quota 강제 | nfs-quota-agent |
+| 로컬 Kubernetes 운영 클라이언트 | ClusterDeck |
+| eGovFrame 개발자 도구 | eGovFrame Launcher |
+| 물리 / 엣지 AI 실험 | Siqoq |
 
 ## 유지보수와 외부 기여
 

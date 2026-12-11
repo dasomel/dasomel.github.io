@@ -65,3 +65,8 @@ lastModified: 2026-12-11
 - [에어갭 배포 가이드](/oss/ldapium/air-gap)
 - [운영 및 백업/복구](/oss/ldapium/operations)
 - [ldapium 배포 가이드](/oss/ldapium/deployment)
+- [설정 레퍼런스](/oss/ldapium/configuration)
+- [관리 UI와 HTTP API](/oss/ldapium/management-ui)
+- [머신 bearer 인증](/oss/ldapium/machine-auth)
+- [감사 로그와 관측성](/oss/ldapium/audit-observability)
+- [운영 스크립트와 make 타깃](/oss/ldapium/operator-scripts)

@@ -1,6 +1,6 @@
 ---
 title: 보안 및 인증 체계
-description: Keycloak OIDC SSO, Istio Ambient mTLS(STRICT와 예외), OpenBao, Kyverno·Falco 정책과 런타임 보안.
+description: Keycloak OIDC SSO, Istio Ambient mTLS(STRICT와 예외), OpenBao, Kyverno·Falco, API 서버 하드닝, RBAC 매핑·테넌트 온보딩과 KISA 점검.
 project: Narwhal
 path: narwhal/security
 order: 1104
@@ -30,6 +30,50 @@ Narwhal은 게이트웨이 인증, 서비스 메시 mTLS, 정책 엔진, 런타�
    - **Enforce**: 특권 컨테이너 금지, 호스트 네임스페이스 금지, 호스트 포트 금지, `latest` 태그 금지, 튜닝 Job의 호스트 네임스페이스 사용 제한
    - **Audit**: 필수 라벨, 허용 레지스트리, 기본 seccomp 주입, 이미지 서명·SBOM 검증, 튜닝 Job의 컨트롤 플레인 노드 접근
 5. **런타임·공급망 보안**: Falco 0.45.1이 모든 노드에서 `modern_ebpf`로 syscall을 감시하고, Falcosidekick이 이벤트를 Loki와 Alertmanager로 보냅니다. Trivy Operator가 취약점 리포트를 만들고, Trivy DB 미러는 6시간마다 Harbor로 갱신됩니다. Portal 이미지는 Cosign 서명되어 있습니다.
+
+## Kubernetes API 서버 하드닝
+
+`02-init-cluster.sh`가 `kubeadm init` 전에 다음을 설정하고, 합류하는 control plane도 같은 파일을 받습니다.
+
+- **Secret 저장 암호화(CIS 1.2.30)**: `EncryptionConfiguration`이 `secrets`를 `aescbc`(키 `key1`)로 암호화하고 `identity`는 그 뒤의 대체 provider로 둡니다. 키는 처음 한 번만 만들어 `/etc/kubernetes/enc/`에 600 권한으로 보관하며, 재프로비저닝해도 다시 만들지 않습니다. 회전은 `rotate-etcd-encryption-key.sh`, 상태 점검은 `etcd-encryption-check.sh`로 합니다([운영 도구 레퍼런스](/oss/narwhal/reference)).
+- **API 감사 로그(CIS 1.2.19~22)**: Secret·ConfigMap·ServiceAccount와 RBAC 리소스는 `Metadata` 수준으로 남기고, 헬스·메트릭 엔드포인트와 `get`/`list`/`watch`는 남기지 않습니다. 로그는 `/var/log/kubernetes/audit/audit.log`에 30일, 백업 10개까지 보관합니다.
+- **기타 플래그**: `profiling=false`, `authorization-mode=Node,RBAC`, `NodeRestriction` admission.
+- **API 서버 OIDC**: `--oidc-issuer-url`, `--oidc-client-id=kubernetes`, `--oidc-ca-file`, `--oidc-username-claim=preferred_username`, `--oidc-groups-claim=groups`, `--oidc-username-prefix=oidc:`, `--oidc-groups-prefix=oidc:` 7개를 모든 control plane에 적용합니다. 그래서 Keycloak 그룹은 Kubernetes에서 `oidc:<그룹>`으로 보입니다.
+
+## Kubernetes RBAC 매핑
+
+`gitops/resources/rbac-policies.yaml`과 `11-4-keycloak-apiserver.sh`가 Keycloak 그룹을 다음 역할에 묶습니다.
+
+| Keycloak 그룹 | Kubernetes 권한 |
+|---|---|
+| `cluster-admin` | ClusterRole `platform-admin`. 내장 `cluster-admin`이 아니며 노드 cordon·drain·삭제, ClusterRole·ClusterRoleBinding 변경, 클러스터 수준 스토리지 삭제를 뺀 플랫폼 관리 권한 |
+| `developer` | 클러스터 전역은 읽기 전용 ClusterRole `developer`. `dev` 네임스페이스에서 `edit`과 `developer-workload-admin`(exec·port-forward 등 변경 권한), `devtools`·`monitoring`에서 `view` |
+| `viewer` | 전 네임스페이스 읽기 전용 ClusterRole `platform-viewer` (exec·port-forward 제외) |
+| `guest` | Kubernetes 바인딩 없음 (웹 UI 전용) |
+
+`developer-workload-admin`은 ClusterRoleBinding으로 묶지 않고 승인된 네임스페이스마다 RoleBinding으로만 부여하는 것이 설계 의도입니다.
+
+### 테넌트 네임스페이스 온보딩
+
+Portal은 네임스페이스를 직접 만들 수 없습니다(ServiceAccount 권한이 `namespaces` get/list/watch뿐). 개발자가 Portal에서 네임스페이스를 요청하면 Portal이 `resources/tenants/<team>/<namespace>.yaml`에 대한 Gitea PR을 열고, 사람이 승인해 병합하면 Argo CD `tenants` Application(sync-wave 3, `recurse`, `prune`)이 적용합니다. 각 파일에는 다음이 들어갑니다.
+
+- `narwhal.io/team: <team>` 라벨을 단 `Namespace` (소유권의 원천)
+- `oidc:<team>`에 `developer-workload-admin`을 주는 `RoleBinding`
+- `ResourceQuota`
+
+`prune`이 켜져 있어 파일을 지우면 네임스페이스와 그 안의 모든 리소스가 삭제되며, 이것이 오프보딩 경로입니다.
+
+## 게이트웨이 접근 제한
+
+APISIX `openid-connect`는 신원만 확인하므로 기본적으로 realm `narwhal`의 모든 사용자가 앱에 도달합니다. Hubble UI, Prometheus, Alertmanager, nfs-quota-agent UI 라우트는 여기에 `cluster-admin` 그룹 검사를 더해 그 외 사용자에게 403을 돌려주며, Velero UI도 `cluster-admin` 그룹을 따릅니다. Gitea는 로그인만 게이트웨이에서 처리하고 그룹 매핑은 Gitea가 직접 합니다.
+
+## 컴플라이언스 점검 (KISA)
+
+`kisa-compliance` Application(sync-wave 2)이 Trivy Operator의 `ClusterComplianceReport` `k8s-kisa-1.0`을 배포합니다. 6시간마다(`0 */6 * * *`) 다음 7개 통제를 Trivy 검사 ID에 매핑해 평가합니다.
+
+- API 서버 감사 로그 활성화, etcd 저장 데이터 암호화, 최소 권한·cluster-admin 통제, Pod Security Admission 적용, Ingress default-deny NetworkPolicy 적용, 정책 강제(Policy-as-Code), RBAC 위험 바인딩 점검
+
+Keycloak 클라이언트 측에서는 `validate-keycloak-clients.sh`가 예상 밖의 ROPC 클라이언트와 와일드카드 `webOrigins`가 없는지 확인하며, `11-3-keycloak-clients.sh`와 `13-2-narwhal-portal-bindings.sh`가 이 검사를 호출합니다.
 
 ## v1.5.0의 알려진 한계
 

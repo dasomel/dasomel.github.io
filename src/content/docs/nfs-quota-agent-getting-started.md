@@ -57,14 +57,19 @@ btrfs subvolume show /data/<pv-directory>
 ```bash
 kubectl label node <nfs-server-node> nfs-server=true
 
+# privileged Pod을 허용하는 전용 네임스페이스
+kubectl create namespace nfs-quota-agent
+kubectl label namespace nfs-quota-agent pod-security.kubernetes.io/enforce=privileged
+
 helm install nfs-quota-agent ./charts/nfs-quota-agent \
-  --namespace nfs-quota-agent --create-namespace \
+  --namespace nfs-quota-agent \
   --set config.nfsBasePath=/export \
   --set config.nfsServerPath=/data \
   --set nfsExport.hostPath=/data \
   --set config.provisionerName=nfs.csi.k8s.io
 ```
 
+- 네임스페이스에 `pod-security.kubernetes.io/enforce=privileged` 라벨이 없으면 설치는 성공해도 Pod이 만들어지지 않습니다. 권한 요구와 Kyverno·Gatekeeper 예외는 [보안 및 릴리스 검증](/oss/nfs-quota-agent/security)을 참고하세요.
 - 이미지는 `ghcr.io/dasomel/nfs-quota-agent`이며 태그 기본값은 chart의 `appVersion`(0.6.0)입니다.
 - `nodeSelector`(기본 `nfs-server: "true"`)는 비울 수 없습니다. 비우면 렌더 단계에서 실패합니다.
 - 컨테이너는 quota 명령 실행을 위해 `privileged: true`로 동작하며, export·`/dev`·`/etc/projects`·`/etc/projid`·상태 디렉터리(`/var/lib/nfs-quota-agent`)를 hostPath로 마운트합니다.
@@ -95,7 +100,7 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 | `networkPolicy.enabled` | `false` | NetworkPolicy 템플릿 |
 | `hostPID` | `false` | 호스트 PID 네임스페이스 공유(기본 끔) |
 
-전체 목록은 저장소의 `charts/nfs-quota-agent/values.yaml`을 참고합니다.
+전체 목록과 각 값이 만드는 인자·리소스는 [Helm 값 레퍼런스](/oss/nfs-quota-agent/helm-values)에 정리되어 있습니다.
 
 ### csi-driver-nfs와 함께 쓰기
 
@@ -119,20 +124,20 @@ mountOptions:
 
 ## 3. Air-gapped 설치
 
-모든 태그 릴리스는 외부 네트워크가 없는 클러스터용 `nfs-quota-agent-<version>-offline.tar.gz`를 함께 배포합니다. 번들에는 멀티아치 이미지 OCI 아카이브, 패키징된 Helm chart, `hack/verify-release.py`, `hack/compatibility-matrix.json`이 들어 있고, release manifest와 번들은 cosign으로 서명됩니다.
+모든 태그 릴리스는 외부 네트워크가 없는 클러스터용 `nfs-quota-agent-<태그>-offline.tar.gz`(v0.6.0은 `nfs-quota-agent-v0.6.0-offline.tar.gz`)를 함께 배포합니다. 번들에는 멀티아치 이미지 OCI 아카이브, 패키징된 Helm chart, `hack/verify-release.py`, `hack/compatibility-matrix.json`이 들어 있고, release manifest와 번들은 cosign으로 서명됩니다.
 
 ```bash
 # 번들 안의 검증 스크립트가 아니라 별도로 받은 신뢰 가능한 checkout을 사용
 git clone --depth 1 --branch v0.6.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
 
 python3 /tmp/nqa-verify/hack/verify-release.py \
-  --bundle nfs-quota-agent-0.6.0-offline.tar.gz \
+  --bundle nfs-quota-agent-v0.6.0-offline.tar.gz \
   --manifest release-manifest.json \
   --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
   --require-signatures
 ```
 
-검증 후에는 이미지를 사내 레지스트리로 옮기고(`skopeo copy`), `image.digest`로 chart를 고정해 설치합니다. 상세 절차는 번들의 `BUNDLE-README.md`에 있습니다.
+검증 후에는 이미지를 사내 레지스트리로 옮기고(`skopeo copy`), `image.digest`로 chart를 고정해 설치합니다. 상세 절차는 번들의 `BUNDLE-README.md`에 있습니다. 검증 스크립트의 옵션과 릴리스 산출물 목록은 [보안 및 릴리스 검증](/oss/nfs-quota-agent/security)을 참고하세요.
 
 ## 4. 첫 적용 검증
 
@@ -159,6 +164,8 @@ kubectl exec -it <pod> -- dd if=/dev/zero of=/data/test bs=1M count=15000
 ## 5. 클러스터 밖 NFS 서버
 
 NFS 서버가 Kubernetes 노드가 아니라면 서버에서 바이너리를 직접 실행하거나(systemd 등), 컨테이너로 `--privileged` 실행하거나, 서버를 워커 노드로 join한 뒤 `nodeSelector`로 배치할 수 있습니다. 직접 실행할 때도 kubeconfig, quota 명령, `/etc/projects`·`/etc/projid` 접근, `--state-dir` 경로를 DaemonSet과 같은 수준으로 준비해야 합니다.
+
+GitHub Release의 `nfs-quota-agent-linux-amd64`, `-arm64`, `-armv7` 바이너리를 받아 쓰거나 소스에서 빌드합니다. 호스트에서는 export 경로를 그대로 보므로 보통 `--nfs-base-path`와 `--nfs-server-path`를 같은 값으로 둡니다.
 
 ```bash
 make build

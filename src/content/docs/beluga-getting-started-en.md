@@ -68,9 +68,11 @@ kubectl -n cert-manager get secret beluga-internal-ca-secret -o jsonpath='{.data
 | Host | Service |
 |---|---|
 | `trino`, `superset`, `airflow` | Query, BI and orchestration UIs |
-| `catalog`, `s3` | Lakekeeper (Iceberg REST), SeaweedFS S3 |
+| `catalog`, `s3`, `filer` | Lakekeeper (Iceberg REST and UI), SeaweedFS S3, SeaweedFS filer |
+| `flink` | Flink UI |
 | `argocd`, `grafana`, `sso` | GitOps, dashboards, Keycloak |
 | `manager` | Beluga Manager console and API |
+| `metadata` | OpenMetadata (48/64 GB profiles) |
 
 Each host name is followed by `.local.beluga.internal`.
 
@@ -79,8 +81,8 @@ Each host name is followed by `.local.beluga.internal`.
 There are no passwords in the repository. Bootstrap generates values with `openssl rand` into the Secret `beluga-credentials` (`platform-system`), and chart values default to the `SET-AT-BOOTSTRAP` placeholder.
 
 ```bash
-bash scripts/credentials.sh        # URL, account and password summary per service
-bash scripts/kubeconfig.sh         # creates the repo-local .kube/config
+bash scripts/credentials.sh        # URL, account and password summary per service (--raw: key=value only)
+bash scripts/kubeconfig.sh         # creates the repo-local .kube/config (--merge: merges a beluga context into ~/.kube/config)
 make status                        # VM and pod status
 ```
 
@@ -107,4 +109,4 @@ make test       # tests/run-all.sh: all live checks 01-31 (needs a cluster)
 - **Colima single node**: a guide (`docs/colima-single-node.md`) for access and live testing on an existing Colima k3s lab. It is not an installer, and `make up`/`make down` are Vagrant-only. With one node, run `EXPECTED_NODES=1 make test`.
 - **Kakao Cloud**: OpenTofu in `csp/kakao-cloud/` plus `kakao-up.sh` build the same topology (1 master + 3 workers, profile 64). Nodes stay private and egress through a squid proxy on the bastion; the gateway is exposed as NLB → worker NodePort 31080/31443 → APISIX. The domain is `kakao.beluga.internal`. It was applied live once on 2026-10-16 and creates billable resources.
 
-To tear down, run `make down` (destroys all Vagrant VMs).
+To tear down, run `make down` (destroys all Vagrant VMs). Other make targets and script options are in the [Operations Tooling Reference](/oss/en/beluga/tooling), and chart values in the [Chart Values Reference](/oss/en/beluga/chart-values).

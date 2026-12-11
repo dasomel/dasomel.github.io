@@ -33,7 +33,7 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 
 ## HA / Replication
 
-`replicaCount: 3` turns on N-way multi-provider replication automatically, with the peer list built from StatefulSet ordinals and the headless Service. Since v0.3.0 the image carries the fix for the same-entry write race (#432), and the opt-in `replication.check.divergence.enabled` adds a cross-provider divergence check CronJob. Active-Standby and cross-site replication are not supported.
+`replicaCount: 3` turns on N-way multi-provider replication automatically, with the peer list built from StatefulSet ordinals and the headless Service. Since v0.3.0 the image carries the fix for the same-entry write race (#432), and the opt-in `replication.check.divergence.enabled` adds a cross-provider divergence check CronJob (needs `replication.identity=dedicated`). Active-Standby and cross-site replication are not supported.
 
 ## TLS
 

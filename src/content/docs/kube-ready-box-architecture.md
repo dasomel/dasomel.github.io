@@ -48,7 +48,7 @@ Packer 템플릿(예: `vmware-arm64.pkr.hcl`)은 다음 순서로 스크립트�
 | 첫 부팅 준비 | `98-first-boot-identity.sh` | `kube-ready-first-boot.service` 설치(첫 부팅 때 machine-id·SSH host key 재생성, identity evidence 기록) |
 | 마무리 | `99-cleanup.sh`, `100-image-security-evidence.sh` | 정리 후 최종 상태 기준 identity/license evidence 생성 |
 
-Rocky 템플릿은 같은 구조에 `-rocky` 스크립트와 `09-kernel-prune-rocky.sh`를 씁니다.
+Rocky 템플릿은 같은 구조에 `-rocky` 스크립트와 `09-kernel-prune-rocky.sh`를 쓰며, `07-check-tuning.sh`, `09-k8s-node-preflight.sh`, `100-image-security-evidence.sh`는 실행하지 않습니다. 단계별 설정 값은 [OS 튜닝 레퍼런스](/oss/kube-ready-box/os-tuning)에 있습니다.
 
 ## 저장소 계층
 

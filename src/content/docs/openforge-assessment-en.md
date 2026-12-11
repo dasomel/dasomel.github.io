@@ -37,7 +37,7 @@ openforge baseline check .openforge/baseline.json current.json --require-compati
 openforge ontology validate
 ```
 
-The legacy form `openforge .` without a subcommand is still supported.
+The legacy form `openforge .` without a subcommand is still supported. The full flag list, including `--rules`, `--namespace`, `--post-restore-spec` and `--output`, the policy, calibration and post-restore file formats and the `OPENFORGE_NOW` environment variable are in the [CLI Reference](/oss/en/openforge/reference/cli); rule IDs, weights and verdict criteria are in the [Assessment Rule Catalog](/oss/en/openforge/reference/assessment-rules).
 
 ## Assessment Layers
 
@@ -71,7 +71,7 @@ These levels are not certification; they describe the engineering evidence obser
 
 ## Comparison, Baselines, Calibration
 
-- `compare`: classifies each rule as `IMPROVED`, `REGRESSED`, `ADDED`, `REMOVED`, or `UNCHANGED`; with `--fail-on-regression` it exits 2 on a regression.
+- `compare`: classifies each rule as `IMPROVED`, `REGRESSED`, `ADDED`, `REMOVED`, `UNCHANGED`, or `CHANGED` for any other status change; with `--fail-on-regression` it exits 2 on a regression.
 - `baseline`: stores an assessment JSON as a reviewable baseline and checks against it. Exit codes: 0 (no regression), 2 (regression), 3 (`--require-compatible` and schema, ruleset, or policy identity changed), 1 (input error).
 - `calibrate`: labels findings as `true_finding`, `false_positive`, `not_applicable`, or `accepted` to measure rule precision; `--require-complete` exits 2 while an active PASS/FAIL rule remains unclassified.
 

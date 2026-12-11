@@ -57,14 +57,19 @@ btrfs subvolume show /data/<pv-directory>
 ```bash
 kubectl label node <nfs-server-node> nfs-server=true
 
+# dedicated namespace that admits privileged pods
+kubectl create namespace nfs-quota-agent
+kubectl label namespace nfs-quota-agent pod-security.kubernetes.io/enforce=privileged
+
 helm install nfs-quota-agent ./charts/nfs-quota-agent \
-  --namespace nfs-quota-agent --create-namespace \
+  --namespace nfs-quota-agent \
   --set config.nfsBasePath=/export \
   --set config.nfsServerPath=/data \
   --set nfsExport.hostPath=/data \
   --set config.provisionerName=nfs.csi.k8s.io
 ```
 
+- Without the `pod-security.kubernetes.io/enforce=privileged` label on the namespace, the install succeeds but no pods are created. For the privilege requirements and Kyverno/Gatekeeper exemptions, see [Security & Release Verification](/oss/en/nfs-quota-agent/security).
 - The image is `ghcr.io/dasomel/nfs-quota-agent`; the tag defaults to the chart's `appVersion` (0.6.0).
 - `nodeSelector` (default `nfs-server: "true"`) cannot be empty; rendering fails if it is.
 - The container runs `privileged: true` to execute quota commands and mounts the export, `/dev`, `/etc/projects`, `/etc/projid` and the state directory (`/var/lib/nfs-quota-agent`) via hostPath.
@@ -95,7 +100,7 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 | `networkPolicy.enabled` | `false` | NetworkPolicy template |
 | `hostPID` | `false` | Share the host PID namespace (off by default) |
 
-See `charts/nfs-quota-agent/values.yaml` in the repository for the full list.
+The full list, with the arguments and resources each value produces, is in the [Helm Values Reference](/oss/en/nfs-quota-agent/helm-values).
 
 ### Using csi-driver-nfs
 
@@ -119,20 +124,20 @@ Here `/data/default/my-pvc` is translated to `/export/default/my-pvc` inside the
 
 ## 3. Air-gapped Installation
 
-Every tagged release also ships `nfs-quota-agent-<version>-offline.tar.gz` for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
+Every tagged release also ships `nfs-quota-agent-<tag>-offline.tar.gz` (for v0.6.0, `nfs-quota-agent-v0.6.0-offline.tar.gz`) for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
 
 ```bash
 # Use a separately obtained, trusted checkout — not the verifier inside the bundle
 git clone --depth 1 --branch v0.6.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
 
 python3 /tmp/nqa-verify/hack/verify-release.py \
-  --bundle nfs-quota-agent-0.6.0-offline.tar.gz \
+  --bundle nfs-quota-agent-v0.6.0-offline.tar.gz \
   --manifest release-manifest.json \
   --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
   --require-signatures
 ```
 
-After verification, copy the image into your private registry (`skopeo copy`) and pin the chart with `image.digest`. The bundle's `BUNDLE-README.md` has the full walkthrough.
+After verification, copy the image into your private registry (`skopeo copy`) and pin the chart with `image.digest`. The bundle's `BUNDLE-README.md` has the full walkthrough. For the verifier's options and the list of release artifacts, see [Security & Release Verification](/oss/en/nfs-quota-agent/security).
 
 ## 4. Verify First Enforcement
 
@@ -159,6 +164,8 @@ You need an `applied` status, a positive `nfs.io/enforced-limit-bytes`, a matchi
 ## 5. NFS Server Outside the Cluster
 
 If the NFS server is not a Kubernetes node, you can run the binary directly on the server (for example under systemd), run it as a `--privileged` container, or join the server as a worker node and target it with `nodeSelector`. When running it directly, provide kubeconfig, quota commands, access to `/etc/projects` / `/etc/projid`, and a `--state-dir` path at the same level as the DaemonSet.
+
+Download the `nfs-quota-agent-linux-amd64`, `-arm64` or `-armv7` binary from the GitHub Release, or build from source. On the host the agent sees the export path as is, so `--nfs-base-path` and `--nfs-server-path` are usually the same value.
 
 ```bash
 make build

@@ -31,12 +31,16 @@ For every directory under `--nfs-base-path` that has a quota, the agent computes
 | **Exceeded** | 100% or more |
 | **No Quota** | directory without a quota |
 
+The per-row display of the `status` CLI command is the exception: v0.6.0 checks the 90% condition first, so rows at 100% or more also show `WARNING` (the exceeded count in the bottom summary is correct). See the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).
+
 ## Orphan Cleanup
 
 This handles directories and quota entries left on the export after their PV was deleted. There are two paths with different deletion scopes, so keep them apart.
 
 ### Agent auto-cleanup (`--enable-auto-cleanup`)
 
+- The scan covers the directories directly under `--nfs-base-path` and one level below them (for example `<namespace>/<pvc>`). A directory that matches no PV path in the cluster is an orphan. A top-level directory qualifies only when it has no subdirectories, and names starting with `.` as well as `projects` and `projid` are skipped.
+- If listing PVs fails, no orphans are reported.
 - Every `--cleanup-interval` (default 1h), the agent looks for directories without a matching PV.
 - A directory becomes eligible only after `--orphan-grace-period` (default 24h) from first detection.
 - With `--cleanup-dry-run` (default `true`) it only logs.
@@ -51,13 +55,19 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
 ```
 
-- It compares the cluster's NFS PVs with `/etc/projects` / `/etc/projid` and removes **quota entries** with no matching PV. It does not delete directories; the output shows each as `dir missing` or `dir exists (size)`.
+- It compares the cluster's NFS PVs with the `projects` / `projid` files under `--path` (for example `/data/projects`) and removes **quota entries** with no matching PV. It does not read the agent's `/etc/projects` / `/etc/projid`, so check where the files are when running it on a host. It does not delete directories; the output shows each as `dir missing` or `dir exists (size)`.
+- Removal happens only with `--dry-run=false`. Despite the "Run with --force" hint in the dry-run output, `--force` only skips the confirmation prompt.
+- Ambiguous paths shared by several PVs, or paths that resolve outside `--path`, are skipped as `[SKIP]`, and PVs are listed again right before deletion to exclude anything that became active in the meantime.
 - If the active PV list cannot be confirmed, nothing is removed (fail-closed).
 - Btrfs does not use project files, so this cleanup path is not supported there.
 
 ## Usage History (Trends)
 
 With `--enable-history`, the agent writes a directory usage snapshot every `--history-interval` (default 5m) to `--history-path` (default `/var/lib/nfs-quota-agent/history.json`) and drops data older than `--history-retention` (default 720h, 30 days). The Web UI Trends tab shows 24-hour, 7-day and 30-day changes with a direction marker (↑, →, ↓).
+
+- Each snapshot entry holds the time, path, directory name, usage, quota and usage ratio.
+- Independent of retention, the store keeps at most 100,000 entries and drops the oldest beyond that, so with many directories the effective history can be shorter.
+- A change is the difference between the latest snapshot and the snapshot just before the reference time; the direction comes from the sign of the 24-hour change.
 
 ## Advisory Namespace Policy
 
@@ -88,12 +98,17 @@ With `--enable-history`, the agent writes a directory usage snapshot every `--hi
 With `--enable-audit`, quota operations are written as JSON lines to `--audit-log-path` (default `/var/log/nfs-quota-agent/audit.log`). The Helm chart mounts the host's `/var/log/nfs-quota-agent` so the log survives restarts.
 
 - Main actions: `CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, plus the QuotaPolicy-related `binding_rejected` and `decision_updated`
-- Main fields: timestamp, PV/PVC/namespace, path, project ID/name, old and new quota, actually enforced bytes (`enforced_quota_bytes`), filesystem, success and error, node name, `correlation_id`, and applied policy details
+- Main fields: `timestamp` (UTC), `action`, `pv_name`, `pvc_name`, `namespace`, `path`, `project_id`, `project_name`, `old_quota_bytes`, `new_quota_bytes`, the actually enforced bytes `enforced_quota_bytes`, `fs_type`, `success`, `error`, `correlation_id`, and applied policy details `policy` (`name`, `uid`, `generation`, `outcome`, `decision_id`)
+- `correlation_id` ties together the audit entries and log lines from one reconcile attempt.
+- The log directory is created with `0750` and the file with `0640` permissions.
+- The code defines 100MB size-based rotation and `node_name` / `agent_id` fields, but the v0.6.0 `run` command does not set them. The audit log is therefore never rotated automatically and those two fields are not written. Manage the file size on the host for long-running setups; since the agent keeps the file open, `copytruncate` is the right mode if you use logrotate.
 
 ```bash
 nfs-quota-agent audit --file=/var/log/nfs-quota-agent/audit.log --action=CREATE --fails-only
 nfs-quota-agent audit --pv=pvc-1234 --start=2026-12-01T00:00:00Z --format=json --limit=50
 ```
+
+The output formats (`table`, `json`, one-line text) and filters of the `audit` command are listed in the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).
 
 ## CLI Commands
 
@@ -108,3 +123,5 @@ nfs-quota-agent audit --pv=pvc-1234 --start=2026-12-01T00:00:00Z --format=json -
 | `audit` | Query and filter the audit log |
 | `completion bash` | Shell completion script (bash, zsh, fish) |
 | `version` | Print the version |
+
+For every flag, default and output format per command, see the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).

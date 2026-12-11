@@ -88,7 +88,7 @@ bash scripts/bootstrap-secrets.sh
 - **클러스터 CA**: Node가 클러스터 내부 TLS를 신뢰하도록 `NODE_EXTRA_CA_CERTS=/etc/ssl/narwhal/ca.crt`로 CA 번들을 마운트하며, `NODE_TLS_REJECT_UNAUTHORIZED=0`은 쓰지 않습니다.
 
 ### 3. 리소스 제어 및 권한 축소
-- **ArgoCD 프로젝트 허용 목록**: 쉼표로 구분한 `ARGOCD_DEVELOPER_PROJECTS`로 `developer` 역할이 포털에서 Sync나 Rollback할 수 있는 프로젝트를 제한합니다. `cluster-admin`은 모든 프로젝트가 허용되고 `viewer`/`guest`는 Sync/Rollback할 수 없습니다.
+- **ArgoCD 프로젝트 허용 목록**: 쉼표로 구분한 `ARGOCD_DEVELOPER_PROJECTS`(와 `role-filter.json` 팀 매핑의 프로젝트)로 `developer` 역할이 포털에서 Sync할 수 있는 프로젝트를 제한하며, 대상 네임스페이스도 developer의 범위 안이어야 합니다. Rollback API(`/api/catalog/[name]/rollback`)는 `cluster-admin` 전용입니다. `cluster-admin`은 모든 프로젝트가 허용되고 `viewer`/`guest`는 Sync/Rollback할 수 없습니다.
 - **단기 수명 토큰 (TokenRequest API)**: Kubernetes API 호출은 `expirationSeconds: 3600`, audience `https://kubernetes.default.svc.cluster.local`의 projected 토큰(`K8S_SA_TOKEN_FILE`)을 사용하며, 포털은 파일을 최대 60초 캐시하고 401이면 즉시 다시 읽습니다. production에서는 `K8S_SA_TOKEN` 환경변수를 무시하고 파일이 없으면 `K8sTokenError`를 냅니다. `kubectl create token`으로 발급한 토큰은 개발 전용 폴백입니다.
 - **프로바이더 자격 증명 파일 회전**: Keycloak admin, Gitea, ArgoCD, APISIX 자격 증명은 `narwhal-portal-secrets`를 `/var/run/secrets/narwhal-portal/providers`에 읽기 전용(`defaultMode 0440`)으로 마운트하고 `*_FILE` 환경변수로 경로를 알려 줍니다. 파일이 바뀌면 다음 호출에 반영되므로 회전에 파드 재시작이 필요 없습니다(v1.1.43).
 - **Tuning Job 다이제스트 검증**: 노드 튜닝용 특권(privileged) Job 이미지는 `TUNING_JOB_IMAGE=...@sha256:<64hex>` 형식이어야 하며, 태그만 있으면 `k8s-job-runner.ts`의 검증이 거부합니다.

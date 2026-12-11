@@ -19,6 +19,7 @@ KubeMetal을 설치하고 처음 실행해 로컬 MLOps 경로가 동작하는�
 - Homebrew
 - colima, kubectl — `brew install colima kubectl`
 - MLX 환경용 Python 3.11 이상 (없으면 MLX 환경 설정이 찾은 버전과 설치 방법을 알려 주고 멈춥니다. 예: `brew install python@3.13`)
+  - 자동 탐색은 CLI 검색 경로의 `python3`, `python3.<N>`을 모두 실행해 실제 버전을 재고, 3.11 이상인 가장 새 안정 버전을 고릅니다(사전 릴리스는 제외). 특정 인터프리터를 쓰려면 `KUBEMETAL_PYTHON=<절대 경로>`로 지정합니다. 이 경우에도 버전을 확인하며, 조건에 맞지 않으면 다른 Python으로 넘어가지 않고 오류를 냅니다.
 - syft — Air-Gap 번들을 만들 때만 필요 (필수 SBOM 생성용)
 - 소스 빌드 시: Node 22 이상, pnpm, Rust(rustup)
 
@@ -71,7 +72,7 @@ pnpm tauri build   # .app + .dmg
 
 ## CLI로 같은 작업 하기
 
-`make help`가 진입점이고 Makefile 레시피가 정본입니다.
+`make help`가 진입점이고 Makefile 레시피가 정본입니다. 전체 타깃과 변수는 [Make 타깃·스크립트 레퍼런스](/oss/kubemetal/cli-reference)에 정리했습니다.
 
 ```bash
 make cluster-up       # 전용 프로필 VM 시작 (6CPU/12GB — 64GB 호스트 기준값)
@@ -81,4 +82,4 @@ make status           # 클러스터·파드 상태 요약
 make cluster-down
 ```
 
-관련 문서: [사용법](/oss/kubemetal/usage) · [MLOps 파이프라인](/oss/kubemetal/mlops) · [성능 최적화 & 운영](/oss/kubemetal/operations)
+관련 문서: [사용법](/oss/kubemetal/usage) · [MLOps 파이프라인](/oss/kubemetal/mlops) · [성능 최적화 & 운영](/oss/kubemetal/operations) · [Make 타깃·스크립트 레퍼런스](/oss/kubemetal/cli-reference)

@@ -64,7 +64,7 @@ cd packer
 4. **증거**: `tools/release/evidence.py`가 `BOX-SHA256SUMS`와 `v<버전>-evidence.json`을 만들고, 스캔이나 부팅이 하나라도 PASS가 아니면 거부합니다. evidence는 `docs/releases/`에 커밋됩니다.
 5. **배포**: draft Release에 `.box`, `BOX-SHA256SUMS`, evidence JSON을 올리고 업로드된 asset digest를 로컬 SHA-256과 비교한 뒤 publish합니다. `tools/box-catalog.py`로 `site/boxes/` 카탈로그를 갱신해 main에 머지하면 `pages.yml`이 GitHub Pages에 배포합니다.
 
-Rust 검증기 `kube-ready-verifier`는 `v*` 태그마다 `release-verifier.yml`이 x86_64/aarch64 바이너리와 별도 `SHA256SUMS`를 릴리스에 올립니다.
+Rust 검증기 `kube-ready-verifier`는 `v*` 태그마다 `release-verifier.yml`이 x86_64/aarch64 바이너리와 별도 `SHA256SUMS`를 릴리스에 올립니다. 각 스크립트의 옵션, Packer 변수, 공급망 가드와 워크플로 목록은 [빌드·릴리스 도구 레퍼런스](/oss/kube-ready-box/tools-reference)에 있습니다.
 
 ## 배포와 일일 CVE 스캔
 

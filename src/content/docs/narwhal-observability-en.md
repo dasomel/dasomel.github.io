@@ -1,6 +1,6 @@
 ---
 title: Observability Stack
-description: Prometheus and Alertmanager, Grafana, Loki + Alloy, Tempo, Hubble, Falco events, and alert rules.
+description: Prometheus and Alertmanager, Grafana dashboards, Loki + Alloy, Tempo, Hubble, Falco events, alert rules, and resource rightsizing recording rules.
 project: Narwhal
 path: narwhal/observability
 order: 1105
@@ -40,7 +40,27 @@ Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki,
 | Network | Hubble v1.19.4 | `https://hubble.local.narwhal.internal` |
 | Runtime security | Falco 0.45.1 + falcosidekick 2.35.0 | Events go to Loki (JSON) and Alertmanager (`/api/v2/alerts`) |
 
-Velero exposes metrics through a ServiceMonitor and CNPG `narwhal-db` through a PodMonitor (since v1.4.0).
+Velero exposes metrics through a ServiceMonitor and CNPG `narwhal-db` through a PodMonitor (since v1.4.0). The `istio-telemetry-monitors` Application adds PodMonitors for `istio-ztunnel` and `istiod`.
+
+Alloy is deployed as the `alloy-logs` collector (presets `small`, `daemonset`, `filesystem-log-reader`) of the Grafana `k8s-monitoring` chart (4.2.0), and sends logs labelled with cluster name `narwhal` to `http://loki:3100/loki/api/v1/push`.
+
+## Grafana Dashboards
+
+The `grafana-dashboards` Application puts three ConfigMaps labelled `grafana_dashboard: "1"` into the `monitoring` namespace, and Grafana picks them up automatically.
+
+| Dashboard | Content |
+|---|---|
+| Narwhal IDP Overview | Cluster overview such as node status and node CPU, memory, and disk usage |
+| k6 Load Test | Results of the `tests/k6/` load tests |
+| Resource Rightsizing (Dr.Pym) | Recommended requests and limits from the recording rules below, compared with current values |
+
+## Resource Rightsizing Recording Rules
+
+The PrometheusRule `narwhal-rightsizing-rules` from the `prometheus-rightsizing-rules` Application (group `resource-rightsizing`, evaluated every 2 minutes) records per-pod recommendations and current values in six recording rules. The window is 7 days to match Prometheus retention.
+
+- **CPU**: the p99 of 7-day usage is the recommended request, and no CPU limit is recommended (`namespace_workload_pod:recommended_cpu_request:quantile99_7d`).
+- **Memory**: the 7-day maximum working set times 1.2 is the recommended request and limit (`namespace_workload_pod:recommended_memory_bytes:max20pct_7d`).
+- Current CPU and memory requests and memory limits (from kube-state-metrics) and the gap between the recommended and current CPU request are recorded too.
 
 ## Alert Rules
 

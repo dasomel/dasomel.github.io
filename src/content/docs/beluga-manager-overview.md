@@ -31,7 +31,7 @@ v0.1.0 시점의 Manager는 저장소 fixture로 응답하는 read-first 단계�
 - **실상태 조회**: 서비스 헬스·이벤트·워크로드·리소스는 Kubernetes API에서, 파이프라인은 Flink REST에서, 데이터 자산 이름은 Lakekeeper에서 읽습니다. Grafana·VictoriaMetrics 헬스도 포함됩니다.
 - **SSO 변경 요청**: SSO 화면은 `gitops/values/sso.yaml`을 읽기 전용으로 보여 주고, 관리자는 엔드포인트의 `allowedGroups` 변경을 미리 보고 GitHub pull request로 제출할 수 있습니다. Manager는 PR을 열 뿐 병합하지 않습니다(ADR-0009).
 
-웹 콘솔은 Overview, Services, Pipelines, Architecture, Operations, Data Catalog, Query Workspace, Policy, SSO 화면을 영문/한글로 제공합니다.
+웹 콘솔은 Overview, Services, Pipelines, Architecture, Operations, Data Catalog, Query Workspace, Policy, SSO 화면을 영문/한글로 제공합니다([화면별 안내](/oss/beluga/manager-console)).
 
 ## 아직 없는 것
 
@@ -45,3 +45,5 @@ v0.1.0 시점의 Manager는 저장소 fixture로 응답하는 read-first 단계�
 - [컨트롤 플레인 아키텍처](/oss/beluga/manager-architecture) — 데이터 소스, 인증, SSO 변경 흐름
 - [로컬 개발 가이드](/oss/beluga/manager-development) — `cd manager && npm install`
 - [배포 및 운영](/oss/beluga/manager-operations) — 차트 구성과 라이브 테스트
+- [Domain API 레퍼런스](/oss/beluga/manager-api) — 엔드포인트, 오류 코드, 환경변수
+- [Manager 웹 콘솔 가이드](/oss/beluga/manager-console) — 화면별 기능과 `config.json`

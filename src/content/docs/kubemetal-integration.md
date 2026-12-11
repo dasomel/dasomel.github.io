@@ -59,6 +59,20 @@ kagent 운영 탭은 네 개의 서브탭으로 나뉩니다.
 
 `rca-agent`는 인용한 클러스터 증거로만 근본 원인 가설을 내고, 근거가 없으면 "insufficient evidence"로 답하도록 만들어져 있습니다. kagent UI는 `make forward`로 8090에 열립니다.
 
+### 경량 설치 values
+
+`kagent-up`과 앱 설치는 `scripts/helm/kagent-values.yaml`을 함께 적용합니다. 이 스택에 대상 시스템이 없는 차트 내장 에이전트(kgateway, istio, promql, observability, argo-rollouts, cilium 계열 3종)와 grafana-mcp, querydoc을 끄고, 코어(controller·UI·tools·kmcp·postgres)와 k8s·helm 에이전트는 남깁니다. 위 표의 security / promql / observability / rca 에이전트는 차트 내장본이 아니라 앱이 `Agent` CRD를 직접 적용·삭제하는 방식으로 켜고 끕니다.
+
+values는 `kagent-openai` Secret이 만들어지도록 더미 API 키를 넣습니다. 이 값이 없으면 차트가 Secret을 만들지 않아 에이전트 파드가 Secret을 찾지 못하고 죽습니다. 기본 백엔드인 로컬 MLX 서빙은 키를 검증하지 않습니다.
+
+### kagent 모델 연결
+
+특화 모델 아키텍처 서브탭의 모델 연결 카드는 kagent 기본 ModelConfig를 지금 서빙 중인 MLX 모델로 바꿉니다.
+
+- 같은 Helm 경로(`helm upgrade kagent`)로 OpenAI 호환 공급자를 덮어씁니다. `baseUrl`은 `http://mac-gpu-service.<네임스페이스>.svc.cluster.local:<서빙 포트>/v1`, `model`은 서빙 중인 모델의 전체 경로입니다.
+- 서빙·채팅 서브탭의 MLX 서빙이 돌고 있어야 하고, 외부 클러스터 대상은 L2로 저장돼 있어야 합니다(L1 대상에서는 거부).
+- 결과는 Helm이 보고한 릴리스 상태·리비전 한 줄만 보여 주며, 도달성은 확인하지 않았다고 명시합니다. 실제 반영 여부는 상태 카드를 다시 조회해 확인합니다. 상태 카드는 ModelConfig의 `baseUrl`·`model`이 현재 서빙과 어긋나면 어느 쪽이 어긋났는지 구분해 알려 줍니다.
+
 이 경로는 실제 운영 중인 6노드 K3s HA 클러스터(Narwhal)에서 검증됐습니다 — 서명된 패키징 앱에서 사전점검부터 kagent 진단 조회까지 in-app 실측(2026-07-30).
 
 ## L2 — 기존 클러스터에 풀스택 배포 (옵트인)
@@ -148,8 +162,12 @@ make app SIGNING_IDENTITY="Developer ID Application: …"
 
 **Air-Gap 관리** 탭에서 오프라인 번들(이미지·차트·바이너리)을 미리 내려받아 폐쇄망에 반입하고, 오프라인 설치와 자산 버전 확인을 수행합니다.
 
+- 번들은 `~/.kubemetal/airgap`에 모입니다(스크립트는 `AIRGAP_DIR`로 바꿀 수 있음). 내용은 K3s 바이너리(arm64), Kubescape CLI, kagent CRD·본 차트, `scripts/k8s` 매니페스트가 선언한 이미지, 그리고 매니페스트에 없는 이미지 목록(`scripts/airgap/images-helm.txt` — kagent controller·app·UI·tools, kmcp controller, postgres, trivy)입니다.
+- 받는 파일은 임시 이름으로 받아 성공했을 때만 최종 이름으로 옮기고, 너무 작은 파일(실패 응답 본문 등)은 보유한 것으로 치지 않습니다. 하나라도 실패하면 목록을 출력하고 실패로 끝납니다.
 - 번들 이미지는 레지스트리 digest로 잠그고, 번들에 든 모든 이미지에 SBOM(SPDX)이 있어야 합니다. 그래서 번들 생성에는 syft가 필요합니다.
-- 매니페스트가 없는 번들은 설치를 거부합니다.
+- 오프라인 설치는 어떤 이미지도 로드하기 전에 `manifest.sha256`으로 번들 전체를 대조하고, `digests.lock`과 SBOM 검증을 통과해야 진행합니다. 해시가 다르면 손상·변조로 보고 중단합니다.
+- 매니페스트가 없는 번들은 설치를 거부합니다. 구버전 번들임이 확실할 때만 `AIRGAP_ALLOW_UNVERIFIED=1`로 해시 대조를 건너뛸 수 있고, `digests.lock`·SBOM 검증은 이때도 필수입니다.
+- 자산 버전 확인은 kagent, K3s, Kubescape의 GitHub 최신 릴리스와 번들 버전을 비교합니다. 조회에 실패하면 최신이라고 단정하지 않고 실패로 표시합니다.
 
 ```bash
 make airgap-sbom          # 받아 둔 번들 이미지의 SPDX·digest·라이선스 증거 생성 (pull 없음)
@@ -164,4 +182,4 @@ kubectl --context <컨텍스트> get pods -n kubemetal
 kubectl --context <컨텍스트> get application -A | grep kubemetal   # ArgoCD 소유 여부
 ```
 
-관련 문서: [아키텍처](/oss/kubemetal/architecture) · [사용법](/oss/kubemetal/usage)
+관련 문서: [아키텍처](/oss/kubemetal/architecture) · [사용법](/oss/kubemetal/usage) · [Make 타깃·스크립트 레퍼런스](/oss/kubemetal/cli-reference)

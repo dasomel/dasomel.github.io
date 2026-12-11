@@ -71,17 +71,17 @@ vagrant up
 bash ../verify_box.sh vmware_desktop --rfp-profile
 ```
 
-`test-vm/matrix.sh`는 같은 검증을 provider별로 VM 생성부터 삭제까지 실행합니다.
+`test-vm/matrix.sh`는 같은 검증을 provider별로 VM 생성부터 삭제까지 실행합니다. `--air-gapped`, `--strict-runtime`, `--narwhal-output` 같은 나머지 옵션과 환경변수는 [빌드·릴리스 도구 레퍼런스](/oss/kube-ready-box/tools-reference#test-vm-하네스)에 정리했습니다.
 
 ## 4. Node Readiness Attestation
 
-`tools/node-readiness-attest.sh`는 Kubernetes 설치와 독립적으로 `kube-ready-readiness/v1` evidence를 만듭니다(기본 출력 `/etc/vagrant-box/node-readiness.json`). 점검 범위는 cgroup v2, swap, 커널 모듈, sysctl, bpffs, containerd SystemdCgroup(`/etc/containerd`만 탐색), runc/ctr, CSI 전제조건, chrony, AppArmor/seccomp/auditd, conntrack/network, nofile, 루트 파일시스템, 아키텍처와 provider입니다. `STRICT_READINESS=1`이면 `UNKNOWN`도 실패로 처리합니다.
+`tools/node-readiness-attest.sh`는 Kubernetes 설치와 독립적으로 `kube-ready-readiness/v1` evidence를 만듭니다(기본 출력 `/etc/vagrant-box/node-readiness.json`). 점검 범위는 cgroup v2, swap, 커널 모듈, sysctl, bpffs, containerd SystemdCgroup(`/etc/containerd`만 탐색), runc/ctr, CSI 전제조건, chrony, AppArmor/seccomp/auditd, conntrack/network, nofile, 루트 파일시스템, 아키텍처와 provider입니다. `STRICT_READINESS=1`이면 `UNKNOWN`도 실패로 처리합니다. 출력 경로는 `READINESS_OUTPUT`, provider 표기는 `VAGRANT_PROVIDER`(또는 `PROVIDER`)로 바꿀 수 있고, `KUBERNETES_VERSION`·`CONTAINERD_VERSION`을 주면 `kubernetes_compatibility`·`runtime_compatibility`에 기록됩니다(설치된 구성 요소 매트릭스가 없으므로 판정은 `UNKNOWN`).
 
-- `tools/node-readiness-manifest.sh`: 박스 정보와 readiness 리포트의 digest를 묶은 immutable manifest 생성
-- `tools/node-readiness-drift.sh`: 프로비저닝 이후 다시 측정해 baseline과 비교하고 바뀐 상태를 `DRIFT`로 보고(새 리포트를 만들 수 없으면 종료 코드 2)
+- `tools/node-readiness-manifest.sh [박스정보] [readiness] [출력]`: 박스 정보와 readiness 리포트의 digest를 묶은 immutable manifest 생성(기본 출력 `/etc/vagrant-box/node-readiness-manifest.json`). 첫 인자 기본값 `/etc/vagrant-box/info.json`은 v0.3.8 박스에 없으므로 `/etc/vagrant-box/manifest.json`처럼 있는 파일을 지정해야 합니다.
+- `tools/node-readiness-drift.sh [baseline] [current]`: 프로비저닝 이후 다시 측정해 baseline과 비교하고 바뀐 상태를 `DRIFT`로 보고(새 리포트를 만들 수 없으면 종료 코드 2)
 - 검증기는 로컬 `/proc`, `/sys`, systemd 상태만 읽고 패키지 설치나 온라인 조회를 하지 않아 오프라인에서 재현할 수 있습니다.
 
-같은 계약을 쓰는 영역별 도구(`network/`, `storage/`, `time/`, `security/`, `observability/`, `sandbox/`)와 Rust 검증기 `kube-ready-verifier preflight`도 각각 versioned JSON evidence를 냅니다.
+같은 계약을 쓰는 영역별 도구(`network/`, `storage/`, `time/`, `security/`, `observability/`, `sandbox/`)와 Rust 검증기 `kube-ready-verifier preflight`도 각각 versioned JSON evidence를 냅니다. 명령과 환경변수는 [Readiness 모듈 & Evidence 계약](/oss/kube-ready-box/readiness-modules)을 참고하세요.
 
 ## 5. 박스 안 evidence 파일
 
@@ -92,6 +92,10 @@ bash ../verify_box.sh vmware_desktop --rfp-profile
 | `/etc/vagrant-box/growroot.json` | 첫 부팅 루트 확장 결과 |
 | `/etc/vagrant-box/identity-attestation.json` | 첫 부팅 machine-id/SSH host key 재생성 기록 |
 | `/etc/vagrant-box/k8s-node-preflight-baseline.json` | 빌드 시점 preflight 결과 |
+| `/etc/vagrant-box/kernel-modules-firmware.tsv`, `inventory-SHA256SUMS` | 커널 모듈·펌웨어 목록과 inventory 파일들의 SHA-256 |
+| `/etc/vagrant-box/identity-security-report.json` (Ubuntu) | 정리 후 최종 이미지 기준 SSH host key·cloud-init·설치기 자격 증명 흔적 점검 결과 |
+| `/etc/vagrant-box/license-report.json`, `license-packages.tsv` (Ubuntu) | 라이선스 정책 판정 결과와 패키지별 라이선스 |
+| `/etc/vagrant-box/sandbox-manifest.json` | `SANDBOX_PROFILE=1`로 빌드했을 때만. gVisor 버전과 설치 정보 |
 
 ## Rocky와 NixOS
 

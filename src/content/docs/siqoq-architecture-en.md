@@ -45,6 +45,8 @@ lastModified: 2026-12-11
 | Action adapter | Isolate mock, GPIO/relay, ROS 2, and MCU/hardware execution | `actuation.py`: `MockActuatorAdapter`; `gpio.py`: mock GPIO and real stub |
 | Observability | Connect traces and metrics from sensor read to action result | `telemetry.py` (optional OpenTelemetry), `trace.py` (decision trace) |
 
+Per-class defaults and failure behaviour are listed in [Adapters and Python API](/oss/en/siqoq/adapters).
+
 ## Semantic event flow
 
 ```json
@@ -58,7 +60,7 @@ lastModified: 2026-12-11
 }
 ```
 
-`correlation_id` and `metadata` are serialized only when set. By convention `metadata["provenance"]` holds one of `simulated`, `recorded`, or `physical`; since it is not a new required field, it does not bump the schema version. Creating an event also increments an OpenTelemetry counter, which is a no-op without the extra.
+`correlation_id` and `metadata` are serialized only when set. By convention `metadata["provenance"]` holds one of `simulated`, `recorded`, or `physical`; since it is not a new required field, it does not bump the schema version. Creating an event through `SemanticEvent.detected()` also increments the OpenTelemetry counter `siqoq.events.emitted`, which is a no-op without the extra. Fixture paths that call the constructor directly do not increment it.
 
 ## Policy and action boundary
 
@@ -96,7 +98,7 @@ lastModified: 2026-12-11
 | `placement.py` | Compares each node's capabilities with the requirements and returns eligible nodes and rejection reasons |
 | `fleet.py` | JSONL inventory queries and aggregation of `ScenarioSummary` files in a results directory |
 | `skills.py` | Links event types to skill names; currently one entry, `object-detection` |
-| `ui.py` | Read-only dashboard serving only `/`, `/guide`, `/api/snapshot`, and `/assets/*` |
+| `ui.py` | Read-only dashboard serving only `/`, `/guide`, `/api/snapshot`, and `/assets/*` ([Local Web Dashboard](/oss/en/siqoq/dashboard)) |
 
 All of it runs in one process over local files. GitOps deployment flow, edge deployment bundles, and rollback observability exist only as documents under `docs/specs/`.
 

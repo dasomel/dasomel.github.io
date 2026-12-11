@@ -45,6 +45,8 @@ lastModified: 2026-12-11
 | Action adapter | mock, GPIO/relay, ROS 2, MCU/hardware 실행 경계 | `actuation.py`의 `MockActuatorAdapter`, `gpio.py`의 mock GPIO와 real stub |
 | Observability | sensor read부터 action result까지 trace와 metric 연결 | `telemetry.py`(optional OpenTelemetry), `trace.py`(decision trace) |
 
+클래스별 기본값과 실패 방식은 [어댑터와 Python API](/oss/siqoq/adapters)에 정리했습니다.
+
 ## Semantic event 흐름
 
 ```json
@@ -58,7 +60,7 @@ lastModified: 2026-12-11
 }
 ```
 
-`correlation_id`와 `metadata`는 값이 있을 때만 직렬화됩니다. `metadata["provenance"]`에는 `simulated`, `recorded`, `physical` 중 하나를 넣는 규약이며, 새 필수 필드가 아니므로 schema 버전을 올리지 않습니다. Event가 생성될 때 OpenTelemetry counter가 함께 증가하고, extra가 없으면 no-op입니다.
+`correlation_id`와 `metadata`는 값이 있을 때만 직렬화됩니다. `metadata["provenance"]`에는 `simulated`, `recorded`, `physical` 중 하나를 넣는 규약이며, 새 필수 필드가 아니므로 schema 버전을 올리지 않습니다. `SemanticEvent.detected()`로 event를 만들 때 OpenTelemetry counter `siqoq.events.emitted`가 함께 증가하고, extra가 없으면 no-op입니다. 생성자를 직접 부르는 fixture 경로에서는 증가하지 않습니다.
 
 ## Policy와 action 경계
 
@@ -96,7 +98,7 @@ lastModified: 2026-12-11
 | `placement.py` | 노드별 capability를 요구 조건과 비교해 eligible 목록과 거부 사유 반환 |
 | `fleet.py` | JSONL inventory 조회, 결과 디렉터리의 `ScenarioSummary` 집계 |
 | `skills.py` | event type과 skill 이름 연결, 현재 `object-detection` 한 항목 |
-| `ui.py` | `/`, `/guide`, `/api/snapshot`, `/assets/*`만 제공하는 read-only 대시보드 |
+| `ui.py` | `/`, `/guide`, `/api/snapshot`, `/assets/*`만 제공하는 read-only 대시보드 ([로컬 웹 대시보드](/oss/siqoq/dashboard)) |
 
 모두 단일 프로세스와 로컬 파일 위에서 동작합니다. GitOps 배포 흐름, edge 배포 bundle, 롤백 관측성은 `docs/specs/`에 문서로만 정리되어 있습니다.
 

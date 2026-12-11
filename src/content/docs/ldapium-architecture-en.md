@@ -66,7 +66,7 @@ In ldapium the LDAP directory is always the system of record. The management UI 
 
 Because of a syncrepl `retry_diff` defect in OpenLDAP 2.6.15, two providers writing the same entry within milliseconds could leave the earlier-CSN node with a deleted attribute or a missing `entryCSN`/`modifyTimestamp` that never healed (#432). Since v0.3.0 the image carries a patch; the CHANGELOG's measurements are 46/3000 diverged Password Modify races before the patch and 0/3000 after, and 9/8400 plain replaces before and 0/12600 after. `syncrepl.c` did not change in 2.6.16, so the patch is still applied; it is reported upstream as ITS#10664.
 
-As a safety net there is an opt-in divergence detector (`replication.check.divergence.enabled`, default `false`). The replication check CronJob compares recently modified entries across providers; a real divergence fails the job and fires `LDAPiumReplicationCheckFailed`.
+As a safety net there is an opt-in divergence detector (`replication.check.divergence.enabled`, default `false`). The replication check CronJob compares recently modified entries across providers; a real divergence fails the job and fires `LDAPiumReplicationCheckFailed`. This CronJob renders only with `replication.identity=dedicated`; the transition procedure is in [Operations & Backup](/oss/en/ldapium/operations).
 
 ## Identity and trust boundaries
 

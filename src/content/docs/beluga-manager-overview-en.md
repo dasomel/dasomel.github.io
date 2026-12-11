@@ -31,7 +31,7 @@ At v0.1.0 Manager was a read-first slice that answered from repository fixtures,
 - **Live state**: service health, events, workloads and resources come from the Kubernetes API, pipelines from Flink REST, and data-asset names from Lakekeeper. Grafana and VictoriaMetrics health are included.
 - **SSO change requests**: the SSO view shows `gitops/values/sso.yaml` read-only, and admins can preview a change to an endpoint's `allowedGroups` and submit it as a GitHub pull request. Manager opens the PR but never merges it (ADR-0009).
 
-The web console offers Overview, Services, Pipelines, Architecture, Operations, Data Catalog, Query Workspace, Policy and SSO views in English and Korean.
+The web console offers Overview, Services, Pipelines, Architecture, Operations, Data Catalog, Query Workspace, Policy and SSO views in English and Korean ([view-by-view guide](/oss/en/beluga/manager-console)).
 
 ## Not there yet
 
@@ -45,3 +45,5 @@ The web console offers Overview, Services, Pipelines, Architecture, Operations, 
 - [Control Plane Architecture](/oss/en/beluga/manager-architecture) — data sources, authentication, SSO change flow
 - [Local Development Guide](/oss/en/beluga/manager-development) — `cd manager && npm install`
 - [Deployment & Operations](/oss/en/beluga/manager-operations) — chart layout and live tests
+- [Domain API Reference](/oss/en/beluga/manager-api) — endpoints, error codes, environment variables
+- [Manager Web Console Guide](/oss/en/beluga/manager-console) — what each view does, and `config.json`

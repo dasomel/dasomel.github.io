@@ -19,9 +19,9 @@ OpenForge does not copy every asset into one place; it keeps an **authoritative 
 |---|---|---|
 | `docs/` | engineering standards, assessment docs, portfolio docs | [Standards](/oss/en/openforge/standards) |
 | `docs/adr/` | ADR 0001–0016 (English canonical + `-ko.md`) | [ADRs](/oss/en/openforge/adr) |
-| `templates/` | project contracts, workflows, scripts, operational baselines | [Templates](/oss/en/openforge/templates) |
-| `src/`, `Cargo.toml` | the `openforge` Rust CLI (assess, compare, calibrate, baseline, ontology) | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
-| `rules/` | versioned assessment ruleset (`maturity-v0.1.json`) | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
+| `templates/` | project contracts, workflows, scripts, operational baselines | [Templates](/oss/en/openforge/templates), [Script Reference](/oss/en/openforge/reference/scripts) |
+| `src/`, `Cargo.toml` | the `openforge`, `openforge-cli` and `openforge-baseline` Rust binaries (assess, compare, calibrate, baseline, ontology) | [Maturity Assessment CLI](/oss/en/openforge/assessment), [CLI Reference](/oss/en/openforge/reference/cli) |
+| `rules/` | versioned assessment ruleset (`maturity-v0.1.json`) | [Assessment Rule Catalog](/oss/en/openforge/reference/assessment-rules) |
 | `crates/openforge-ontology`, `ontology/` | ontology engine and concept/relationship data | [Ontology](/oss/en/openforge/ontology) |
 | `portfolio/` | project registry, relationships, milestones, dashboard, security readiness evidence | [Portfolio](/oss/en/openforge/portfolio) |
 | `schemas/` | JSON Schemas for skill catalog, security readiness evidence, research evidence, external contributions, harness dataset, and more | each standard page |
@@ -29,6 +29,10 @@ OpenForge does not copy every asset into one place; it keeps an **authoritative 
 | `examples/` | assessment policy, calibration, post-restore verification, runtime fixture examples | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
 | `research/` | research evidence records | [Research Evidence](/oss/en/openforge/standards/research-evidence) |
 | `.agents/behaviors/` | the repository's own seven agent behavior definitions | [Agent Engineering](/oss/en/openforge/standards/agent-engineering) |
+| `scripts/` | repository-only scripts: Cargo cooling, research evidence, ontology research, Claude WIF check, ORCA issue loop | [Script Reference](/oss/en/openforge/reference/scripts) |
+| `.github/workflows/`, `.github/actions/` | CI, reusable workflows (agent contract gate, status publishing), the agent-eval action, calibration and scheduled jobs | [Workflow and Automation Reference](/oss/en/openforge/reference/workflows) |
+| `tests/` | Rust integration tests, Python unit tests for the audit and validation scripts, compliance audit fixtures | — |
+| `Makefile` | `make research-check` (research evidence validation) | [Script Reference](/oss/en/openforge/reference/scripts) |
 
 The repository is licensed under the Apache License 2.0.
 

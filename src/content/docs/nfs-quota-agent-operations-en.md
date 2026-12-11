@@ -58,6 +58,22 @@ groups:
 
 With `dashboard.enabled=true`, a ConfigMap holding the Grafana dashboard JSON is deployed with the `grafana_dashboard: "1"` label so a Grafana sidecar can pick it up. Enable the ServiceMonitor with `metrics.serviceMonitor.enabled`.
 
+### Default Dashboard Layout
+
+The dashboard is titled "NFS Quota Agent" (uid `nfs-quota-agent`) and takes its Prometheus data source through the `DS_PROMETHEUS` variable.
+
+| Row | Panels |
+|---|---|
+| Overview & Health | Agent status per node, exceeded quotas, quotas above 80%, total quota directories |
+| PV Quota Usage | Per-PV used vs limit, per-PV usage %, table of used / limit / % |
+| Reconcile & Controller Health | Average reconcile duration, reconcile error and verification failure rates, queue depth, retries by reason and average backoff |
+| Policy & Host Storage | StorageClass binding rejections by reason, NFS server disk usage |
+
+- The per-node agent status panel uses the `node` label added by the ServiceMonitor. When scraped without the ServiceMonitor, that panel is not split by node.
+- The "Near-Limit" panel counts above 80% and below 100% in its own query. That differs from the `nfs_quota_warning_count` metric (90% threshold), so the two numbers can disagree.
+- Retry reason labels are `apply_error`, `verify_failed` and `policy_snapshot_pending`.
+- The binary in the container image has no version injected, so `nfs_quota_agent_info{version}` reads `dev`. Check the version through the image tag or digest.
+
 ## Performance Tuning
 
 Points to check when there are many PVs or PVs are created in bursts.
@@ -83,6 +99,19 @@ ha:
 
 ## Troubleshooting
 
+### Zero pods after install
+
+If `helm install` succeeded but there are no pods, Pod Security Admission most likely rejected the privileged pod, or no node matches `nodeSelector`. The rejection reason is recorded on the DaemonSet's events, not on a pod.
+
+```bash
+kubectl -n nfs-quota-agent describe daemonset nfs-quota-agent
+kubectl -n nfs-quota-agent get events --field-selector reason=FailedCreate
+kubectl label namespace nfs-quota-agent pod-security.kubernetes.io/enforce=privileged
+kubectl get nodes -l nfs-server=true
+```
+
+For the full privilege requirements, see [Security & Release Verification](/oss/en/nfs-quota-agent/security).
+
 ### Quota not applied (`nfs.io/quota-status=failed` or `pending`)
 
 ```bash
@@ -98,6 +127,8 @@ btrfs qgroup show -re /data                   # Btrfs
 - Confirm the provisioner name matches the PV (`--provisioner-name`), and for static PVs that `--process-all-nfs` is on.
 - Confirm the PV path is under `--nfs-server-path` and the translated path under `--nfs-base-path` exists in the container.
 - The `/ready` response body shows the failure reason directly.
+- A "NFS path does not match server path prefix" warning in the logs means the PV path does not start with `--nfs-server-path` and was handled with the basename fallback. Different PVs can then map to the same directory, so fix `--nfs-server-path`.
+- "Inconsistent project identity files detected" at startup means a project ID is present in only one of `/etc/projects` and `/etc/projid`. The agent does not repair this; reconcile the two files manually.
 
 ### Per-filesystem checks
 

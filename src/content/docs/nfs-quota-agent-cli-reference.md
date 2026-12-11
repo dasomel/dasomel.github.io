@@ -1,0 +1,215 @@
+---
+title: CLI 레퍼런스
+description: nfs-quota-agent 바이너리의 모든 명령과 플래그, 기본값, 출력 형식을 코드 기준으로 정리한 레퍼런스.
+project: NFS Quota Agent
+path: nfs-quota-agent/cli-reference
+order: 1307
+lastModified: 2026-12-11
+---
+
+# CLI 레퍼런스
+
+> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+
+`nfs-quota-agent`는 하나의 바이너리에 에이전트 데몬과 운영용 명령을 함께 담고 있습니다. 이 문서는 `cmd/nfs-quota-agent/main.go`와 각 명령 구현을 기준으로 플래그와 출력 형식을 정리합니다. 기능 자체의 설명은 [부가 기능 가이드](/oss/nfs-quota-agent/features)를 참고하세요.
+
+## 명령 해석 규칙
+
+| 입력 | 동작 |
+|---|---|
+| 인자 없음 | 플래그 없이 `run` 실행 |
+| `run [flags]` | 에이전트 실행 |
+| 첫 인자가 `-`로 시작 | `run`의 플래그로 간주 (예: `nfs-quota-agent --sync-interval=1m`) |
+| `version`, `--version`, `-v` | `nfs-quota-agent version <버전>` 출력 |
+| `help`, `--help`, `-h` | 전체 사용법 출력 |
+| 그 밖의 알 수 없는 명령 | 사용법 출력 후 종료 코드 1 |
+
+각 명령은 `nfs-quota-agent <command> --help`로 플래그 목록을 볼 수 있습니다. 플래그는 Go 표준 `flag` 패키지로 파싱하므로 `--flag=value`와 `-flag value` 형식을 모두 받습니다. 기간 값은 Go duration 형식(`30s`, `5m`, `720h`)입니다.
+
+## run
+
+NFS 서버 노드에서 PV를 감시해 quota를 적용하는 데몬입니다. Helm chart는 이 명령을 컨테이너 인자로 실행합니다(대응 값은 [Helm 값 레퍼런스](/oss/nfs-quota-agent/helm-values) 참고).
+
+### 기본·연결
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--kubeconfig` | `""` | kubeconfig 경로. 비우면 in-cluster 설정 사용 |
+| `--kube-api-qps` | `50` | Kubernetes API 클라이언트 QPS. 0보다 크고 유한한 float32 범위여야 함 |
+| `--kube-api-burst` | `100` | API 클라이언트 burst. 1 이상 |
+| `--nfs-base-path` | `/export` | 에이전트가 보는 export의 로컬 마운트 경로 |
+| `--nfs-server-path` | `/data` | NFS 서버가 export하는 경로(PV에 기록된 경로의 접두사) |
+| `--provisioner-name` | `cluster.local/nfs-subdir-external-provisioner` | 처리할 PV의 provisioner. Helm 기본값은 `nfs.csi.k8s.io` |
+| `--process-all-nfs` | `false` | provisioner와 무관하게 모든 NFS PV 처리 |
+| `--sync-interval` | `30s` | 주기 full sync 간격 |
+| `--metrics-addr` | `:9090` | 메트릭·헬스 서버 주소. 빈 값이면 서버를 띄우지 않음 |
+| `--state-dir` | `/var/lib/nfs-quota-agent` | `/etc/projects`·`/etc/projid` 재작성 전 백업을 두는 호스트 디렉터리. 빈 값이면 백업 비활성 |
+
+`--kube-api-qps`/`--kube-api-burst` 검증에 실패하면 시작 단계에서 종료 코드 1로 끝납니다. 시작 로그에 실제 적용된 `kube_api_qps`, `kube_api_burst` 값이 남습니다.
+
+### 선택 기능
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--enable-ui` / `--ui-addr` | `false` / `:8080` | 내장 Web UI |
+| `--enable-audit` / `--audit-log-path` | `false` / `/var/log/nfs-quota-agent/audit.log` | 감사 로그. 로그 파일을 열 수 없으면 시작 실패 |
+| `--enable-auto-cleanup` | `false` | orphan 디렉터리 자동 정리 |
+| `--cleanup-interval` | `1h` | 정리 주기 |
+| `--orphan-grace-period` | `24h` | 처음 발견 후 삭제 대상이 되기까지의 유예 |
+| `--cleanup-dry-run` | `true` | 삭제 없이 로그만 남김 |
+| `--enable-history` | `false` | 사용량 이력 수집. 저장소 생성에 실패하면 에러 로그만 남기고 이력 없이 계속 실행 |
+| `--history-path` | `/var/lib/nfs-quota-agent/history.json` | 이력 파일 |
+| `--history-interval` | `5m` | 스냅샷 간격 |
+| `--history-retention` | `720h` | 보존 기간 |
+| `--enable-policy` | `false` | Web UI의 advisory namespace 정책·위반 화면 |
+| `--enable-quota-policy` | `false` | `QuotaPolicy` CRD 기반 quota 강제. dynamic client 생성에 실패하면 QuotaPolicy 처리만 건너뜀 |
+| `--quota-policy-single-writer` | `false` | 이 인스턴스가 `QuotaPolicy` status를 기록 |
+| `--enable-events` | `false` | `events.k8s.io/v1` Event 발행. 중복 억제 창은 `--sync-interval`의 2배 |
+| `--ha-active-file` | `""` | 이 경로에 파일이 있을 때만 active로 동작. 빈 값이면 HA 게이트 비활성 |
+
+예전 문서에 있던 `--default-quota`, `--enforce-max-quota`는 읽는 코드가 없어 v0.6.0에서는 존재하지 않습니다. 같은 이름의 플래그를 넘기면 알 수 없는 플래그로 처리됩니다.
+
+종료는 `SIGINT`/`SIGTERM`으로 하며, 감사 로그 파일과 Event broadcaster는 종료 시 닫힙니다.
+
+### 환경 변수
+
+| 변수 | 효과 |
+|---|---|
+| `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` | `/etc/projects`·`/etc/projid` 파싱 캐시 비활성 |
+
+코드에서 읽는 환경 변수는 이것 하나입니다.
+
+## status
+
+```bash
+nfs-quota-agent status --path=/data [--all]
+```
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--path` | `/data` | 확인할 export 경로 |
+| `--all` | `false` | 모든 디렉터리 표시(기본은 사용량 상위 20개) |
+
+파일시스템 종류, 디스크 전체·사용·가용량을 출력한 뒤 `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` 표를 사용량 내림차순으로 보여줍니다. quota 매핑은 `/etc/projects`·`/etc/projid`에서 읽습니다. project quota가 하나도 없으면 `No project quotas configured.`를 출력합니다. 마지막 Summary에는 디렉터리 수, 총 사용량, 총 quota가 나오고, 경고·초과가 있으면 `Warnings (>90% used)`, `Exceeded (>100% used)` 개수가 붙습니다.
+
+> **v0.6.0 동작 주의**: 행별 `STATUS`는 90% 조건을 100% 조건보다 먼저 검사합니다. 그래서 100% 이상인 디렉터리도 표에는 `WARNING`으로 찍히고 `EXCEEDED`는 표시되지 않습니다. 하단 Summary의 `Exceeded` 개수와 `report` 명령, 메트릭은 100% 이상을 올바르게 초과로 셉니다. 초과 여부는 Summary나 `report`로 확인합니다.
+
+행 상태 값은 `OK`, `WARNING`, `no quota`이며, 디렉터리 이름은 40자를 넘으면 잘립니다.
+
+## top
+
+```bash
+nfs-quota-agent top --path=/data -n 10 [--watch]
+```
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--path` | `/data` | 확인할 export 경로 |
+| `-n` | `10` | 표시할 디렉터리 수 |
+| `--watch` | `false` | 5초마다 화면을 지우고 다시 그림(Ctrl+C로 종료) |
+
+표 컬럼은 `#`, `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `BAR`입니다. `BAR`는 20칸 진행 막대이며 사용률이 90% 이상이면 막대 뒤에 `!`가 붙습니다.
+
+## report
+
+```bash
+nfs-quota-agent report --path=/data --format=json --output=report.json
+```
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--path` | `/data` | 확인할 export 경로 |
+| `--format` | `table` | `table`, `json`, `yaml`, `csv`. 그 밖의 값은 `table`로 처리 |
+| `--output` | `""` | 출력 파일. 비우면 표준 출력 |
+
+| 형식 | 내용 |
+|---|---|
+| `table` | 생성 시각, 경로, 파일시스템, 디스크 사용량, 디렉터리 표, Summary |
+| `json` | `timestamp`, `path`, `filesystem`, `disk`, `quotas[]`, `summary` (들여쓰기 2칸) |
+| `yaml` | 위와 같은 구조를 직접 출력. `quotas` 항목에는 `directory`, `used`, `quota`, `used_pct`, `status`만 포함 |
+| `csv` | 헤더 `directory,path,used_bytes,used,quota_bytes,quota,used_pct,status` |
+
+JSON의 `quotas[]` 항목은 `directory`, `path`, `used_bytes`, `used`, `quota_bytes`, `quota`, `used_pct`, `status`를, `summary`는 `total_directories`, `total_used_bytes`, `total_used`, `total_quota_bytes`, `total_quota`, `warning_count`, `exceeded_count`를 담습니다. `disk` 객체는 JSON 태그가 없어 키가 `Total`, `Used`, `Available`, `UsedPct`로 나옵니다.
+
+`status` 값은 `ok`, `warning`(90% 이상 100% 미만), `exceeded`(100% 이상), `no_quota`입니다.
+
+## cleanup
+
+```bash
+nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config [--dry-run=false] [--force]
+```
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--path` | `/data` | export 경로 |
+| `--nfs-server-path` | `/data` | PV 경로를 로컬 경로로 바꿀 때 쓰는 서버 측 접두사 |
+| `--kubeconfig` | `""` | kubeconfig 경로 |
+| `--state-dir` | `/var/lib/nfs-quota-agent` | project 파일 재작성 전 백업 디렉터리. 빈 값이면 비활성 |
+| `--dry-run` | `true` | 변경 없이 대상만 출력 |
+| `--force` | `false` | 확인 프롬프트 생략 |
+
+- 실제 삭제에는 `--dry-run=false`가 필요합니다. dry-run 출력 끝의 안내 문구는 "Run with --force"라고 하지만, `--force`만 주면 여전히 dry-run입니다. `--force`는 확인 프롬프트(`Remove orphaned quotas? [y/N]`)만 건너뜁니다.
+- 비교 대상 project 파일은 `--path` 아래의 `projects`, `projid`입니다(예: `/data/projects`). 에이전트가 쓰는 `/etc/projects`·`/etc/projid`가 아니므로, 호스트에서 실행할 때 파일 위치를 먼저 확인합니다.
+- 경로가 여러 PV에 걸쳐 모호하거나(basename fallback 포함) `--path` 밖으로 해석되는 항목은 `[SKIP]`으로 건너뜁니다.
+- 실제 삭제 직전에 PV 목록을 다시 조회해 그사이 활성화된 경로를 제외하며, 이 재조회가 실패하면 아무것도 지우지 않습니다.
+- 디렉터리는 지우지 않고 quota와 project 파일 항목만 제거합니다. Btrfs에서는 안내 문구를 출력하고 끝납니다.
+
+## ui
+
+```bash
+nfs-quota-agent ui --path=/data --addr=:8080
+```
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--path` | `/data` | export 경로 |
+| `--addr` | `:8080` | 리슨 주소 |
+| `--audit-log` | `/var/log/nfs-quota-agent/audit.log` | 감사 로그 경로 |
+| `--nfs-server-path` | `/data` | 경로 매핑용 서버 측 접두사 |
+
+Kubernetes 클라이언트와 에이전트 없이 뜨는 단독 모드입니다. 디스크·quota 현황과 감사 로그(경로가 항상 설정되므로 Audit 탭이 켜짐)만 볼 수 있고, Orphans·Trends·Policies·Quota Policies 기능은 비활성입니다.
+
+## audit
+
+```bash
+nfs-quota-agent audit --action=CREATE --fails-only --format=json --limit=50
+```
+
+| 플래그 | 기본값 | 설명 |
+|---|---|---|
+| `--file` | `/var/log/nfs-quota-agent/audit.log` | 감사 로그 파일 |
+| `--action` | `""` | action 일치 필터 (`CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, `binding_rejected`, `decision_updated`) |
+| `--pv` | `""` | PV 이름 일치 |
+| `--namespace` | `""` | 네임스페이스 일치 |
+| `--start` / `--end` | `""` | RFC3339 시각 범위. 형식이 틀리면 종료 코드 1 |
+| `--fails-only` | `false` | `success=false` 항목만 |
+| `--format` | `table` | `table`, `json`, 그 밖의 값은 한 줄 텍스트 |
+| `--limit` | `100` | 조건에 맞는 항목 중 **가장 최근** N개만 표시 |
+
+- `table`: `TIMESTAMP`, `ACTION`, `PV_NAME`, `PATH`, `STATUS`(`OK`/`FAIL`), `QUOTA`(새 quota) 컬럼
+- `json`: 항목마다 JSON 한 줄
+- 텍스트(`text` 등): `[시각] ACTION: PV -> 경로 (success=true|false)`
+
+JSON으로 해석되지 않는 줄은 건너뜁니다. 일치하는 항목이 없으면 `No audit entries found matching the filter.`를 출력합니다.
+
+## completion
+
+```bash
+source <(nfs-quota-agent completion bash)
+source <(nfs-quota-agent completion zsh)
+nfs-quota-agent completion fish | source
+```
+
+`bash`, `zsh`, `fish`를 지원하며 그 밖의 값은 종료 코드 1입니다. 인자 없이 실행하면 영구 설치 예시(`/etc/bash_completion.d/`, zsh `fpath`, `~/.config/fish/completions/`)를 출력합니다. 자동완성 스크립트에는 일부 플래그만 들어 있어 `run`의 선택 기능 플래그(`--enable-*` 등)는 후보로 나오지 않고, `run` 후보에 있는 `--audit-log`는 실제 플래그(`--audit-log-path`)와 이름이 다릅니다.
+
+## version
+
+`nfs-quota-agent version`은 빌드 시 `-ldflags -X main.version=...`으로 주입된 버전을 출력하고, 주입하지 않았으면 `dev`를 출력합니다. 같은 값이 `nfs_quota_agent_info{version}` 메트릭에도 쓰입니다.
+
+| 빌드 경로 | 버전 주입 |
+|---|---|
+| GitHub Release의 바이너리(`nfs-quota-agent-linux-amd64`, `-arm64`, `-armv7`) | 태그 이름 주입 |
+| `make build`, `make build-linux` | 주입 안 함 → `dev` |
+| 컨테이너 이미지(`Dockerfile`) | 주입 안 함 → `dev` |
+
+따라서 v0.6.0 이미지로 배포한 DaemonSet에서는 `version` 출력과 `nfs_quota_agent_info`의 `version` 라벨이 `dev`로 나옵니다. 실행 중인 버전은 이미지 태그나 digest로 확인합니다.

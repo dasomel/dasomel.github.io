@@ -56,7 +56,7 @@ The repository's `hack/compatibility-matrix.json` records all three backends as 
 - **Operations tooling**: built-in Web UI, audit log, usage history, orphan cleanup (dry-run by default), advisory namespace policy view
 - **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
 - **HA gate**: a file managed by an external HA tool marks a node active or standby, and a standby node refuses quota mutation
-- **Delivery and supply chain**: Helm chart (DaemonSet), cosign-signed releases, air-gapped offline bundle
+- **Delivery and supply chain**: Helm chart (DaemonSet), multi-arch image (amd64, arm64, arm/v7), cosign-signed releases with SBOM, offline verification script, air-gapped offline bundle
 
 ## What Changed in v0.6.0
 
@@ -78,3 +78,6 @@ v0.5.1 (2026-11-08) and v0.6.0 (2026-11-14) followed v0.5.0. Rather than new use
 | [Operations & Monitoring](/oss/en/nfs-quota-agent/operations) | Alerts, tuning, HA, troubleshooting |
 | [Optional Features Guide](/oss/en/nfs-quota-agent/features) | Audit log, history, orphan cleanup, CLI |
 | [Web UI](/oss/en/nfs-quota-agent/web-ui) | Dashboard tabs and REST API |
+| [CLI Reference](/oss/en/nfs-quota-agent/cli-reference) | Flags, defaults and output formats per command |
+| [Helm Values Reference](/oss/en/nfs-quota-agent/helm-values) | All values, rendered resources, RBAC |
+| [Security & Release Verification](/oss/en/nfs-quota-agent/security) | Privileges and Pod Security, input validation, signature verification |
