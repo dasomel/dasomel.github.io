@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T12:13:17.253Z",
+  "updatedAt": "2026-12-12T12:25:15.040Z",
   "events": [
     {
       "id": "tour-3481597",
@@ -137,21 +137,6 @@
       "thema": ""
     },
     {
-      "id": "tour-3488655",
-      "title": "2026 문화가 있는 날 청춘마이크",
-      "category": "축제",
-      "place": "전남광주통합특별시 북구 하서로 50 (운암동)",
-      "guName": "",
-      "startDate": "2026-03-12",
-      "endDate": "2026-12-11",
-      "dateRange": "2026.03.12 ~ 2026.12.11",
-      "isFree": true,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/85/4039885_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
       "id": "tour-3488421",
       "title": "2026 국립극장 쏙쏙들이페스티벌",
       "category": "축제",
@@ -238,21 +223,6 @@
       "isFree": false,
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/20/4064420_image2_1.jpg",
-      "organizer": "",
-      "thema": ""
-    },
-    {
-      "id": "tour-4098134",
-      "title": "유성온날",
-      "category": "축제",
-      "place": "대전광역시 유성구 온천로 89 (봉명동)",
-      "guName": "",
-      "startDate": "2026-08-14",
-      "endDate": "2026-12-11",
-      "dateRange": "2026.08.14 ~ 2026.12.11",
-      "isFree": false,
-      "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/30/4098430_image2_1.jpg",
       "organizer": "",
       "thema": ""
     },
@@ -602,21 +572,6 @@
       "thema": ""
     },
     {
-      "id": "아직 굳게 밟히기에는 땅의 흙이 흩날린다",
-      "title": "아직 굳게 밟히기에는 땅의 흙이 흩날린다",
-      "category": "전시/미술",
-      "place": "한익환서울아트박물관 1층",
-      "guName": "용산구",
-      "startDate": "2026-11-21",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/_the.soil.scatters?utm_source=ig_web_button_share_sheet&jplx=ZDNlZDc0MzIxNw==",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1388df91c3034c35bc7d7f0dd3694d4d&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "[충무아트센터] 뮤지컬 [레베카] ",
       "title": "[충무아트센터] 뮤지컬 [레베카]",
       "category": "뮤지컬/오페라",
@@ -764,21 +719,6 @@
       "link": "https://www.instagram.com/p/Dfl-WZSEf9_/?img_index=2",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=0449aa10563b442c8a4bb7e5c4e87570&thumb=Y",
       "organizer": "강서구청",
-      "thema": ""
-    },
-    {
-      "id": "[아모레퍼시픽재단] 2026 장원(粧源) 특강",
-      "title": "[아모레퍼시픽재단] 2026 장원(粧源) 특강",
-      "category": "교육/체험",
-      "place": "아모레퍼시픽 본사 2층 아모레홀",
-      "guName": "용산구",
-      "startDate": "2026-11-27",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/Df8jbLKmH5f/?utm_source=ig_web_copy_link&lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=8efe0f5ee90e4c6c9eae00b505b6cc5d&thumb=Y",
-      "organizer": "기타",
       "thema": ""
     },
     {
@@ -2069,96 +2009,6 @@
       "link": "https://nol.yanolja.com/ticket/products/26016973",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=7071492a7ea842c4bd65c170f1409994&thumb=Y",
       "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "[서초문화재단] 2026 고음악 오디세이 [음악의 언어 Theatrum(극장)]",
-      "title": "[서초문화재단] 2026 고음악 오디세이 [음악의 언어 Theatrum(극장)]",
-      "category": "클래식",
-      "place": "반포심산아트홀",
-      "guName": "서초구",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.seochocf.or.kr/site/main/seocho/show/view?show_idx=1021",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=85dc62590a244b51bf994dea5d93c9a8&thumb=Y",
-      "organizer": "서초문화재단",
-      "thema": ""
-    },
-    {
-      "id": "두 영혼, 하나의 선율 [박혜미 피아노 독주회]",
-      "title": "두 영혼, 하나의 선율 [박혜미 피아노 독주회]",
-      "category": "클래식",
-      "place": "예술의전당 인춘아트홀",
-      "guName": "서초구",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.sac.or.kr/site/main/show/show_view?SN=79992",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1e97d4723b484315963617425217c307&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "카로스 타악기 앙상블 109회 정기연주회 [크리스마스 이야기]",
-      "title": "카로스 타악기 앙상블 109회 정기연주회 [크리스마스 이야기]",
-      "category": "클래식",
-      "place": "예술의 전당 IBK기업은행홀",
-      "guName": "서초구",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://nol.yanolja.com/ticket/products/26015553",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=fcf38cf9d95548f086059aff7ec8b058&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "김빛나 작곡·아쟁발표회 Meta-message Ⅲ [시간이력지도 TIME GRAPH]",
-      "title": "김빛나 작곡·아쟁발표회 Meta-message Ⅲ [시간이력지도 TIME GRAPH]",
-      "category": "국악",
-      "place": "서울돈화문국악당",
-      "guName": "종로구",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://booking.naver.com/booking/12/bizes/1761941",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=abc8b8b50c194c53825af3312c13efa4&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "[마포구립서강도서관] 서강도서관 자원활동가(서강도서관프렌즈) 책병원 오픈",
-      "title": "[마포구립서강도서관] 서강도서관 자원활동가(서강도서관프렌즈) 책병원 오픈",
-      "category": "교육/체험",
-      "place": "마포구립서강도서관 4층 어린이자료실",
-      "guName": "마포구",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://mplib.mapo.go.kr/sglib/MENU1199/PGM3028/eventDetail.do?currentPageNo=1&eventSn=13727",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=03dc7d984dc54567b0c8e51ee640d229&thumb=Y",
-      "organizer": "마포구청",
-      "thema": ""
-    },
-    {
-      "id": "[마포구립서강도서관] 연말 바자회 (서강도서관 자원활동가 주관)",
-      "title": "[마포구립서강도서관] 연말 바자회 (서강도서관 자원활동가 주관)",
-      "category": "기타",
-      "place": "마포구립서강도서관 5층 로비",
-      "guName": "마포구",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://mplib.mapo.go.kr/sglib/MENU1199/PGM3028/eventDetail.do?currentPageNo=1&eventSn=13747",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=40dfaa691d3348219f1b0ea42fe25ae3&thumb=Y",
-      "organizer": "마포구청",
       "thema": ""
     },
     {
@@ -4003,6 +3853,21 @@
       "isFree": true,
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/77/4175077_image2_1.jpg",
+      "organizer": "",
+      "thema": ""
+    },
+    {
+      "id": "tour-2642299",
+      "title": "전주제야축제",
+      "category": "축제",
+      "place": "전북특별자치도 전주시 완산구 노송광장로 10 (서노송동)",
+      "guName": "",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-01",
+      "dateRange": "2026.12.31 ~ 2027.01.01",
+      "isFree": true,
+      "link": "",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/16/4257416_image2_1.jpg",
       "organizer": "",
       "thema": ""
     },
