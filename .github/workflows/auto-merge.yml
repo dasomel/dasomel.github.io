@@ -18,7 +18,8 @@ jobs:
       github.event.workflow_run.pull_requests[0].number != null
     runs-on: ubuntu-latest
     steps:
-      - name: Merge PR after successful CI
+      - name: Validate PR scope and publication policy
+        id: gate
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
@@ -26,35 +27,146 @@ jobs:
         run: |
           set -euo pipefail
 
-          HEAD_REF=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefName --jq '.headRefName')
-          if [[ "$HEAD_REF" == daily-digest/* || "$HEAD_REF" == ai-infra-weekly/* ]]; then
-            echo "Digest archive and AI Infra Weekly PRs require manual review; skipping generic auto-merge."
+          PR_JSON="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefName,title,author,isDraft,baseRefName,files)"
+          HEAD_REF="$(jq -r '.headRefName' <<< "$PR_JSON")"
+          TITLE="$(jq -r '.title' <<< "$PR_JSON")"
+          AUTHOR="$(jq -r '.author.login' <<< "$PR_JSON")"
+          BASE_REF="$(jq -r '.baseRefName' <<< "$PR_JSON")"
+          IS_DRAFT="$(jq -r '.isDraft' <<< "$PR_JSON")"
+
+          if [[ "$BASE_REF" != "main" ]]; then
+            echo "::error::Refusing to merge PR #$PR_NUMBER: base branch is '$BASE_REF', not main."
+            exit 1
+          fi
+
+          if [[ "$HEAD_REF" == daily-digest/* ]]; then
+            echo "Legacy Daily Tech Digest branches remain excluded from automatic merging."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
+          if [[ "$HEAD_REF" == ai-infra-weekly/* ]]; then
+            ISSUE_DATE="${HEAD_REF#ai-infra-weekly/}"
+            if [[ ! "$ISSUE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+              echo "::error::Invalid AI Infra Weekly branch date: $HEAD_REF"
+              exit 1
+            fi
+
+            EXPECTED_TITLE="AI Infrastructure Weekly — ${ISSUE_DATE} (KO/EN)"
+            if [[ "$TITLE" != "$EXPECTED_TITLE" ]]; then
+              echo "::error::AI Infra Weekly PR title mismatch. Expected '$EXPECTED_TITLE', got '$TITLE'."
+              exit 1
+            fi
+
+            if [[ "$AUTHOR" != "dasomel" ]]; then
+              echo "::error::AI Infra Weekly auto-publish only accepts PRs authored by dasomel; got '$AUTHOR'."
+              exit 1
+            fi
+
+            if [[ "$IS_DRAFT" == "true" ]]; then
+              echo "Draft AI Infra Weekly PR is intentionally not published."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            KO_FILE="src/content/posts/ai-infra-weekly-${ISSUE_DATE}.md"
+            EN_FILE="src/content/posts/ai-infra-weekly-${ISSUE_DATE}-en.md"
+            EXPECTED_FILES="$(printf '%s\n%s\n' "$KO_FILE" "$EN_FILE" | sort)"
+            ACTUAL_FILES="$(jq -r '[.files[].path] | sort | .[]' <<< "$PR_JSON")"
+            if [[ "$ACTUAL_FILES" != "$EXPECTED_FILES" ]]; then
+              echo "::error::AI Infra Weekly PR must change exactly these two files:"
+              printf '%s\n' "$EXPECTED_FILES"
+              echo "Actual changed files:"
+              printf '%s\n' "$ACTUAL_FILES"
+              exit 1
+            fi
+
+            for FILE in "$KO_FILE" "$EN_FILE"; do
+              CONTENT_B64="$(gh api "repos/${REPO}/contents/${FILE}?ref=${HEAD_REF}" --jq '.content')"
+              CONTENT="$(printf '%s' "$CONTENT_B64" | base64 --decode)"
+              if ! grep -Eq '^draft: false[[:space:]]*$' <<< "$CONTENT"; then
+                echo "::error::${FILE} must set draft: false."
+                exit 1
+              fi
+              if ! grep -Fxq "pubDate: ${ISSUE_DATE}" <<< "$CONTENT"; then
+                echo "::error::${FILE} pubDate must match branch date ${ISSUE_DATE}."
+                exit 1
+              fi
+              if ! grep -Eqi 'AI-assisted research|AI 보조 리서치' <<< "$CONTENT"; then
+                echo "::error::${FILE} must disclose AI assistance."
+                exit 1
+              fi
+            done
+
+            echo "Validated paired Korean/English AI Infra Weekly article for ${ISSUE_DATE}."
+            echo "issue_date=${ISSUE_DATE}" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+
+      - name: Merge PR after successful CI
+        id: merge
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
 
           IS_DRAFT=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json isDraft --jq '.isDraft')
           if [ "$IS_DRAFT" = "true" ]; then
             gh pr ready "$PR_NUMBER" --repo "$REPO"
           fi
 
-          gh pr merge "$PR_NUMBER" \
-            --repo "$REPO" \
-            --squash \
-            --delete-branch
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --delete-branch
 
-      - name: Deploy merged main to GitHub Pages
-        if: success()
+          MERGE_SHA="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.merge_commit_sha')"
+          if [[ -z "$MERGE_SHA" || "$MERGE_SHA" == "null" ]]; then
+            echo "::error::PR merged but GitHub did not return a merge commit SHA."
+            exit 1
+          fi
+          echo "merge_sha=${MERGE_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch, wait for, and verify GitHub Pages deployment
+        if: steps.gate.outputs.should_deploy == 'true' && steps.merge.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
           REPO: ${{ github.repository }}
+          MERGE_SHA: ${{ steps.merge.outputs.merge_sha }}
+          ISSUE_DATE: ${{ steps.gate.outputs.issue_date }}
         run: |
           set -euo pipefail
 
-          HEAD_REF=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefName --jq '.headRefName' 2>/dev/null || true)
-          if [[ "$HEAD_REF" == daily-digest/* || "$HEAD_REF" == ai-infra-weekly/* ]]; then
-            echo "Skipping deploy for a review-gated branch."
-            exit 0
+          DISPATCHED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          gh workflow run deploy.yml --repo "$REPO" --ref main
+
+          RUN_ID=""
+          for ATTEMPT in $(seq 1 30); do
+            RUN_ID="$(gh run list --workflow deploy.yml --repo "$REPO" --branch main --event workflow_dispatch --limit 20 --json databaseId,createdAt --jq 'map(select(.createdAt >= env.DISPATCHED_AT)) | sort_by(.createdAt) | last | .databaseId // empty')"
+            if [[ -n "$RUN_ID" ]]; then
+              break
+            fi
+            sleep 5
+          done
+
+          if [[ -z "$RUN_ID" ]]; then
+            echo "::error::Pages deployment was dispatched but no matching workflow run appeared."
+            exit 1
           fi
 
-          gh workflow run deploy.yml --repo "$REPO" --ref main
+          gh run watch "$RUN_ID" --repo "$REPO" --exit-status --interval 10
+
+          SITE_URL="https://cne.io.kr"
+          if [[ -n "$ISSUE_DATE" ]]; then
+            for URL in "$SITE_URL/ko/posts/ai-infra-weekly-${ISSUE_DATE}/" "$SITE_URL/en/posts/ai-infra-weekly-${ISSUE_DATE}-en/" "$SITE_URL/ko/ai-infra/" "$SITE_URL/en/ai-infra/"; do
+              curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 5 "$URL" -o /dev/null
+              echo "Verified live URL: $URL"
+            done
+          else
+            curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 5 "$SITE_URL/" -o /dev/null
+            echo "Verified live site: $SITE_URL/"
+          fi
