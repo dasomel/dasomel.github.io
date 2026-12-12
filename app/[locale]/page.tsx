@@ -9,7 +9,7 @@ import { PortfolioPulse } from '@/components/visual/PortfolioPulse';
 export function generateStaticParams(){return routing.locales.map(locale=>({locale}))}
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata>{const{locale}=await params;const lang=locale as 'ko'|'en';const description=lang==='en'?'A living engineering observatory for Cloud Native, platform engineering and open source systems.':'Cloud Native, Platform Engineering, OSS 시스템의 변화와 검증 근거를 함께 보여주는 Open Engineering Observatory.';return{title:'dasomel — Open Engineering Lab',description,alternates:{canonical:`https://cne.io.kr/${lang}`,languages:{ko:'https://cne.io.kr/ko',en:'https://cne.io.kr/en'}}}}
 
-const featured=[{slug:'narwhal',label:'PLATFORM ENGINEERING',fallback:'Kubernetes Internal Developer Platform · GitOps · SSO · Service Mesh · Observability'},{slug:'beluga',label:'DATA PLATFORM',fallback:'CDC → Kafka → Flink → Iceberg → Trino → Superset on Kubernetes'},{slug:'kubemetal',label:'AI / EDGE',fallback:'Apple Silicon local MLOps · K3s control plane + macOS GPU workloads'}]as const;
+const featured=[{slug:'narwhal',label:'PLATFORM ENGINEERING',fallback:'Kubernetes Internal Developer Platform · GitOps · SSO · Service Mesh · Observability'},{slug:'ldapium',label:'IDENTITY INFRASTRUCTURE',fallback:'Upstream OpenLDAP build · multi-provider replication · Helm · admin UI'},{slug:'beluga',label:'DATA PLATFORM',fallback:'CDC → Kafka → Flink → Iceberg → Trino → Superset on Kubernetes'}]as const;
 
 export default async function HomePage({params}:{params:Promise<{locale:string}>}){
   const{locale}=await params;const lang=locale as 'ko'|'en';const base=lang==='en'?'/en':'/ko';const projects=getProjects(lang),notes=getNotes(lang).slice(0,4);

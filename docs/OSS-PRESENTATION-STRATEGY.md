@@ -13,6 +13,7 @@ The OSS area is an engineering ecosystem, not a repository directory. Public pag
 | Project | Ecosystem role | Presentation depth |
 |---|---|---|
 | Narwhal | Flagship Platform | Full product + documentation system |
+| ldapium | Identity Infrastructure | Full product + upstream contribution story |
 | NFS Quota Agent | Reusable Component | Full problem/architecture/operations page |
 | KubeMetal | Emerging / Cloud-native AI | Product + architecture + workflow |
 | OpenForge | Engineering Foundation | Standards + cross-project practice |
