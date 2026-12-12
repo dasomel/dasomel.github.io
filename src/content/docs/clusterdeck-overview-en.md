@@ -64,7 +64,9 @@ Added since:
 - **Local VM inventory** — four observed providers, resource totals, evidence-based Kubernetes detection, one-click Set up cluster, Colima/Lima lifecycle (Start/Stop/Restart, shells), and confirmed deletes. → [Infrastructure and local VMs](/oss/en/clusterdeck/infrastructure)
 - **Name resolution** — a managed `/etc/hosts` block, or built-in local DNS (`host_mapping: local_dns`) that also works for Safari and URLSession. → [Name resolution and local DNS](/oss/en/clusterdeck/local-dns)
 - **Endpoint access** — APISIX, Ingress, Istio, Gateway API, and Service endpoint discovery, trusting private CAs in the login keychain, and revealing initial logins for known services. → [Endpoints, CA trust, and service login](/oss/en/clusterdeck/endpoints)
-- **App conveniences** — a launch update check and **Check for Updates…** in the menu bar (installation stays manual), browser and terminal choice, collapsible panel cards.
+- **App conveniences** — a launch update check and **Check for Updates…** in the menu bar (installation stays manual), browser and terminal choice, collapsible panel cards, a light/dark theme switch, and Overview attention items with navigation badges.
+
+References: [Profile configuration reference](/oss/en/clusterdeck/configuration) (`profiles.yaml` fields, validation rules, environment variables) and [Screens and keyboard reference](/oss/en/clusterdeck/ui-reference) (shortcuts, per-tab actions, kubeconfig backup rules).
 
 ## Out of scope
 

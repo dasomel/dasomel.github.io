@@ -64,7 +64,9 @@ v0.9.2 UI는 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다.
 - **로컬 VM 인벤토리** — 네 provider 관찰, 리소스 합계, 증거 기반 Kubernetes 감지, 원클릭 Set up cluster, Colima/Lima 수명주기(Start/Stop/Restart·shell), 확인 절차를 거친 삭제. → [인프라와 로컬 VM](/oss/clusterdeck/infrastructure)
 - **이름 해석** — `/etc/hosts` 관리 블록, 또는 Safari·URLSession까지 동작하는 내장 로컬 DNS(`host_mapping: local_dns`). → [이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns)
 - **엔드포인트 접근** — APISIX·Ingress·Istio·Gateway API·Service 엔드포인트 발견, 사설 CA를 로그인 키체인에 신뢰, 알려진 서비스의 초기 로그인 정보 Reveal. → [엔드포인트, CA 신뢰, 서비스 로그인](/oss/clusterdeck/endpoints)
-- **앱 편의** — 실행 시 업데이트 확인과 메뉴바 **Check for Updates…**(설치는 수동), 브라우저·터미널 선택, 패널 카드 접기/펼치기.
+- **앱 편의** — 실행 시 업데이트 확인과 메뉴바 **Check for Updates…**(설치는 수동), 브라우저·터미널 선택, 패널 카드 접기/펼치기, 라이트/다크 테마 전환, Overview의 주의 항목과 내비게이션 배지.
+
+레퍼런스: [Profile 설정 레퍼런스](/oss/clusterdeck/configuration)(`profiles.yaml` 필드·검증 규칙·환경 변수), [화면과 단축키 레퍼런스](/oss/clusterdeck/ui-reference)(단축키·탭별 동작·kubeconfig 백업 규칙).
 
 ## 범위 밖
 

@@ -48,7 +48,7 @@ The Packer templates (for example `vmware-arm64.pkr.hcl`) run these scripts in o
 | First-boot setup | `98-first-boot-identity.sh` | installs `kube-ready-first-boot.service` (regenerates machine-id and SSH host keys on first boot, writes identity evidence) |
 | Finish | `99-cleanup.sh`, `100-image-security-evidence.sh` | clean up, then write identity/license evidence from the final image state |
 
-The Rocky templates follow the same structure with the `-rocky` scripts plus `09-kernel-prune-rocky.sh`.
+The Rocky templates follow the same structure with the `-rocky` scripts plus `09-kernel-prune-rocky.sh`, and do not run `07-check-tuning.sh`, `09-k8s-node-preflight.sh` or `100-image-security-evidence.sh`. The values each step sets are in the [OS Tuning Reference](/oss/kube-ready-box/os-tuning).
 
 ## Repository Layers
 

@@ -64,7 +64,7 @@ Release boxes are built and checked with the scripts in `tools/release/`. Publis
 4. **Evidence**: `tools/release/evidence.py` writes `BOX-SHA256SUMS` and `v<version>-evidence.json` and refuses if any scan or boot is not PASS. The evidence is committed under `docs/releases/`.
 5. **Publish**: upload the `.box` files, `BOX-SHA256SUMS` and the evidence JSON to a draft Release, compare the uploaded asset digests with the local SHA-256, then publish. `tools/box-catalog.py` updates the `site/boxes/` catalogs; merging to main lets `pages.yml` deploy GitHub Pages.
 
-For the Rust verifier `kube-ready-verifier`, `release-verifier.yml` attaches x86_64/aarch64 binaries and a separate `SHA256SUMS` on every `v*` tag.
+For the Rust verifier `kube-ready-verifier`, `release-verifier.yml` attaches x86_64/aarch64 binaries and a separate `SHA256SUMS` on every `v*` tag. Script options, Packer variables, supply-chain guards and the workflow list are in the [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference).
 
 ## Distribution and Daily CVE Scan
 

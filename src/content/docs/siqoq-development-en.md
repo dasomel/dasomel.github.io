@@ -49,7 +49,7 @@ Without the optional extras, tests against the real ONNX/OpenCV, NATS/MQTT, and 
 |---|---|---|
 | `ci.yml` | push to main, every PR | test job and container job; duplicate runs for the same PR are cancelled via concurrency |
 | `research-evidence.yml` | changes under `research/**` or `scripts/research/**` | `make research-check` |
-| `research-evidence-backfill.yml` | every Monday 00:17 UTC, manual dispatch | Backfills GitHub Actions run history as evidence, validates it, and pushes to main |
+| `research-evidence-backfill.yml` | every Monday 00:17 UTC, manual dispatch | Backfills GitHub Actions run history as evidence, validates it, and delivers it. With `EVIDENCE_DELIVERY` set to `push` (the current value) it pushes to main; with `pr` it opens a PR from the `bot/research-evidence-backfill` branch |
 | `cleanup-merged-branch.yml` | after merge | Cleans up merged branches |
 
 ## Simulation regression gate
@@ -80,7 +80,7 @@ siqoq trace build --event-json <path> [--action-json <path>] [--include-metadata
 siqoq ui serve --fleet-inventory examples/fleet/inventory.jsonl --scenario-catalog examples/scenarios/catalog.json
 ```
 
-`trace build` leaves out event metadata by default. `ui serve` binds to `127.0.0.1` and has no authentication, so putting an auth layer in front before exposing it on another address is the operator's job.
+There are also `fleet list`, `fleet query`, `skills list`, and `skills classify`. Every option and input file format is listed in the [CLI Reference](/oss/en/siqoq/cli). `trace build` leaves out event metadata by default. `ui serve` binds to `127.0.0.1` and has no authentication, so putting an auth layer in front before exposing it on another address is the operator's job.
 
 ## What a green run does and does not prove
 
@@ -103,6 +103,24 @@ Hardware support is implemented behind an adapter and ships with a simulator, a 
 ## Research evidence
 
 `research/evidence/` keeps monthly JSONL records of builds, tests, runtime runs, agent tasks, and similar events. `scripts/research/record-evidence.py` runs a command and appends one record, and `check-research-evidence.py` validates against the OpenForge v1 schema. The rules are to keep simulation/recorded-input evidence separate from physical-device evidence and to preserve failed and partial results.
+
+```bash
+python3 scripts/research/record-evidence.py --task "make verify" --event-type test -- make verify
+python3 -m pip install 'jsonschema==4.25.1'   # same version as CI
+make research-check
+```
+
+| Script | Main options and behaviour |
+|---|---|
+| `record-evidence.py` | `--task` and `--event-type` are required. Event types are `build`, `test`, `install`, `deploy`, `runtime`, `recovery`, `agent_task`, `release`, `benchmark`; `verification` is stored as `test`. `agent_task` needs `--human-interventions` and `--review-corrections`. Also `--environment`, `--attempt` (default 1), `--ci-retries` (default 0), and fixed metadata options such as `--pass-count`. The command goes after `--` |
+| `check-research-evidence.py` | `--root` (default current directory). Needs the `jsonschema` package, which is not in the `dev` extra. Only lines registered in `research/evidence/known-invalid.json` by file, line, SHA-256, and reason may fail validation |
+| `backfill-actions-evidence.py` | `--repo-root`, `--output-dir`, `--since YYYY-MM-DD`, `--exclude-path` (repeatable), `--dry-run`. Reads run history through `gh api`, skips `(gh_run_id, gh_run_attempt)` pairs already present, and writes only if every record validates |
+
+`record-evidence.py` sets `pass`/`fail` from the command's exit code (`cancelled` on Ctrl+C), and the output location can be changed with the `RESEARCH_EVIDENCE_DIR` environment variable (default `research/evidence`). The environment label is generated from the runner OS and architecture on GitHub Actions, and from the OS and machine name locally. A secret pattern in the task or environment label makes it refuse the record, and secret patterns in string metadata are replaced with `[REDACTED]`. Files are appended with mode 0600.
+
+## Model and policy artifact loading rules
+
+`docs/security/model-and-policy-loading.md` sets out, as a draft, the rules a loader must follow before running downloaded model weights or policy/config artifacts: only formats without embedded code (`pickle` and the like are prohibited), pinning by digest or immutable revision, provenance recording, integrity verification before load with a hard failure, a source allowlist, no remote code execution, least privilege, an offline path, and fail-closed behaviour on actuator paths. The signature scheme, a concrete allowlist, and key management are still undecided. Today `OnnxCvInferenceAdapter` opens a local ONNX file as is, and none of these verification steps is implemented yet.
 
 ## Completion evidence
 

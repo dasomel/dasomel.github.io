@@ -38,4 +38,4 @@ Narwhal은 kube-proxy 없이 Cilium eBPF 데이터플레인으로 서비스 로�
 
 ## Kakao Cloud에서 달라지는 점
 
-Kakao Cloud에는 MetalLB가 없어 워커 LB가 APISIX NodePort로 트래픽을 보내고, dnsmasq 대신 CoreDNS 와일드카드 hairpin zone이 클러스터 내부 이름 해석을 맡습니다. 서비스 도메인은 `*.kakao.narwhal.internal`입니다.
+Kakao Cloud에는 MetalLB가 없어 master LB(기본값, `INGRESS_LB=worker`면 워커 LB)가 APISIX NodePort 31080/31443으로 트래픽을 보내고, dnsmasq 대신 CoreDNS 와일드카드 hairpin zone이 클러스터 내부 이름 해석을 맡습니다. 서비스 도메인은 `*.kakao.narwhal.internal`입니다. 인프라와 프로비저닝은 [Kakao Cloud 배포](/oss/narwhal/kakao-cloud)에 정리했습니다.

@@ -17,7 +17,7 @@ lastModified: 2026-12-11
 
 - **에이전트와 함께**: `nfs-quota-agent run --enable-ui --ui-addr=:8080`
 - **Helm**: `webUI.enabled=true`, `webUI.addr=":8080"` — Service에 UI 포트가 추가됩니다
-- **단독 실행**: `nfs-quota-agent ui --path=/data --addr=:8080` — Kubernetes 연결 없이 디스크·quota·감사 로그만 보여줍니다
+- **단독 실행**: `nfs-quota-agent ui --path=/data --addr=:8080` — Kubernetes 연결 없이 디스크·quota·감사 로그만 보여줍니다. 감사 로그 경로(`--audit-log`)가 항상 설정되므로 Audit Logs 탭이 켜지고, Orphans·Trends·Policies·Quota Policies는 꺼집니다
 
 접속 주소는 `http://<node-ip>:8080`입니다.
 
@@ -47,9 +47,11 @@ lastModified: 2026-12-11
 ### Orphans 탭
 
 - **Scan Now**: 즉시 orphan 스캔
-- **Clean Up**: dry-run 결과를 먼저 보여준 뒤 확인을 받아 일괄 정리
+- **Clean Up**: dry-run 결과(검사 수·orphan 수)를 먼저 보여준 뒤 확인을 받아 일괄 정리. 버튼은 모드와 관계없이 탭에 항상 표시됩니다
 - **Delete Selected**: Live 모드(`--cleanup-dry-run=false`)에서만 체크박스와 함께 표시되며, 선택한 디렉터리를 확인 후 삭제
 - 삭제 요청은 HA standby 인스턴스에서 409로 거부됩니다
+
+> **v0.6.0 동작 주의**: **Clean Up**의 확인 단계는 `/api/orphans/cleanup`에 `dryRun: false`를 보내고, 이 API는 `--cleanup-dry-run`이나 `--orphan-grace-period`를 확인하지 않습니다. 그래서 에이전트가 dry-run 모드이거나 orphan이 아직 유예 기간 안(In Grace Period)이어도, 확인을 누르면 목록의 orphan **디렉터리가 실제로 삭제**됩니다. **Delete Selected**(`/api/orphans/delete`)도 Live 모드 여부는 확인하지만 유예 기간은 확인하지 않습니다. 자동 정리 루프만 유예 기간과 dry-run을 지킵니다. 데이터를 보존해야 하는 환경에서는 UI 접근 자체를 제한합니다.
 
 ## 편의 기능
 
@@ -67,7 +69,7 @@ lastModified: 2026-12-11
 | `/api/quotas` | GET | PV/PVC 정보를 포함한 quota 목록 |
 | `/api/config` | GET | 켜진 기능 플래그 |
 | `/api/files?path=...` | GET | 디렉터리 내용 |
-| `/api/audit` | GET | 감사 로그(`limit`, `action`, `fails_only`, `pv`, `namespace`, `start_time`, `end_time` 필터) |
+| `/api/audit` | GET | 감사 로그(`limit`, `action`, `fails_only`, `pv`, `namespace`, `path`, `start_time`, `end_time` 필터) |
 | `/api/orphans` | GET | orphan 목록과 정리 설정 |
 | `/api/orphans/scan` | POST | 즉시 스캔 |
 | `/api/orphans/cleanup` | POST | 일괄 정리(`dryRun` 지정, 기본 dry-run) |
@@ -84,3 +86,22 @@ curl http://localhost:8080/api/status
 curl "http://localhost:8080/api/audit?limit=100&action=CREATE"
 curl http://localhost:8080/api/quota-policies
 ```
+
+## 엔드포인트 동작 세부
+
+v0.6.0 `internal/ui/server.go` 기준입니다. 응답은 모두 JSON이며, 오류는 `{"error": "..."}` 형태입니다.
+
+| Endpoint | 동작 |
+|---|---|
+| `/api/files` | `path` 필수(없으면 400). 경로와 심볼릭 링크를 해석한 실제 경로가 모두 export 기준 디렉터리 안이어야 하며, 벗어나면 403. 하위 디렉터리 크기는 재귀 합산하고, 디렉터리를 먼저·이름순으로 정렬 |
+| `/api/audit` | `limit` 기본 100, 최대 1000. 조건에 맞는 항목 중 가장 최근 것부터 자름. 시각은 RFC3339 |
+| `/api/history` | `path` 필수. `period=24h`(기본)·`7d`·`30d` 또는 RFC3339 `start`와 `end`를 함께 지정(둘 중 하나만 있거나 `start`가 `end`보다 늦으면 400) |
+| `/api/history/stats` | 경로 없이 항목 수, 경로 수, 가장 오래된·최신 스냅샷 시각 |
+| `/api/config` | `auditEnabled`, `cleanupEnabled`, `historyEnabled`, `policyEnabled`, `quotaPolicyEnabled` |
+| `/api/orphans/scan` | POST만 허용(그 밖은 405). 즉시 스캔한 목록과 개수 |
+| `/api/orphans/cleanup` | POST만 허용. 본문 `{"dryRun": true}`(또는 `dry_run`), 생략 시 dry-run. 응답은 `scanned`, `orphaned`, `cleaned`. `dryRun: false`면 감지된 orphan을 모두 삭제하며 자동 정리 활성 여부·dry-run 설정·유예 기간을 보지 않음. 실제 삭제 요청은 standby면 409 |
+| `/api/orphans/delete` | POST만 허용. 본문 `{"path": "..."}`. 자동 정리가 꺼져 있거나 dry-run이면 403, standby면 409, 현재 orphan 목록에 없는 경로면 404 |
+
+- UI에서 수행한 orphan 삭제는 감사 로그가 켜져 있으면 `CLEANUP` 항목으로 남습니다.
+- `/` 외의 모든 `/api/*` 경로는 인증 미들웨어를 거치지만, 토큰을 설정할 방법이 없어 v0.6.0에서는 그대로 통과합니다.
+- UI 서버는 읽기 10초, 헤더 읽기 5초, 쓰기 30초, idle 120초 타임아웃을 씁니다.

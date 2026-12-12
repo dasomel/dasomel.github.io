@@ -60,3 +60,19 @@ pnpm test             # vitest run (unit and API regression tests)
 pnpm lint             # eslint
 pnpm test:e2e         # Playwright browser tests (login/session, API permission boundaries)
 ```
+
+## 4. Helper scripts
+
+Helper commands from `package.json` and the `Makefile` used during development and release.
+
+| Command | What it does |
+|---|---|
+| `pnpm run harbor:setup` | `scripts/harbor-kaniko-setup.sh`. Creates the Kaniko push Secret `devtools/idp-portal-kaniko-harbor` from the Harbor admin password and copies the Narwhal Root CA Secret from `platform-system` to `devtools`. Safe to re-run; run it again after a password rotation or CA renewal |
+| `pnpm run notices` | Regenerates `THIRD-PARTY-NOTICES.md` with the license texts of production dependencies. CI fails when the committed file is stale |
+| `pnpm run check:supply-chain` | Checks that the build-time dependency trust boundary (one-line config controls such as no install scripts) is still in place |
+| `pnpm run check:cooling` | Checks that package versions newly added to the lockfile are older than the cooling window (default 7 days, changed with `COOLING_DAYS`) |
+| `pnpm run design:lint` | Lints `DESIGN.md` with `@google/design.md@0.3.0` |
+| `make build` / `make push` / `make all` / `make login` | Builds and pushes `harbor.local.narwhal.internal/library/narwhal-portal:v<version>` and `latest` with local Docker |
+| `make research-check` | Checks the evidence format of research records with `scripts/research/check-research-evidence.py` |
+
+There are also generated-data sync scripts. `node scripts/gen-oss-versions.mjs --check` verifies that the repository-root `VERSIONS.md` matches `src/data/oss-versions.generated.json` used by the OSS updates tab, and `scripts/gen-kisa-policy-baseline.mjs` and `scripts/gen-trivy-check-catalogue.mjs` generate the KISA tab's Kyverno and NetworkPolicy baseline and the Trivy check catalogue from the GitOps manifests and the pinned trivy-checks version.

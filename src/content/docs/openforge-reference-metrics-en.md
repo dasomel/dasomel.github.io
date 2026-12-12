@@ -92,7 +92,7 @@ The source document cites openforge (cross-project ADR governance), narwhal (pla
 
 ## Automated Portfolio Compliance Audit
 
-`templates/scripts/audit-portfolio.py` audits portfolio repositories and generates scorecards and GitHub issue manifests. The audit uses 35 metric IDs across the AGENT, ARCH, CI, DOC, GH, and SEC families.
+`templates/scripts/audit-portfolio.py` audits portfolio repositories and generates scorecards and GitHub issue manifests. At the base version the code defines 38 metric IDs across the AGENT, ARCH, CI, DOC, GH, SEC, DESIGN, and I18N families (the dashboard and scorecard show 35 from an earlier run); the full list and scoring are in the [Portfolio Audit Metric Catalog](/oss/en/openforge/reference/audit-metrics).
 
 ```bash
 python3 templates/scripts/audit-portfolio.py

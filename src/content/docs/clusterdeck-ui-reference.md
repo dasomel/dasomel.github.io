@@ -1,0 +1,115 @@
+---
+title: ClusterDeck 화면과 단축키 레퍼런스
+description: 키보드 단축키, Overview 주의 항목 규칙, Clusters·Kubeconfig 화면의 탭과 동작, kubeconfig 백업 규칙, 테마·Demo 전환.
+project: ClusterDeck
+path: clusterdeck/ui-reference
+order: 1457
+lastModified: 2026-12-11
+---
+
+# ClusterDeck 화면과 단축키 레퍼런스
+
+> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+
+화면별 동작의 배경은 다른 페이지에 있고, 이 페이지는 "어디서 무엇을 누르면 무엇이 바뀌는가"를 빠르게 찾기 위한 레퍼런스입니다. Infrastructure 화면은 [인프라와 로컬 VM](/oss/clusterdeck/infrastructure), Endpoints·Trust 탭은 [엔드포인트, CA 신뢰, 서비스 로그인](/oss/clusterdeck/endpoints)을 함께 봅니다.
+
+## 키보드 단축키
+
+`⌘` 대신 `Ctrl`도 같이 동작합니다.
+
+| 단축키 | 범위 | 동작 |
+|---|---|---|
+| `⌘1` / `⌘2` / `⌘3` / `⌘4` | 전역 | Overview / Infrastructure / Clusters / Kubeconfig 화면 |
+| `⌘,` | 전역 | Settings |
+| `⌘R` | 전역 | 웹뷰 새로고침 대신 앱 상태 새로고침(상태 표시 지움, Profile 목록·인벤토리 다시 읽기) |
+| `⌘N` | 전역 | Clusters로 이동. Clusters 화면에서는 새 Profile 편집기 열기 |
+| `⌘Enter` | Clusters 상세 | Connect / Sync |
+| `Esc` | Clusters, 대화상자 | 열린 편집기 또는 대화상자 닫기 |
+| `/` | Infrastructure | 머신 필터 입력칸으로 이동 |
+| `↑` `↓` `Home` `End`, `Enter`·`Space` | Clusters Profile 목록 | 항목 이동, 선택 |
+| `←` `→` `Home` `End` | 탭 | 탭 이동 |
+| `Enter` | 이름 입력 확인 대화상자 | 입력이 일치하면 확인 |
+
+대화상자가 열려 있으면 `⌘N`, `⌘Enter`, `Esc`의 화면 단축키는 동작하지 않고, 포커스는 대화상자 안에서만 돕니다.
+
+## 내비게이션 레일
+
+- 다섯 화면 아이콘과 현재 버전(`v0.9.2`)이 표시됩니다.
+- Infrastructure·Clusters 아이콘에는 아래 주의 항목 중 해당 화면 것의 개수가 배지로 붙습니다.
+- 해·달 아이콘으로 라이트/다크 테마를 바꿉니다. 선택은 웹뷰 `localStorage`에 남고, 고르지 않았으면 시스템 설정을 따릅니다.
+
+## Overview
+
+| 영역 | 내용 |
+|---|---|
+| Fleet | Profile마다 host 수, `bastion`/`direct`, 검증된 Kubernetes 버전, 단계 레일 축소판. 이름을 누르면 Clusters에서 열고, **Connect / Sync**는 Clusters로 이동해 Connect 버튼에 포커스를 둠 |
+| Needs attention | 아래 규칙으로 계산한 경고·실패 목록. 항목마다 Open cluster / Open infrastructure |
+| Infrastructure | 실행 중 VM 수 / 전체 VM 수, 할당 CPU·메모리 대 호스트 용량 막대. **Open**으로 Infrastructure 이동 |
+
+Profile이 없으면 빈 화면에 **Detect local VMs**와 **Add cluster manually**가 나옵니다.
+
+Needs attention 규칙(`src/lib/attention.ts`):
+
+| 대상 | 조건 | 심각도 |
+|---|---|---|
+| Profile | host가 하나도 없음 | 경고 |
+| Profile | 마지막 검증에서 SSH 실패 | 실패 |
+| Profile | SSH는 성공했으나 kubeconfig가 설정된 Profile의 Kubernetes API 검증 실패 | 경고 |
+| VM | Vagrant 항목이 `stale` | 경고 |
+| 호스트 | 실행 중 VM의 할당 메모리 합이 호스트 메모리 초과 | 경고 |
+| 호스트 | 할당 CPU 합이 호스트 코어 수 초과 | 경고 |
+| Provider | 탐색 상태가 `error` | 실패 |
+
+## Infrastructure
+
+화면 상단의 **Live / Demo** 전환으로 실제 탐색과 합성 Demo 인벤토리를 오갑니다. 선택은 `localStorage`에 남습니다. 필터 칸은 이름·환경·IP로 거르며 `/`로 바로 이동합니다. 나머지 동작은 [인프라와 로컬 VM](/oss/clusterdeck/infrastructure)을 봅니다.
+
+## Clusters
+
+### 헤더
+
+| 버튼 | 동작 |
+|---|---|
+| **Test connection** | 모든 host의 SSH 도달 여부만 확인(재시도 없이 1회) |
+| **Connect / Sync** (`⌘Enter`) | SSH 부트스트랩, kubeconfig 가져오기, 검증, 엔드포인트 동기화 |
+| Edit | Profile 편집기 |
+| Delete | 확인 후 Profile 삭제(정리 범위는 [Profile 설정 레퍼런스](/oss/clusterdeck/configuration)) |
+
+`auth: password` host가 있으면 헤더에 **SSH Password** 칸이, `bootstrap.enabled`이면 **Bootstrap Password** 칸이 나타납니다. 둘 다 저장하지 않고 시도할 때마다 지웁니다.
+
+### 탭
+
+| 탭 | 내용 |
+|---|---|
+| Nodes | host별 주소·포트와 SSH 도달 상태, 주소 복사, **SSH 세션 열기**(Settings의 터미널), bastion 주소 복사 |
+| Endpoints | **Scan Endpoints**, **Sync to /etc/hosts** 또는 **Sync to local DNS**, **Clear /etc/hosts** 또는 **Remove from local DNS**, 노드 alias(`*.<id>.clusterdeck.internal`)와 bastion FQDN 복사·열기, 엔드포인트별 복사·브라우저 열기, zone 승인, Reveal login |
+| Trust | 발견한 CA의 New / Trusted / Rotated 상태와 경고, **Trust CA**(Rotated면 **Update Trust**: 해지 후 신뢰), 신뢰 해지 |
+| Kubeconfig | 이 Profile의 관리 kubeconfig 경로 Finder에서 보기, **Merge to ~/.kube/config**(백업 후 병합하고 current-context를 이 Profile로 바꿈), Kubeconfig 화면으로 이동 |
+
+`host_mapping: off`인 Profile에서는 Sync 버튼이 비활성이며 "Hosts 또는 Local DNS를 먼저 고르라"는 안내가 뜹니다.
+
+로컬 DNS 모드에서 이름이 제공되지 않으면 Endpoints 탭이 이유를 표시합니다.
+
+| 표시 | 이유 |
+|---|---|
+| Not served (outside approved zones) | 승인된 zone 밖의 이름. Suggested zones로 승인 가능 |
+| Served by another profile | 같은 이름을 다른 Profile의 zone이 제공 중 |
+| Not served (invalid DNS name) | DNS 이름으로 쓸 수 없는 호스트 |
+| Not served (invalid IPv4 address) | 매핑할 IPv4가 유효하지 않음 |
+
+## Kubeconfig 화면
+
+`~/.kube/config`(`KUBECONFIG`와 무관)와 ClusterDeck 관리 파일을 다루는 화면입니다. 헤더에서 `~/.kube/config`를 Finder로 열 수 있습니다.
+
+| 탭 | 동작 |
+|---|---|
+| Contexts | context 이름, cluster server, user, current 표시. 전환 버튼은 `current-context`만 바꿈. **Delete**는 확인 후 백업을 만들고 context 항목만 지움(삭제한 것이 current면 남은 첫 context로, 없으면 `current-context` 제거). cluster·user 항목은 남음 |
+| Backups | `~/.kube/bak/`의 백업 목록(파일명·수정 시각·크기). **Move current config to ~/.kube/bak**은 현재 파일을 백업 폴더로 *이동*하므로 `~/.kube/config`가 비게 됨. Restore는 현재 파일을 먼저 백업한 뒤 덮어씀. Delete, 백업 폴더 Finder 열기 |
+| Managed | Profile마다 `~/.clusterdeck/kubeconfigs/<id>.yaml` 존재 여부, server, 크기. Finder에서 보기 |
+| Trusted CAs | 모든 Profile에서 신뢰한 CA(CN, Profile, 만료일, 신뢰한 날짜)와 해지 |
+
+백업 파일 이름은 `config.<YYYYMMDD_HHMMSS>`(로컬 시각)이고, 같은 초에 겹치면 뒤에 나노초를 붙입니다. 복원 전에는 백업 파일이 kubeconfig YAML로 읽히는지 먼저 확인합니다. Merge, context 삭제, 복원이 모두 쓰기 전에 백업을 만들고, 파일은 임시 파일 후 rename으로 씁니다.
+
+## Settings
+
+브라우저와 SSH용 터미널을 고르는 두 칸이 있고, 각 칸 첫 항목은 시스템 기본값입니다. 설치 여부는 번들 id로 Spotlight(`mdfind`)를 먼저 조회하고, 찾지 못하면 `/Applications`, `/System/Applications/Utilities`, `~/Applications` 등 고정 위치를 확인해 판단합니다. 앱을 새로 설치했다면 **Rescan installed applications**로 다시 찾습니다. 지원 앱 목록은 [시작하기](/oss/clusterdeck/getting-started)를 봅니다.

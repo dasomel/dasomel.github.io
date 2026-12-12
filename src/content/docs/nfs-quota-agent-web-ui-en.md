@@ -17,7 +17,7 @@ The agent binary embeds a single-page HTML dashboard and the `/api/*` endpoints 
 
 - **With the agent**: `nfs-quota-agent run --enable-ui --ui-addr=:8080`
 - **Helm**: `webUI.enabled=true`, `webUI.addr=":8080"` — the UI port is added to the Service
-- **Standalone**: `nfs-quota-agent ui --path=/data --addr=:8080` — no Kubernetes connection; shows only disk, quota and audit log data
+- **Standalone**: `nfs-quota-agent ui --path=/data --addr=:8080` — no Kubernetes connection; shows only disk, quota and audit log data. Because the audit log path (`--audit-log`) is always set, the Audit Logs tab is on, while Orphans, Trends, Policies and Quota Policies are off
 
 Open `http://<node-ip>:8080`.
 
@@ -47,9 +47,11 @@ Tabs appear according to the enabled features.
 ### Orphans tab
 
 - **Scan Now**: run an orphan scan immediately
-- **Clean Up**: shows the dry-run result first, then asks for confirmation before bulk cleanup
+- **Clean Up**: shows the dry-run result (scanned and orphan counts) first, then asks for confirmation before bulk cleanup. The button is always shown in the tab, whatever the mode
 - **Delete Selected**: shown with checkboxes only in Live mode (`--cleanup-dry-run=false`); deletes the selected directories after confirmation
 - Delete requests are refused with 409 on an HA standby instance
+
+> **v0.6.0 behavior note**: the confirmation step of **Clean Up** sends `dryRun: false` to `/api/orphans/cleanup`, and that API checks neither `--cleanup-dry-run` nor `--orphan-grace-period`. So even when the agent runs in dry-run mode, or an orphan is still In Grace Period, confirming **really deletes the listed orphan directories**. **Delete Selected** (`/api/orphans/delete`) checks for Live mode but not the grace period. Only the automatic cleanup loop honors the grace period and dry-run. Where data must be preserved, restrict access to the UI itself.
 
 ## Conveniences
 
@@ -67,7 +69,7 @@ Tabs appear according to the enabled features.
 | `/api/quotas` | GET | Quota list with PV/PVC info |
 | `/api/config` | GET | Enabled feature flags |
 | `/api/files?path=...` | GET | Directory contents |
-| `/api/audit` | GET | Audit log (filters `limit`, `action`, `fails_only`, `pv`, `namespace`, `start_time`, `end_time`) |
+| `/api/audit` | GET | Audit log (filters `limit`, `action`, `fails_only`, `pv`, `namespace`, `path`, `start_time`, `end_time`) |
 | `/api/orphans` | GET | Orphan list and cleanup settings |
 | `/api/orphans/scan` | POST | Scan now |
 | `/api/orphans/cleanup` | POST | Bulk cleanup (`dryRun` in body, dry-run by default) |
@@ -84,3 +86,22 @@ curl http://localhost:8080/api/status
 curl "http://localhost:8080/api/audit?limit=100&action=CREATE"
 curl http://localhost:8080/api/quota-policies
 ```
+
+## Endpoint Behavior Details
+
+Based on `internal/ui/server.go` in v0.6.0. All responses are JSON, and errors take the form `{"error": "..."}`.
+
+| Endpoint | Behavior |
+|---|---|
+| `/api/files` | `path` is required (400 otherwise). Both the path and its symlink-resolved target must stay inside the export base directory, otherwise 403. Subdirectory sizes are summed recursively; directories come first, then names in order |
+| `/api/audit` | `limit` defaults to 100, capped at 1000, keeping the most recent matches. Times are RFC3339 |
+| `/api/history` | `path` is required. Use `period=24h` (default), `7d` or `30d`, or RFC3339 `start` and `end` together (400 if only one is given or `start` is not before `end`) |
+| `/api/history/stats` | Entry count, path count, and oldest/newest snapshot times, without a path |
+| `/api/config` | `auditEnabled`, `cleanupEnabled`, `historyEnabled`, `policyEnabled`, `quotaPolicyEnabled` |
+| `/api/orphans/scan` | POST only (405 otherwise). Returns the freshly scanned list and count |
+| `/api/orphans/cleanup` | POST only. Body `{"dryRun": true}` (or `dry_run`); dry-run when omitted. Responds with `scanned`, `orphaned`, `cleaned`. With `dryRun: false` it deletes every detected orphan without checking whether auto-cleanup is enabled, the dry-run setting or the grace period. A real deletion request gets 409 on standby |
+| `/api/orphans/delete` | POST only. Body `{"path": "..."}`. 403 if auto-cleanup is off or in dry-run, 409 on standby, 404 if the path is not in the current orphan list |
+
+- Orphan deletions done from the UI are recorded as `CLEANUP` entries when the audit log is on.
+- Every `/api/*` path except `/` goes through the auth middleware, but with no way to set a token it always passes in v0.6.0.
+- The UI server uses a 10s read, 5s header-read, 30s write and 120s idle timeout.

@@ -34,4 +34,11 @@ lastModified: 2026-12-11
 
 ## 포함하지 않는 것
 
-Ubuntu와 Rocky 박스는 container runtime(containerd, CRI-O), Kubernetes(kubeadm, kubelet, kubectl), CNI를 포함하지 않습니다. 이 구성 요소는 박스를 쓰는 클러스터 프로젝트가 원하는 버전으로 설치합니다. NixOS 박스는 예외로, 선언형 구성에 `containerd`, `kubectl`, `helm`, `cri-tools` 등을 미리 넣어 둡니다.
+Ubuntu와 Rocky 박스는 container runtime(containerd, CRI-O), Kubernetes(kubeadm, kubelet, kubectl), CNI를 포함하지 않습니다. 이 구성 요소는 박스를 쓰는 클러스터 프로젝트가 원하는 버전으로 설치합니다. NixOS 박스는 예외로, 선언형 구성에 `containerd`, `docker`, `kubectl`, `helm`, `cri-tools` 등을 미리 넣어 둡니다([NixOS 박스](/oss/kube-ready-box/nixos)).
+
+## 더 보기
+
+- [OS 튜닝 레퍼런스](/oss/kube-ready-box/os-tuning): 박스에 들어간 sysctl, 리소스 제한, 패키지, 디스크·NIC 설정
+- [빌드·릴리스 도구 레퍼런스](/oss/kube-ready-box/tools-reference): Makefile, `build.sh`, 릴리스·스캔·공급망 도구, 워크플로
+- [Readiness 모듈 & Evidence 계약](/oss/kube-ready-box/readiness-modules): 영역별 검증기, 집계기, Rust 검증기, sandbox profile
+- [NixOS 박스](/oss/kube-ready-box/nixos): 선언형 구성, 빌드·포장, 하드닝 프로파일

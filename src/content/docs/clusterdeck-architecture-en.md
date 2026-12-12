@@ -67,7 +67,7 @@ ClusterDeck uses native OpenSSH rather than its own SSH client. It never rewrite
 
 ## kubeconfig boundary
 
-ClusterDeck reads the kubeconfig from a remote control-plane host over SSH exec (`sudo -n cat`, falling back to `cat`), parses and validates it, then normalizes the endpoint and cluster/user/context names around the Profile. Candidates without auth settings or with broken context references are skipped. The result lives at `~/.clusterdeck/kubeconfigs/<id>.yaml` (0600).
+ClusterDeck reads the kubeconfig from a remote control-plane host over SSH exec (`sudo -n cat`, falling back to `cat`), parses and validates it, then normalizes the endpoint and cluster/user/context names around the Profile. It reads the Profile's `remote_path` first and, if that fails, tries the default locations for k3s, RKE2, kubeadm, k0s, `~/.kube/config`, and MicroK8s in order (list in the [Profile configuration reference](/oss/en/clusterdeck/configuration)). Candidates without auth settings or with broken context references are skipped. The result lives at `~/.clusterdeck/kubeconfigs/<id>.yaml` (0600).
 
 ClusterDeck does not write `~/.kube/config` on its own. When the user explicitly merges a Profile from the Clusters screen, it first writes a backup to `~/.kube/bak/` and upserts only that Profile's entries by name. For a Profile that is already merged, later Connect runs and tunnel restores refresh only that Profile's entries. The Kubeconfig screen switches and deletes contexts and restores or deletes backups.
 

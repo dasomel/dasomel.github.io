@@ -66,7 +66,7 @@ ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)�
 
 OpenLDAP 2.6.15의 syncrepl `retry_diff` 결함 때문에 두 provider가 같은 항목을 수 밀리초 안에 쓰면 먼저 쓴 CSN 쪽 노드에서 속성이 지워지거나 `entryCSN`/`modifyTimestamp`가 빠진 채 복구되지 않을 수 있었습니다(#432). v0.3.0부터 이미지가 이 패치를 포함하며, CHANGELOG의 측정값은 Password Modify 경쟁이 패치 전 46/3000에서 패치 후 0/3000, 일반 replace가 패치 전 9/8400에서 패치 후 0/12600 발산입니다. 2.6.16에서 `syncrepl.c`가 바뀌지 않아 패치는 계속 적용되며, 업스트림에는 ITS#10664로 보고되어 있습니다.
 
-안전망으로 opt-in 발산 감지기(`replication.check.divergence.enabled`, 기본 `false`)가 있습니다. 복제 점검 CronJob이 최근 변경 항목을 provider끼리 비교하고, 실제 발산이면 job이 실패해 `LDAPiumReplicationCheckFailed` 알림이 발생합니다.
+안전망으로 opt-in 발산 감지기(`replication.check.divergence.enabled`, 기본 `false`)가 있습니다. 복제 점검 CronJob이 최근 변경 항목을 provider끼리 비교하고, 실제 발산이면 job이 실패해 `LDAPiumReplicationCheckFailed` 알림이 발생합니다. 이 CronJob은 `replication.identity=dedicated`에서만 렌더되며, 전환 절차는 [운영 및 백업/복구](/oss/ldapium/operations)에 있습니다.
 
 ## 신원과 신뢰 경계
 

@@ -34,4 +34,11 @@ lastModified: 2026-12-11
 
 ## What Is Not Included
 
-The Ubuntu and Rocky boxes do not include a container runtime (containerd, CRI-O), Kubernetes (kubeadm, kubelet, kubectl), or a CNI. The consuming cluster project installs the versions it needs. The NixOS box is the exception: its declarative configuration preinstalls `containerd`, `kubectl`, `helm`, `cri-tools` and similar tools.
+The Ubuntu and Rocky boxes do not include a container runtime (containerd, CRI-O), Kubernetes (kubeadm, kubelet, kubectl), or a CNI. The consuming cluster project installs the versions it needs. The NixOS box is the exception: its declarative configuration preinstalls `containerd`, `docker`, `kubectl`, `helm`, `cri-tools` and similar tools ([NixOS Box](/oss/kube-ready-box/nixos)).
+
+## See also
+
+- [OS Tuning Reference](/oss/kube-ready-box/os-tuning): sysctl, resource limits, packages, disk and NIC settings in the box
+- [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference): Makefile, `build.sh`, release/scan/supply-chain tools, workflows
+- [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules): per-area validators, the aggregator, the Rust verifier, the sandbox profile
+- [NixOS Box](/oss/kube-ready-box/nixos): declarative configuration, build and packaging, hardened profile

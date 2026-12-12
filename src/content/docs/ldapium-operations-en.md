@@ -86,3 +86,41 @@ The chart README also documents a manual path in a throwaway pod with the PVCs a
 
 - Keep `ldap.lastBind.enabled` off on multi-provider installs; a bind recorded during a partition was observed reverting a password change made on another node.
 - Watch lag and divergence with `LDAPiumReplicationLag` and `LDAPiumContextCSNDivergence` (alert rules from `metrics.prometheusRule.enabled`) and the opt-in `replication.check.divergence.enabled`.
+- The `replication.check.*` CronJob (including divergence detection) renders only with `replication.identity=dedicated`. Clusters in `admin` mode are watched through the alert rules.
+- A node whose data volume is gone while its config volume remains refuses to start in every mode (it reports the missing `olcDbDirectory`) and creates nothing. Delete **both** the data and config PVCs of that node and bring it up empty; it is refilled from its peers.
+
+## Unlocking a locked account
+
+After `pwdMaxFailure` (default 5) consecutive failures, the default password policy records `pwdAccountLockedTime`, and from then on even the correct password is rejected with `Invalid credentials (49)`. The lock clears after `pwdLockoutDuration` (default 900 seconds). To clear it at once, use unlock in the management UI (`POST /api/users/unlock`), or delete **only** `pwdAccountLockedTime`.
+
+```bash
+# PWF: a 0600 file holding the admin password (a -w argument is visible in ps)
+ldapmodify -x -H "ldapi://%2Fvar%2Flib%2Fopenldap%2Frun%2Fldapi" -D "$LDAP_ADMIN_DN" -y "$PWF" <<'EOF2'
+dn: uid=alice,ou=people,dc=example,dc=org
+changetype: modify
+delete: pwdAccountLockedTime
+EOF2
+```
+
+`pwdFailureTime` is NO-USER-MODIFICATION, so putting it in the same modify makes the whole change fail with `Constraint violation (19)` and the account stays locked. Both lock and unlock propagate through replication.
+
+## Dedicated replication identity transition (opt-in, partial)
+
+By default (`replication.identity: admin`) every node binds for replication with the shared admin password. `prepare` and `dedicated` move an existing multi-provider cluster to a read-only identity, `cn=replicator,<rootDN>`. The project docs label this mode as "works, but not yet a supported operating mode" and state that restored clusters and the Kubernetes acceptance path are not verified.
+
+| Mode | Behaviour |
+|---|---|
+| `admin` | Existing behaviour, unchanged |
+| `prepare` | Installs the identity's read-only ACL as the first `olcAccess` and its `olcLimits`, but replication still binds as admin. Does not create the identity entries. A new serverID 1 bootstrap is refused (start new clusters with `admin`) |
+| `dedicated` | Every node acts only as a consumer and binds as `cn=replicator` over verified LDAPS. It does not create the base DIT, so an empty node stays empty while it waits for peers |
+
+Preconditions: TLS enabled with a CA that verifies every peer certificate (`tls.enabled`, `tls.existingSecret`, `tls.caFile`), no `LDAP_TLS_MUTUAL_AUTH`, no `olcAuthzRegexp`/`olcAuthIDRewrite`, no `authzTo`/`authzFrom` entries, and an admin DN different from the reserved DNs. If any of these fails, the image refuses to start. The `dedicated` replication password must be printable ASCII of at least 32 characters with at least 10 distinct characters, different from the admin password, and peers must be exactly of the form `ldaps://host[:port]`.
+
+1. **prepare**: roll every node to `prepare` one at a time (no replication password yet).
+2. **G1 configuration gate**: `scripts/check-replication-identity.sh --configuration-only` must report `PASS` on every node.
+3. **ensure**: run `scripts/replication-identity.sh ensure --base <root> --admin-password-file ... --out <new 0600 file>` once against a live node, and store the resulting file in the Secret that `replication.existingSecret` will point to. The chart does not create this Secret.
+4. **G2 permission and propagation gate**: check every node with `--identity-password-file --require-converged` and confirm exit code 0.
+5. **dedicated**: set `replication.identity=dedicated` and `replication.existingSecret`, and leave `replication.bindDN` empty. Restart the nodes one at a time, re-running the `--dedicated` check. A wrong credential does not fail loudly; that consumer stops with rc 49.
+6. **Rollback**: `replication-identity.sh rollback-admin` is the gate (it changes nothing, and passes only when every node has data, no node is resyncing and the admin password works on every peer). Then switch the identity and the Secret back to `admin` together. You cannot go from `dedicated` straight to `prepare`, and bringing up an empty serverID 1 as `admin` would create a new directory tree, so avoid it.
+
+Use `rotate` to rotate the credential, and `reconcile` after restoring a backup taken before a rotation. Per-command options are in [Operator Scripts and Make Targets](/oss/en/ldapium/operator-scripts). Changing only the contents of `replication.existingSecret` does not restart pods, so put the new credential on the identity first, verify it, then do a controlled rollout.

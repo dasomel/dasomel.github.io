@@ -25,6 +25,7 @@ lastModified: 2026-12-11
 ## 주요 기능 모듈
 
 - **Dashboard**: 클러스터 상태, Argo CD 애플리케이션 상태, 알림 요약
+- **Status / Live**: 플랫폼 컴포넌트 상태와 장애 영향, SSE 기반 실시간 이벤트 피드(guest도 접근 가능)
 - **Alerts**: 발생 중인 알림과 cluster-admin용 알림 채널 설정
 - **Onboarding**: kubeconfig 발급과 시작 가이드
 - **Catalog / My Apps**: 배포된 서비스 카탈로그와 사용자별 애플리케이션 뷰
@@ -32,6 +33,10 @@ lastModified: 2026-12-11
 - **Compliance / Security / Governance**: 정책, RBAC, 감사, 취약점(Trivy 보고서), Scorecard·DORA 지표
 - **Architecture**: 워크로드 준비 상태, 서비스 그래프, 인프라 뷰
 - **Templates / Tools**: 스캐폴딩 템플릿과 플랫폼 도구 진입점
-- **Settings**: 사용자, 라우트, 인증서, 정책 관리
+- **Settings**: 알림 채널, 라우트, 사용자, 그룹, 인증서, 정책, 유효 권한, OSS 업데이트 탭
+- **Nodes 튜닝 Auto-Fix**: 노드 점검 항목을 서버 발급 1회용 승인을 거쳐 특권 Job으로 적용(cluster-admin)
+- **My permissions**: 내 역할·팀·네임스페이스·ArgoCD 프로젝트를 확인하는 읽기 전용 화면
 
-역할은 Keycloak `groups` 클레임의 `cluster-admin`, `developer`, `viewer`, `guest` 네 가지로 나뉘며, `developer`가 Sync/Rollback할 수 있는 Argo CD 프로젝트는 `ARGOCD_DEVELOPER_PROJECTS`로 제한합니다.
+역할은 Keycloak `groups` 클레임의 `cluster-admin`, `developer`, `viewer`, `guest` 네 가지로 나뉩니다. `developer`가 Sync할 수 있는 Argo CD 프로젝트는 `ARGOCD_DEVELOPER_PROJECTS`와 팀 매핑으로 제한하고, Rollback은 `cluster-admin`만 할 수 있습니다. 비관리자가 볼 수 있는 범위는 `config/role-filter.json` 팀 매핑과 `narwhal.io/team` 네임스페이스 라벨로 정해지며, 어느 쪽에도 해당하지 않으면 접근이 거부됩니다.
+
+화면별 기능은 "화면별 기능 가이드", 권한 모델은 "접근 제어와 멀티 클러스터", 엔드포인트와 설정값은 "API 레퍼런스"와 "설정 레퍼런스" 문서에 정리했습니다.

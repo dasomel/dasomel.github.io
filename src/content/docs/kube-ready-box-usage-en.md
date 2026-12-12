@@ -115,4 +115,4 @@ Ubuntu 26.04's apparmor package turns on `kernel.apparmor_restrict_unprivileged_
 
 - **Box download/cache issues**: run `vagrant box remove dasomel/ubuntu-24.04-ext4 --all`, delete `~/.vagrant.d/boxes/dasomel-VAGRANTSLASH-ubuntu-24.04-ext4`, and re-add with `vagrant box add <catalog URL>`.
 - **New version not picked up**: a leftover Vagrant Cloud 1.1.0 ranks above 0.3.x. Run `vagrant box remove dasomel/<box> --box-version 1.1.0`.
-- **Network connection fails**: inside the VM, check with `ip addr` that the `192.168.56.x` address is assigned. The Ubuntu boxes set `dhcp-identifier: mac` in netplan so the IP does not change after install and drop SSH.
+- **Network connection fails**: inside the VM, check with `ip addr` that the `192.168.56.x` address is assigned. Box networking is DHCPv4 on `en*` interfaces. The earlier problem of the IP changing during the build and dropping SSH is handled by a build-only lease-bridge service, not by pinning netplan `dhcp-identifier: mac`, and that service does not remain in the shipped box.

@@ -57,6 +57,11 @@ OpenForge GitHub 저장소가 **권위 소스(Source of Truth)**이고, 이 포�
 - **[운영 가이드](/oss/openforge/operations)** — 관측성, 백업/복구, 운영 증거
 - **[참조 자료 및 소스 맵](/oss/openforge/reference)** — 저장소 디렉터리별 권위 소스
 - **[성숙도 평가 메트릭](/oss/openforge/reference/metrics)** — 레퍼런스 구현 채점표
+- **[CLI 레퍼런스](/oss/openforge/reference/cli)** — `openforge` 명령·플래그·종료 코드·입력 파일 형식
+- **[평가 규칙 카탈로그](/oss/openforge/reference/assessment-rules)** — DOC·GOV·SEC·CI·REL·PLT·WEB·EXE·RT 규칙 전체
+- **[스크립트 레퍼런스](/oss/openforge/reference/scripts)** — `templates/scripts`와 `scripts/`의 감사·검증 도구
+- **[워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows)** — 재사용 워크플로, 보정, 예약 작업, 이슈 자동화 초안
+- **[포트폴리오 감사 메트릭 카탈로그](/oss/openforge/reference/audit-metrics)** — 38개 감사 메트릭, 적용 조건, 점수·성숙도, 메트릭 세트 버전
 - **[문제 해결 가이드](/oss/openforge/troubleshooting)** — 증상-증거-원인-조치 모델
 - **[ADR](/oss/openforge/adr)** — ADR 0001–0016
 

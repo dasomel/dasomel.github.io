@@ -1,6 +1,6 @@
 ---
 title: Security & SSO
-description: Keycloak OIDC SSO, Istio Ambient mTLS (STRICT with exceptions), OpenBao, Kyverno and Falco policy and runtime security.
+description: Keycloak OIDC SSO, Istio Ambient mTLS (STRICT with exceptions), OpenBao, Kyverno and Falco, API server hardening, RBAC mapping, tenant onboarding, and KISA checks.
 project: Narwhal
 path: narwhal/security
 order: 1104
@@ -30,6 +30,50 @@ Narwhal layers gateway authentication, service-mesh mTLS, a policy engine, and r
    - **Enforce**: no privileged containers, no host namespaces, no host ports, no `latest` tag, restricted host-namespace use by tuning Jobs
    - **Audit**: required labels, allowed registries, default seccomp injection, image signature and SBOM verification, tuning Job access to control-plane nodes
 5. **Runtime & Supply-Chain Security**: Falco 0.45.1 watches syscalls on every node with `modern_ebpf`, and Falcosidekick sends events to Loki and Alertmanager. The Trivy Operator produces vulnerability reports, and the Trivy DB mirror in Harbor refreshes every 6 hours. The Portal image is Cosign-signed.
+
+## Kubernetes API Server Hardening
+
+`02-init-cluster.sh` sets the following before `kubeadm init`, and joining control planes receive the same files.
+
+- **Secret encryption at rest (CIS 1.2.30)**: the `EncryptionConfiguration` encrypts `secrets` with `aescbc` (key `key1`) and keeps `identity` as the fallback provider after it. The key is generated only once and kept under `/etc/kubernetes/enc/` with mode 600; re-provisioning does not regenerate it. Rotate it with `rotate-etcd-encryption-key.sh` and check it with `etcd-encryption-check.sh` ([Operator Tooling Reference](/oss/narwhal/reference)).
+- **API audit logging (CIS 1.2.19 to 22)**: Secrets, ConfigMaps, ServiceAccounts, and RBAC resources are logged at `Metadata` level; health and metrics endpoints and `get`/`list`/`watch` are not logged. Logs go to `/var/log/kubernetes/audit/audit.log` and are kept for 30 days, up to 10 backups.
+- **Other flags**: `profiling=false`, `authorization-mode=Node,RBAC`, and the `NodeRestriction` admission plugin.
+- **API server OIDC**: seven flags are applied on every control plane: `--oidc-issuer-url`, `--oidc-client-id=kubernetes`, `--oidc-ca-file`, `--oidc-username-claim=preferred_username`, `--oidc-groups-claim=groups`, `--oidc-username-prefix=oidc:`, and `--oidc-groups-prefix=oidc:`. Keycloak groups therefore appear in Kubernetes as `oidc:<group>`.
+
+## Kubernetes RBAC Mapping
+
+`gitops/resources/rbac-policies.yaml` and `11-4-keycloak-apiserver.sh` bind Keycloak groups to these roles.
+
+| Keycloak group | Kubernetes permissions |
+|---|---|
+| `cluster-admin` | ClusterRole `platform-admin`. Not the built-in `cluster-admin`: platform administration without node cordon/drain/delete, ClusterRole and ClusterRoleBinding changes, or cluster-level storage deletion |
+| `developer` | Read-only ClusterRole `developer` cluster-wide. In the `dev` namespace, `edit` plus `developer-workload-admin` (exec, port-forward, and other write permissions); `view` in `devtools` and `monitoring` |
+| `viewer` | Read-only ClusterRole `platform-viewer` across all namespaces (no exec or port-forward) |
+| `guest` | No Kubernetes binding (web UI only) |
+
+By design, `developer-workload-admin` is never bound with a ClusterRoleBinding; it is granted only by a RoleBinding in each approved namespace.
+
+### Tenant Namespace Onboarding
+
+The Portal cannot create a namespace itself (its ServiceAccount has only get/list/watch on `namespaces`). When a developer requests a namespace in the Portal, the Portal opens a Gitea PR for `resources/tenants/<team>/<namespace>.yaml`; once a human approves and merges it, the Argo CD `tenants` Application (sync-wave 3, `recurse`, `prune`) applies it. Each file contains:
+
+- a `Namespace` labelled `narwhal.io/team: <team>` (the source of ownership)
+- a `RoleBinding` granting `developer-workload-admin` to `oidc:<team>`
+- a `ResourceQuota`
+
+Because `prune` is on, deleting the file deletes the namespace and everything in it; that is the offboarding path.
+
+## Gateway Access Restrictions
+
+APISIX `openid-connect` only checks identity, so by default every user in realm `narwhal` reaches the app. The Hubble UI, Prometheus, Alertmanager, and nfs-quota-agent UI routes add a `cluster-admin` group check and return 403 to everyone else, and Velero UI also follows the `cluster-admin` group. For Gitea the gateway handles only login; Gitea maps groups itself.
+
+## Compliance Checks (KISA)
+
+The `kisa-compliance` Application (sync-wave 2) deploys the Trivy Operator `ClusterComplianceReport` `k8s-kisa-1.0`. Every 6 hours (`0 */6 * * *`) it evaluates seven controls mapped to Trivy check IDs:
+
+- API server audit logging, etcd data encryption, least privilege and cluster-admin control, Pod Security Admission, Ingress default-deny NetworkPolicy, policy enforcement (policy as code), and risky RBAC bindings
+
+On the Keycloak side, `validate-keycloak-clients.sh` checks that there are no unexpected ROPC clients or wildcard `webOrigins`; `11-3-keycloak-clients.sh` and `13-2-narwhal-portal-bindings.sh` call this check.
 
 ## Known Limits in v1.5.0
 

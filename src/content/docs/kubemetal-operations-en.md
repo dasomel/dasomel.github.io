@@ -43,17 +43,45 @@ GPU utilization comes from a sudo-free `ioreg -c IOAccelerator` parse instead of
 When things are already in a bad state, new work is not started at all.
 
 - **Starting a fine-tune or serving**: refused when memory pressure is `critical` or could not be measured (`unknown`) — a measurement failure fails closed. With thermal pause enabled, `serious`/`critical` is refused too.
-- **oMLX model load**: in addition, refused when the estimated model memory exceeds 90% of the Metal wired limit (`iogpu.wired_limit_mb`); a warning is added while training is active.
+- **oMLX model load**: refused on memory pressure `critical`, thermal state `serious`/`critical` (regardless of the thermal-pause setting), or an estimated model memory above 90% of the Metal wired limit (`iogpu.wired_limit_mb`). Memory pressure `warn` or unmeasurable, thermal state `fair`, or active training add a warning and the load continues. The full decision table is on [Local Inference Runtime](/oss/en/kubemetal/local-inference).
 
 The Metal wired limit is read only. When runtime logs show a limit conflict the app reports it as a diagnosis, but KubeMetal never changes this privileged sysctl automatically.
 
 ## Status and Diagnostics
 
-- **Health panel (Dashboard)**: shows the status of each component and marks values as stale when a refresh fails. Unmeasured or not-ready components are not reported as healthy.
-- **Support bundle**: generated from the health panel, with secrets redacted, a file manifest and a capture of host capabilities. Verify offline with `make verify-support-bundle BUNDLE=<dir>`.
+- **Health panel (Dashboard)**: shows the status of each component and marks values as stale when a refresh fails. Unmeasured or not-ready components are not reported as healthy. The rules are in "Health Summary Verdict" below.
+- **Support bundle**: generated from the health panel, with secrets redacted, a file manifest and a capture of host capabilities. The bundle just created, or another bundle by path, can be verified right in the panel; verify offline with `make verify-support-bundle BUNDLE=<dir>`. See "Support Bundle Contents" below.
 - **Leftover MLX processes**: training or serving processes left after the app exits are listed and can be terminated one at a time after re-verification. MLflow runs of stopped trainings are marked as killed.
 - **GPU benchmark**: measures matrix-multiply throughput and refuses to run while training or serving uses the GPU. Results can be copied or exported as JSON.
 - **Storage I/O measurement**: `make -s storage-benchmark STORAGE_BENCH_ARGS='--directory /tmp --size-mib 1'` — a standalone, stdlib-only CLI.
+
+### Health Summary Verdict
+
+The health summary queries cluster status, guardrail status and kagent diagnostics concurrently and combines them. A failure in one does not hide the others, and the failed part keeps its error message. There are only three overall verdicts.
+
+| Verdict | Condition |
+|---|---|
+| `unknown` | all three lookups failed |
+| `degraded` | any lookup failed, or — the cluster is running but Kubernetes, MLflow or SeaweedFS is not ready, memory pressure is `critical` or unmeasurable, the thermal state could not be read, stack pods have issues, or an installed kagent is not ready |
+| `healthy` | none of the above |
+
+kagent not being installed is not treated as a problem (it is an opt-in install). Every summary carries a correlation ID and an observation time, and the panel can copy the correlation ID. The same ID is kept in the support bundle, so bundle verification also shows which health summary it links to (linked / not linked / mismatch / invalid link).
+
+### Support Bundle Contents
+
+Bundles are written under the app data directory as `support-bundles/support-bundle-<timestamp>`.
+
+| File | Contents |
+|---|---|
+| `app_info.json` | app, OS and version information |
+| `health_summary.json` | the health summary (records the failure when it was unavailable) |
+| `capability_matrix.json` | hardware spec and deploy-target mode |
+| `logs/…` | recent logs from `~/.kubemetal/logs/` |
+| `manifest.json` | file list with sha256, plus omitted files and why |
+
+- Tokens, kubeconfig key and certificate data, Authorization headers and API keys are redacted, and the user's home path is replaced with `~`.
+- Binary or non-UTF-8 files and files over 10 MiB cannot be scanned, so they are left out (fail-closed) and recorded in the manifest with an `omitted` reason.
+- Verification recomputes the sha256 of every file the manifest lists and refuses path traversal and symbolic links. The bundle holds no hash of `manifest.json` itself, so if you kept its digest separately, pass `MANIFEST_SHA256=<hex>` to `make verify-support-bundle` to check it.
 
 ## Cluster Operations
 
@@ -99,4 +127,4 @@ kubectl --context "$COLIMA_CONTEXT" get pods -n default
 - Port forwards die with their parent process. If access drops suddenly, first check that the process owning the forward is alive.
 - If serving a recent model fails with "Model type … not supported", the MLX environment may have been built on the old system Python 3.9. Use "Rebuild environment" on the environment card — it is refused while training or serving runs, replaces the environment only after the new one is verified, and keeps the previous one as a backup. If the app closed mid-rebuild, the next setup or rebuild restores the previous environment.
 
-Related: [Architecture](/oss/en/kubemetal/architecture) · [MLOps Pipelines](/oss/en/kubemetal/mlops) · [Usage](/oss/en/kubemetal/usage)
+Related: [Architecture](/oss/en/kubemetal/architecture) · [MLOps Pipelines](/oss/en/kubemetal/mlops) · [Usage](/oss/en/kubemetal/usage) · [Local Inference Runtime](/oss/en/kubemetal/local-inference) · [Make Targets & Scripts Reference](/oss/en/kubemetal/cli-reference)

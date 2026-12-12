@@ -68,9 +68,11 @@ kubectl -n cert-manager get secret beluga-internal-ca-secret -o jsonpath='{.data
 | 호스트 | 서비스 |
 |---|---|
 | `trino`, `superset`, `airflow` | 조회·BI·오케스트레이션 UI |
-| `catalog`, `s3` | Lakekeeper(Iceberg REST), SeaweedFS S3 |
+| `catalog`, `s3`, `filer` | Lakekeeper(Iceberg REST와 UI), SeaweedFS S3, SeaweedFS filer |
+| `flink` | Flink UI |
 | `argocd`, `grafana`, `sso` | GitOps, 대시보드, Keycloak |
 | `manager` | Beluga Manager 콘솔과 API |
+| `metadata` | OpenMetadata (48·64GB 프로파일) |
 
 각 호스트 이름 뒤에 `.local.beluga.internal`이 붙습니다.
 
@@ -79,8 +81,8 @@ kubectl -n cert-manager get secret beluga-internal-ca-secret -o jsonpath='{.data
 저장소에는 비밀번호가 없습니다. 부트스트랩이 `openssl rand`로 값을 만들어 Secret `beluga-credentials`(`platform-system`)에 저장하고, 차트 values 기본값은 `SET-AT-BOOTSTRAP` placeholder입니다.
 
 ```bash
-bash scripts/credentials.sh        # 서비스별 URL·계정·비밀번호 요약
-bash scripts/kubeconfig.sh         # 저장소 로컬 .kube/config 생성
+bash scripts/credentials.sh        # 서비스별 URL·계정·비밀번호 요약 (--raw: key=value만)
+bash scripts/kubeconfig.sh         # 저장소 로컬 .kube/config 생성 (--merge: ~/.kube/config에 beluga 컨텍스트 병합)
 make status                        # VM과 전체 파드 상태
 ```
 
@@ -107,4 +109,4 @@ make test       # tests/run-all.sh: 01~31 라이브 검증 전부 (클러스터 
 - **Colima 단일 노드**: 기존 Colima k3s 실습 환경에서 접근·라이브 테스트를 하는 가이드(`docs/colima-single-node.md`)입니다. 설치 자동화는 아니며, `make up`/`make down`은 Vagrant 전용입니다. 노드가 하나이므로 `EXPECTED_NODES=1 make test`로 실행합니다.
 - **Kakao Cloud**: `csp/kakao-cloud/`의 OpenTofu와 `kakao-up.sh`로 같은 토폴로지(마스터 1 + 워커 3, 프로파일 64)를 만듭니다. 노드는 사설망에 두고 bastion의 squid로 egress하며, 게이트웨이는 NLB → 워커 NodePort 31080/31443 → APISIX로 노출합니다. 도메인은 `kakao.beluga.internal`입니다. 2026-10-16에 한 번 실제 적용했고 과금 리소스를 만듭니다.
 
-정리는 `make down`(Vagrant VM 전체 삭제)입니다.
+정리는 `make down`(Vagrant VM 전체 삭제)입니다. 다른 make 타깃과 스크립트 옵션은 [운영 도구 레퍼런스](/oss/beluga/tooling), 차트 값은 [차트 값 레퍼런스](/oss/beluga/chart-values)에 정리했습니다.

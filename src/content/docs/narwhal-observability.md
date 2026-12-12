@@ -1,6 +1,6 @@
 ---
 title: 모니터링 & 로깅
-description: Prometheus·Alertmanager, Grafana, Loki + Alloy, Tempo, Hubble, Falco 이벤트와 경보 규칙.
+description: Prometheus·Alertmanager, Grafana 대시보드, Loki + Alloy, Tempo, Hubble, Falco 이벤트, 경보 규칙과 리소스 적정화 기록 규칙.
 project: Narwhal
 path: narwhal/observability
 order: 1105
@@ -40,7 +40,27 @@ Narwhal은 메트릭, 로그, 트레이스, 네트워크 흐름을 각각 Promet
 | 네트워크 | Hubble v1.19.4 | `https://hubble.local.narwhal.internal` |
 | 런타임 보안 | Falco 0.45.1 + falcosidekick 2.35.0 | 이벤트를 Loki(JSON)와 Alertmanager(`/api/v2/alerts`)로 전송 |
 
-Velero는 ServiceMonitor로, CNPG `narwhal-db`는 PodMonitor로 지표를 노출합니다(v1.4.0).
+Velero는 ServiceMonitor로, CNPG `narwhal-db`는 PodMonitor로 지표를 노출합니다(v1.4.0). `istio-telemetry-monitors` Application은 `istio-ztunnel`과 `istiod`용 PodMonitor를 추가합니다.
+
+Alloy는 Grafana `k8s-monitoring` 차트(4.2.0)의 `alloy-logs` 수집기(프리셋 `small`, `daemonset`, `filesystem-log-reader`)로 배포되며, 클러스터 이름 `narwhal`을 붙여 `http://loki:3100/loki/api/v1/push`로 로그를 보냅니다.
+
+## Grafana 대시보드
+
+`grafana-dashboards` Application이 `grafana_dashboard: "1"` 라벨을 단 ConfigMap 3개를 `monitoring` 네임스페이스에 넣으면 Grafana가 자동으로 읽습니다.
+
+| 대시보드 | 내용 |
+|---|---|
+| Narwhal IDP Overview | 노드 상태, 노드 CPU·메모리·디스크 사용률 등 클러스터 개요 |
+| k6 Load Test | `tests/k6/` 부하 시험 결과 |
+| Resource Rightsizing (Dr.Pym) | 아래 기록 규칙 기반의 권장 request·limit과 현재 값 비교 |
+
+## 리소스 적정화 기록 규칙
+
+`prometheus-rightsizing-rules` Application의 PrometheusRule `narwhal-rightsizing-rules`(그룹 `resource-rightsizing`, 평가 주기 2분)가 파드별 권장값과 현재값을 기록 규칙 6개로 만듭니다. 창은 Prometheus 보존 기간에 맞춰 7일입니다.
+
+- **CPU**: 7일 사용량의 p99를 request 권장값으로 쓰고, CPU limit은 권장하지 않습니다(`namespace_workload_pod:recommended_cpu_request:quantile99_7d`).
+- **메모리**: 7일 최대 working set에 1.2를 곱해 request와 limit 권장값으로 씁니다(`namespace_workload_pod:recommended_memory_bytes:max20pct_7d`).
+- 현재 CPU·메모리 request와 메모리 limit(kube-state-metrics 기준), 권장 CPU request와 현재 값의 차이도 함께 기록합니다.
 
 ## 경보 규칙
 

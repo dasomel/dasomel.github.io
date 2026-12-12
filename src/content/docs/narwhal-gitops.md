@@ -1,6 +1,6 @@
 ---
 title: GitOps 워크플로
-description: Argo CD + Gitea 3단계 App-of-Apps 구조, 실제 sync-wave 순서와 push-to-gitea 변경 경로.
+description: Argo CD + Gitea 3단계 App-of-Apps 구조, 실제 sync-wave 순서, 차트 values와 push-to-gitea 변경·태그·롤백 경로.
 project: Narwhal
 path: narwhal/gitops
 order: 1102
@@ -38,6 +38,23 @@ Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.4.4**가 클러스터 안
 
 `metallb`는 Kakao 프로바이더에서, `trivy-db-refresh`는 Kakao이거나 자동 갱신이 꺼져 있으면 렌더링되지 않습니다.
 
+## `narwhal-apps` 차트 values
+
+루트 Application이 렌더링하는 `charts/narwhal-apps/values.yaml`의 키는 다음과 같습니다. `narwhal-platform` 차트는 `baseDomain` 하나만 받습니다.
+
+| 키 | 기본값 | 의미 |
+|---|---|---|
+| `baseDomain` | `local.narwhal.internal` | 서비스 호스트 이름의 도메인 |
+| `provider` | `vagrant` | `vagrant` 또는 `kakao`. `kakao`면 MetalLB를 렌더링하지 않고 APISIX를 NodePort로 노출 |
+| `podNetworkCidr` | `10.244.0.0/16` | APISIX Admin API 접근을 허용할 Pod CIDR (CNI 실제 풀과 같아야 함) |
+| `apisixNodePorts.http`, `apisixNodePorts.tls` | `31080`, `31443` | Kakao 워커 LB 대상 NodePort (`provider: kakao`일 때만 사용) |
+| `repoURL` | `http://gitea-http.devtools.svc.cluster.local:3000/gitea-admin/narwhal-gitops.git` | GitOps 저장소를 소스로 쓰는 Application의 Gitea 주소 |
+| `securityDbAutoRefresh.enabled` | `true` | `trivy-db-refresh` CronJob 렌더링 여부 (`kakao`에서는 값과 무관하게 렌더링 안 함) |
+
+single 토폴로지에서는 `scripts/gitops/apply-topology.sh`가 Gitea에 올라가는 사본에 축소된 레플리카를 적용하므로, selfHeal이 HA 레플리카로 되돌리지 않습니다.
+
+이 밖에 사람이 직접 쓰지 않는 디렉터리도 있습니다. `resources/tenants/`는 Portal이 연 PR로만 바뀌며 `tenants` Application이 동기화합니다([보안 및 인증 체계](/oss/narwhal/security)).
+
 ## GitOps 밖에서 설치되는 것
 
 Cilium, kube-vip, CNPG Operator, Keycloak Operator, Gitea, Argo CD는 Argo CD가 존재하기 전에 프로비저닝 스크립트가 설치합니다. cert-manager, MetalLB, APISIX는 `08-1-networking.sh`가 먼저 설치한 뒤 Application이 관리를 이어받습니다. CNPG `narwhal-db` Cluster는 어떤 Application도 소유하지 않으므로 변경 시 `kubectl apply -f gitops/resources/narwhal-db.yaml`로 직접 적용해야 합니다.
@@ -56,4 +73,14 @@ kubectl -n devtools get applications
 
 # 특정 Application의 동기화 상태
 kubectl -n devtools get application narwhal-platform -o jsonpath='{.status.sync.status}{"\n"}'
+```
+
+`push-to-gitea.sh`는 경로 없이 실행하면 `gitops/` 전체를 미러링하고, 디렉터리를 주면 그 디렉터리를 정확히 복제해 로컬에서 지운 파일도 Gitea에서 지웁니다. `resources`와 `resources/tenants`는 Portal이 관리하는 테넌트 파일이 Gitea에만 있으므로 디렉터리 단위 반영을 거부합니다. 반영 후에는 `ARGOCD_APP`(기본 `narwhal-portal`)과 루트 `idp-apps`에 hard refresh를 요청합니다.
+
+```bash
+# 방금 반영한 커밋에 바뀌지 않는 릴리스 태그를 붙임
+scripts/gitops/push-to-gitea.sh --tag v1.2.3
+
+# 태그 시점의 트리를 새 커밋으로 다시 반영 (main 히스토리는 다시 쓰지 않음, 로컬 gitops/가 dirty면 거부)
+scripts/gitops/push-to-gitea.sh --rollback v1.2.3
 ```

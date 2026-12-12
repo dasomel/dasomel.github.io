@@ -20,6 +20,7 @@ templates/
 ├── AGENTS.md / BEHAVIOR.md / CLAUDE.md / SKILL.md
 ├── CODING_STANDARDS.md / DESIGN.md
 ├── ADR.md / ADR-ko.md
+├── agent-skill-verification.json / documentation-impact.example.json / portfolio.example.yml
 ├── change/          # Change Package: CHANGE.md, TASKS.md (+ -ko)
 ├── agent-eval/      # trace 예시, baseline eval, risk policy, harness dataset
 ├── github/          # PR 템플릿, CODEOWNERS 보안 샘플, agent-contract-gate, 병합 브랜치 정리
@@ -46,6 +47,22 @@ templates/
 - `DESIGN.md` — 프로젝트 디자인 시스템 계약([디자인 시스템](/oss/openforge/standards/design-system))
 - `ADR.md` / `ADR-ko.md` — 영어 정식 ADR과 한국어 쌍
 - `change/CHANGE.md`, `change/TASKS.md` — Class C/D와 복잡한 Class B 작업의 단기 Change Package([변경 관리](/oss/openforge/standards/change-management))
+- `agent-skill-verification.json` — 스킬 검증 기록 예시(`openforge-agent-skill-verification/v1`): 새 세션 여부, 에이전트 런타임, happy path·edge case 시나리오와 증거, 결정론적 검사 명령과 결과, 런타임 증거
+- `documentation-impact.example.json` — 변경의 문서/블로그 영향 선언 예시(`validate-doc-impact.py`로 검증, [문서 최신성](/oss/openforge/standards/documentation-freshness))
+- `portfolio.example.yml` — `audit-portfolio.py --config`가 읽는 포트폴리오 설정(`openforge-portfolio/v1`). 저장소마다 `id`, `repository`, `path`, `category`, `archetype`, `profile`, `ui`, `container`, `env`를 적고 `workspaceRoot` 기준으로 경로를 풉니다.
+
+## 에이전트 평가 템플릿 (`agent-eval/`)
+
+| 파일 | 내용 |
+|---|---|
+| `trace.example.json` | `openforge-agent-trace/v1` trace 예시 |
+| `baseline.eval.json` | 신뢰 baseline 예시(`openforge-agent-eval/v1`, 행동별 결과와 요약) |
+| `risk-policy.json` | `openforge-agent-risk-policy/v1` 경로별 리스크 정책. 기본 `low`, `high`에서 trace 필요, 워크플로·`templates/scripts/`·`templates/agent-eval/`·`.agents/`는 high, `docs/agent-*.md`는 medium |
+| `traces/` | 저장소 자체의 운영 trace(`2026-08-risk-based-trace-gate.json`) |
+| `harness-dataset.example.json` | 실험적 harness 데이터셋 예시(`openforge-agent-harness-dataset/v1`) |
+| `portfolio.pilots.yml` | AGENT-005 파일럿 포트폴리오 설정(Narwhal, KubeMetal, nfs-quota-agent) |
+
+사용법은 [에이전트 행동 평가](/oss/openforge/standards/agent-evaluation)를 참고하세요.
 
 ## GitHub와 워크플로
 
@@ -66,8 +83,12 @@ templates/
 | 브랜치 보호 | `plan-branch-protection.sh`, `check-branch-protection.sh` |
 | ADR·문서 | `validate-adrs.sh`, `validate-doc-impact.py` |
 | 포트폴리오 | `audit-portfolio.py`, `generate-portfolio.py`, `apply-portfolio-status.py`, `validate-portfolio-maintenance.py`, `validate-external-contributions.py` |
-| 에이전트 | `audit-agent-engineering.py`, `audit-agent-skills.py`, `audit-instruction-debt.py`, `evaluate-agent-trace.py`, `compare-agent-evals.py`, `compare-agent-harness-runs.py`, `skill-install.py`, `validate-skill-catalog.py` |
-| 보안·연구 증거 | `validate-security-readiness.py`, `import-scorecard.py`, `check-research-evidence.py`, `record-evidence.py` |
+| 에이전트 계약 감사 | `audit-agent-engineering.py`, `audit-agent-skills.py`, `audit-instruction-debt.py`, `swallowed_failure_detector.py`, `generate-agent-audit-matrix.py`, `validate-behaviors.sh`, `audit-agent-behaviors.py`(폐기 예정 호환 진입점) |
+| 에이전트 trace·평가 | `record-agent-event.py`, `evaluate-agent-trace.py`, `compare-agent-evals.py`, `agent-eval-gate.py`, `bind-agent-verification.py`, `check-agent-trace-requirement.py`, `check-agent-trace-evidence.py`, `compare-agent-harness-runs.py`, `agent_behavior_metric.py`·`agent_operational_metric.py`(감사 엔진용 모듈) |
+| 스킬 | `skill-install.py`, `validate-skill-catalog.py` |
+| 보안·연구 증거 | `validate-security-readiness.py`, `import-scorecard.py`, `inventory-legacy-evidence.py`, `check-research-evidence.py`, `record-evidence.py`, `backfill-actions-evidence.py` |
+
+스크립트별 인자와 동작은 [스크립트 레퍼런스](/oss/openforge/reference/scripts)에 있습니다.
 
 ## 운영 베이스라인
 
@@ -76,6 +97,16 @@ templates/
 - `kubernetes/bootstrap/README.md` — 배포판 중립 클러스터 부트스트랩 체크리스트
 - `kubernetes/security/` — Zero Trust 프로필 예시, Pod Security·default-deny 베이스라인, 선택적 Istio Ambient STRICT 매핑, 읽기 전용 호스트 점검 스크립트([Kubernetes Zero Trust](/oss/openforge/standards/kubernetes-zero-trust))
 - `gitops/argocd-application.yaml`, `identity/oidc-sso.md`, `observability/otel-baseline.yml`, `backup/restore-runbook.md`, `offline/bundle-manifest.yml`
+
+## 디자인·문서·언어별 템플릿
+
+- `design/README-template.md` — README 골격
+- `design/project-landing.html`, `design/project-landing.css` — 프로젝트 랜딩 페이지 시작점
+- `design/design-tokens.css` — `--of-bg`, `--of-surface`, `--of-text`, `--of-muted`, `--of-border`, `--of-accent`, `--of-radius` 같은 `--of-*` CSS 변수
+- `design/architecture.md` — 아키텍처 문서 양식, `design/status.md` — 현재 릴리스(버전, 날짜, alpha/beta/stable/maintenance)와 기능 매트릭스(기능, 상태, 검증, 비고) 양식
+- `documentation/blueprint.md`(+ `-ko`) — OSS 문서 포털 blueprint([아키텍처 블루프린트](/oss/openforge/blueprints))
+- `go/Makefile` — `fmt`(`gofumpt -w .`), `lint`(`go vet ./...`), `test`(`go test ./...`), `check`(gofumpt 차이 없음 + vet + test). `GOFUMPT` 변수로 실행 파일을 바꿀 수 있습니다.
+- `portfolio/status.example.json` — `openforge-project-status/v1` 게시 payload 예시([포트폴리오](/oss/openforge/portfolio))
 
 ## 적용 순서
 

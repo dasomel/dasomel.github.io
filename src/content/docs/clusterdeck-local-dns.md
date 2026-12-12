@@ -94,6 +94,33 @@ rm -f ~/Library/LaunchAgents/com.clusterdeck.dns.plist ~/.clusterdeck/bin/cluste
 rm -rf ~/.clusterdeck/dns
 ```
 
-## 알려진 제약
+## 응답기 바이너리와 실행 인자
 
-CHANGELOG 기준으로 일부 로컬 DNS 수명주기 경로(로그아웃·로그인 후 agent 유지, 포트 점유 정리, admin 프롬프트 취소, 마지막 로컬 DNS Profile 제거)는 단위 테스트로만 확인되었고 실제 Mac 검증이 남아 있습니다(#95). 이를 위한 검증 스크립트 `scripts/verify-local-dns-lifecycle.sh`, `scripts/test-real-mac-local-dns.sh`가 저장소에 있습니다.
+`~/.clusterdeck/bin/clusterdeck-dns`는 별도 프로그램이 아니라 ClusterDeck 앱 실행 파일의 복사본입니다. SHA-256이 달라졌을 때만 다시 복사하며, 같은 실행 파일이 다음 인자를 받으면 GUI 대신 응답기로 동작합니다.
+
+| 인자 | 기본값 | 설명 |
+|---|---|---|
+| `--dns-responder` | - | 응답기 모드 |
+| `--zones <path>` | (필수) | zone·A 레코드 파일(`zones.json`) |
+| `--status <path>` | zones 파일과 같은 디렉터리의 `status.json` | 상태 기록 위치 |
+| `--port <port>` | `15353` | loopback 리스닝 포트 |
+| `--dns-responder-selftest` | - | 단독으로만 사용. 아무것도 바꾸지 않고 `clusterdeck-dns-responder-ok v1`을 출력한 뒤 종료 |
+
+LaunchAgent plist는 이 바이너리를 `--dns-responder --zones ~/.clusterdeck/dns/zones.json --status ~/.clusterdeck/dns/status.json --port 15353`으로 실행하고, 표준 오류를 `~/.clusterdeck/dns/agent.err.log`에 남깁니다.
+
+## 실제 Mac 검증 스크립트
+
+CHANGELOG 기준으로 일부 로컬 DNS 수명주기 경로(로그아웃·로그인 후 agent 유지, 포트 점유 정리, admin 프롬프트 취소, 마지막 로컬 DNS Profile 제거)는 단위 테스트로만 확인되었고 실제 Mac 검증이 남아 있습니다(#95). 저장소의 `scripts/`에 이를 위한 스크립트가 있습니다. 모두 `sudo`를 쓰지 않고 `/etc`, `~/.clusterdeck`, `~/Library`에 쓰지 않습니다.
+
+| 스크립트 | 용도 |
+|---|---|
+| `test-real-mac-local-dns.sh [--teardown] [--expect-failure <host>]... [<host>[=<ipv4>]]...` | 읽기 전용 점검. LaunchAgent 실행, `status.json`, 15353 포트 소유, 관리 resolver 파일, `dig`, Safari 경로 probe를 차례로 확인. `--teardown`은 **Remove from local DNS** 이후 agent·포트·resolver 파일이 모두 사라졌는지 확인. `CLUSTERDECK_DNS_DIR`로 dns 디렉터리를 바꿀 수 있음 |
+| `verify-local-dns-lifecycle.sh <command>` | #95 항목을 안내형으로 수행. `snapshot`, `restore-check <dir>`, `item1-before` / `item1-after <dir>`(로그아웃·로그인), `item3`(포트 점유, 명시적으로 `y`를 입력하면 agent를 bootout하고 임시 점유 프로세스를 띄움), `item4`(프롬프트 취소), `item5`(마지막 Profile 제거), `safari`. 특권 변경은 UI에서만 하도록 안내 |
+| `verify-safari-resolution.swift <hostname> [--expect-ip <ipv4>] [--expect-failure]` | Network.framework·URLSession 경로로 이름 해석을 확인. 종료 코드 0 통과, 2 resolver 지연, 3 잘못된 IP, 4 예상 밖 결과, 5 URLSession probe 실패 |
+
+```bash
+scripts/test-real-mac-local-dns.sh argocd.lab.example.internal=192.0.2.20
+swift scripts/verify-safari-resolution.swift argocd.lab.example.internal --expect-ip 192.0.2.20
+```
+
+snapshot 결과에는 사설 인프라 정보가 들어가므로 로컬에만 둡니다.

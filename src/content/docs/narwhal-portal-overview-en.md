@@ -25,6 +25,7 @@ Since 2026-10-15 the portal code no longer lives in a separate repository but in
 ## Core Feature Modules
 
 - **Dashboard**: cluster health, Argo CD application status, alert summary
+- **Status / Live**: platform component status and outage impact, and an SSE live event feed (guests included)
 - **Alerts**: firing alerts and cluster-admin notification channel settings
 - **Onboarding**: kubeconfig issuance and getting-started guide
 - **Catalog / My Apps**: deployed service catalog and per-user application view
@@ -32,6 +33,10 @@ Since 2026-10-15 the portal code no longer lives in a separate repository but in
 - **Compliance / Security / Governance**: policy, RBAC, audit, vulnerabilities (Trivy reports), Scorecard and DORA metrics
 - **Architecture**: workload readiness, service graph and infrastructure view
 - **Templates / Tools**: scaffolding templates and platform tool entry points
-- **Settings**: users, routes, certificates and policies
+- **Settings**: tabs for notification channels, routes, users, groups, certificates, policies, effective permissions and OSS updates
+- **Node tuning Auto-Fix**: applies node audit items through a privileged Job after a server-issued one-time approval (cluster-admin)
+- **My permissions**: a read-only screen showing my role, teams, namespaces and ArgoCD projects
 
-Roles come from four values of the Keycloak `groups` claim, `cluster-admin`, `developer`, `viewer` and `guest`; the Argo CD projects a `developer` may Sync or Roll back are limited by `ARGOCD_DEVELOPER_PROJECTS`.
+Roles come from four values of the Keycloak `groups` claim: `cluster-admin`, `developer`, `viewer` and `guest`. The Argo CD projects a `developer` may Sync are limited by `ARGOCD_DEVELOPER_PROJECTS` and team mappings, and only `cluster-admin` may Roll back. What a non-admin may see is set by `config/role-filter.json` team mappings and the `narwhal.io/team` namespace label; with neither, access is denied.
+
+Per-screen features are in "Feature Guide by Screen", the permission model in "Access Control & Multi-Cluster", and endpoints and settings in "API Reference" and "Configuration Reference".

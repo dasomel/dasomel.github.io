@@ -71,17 +71,17 @@ vagrant up
 bash ../verify_box.sh vmware_desktop --rfp-profile
 ```
 
-`test-vm/matrix.sh` runs the same check per provider, from VM creation to destroy.
+`test-vm/matrix.sh` runs the same check per provider, from VM creation to destroy. The remaining options such as `--air-gapped`, `--strict-runtime` and `--narwhal-output`, and the environment variables, are listed in the [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference#test-vm-harness).
 
 ## 4. Node Readiness Attestation
 
-`tools/node-readiness-attest.sh` produces `kube-ready-readiness/v1` evidence independently of any Kubernetes install (default output `/etc/vagrant-box/node-readiness.json`). It covers cgroup v2, swap, kernel modules, sysctls, bpffs, containerd SystemdCgroup (searching `/etc/containerd` only), runc/ctr, CSI prerequisites, chrony, AppArmor/seccomp/auditd, conntrack/network, nofile, root filesystem, architecture and provider. `STRICT_READINESS=1` also fails on `UNKNOWN`.
+`tools/node-readiness-attest.sh` produces `kube-ready-readiness/v1` evidence independently of any Kubernetes install (default output `/etc/vagrant-box/node-readiness.json`). It covers cgroup v2, swap, kernel modules, sysctls, bpffs, containerd SystemdCgroup (searching `/etc/containerd` only), runc/ctr, CSI prerequisites, chrony, AppArmor/seccomp/auditd, conntrack/network, nofile, root filesystem, architecture and provider. `STRICT_READINESS=1` also fails on `UNKNOWN`. The output path can be changed with `READINESS_OUTPUT` and the provider label with `VAGRANT_PROVIDER` (or `PROVIDER`); `KUBERNETES_VERSION` and `CONTAINERD_VERSION` are recorded under `kubernetes_compatibility` and `runtime_compatibility` (judged `UNKNOWN`, since there is no matrix of installed components).
 
-- `tools/node-readiness-manifest.sh`: writes an immutable manifest binding the box info and readiness report digests
-- `tools/node-readiness-drift.sh`: re-measures after provisioning, compares with the baseline and reports changed state as `DRIFT` (exits 2 if a fresh report cannot be produced)
+- `tools/node-readiness-manifest.sh [box-info] [readiness] [output]`: writes an immutable manifest binding the box info and readiness report digests (default output `/etc/vagrant-box/node-readiness-manifest.json`). The first argument defaults to `/etc/vagrant-box/info.json`, which does not exist in the v0.3.8 boxes, so pass an existing file such as `/etc/vagrant-box/manifest.json`.
+- `tools/node-readiness-drift.sh [baseline] [current]`: re-measures after provisioning, compares with the baseline and reports changed state as `DRIFT` (exits 2 if a fresh report cannot be produced)
 - The validator reads only local `/proc`, `/sys` and systemd state and installs or queries nothing, so it can be replayed offline.
 
-The per-area tools that share this contract (`network/`, `storage/`, `time/`, `security/`, `observability/`, `sandbox/`) and the Rust verifier `kube-ready-verifier preflight` each emit versioned JSON evidence as well.
+The per-area tools that share this contract (`network/`, `storage/`, `time/`, `security/`, `observability/`, `sandbox/`) and the Rust verifier `kube-ready-verifier preflight` each emit versioned JSON evidence as well. For their commands and environment variables see [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules).
 
 ## 5. Evidence Files Inside the Box
 
@@ -92,6 +92,10 @@ The per-area tools that share this contract (`network/`, `storage/`, `time/`, `s
 | `/etc/vagrant-box/growroot.json` | first-boot root expansion result |
 | `/etc/vagrant-box/identity-attestation.json` | first-boot machine-id/SSH host key regeneration record |
 | `/etc/vagrant-box/k8s-node-preflight-baseline.json` | build-time preflight result |
+| `/etc/vagrant-box/kernel-modules-firmware.tsv`, `inventory-SHA256SUMS` | kernel module/firmware list and SHA-256 of the inventory files |
+| `/etc/vagrant-box/identity-security-report.json` (Ubuntu) | check of SSH host keys, cloud-init and installer credential traces on the final image after cleanup |
+| `/etc/vagrant-box/license-report.json`, `license-packages.tsv` (Ubuntu) | license policy verdict and per-package licenses |
+| `/etc/vagrant-box/sandbox-manifest.json` | only when built with `SANDBOX_PROFILE=1`; gVisor version and install details |
 
 ## Rocky and NixOS
 

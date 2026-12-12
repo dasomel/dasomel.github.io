@@ -68,7 +68,8 @@ NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state
   Note over Q,E: on failure, rate-limited retry (backoff up to 30s)`} />
 
 - **Filtering**: only PVs that are `Bound`, have an NFS source (native or `nfs.csi.k8s.io`), and match the provisioner (or `--process-all-nfs`) are processed.
-- **Reconcile queue**: decouples watch events from filesystem work. Duplicate events for the same PV are coalesced, and failed items are retried with a backoff that starts at 5ms and is capped at 30 seconds.
+- **Path mapping**: a native NFS PV uses `spec.nfs.path`; a CSI PV joins `share` and `subDir` (lowercase `subdir` is also accepted) from `volumeAttributes`, and falls back to `share/<PV name>` when `subDir` is missing. If that path starts with `--nfs-server-path`, the prefix is replaced with `--nfs-base-path`; otherwise the agent falls back to `--nfs-base-path/<last path element>` and logs a warning. Because a fallback can collide with another PV, a PV selected by a `QuotaPolicy` that uses `storageClassNames` is rejected in that case (`StorageClassBindingPathFallbackRejected`).
+- **Reconcile queue**: decouples watch events from filesystem work. Duplicate events for the same PV are coalesced, and failed items are retried with a backoff that starts at 5ms and is capped at 30 seconds. Retries are counted by reason in `nfs_quota_agent_reconcile_retries_total{reason}`: `apply_error` (apply failed), `verify_failed` (read-back mismatch) and `policy_snapshot_pending` (QuotaPolicy snapshot not ready yet).
 - **Global mutex**: `ensureQuota` holds one lock for its whole body, preserving the single-writer assumption for `/etc/projects` and `/etc/projid` on a node.
 - **Periodic full sync**: every `--sync-interval` (default 30s) all PVs are listed again to repair missed events and drift. `QuotaPolicy` objects are re-resolved on this cadence as well.
 - **Verification**: after applying, the quota tool's report is read back to confirm the configured limit. Mismatches are counted in `nfs_quota_agent_verification_failures_total`. This confirms the tool's own bookkeeping; it does not prove that the directory's inode is bound to that project.
@@ -78,7 +79,8 @@ NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state
 
 - The project name is the `nfs.io/project-name` annotation value, or `pv_` plus the PV name (hyphens become underscores, max 32 characters).
 - The project ID starts from an FNV-style hash of the name; if another name already owns that ID, the next value is probed. IDs left behind by orphans are treated as taken.
-- XFS and ext4 use `/etc/projects` (ID:path) and `/etc/projid` (name:ID) mounted from the host via hostPath. Before rewriting them, the agent keeps a backup in `--state-dir` (default `/var/lib/nfs-quota-agent`) and fsyncs, so a crash mid-rewrite is recoverable.
+- XFS and ext4 use `/etc/projects` (ID:path) and `/etc/projid` (name:ID) mounted from the host via hostPath. Before rewriting them in place to remove a line, the agent keeps a `.bak` backup in `--state-dir` (default `/var/lib/nfs-quota-agent`) and fsyncs; on the next start, any leftover backup is used to restore both files. It then reports, without auto-repairing, any project ID that appears in only one of the two files. An empty `--state-dir` runs without the backup.
+- A project name is rejected if it contains whitespace, quotes, control characters or `:`, equals `Project`, or starts with `#` or `-`. Quota tools are executed with an argument list, never through a shell.
 - Since v0.6.0 the parsed contents of both files are cached and validated against file metadata (device, inode, size, mtime, ctime). This cuts the repeated read-and-parse cost that grew with the number of PVs; set `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` to disable it.
 
 ## Filesystem Backends

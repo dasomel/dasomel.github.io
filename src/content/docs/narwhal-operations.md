@@ -1,6 +1,6 @@
 ---
 title: Day-2 운영 & 재해복구
-description: Velero·CNPG·OpenBao 백업 스케줄, 복원 명령, 토폴로지, 폐쇄망 번들, Harbor 보안 DB 갱신과 알려진 한계.
+description: Velero·CNPG·OpenBao 백업 스케줄, 복원 명령, 토폴로지, 폐쇄망 번들 스크립트, Harbor 보안 DB 갱신, 재부팅 자동 복구와 알려진 한계.
 project: Narwhal
 path: narwhal/operations
 order: 1107
@@ -60,6 +60,22 @@ scripts/test/verify-isolation.sh local
 
 v1.5.0 소스의 `images.txt`에는 이미지 108개(아키텍처 공용 목록)가 있고, 차트 탐색 스크립트(`lib/discover-charts.py`)는 Helm 차트 26개를 찾습니다. `09-verify-bundle-completeness.sh`는 이미지 목록, manifest, OCI layout, digest 행이 맞지 않으면 fail-closed로 실패합니다. v1.5.0에서 busybox·valkey·kong 다이제스트가 바뀌었으므로 기존 번들은 다시 만들고 검증해야 합니다(#611, #663).
 
+번들 파이프라인의 스크립트 전체는 다음과 같습니다. 공통 설정은 `00-config.sh`에 있으며 `AIRGAP_REGISTRY`(기본 `registry.airgap.local:5000`), `AIRGAP_ARCH`(기본 `linux/arm64`, 번들 하나에 아키텍처 하나), `AIRGAP_BUNDLE_DIR`(기본 `./narwhal-airgap-bundle-<arch>`), `AIRGAP_BOOTSTRAP_REGISTRY_IMAGE`(기본 `docker.io/library/registry:2`)를 환경 변수로 바꿀 수 있습니다.
+
+| 스크립트 | 역할 |
+|---|---|
+| `01-generate-image-list.sh [--live [OUT]]` | `images.txt` 생성. `--live`(권장)는 실행 중인 클러스터의 파드 스냅샷에 일시적 Job 이미지와 `kubeadm config images list`를 합칩니다. 인자 없는 정적 스캔은 차트 기본 이미지를 놓칩니다 |
+| `02-save-images.sh --list FILE [--out DIR]` | skopeo로 이미지를 OCI layout으로 저장하고 `images.digests.json` 인벤토리를 기록 |
+| `03-save-helm-charts.sh [--out DIR]` | Helm 차트 tarball 저장 |
+| `04-bootstrap-registry.sh [--addr] [--data] [--bundle]` | Harbor가 뜨기 전까지 이미지를 서빙할 독립 `registry:2` 실행 (레지스트리 이미지는 번들 tar에서 적재) |
+| `05-load-images.sh [--bundle] [--registry]` | 번들 이미지를 airgap 레지스트리로 push |
+| `06-configure-mirrors.sh [--local-only]` | 업스트림 레지스트리별 containerd `hosts.toml` 미러 설정 |
+| `07-save-binaries.sh`, `07-save-apt-packages.sh` | helm·cilium-cli·hubble·yq 바이너리와 원격 매니페스트, OS 패키지 저장 (apt 쪽은 `--docker`, `--ssh`, `--platform`, `--out`) |
+| `08-generate-sbom.sh --bundle DIR [--output] [--commit]` | 번들 내용의 CycloneDX SBOM 생성. 이미지별 라이선스는 `lib/component-licenses.tsv`에서 가져옴 |
+| `09-verify-bundle-completeness.sh [--list] [--bundle] [--digests] [--report]` | 이미지 목록·manifest·OCI layout·digest를 1:1 대조하는 완전성 게이트 |
+| `10-verify-image-signatures.sh [--bundle] [--key] [--mode]` | Cosign 서명·SBOM attestation 게이트. `--mode`는 `audit`(기본) 또는 `enforce`, Portal 이미지 공개키는 `keys/cosign.pub` |
+| `check-bundle.sh` | 저장소가 요구하는 차트(정확한 버전), 매니페스트, 바이너리가 번들에 있는지 확인 |
+
 ## 5. Harbor 보안 DB 갱신
 
 `trivy-db-refresh` CronJob이 6시간마다 `trivy-db:2`와 `trivy-java-db:1`을 Harbor `trivy-db` 프로젝트로 복사합니다. egress가 없는 Kakao Cloud에서는 렌더링되지 않으며 `scripts/airgap/README.md`의 fetch → promote(`--approved-by`) → push 절차를 씁니다. 새 클러스터는 첫 실행 전까지 `trivy-server`가 CrashLoopBackOff이므로 한 번 수동 실행합니다.
@@ -68,7 +84,19 @@ v1.5.0 소스의 `images.txt`에는 이미지 108개(아키텍처 공용 목록)
 kubectl -n security-system create job --from=cronjob/trivy-db-refresh <이름>
 ```
 
-## 6. 알려진 한계 (v1.5.0)
+## 6. 재부팅 자동 복구와 유령 파드 정리
+
+`06-boot-heal-install.sh`가 프로비저닝 중에 systemd 유닛을 설치하므로, 이후 재부팅 때 별도 조작 없이 동작합니다.
+
+| 유닛 | 대상 | 동작 |
+|---|---|---|
+| `narwhal-boot-heal.service` | 모든 노드, 부팅 시 1회 | `kubelet.conf`가 없으면(아직 join 전) 즉시 종료. 45초 대기 뒤 kubelet 비활성, `ctr` 응답 없음, 최근 90초 kubelet 로그의 `failed to reserve container name` 2회 이상 중 하나면 containerd → kubelet 재시작, 필요하면 예약된 이름을 쥔 컨테이너를 정리 |
+| `narwhal-boot-heal.timer` | 모든 노드, 2분마다 | 같은 스크립트를 `--periodic`(대기 없음)으로 실행해 부팅 뒤 생긴 wedge도 처리 |
+| `narwhal-cluster-heal.service` | master-1 | API 서버와 노드 Ready를 최대 300초 기다린 뒤 Unknown·NotReady Cilium 파드와 클러스터 전체의 Unknown 유령 파드를 강제 삭제하고, `platform-system`·`devtools`·`monitoring`·`storage`·`security-system`의 CrashLoopBackOff·CreateContainerError 파드는 graceful 삭제. 조회한 파드가 전부 선택되면 필터 오류로 보고 삭제하지 않음. 최대 450초 수렴을 확인하고 항상 0으로 종료 |
+
+GitOps 쪽에는 `ghost-pod-reaper` CronJob(`kube-system`, 15분마다)이 있습니다. Phase가 `Unknown`인 파드와 Terminating 상태로 `GRACE_MINUTES`(15분)를 넘긴 파드를 강제 삭제하며, `DRY_RUN=true`면 삭제하지 않고 출력만 합니다. 메시 계층을 손으로 복구할 때는 `99-recover-mesh.sh`를 씁니다([운영 도구 레퍼런스](/oss/narwhal/reference)).
+
+## 7. 알려진 한계 (v1.5.0)
 
 - **#657**: 전체 백업 성공은 추적 중입니다. `PartiallyFailed`를 실패로 취급하고 전체 백업과 복원 경로를 검증합니다.
 - **#656**: API 연결 장애 뒤 Keycloak Operator가 계속 NotReady일 수 있습니다. 호스트 CPU 경합이 로컬 etcd 리더 변경의 원인으로 의심됩니다(#660).

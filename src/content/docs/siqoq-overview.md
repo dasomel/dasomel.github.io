@@ -53,6 +53,16 @@ Siqoq는 model training framework, robot SDK, ROS 2 또는 Kubernetes를 대체�
 
 ## 평가 문서
 
-`docs/evaluations/`에는 구현 전에 범위를 정리한 평가 문서가 있습니다: Isaac Sim, Gazebo, ROS 2 bridge, TensorRT, Jetson 배포 프로파일, K3s/Kubernetes, LeRobot, MCP bridge, Windows 지원, 디지털 트윈 검증, smolvm 기반 실행 sandbox(Phase A), sim-to-edge skill 재검증. smolvm 평가는 현재 코드에 동적 코드 실행 경로가 없음을 확인하고, sandbox는 아직 없는 기능보다 앞서 도입될 새 인프라라는 결론을 기록합니다.
+`docs/evaluations/`에는 구현 전에 범위를 정리한 평가 문서가 있습니다: Isaac Sim, Gazebo, ROS 2 bridge, TensorRT, Jetson 배포 프로파일, K3s/Kubernetes, LeRobot, MCP bridge, Windows 지원, 디지털 트윈 검증, smolvm 기반 실행 sandbox(Phase A), sim-to-edge skill 재검증, 하드웨어 없는 sim-to-edge workflow replay 기록. smolvm 평가는 현재 코드에 동적 코드 실행 경로가 없음을 확인하고, sandbox는 아직 없는 기능보다 앞서 도입될 새 인프라라는 결론을 기록합니다.
 
 현재 문서는 target architecture를 설명하지만, 계획 항목을 실행 가능한 기능으로 주장하지 않습니다.
+
+## 문서 구성
+
+| 문서 | 내용 |
+|---|---|
+| [아키텍처](/oss/siqoq/architecture) | contract와 계층, scenario·fleet 모델, 배포 모드 |
+| [개발 및 검증](/oss/siqoq/development) | 설치, Makefile, CI, 회귀 게이트, research evidence |
+| [CLI 레퍼런스](/oss/siqoq/cli) | 명령·옵션과 입력 파일 형식, 컨테이너 실행 |
+| [어댑터와 Python API](/oss/siqoq/adapters) | 센서·inference·transport·action·telemetry 클래스 |
+| [로컬 웹 대시보드](/oss/siqoq/dashboard) | `ui serve`의 화면, API, 보안 경계 |

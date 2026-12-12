@@ -57,6 +57,11 @@ The OpenForge GitHub repository is the **source of truth**; this portal summariz
 - **[Operations Guide](/oss/en/openforge/operations)** — observability, backup/restore, operational evidence
 - **[Reference & Source Map](/oss/en/openforge/reference)** — authoritative sources by repository directory
 - **[Reference Metrics](/oss/en/openforge/reference/metrics)** — reference implementation scorecard
+- **[CLI Reference](/oss/en/openforge/reference/cli)** — `openforge` commands, flags, exit codes and input file formats
+- **[Assessment Rule Catalog](/oss/en/openforge/reference/assessment-rules)** — every DOC, GOV, SEC, CI, REL, PLT, WEB, EXE and RT rule
+- **[Script Reference](/oss/en/openforge/reference/scripts)** — audit and validation tools in `templates/scripts` and `scripts/`
+- **[Workflow and Automation Reference](/oss/en/openforge/reference/workflows)** — reusable workflows, calibration, scheduled jobs, draft issue automation
+- **[Portfolio Audit Metric Catalog](/oss/en/openforge/reference/audit-metrics)** — 38 audit metrics, applicability, score and maturity, metric set versions
 - **[Troubleshooting](/oss/en/openforge/troubleshooting)** — symptom-evidence-cause-action model
 - **[ADRs](/oss/en/openforge/adr)** — ADR 0001–0016
 

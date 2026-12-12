@@ -115,4 +115,4 @@ Ubuntu 26.04의 apparmor 패키지는 `kernel.apparmor_restrict_unprivileged_unc
 
 - **Box 다운로드/캐시 문제**: `vagrant box remove dasomel/ubuntu-24.04-ext4 --all` 후 `~/.vagrant.d/boxes/dasomel-VAGRANTSLASH-ubuntu-24.04-ext4`를 지우고 `vagrant box add <카탈로그 URL>`로 다시 받습니다.
 - **새 버전이 안 잡힘**: Vagrant Cloud 시절 1.1.0이 남아 있으면 0.3.x보다 높게 취급됩니다. `vagrant box remove dasomel/<box> --box-version 1.1.0`을 실행하세요.
-- **네트워크 연결 안됨**: VM 내부에서 `ip addr`로 `192.168.56.x` 대역이 할당됐는지 확인합니다. Ubuntu 박스는 netplan에 `dhcp-identifier: mac`을 설정해 설치 후 IP가 바뀌어 SSH가 끊기는 문제를 막습니다.
+- **네트워크 연결 안됨**: VM 내부에서 `ip addr`로 `192.168.56.x` 대역이 할당됐는지 확인합니다. 박스 네트워크는 `en*` 인터페이스의 DHCPv4입니다. 과거 빌드 중 IP가 바뀌어 SSH가 끊기던 문제는 netplan `dhcp-identifier: mac` 고정이 아니라 빌드 전용 lease-bridge 서비스로 처리하며, 이 서비스는 배포 박스에 남지 않습니다.

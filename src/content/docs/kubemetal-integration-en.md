@@ -59,6 +59,20 @@ The kagent Ops tab has four sub-tabs.
 
 `rca-agent` is built to propose root-cause hypotheses only from cited cluster evidence and otherwise answer "insufficient evidence". The kagent UI opens on 8090 via `make forward`.
 
+### Lightweight Install Values
+
+`kagent-up` and the in-app install both apply `scripts/helm/kagent-values.yaml`. It turns off the chart's built-in agents whose target systems are not in this stack (kgateway, istio, promql, observability, argo-rollouts and the three cilium agents) plus grafana-mcp and querydoc, and keeps the core (controller, UI, tools, kmcp, postgres) and the k8s and helm agents. The security / promql / observability / rca agents in the table above are not the chart's built-ins; the app toggles them by applying and deleting `Agent` CRDs directly.
+
+The values set a dummy API key so that the `kagent-openai` Secret gets created. Without it the chart creates no Secret and the agent pods die looking for it. The default backend, local MLX serving, does not check the key.
+
+### kagent Model Connection
+
+The model-connection card on the Specialized model architecture sub-tab points kagent's default ModelConfig at the MLX model being served.
+
+- It overrides the OpenAI-compatible provider through the same Helm path (`helm upgrade kagent`): `baseUrl` is `http://mac-gpu-service.<namespace>.svc.cluster.local:<serving port>/v1` and `model` is the full path of the served model.
+- MLX serving on the Serving & Chat sub-tab must be running, and an external target must be saved as L2 (refused for L1 targets).
+- The result shows only the one-line release status and revision that Helm reported, and states that reachability was not verified. Whether it took effect is checked by refreshing the status card, which tells you whether the ModelConfig's `baseUrl` or `model` disagrees with current serving, and which one.
+
 This path has been verified on a real production 6-node K3s HA cluster (Narwhal) — from preflight checks through kagent diagnostics lookups, measured in-app from a signed packaged app (2026-07-30).
 
 ## L2 — Full-Stack Deployment to an Existing Cluster (Opt-In)
@@ -148,8 +162,12 @@ make app SIGNING_IDENTITY="Developer ID Application: …"
 
 In the **Air-Gap Management** tab, download an offline bundle (images, charts, binaries) ahead of time, bring it into the air-gapped network, and perform offline installation and asset version verification.
 
+- The bundle is collected in `~/.kubemetal/airgap` (scripts can change it with `AIRGAP_DIR`). It holds the K3s binary (arm64), the Kubescape CLI, the kagent CRD and main charts, the images declared by the `scripts/k8s` manifests, and the images no manifest declares (`scripts/airgap/images-helm.txt` — kagent controller, app, UI and tools, kmcp controller, postgres, trivy).
+- Files are downloaded under a temporary name and moved to the final name only on success, and files that are too small (an error response body, for example) do not count as present. If anything fails, the list is printed and the run ends as failed.
 - Bundle images are locked to their registry digests, and every bundled image must have an SBOM (SPDX), which is why syft is needed to build a bundle.
-- A bundle without a manifest is refused at install time.
+- Before any image is loaded, the offline install checks the whole bundle against `manifest.sha256`, and it continues only after `digests.lock` and SBOM verification pass. A hash mismatch is treated as damage or tampering and aborts the install.
+- A bundle without a manifest is refused at install time. Only when you are sure it is an old bundle can `AIRGAP_ALLOW_UNVERIFIED=1` skip the hash check; the `digests.lock` and SBOM checks are still required.
+- Asset version verification compares the bundle versions with the latest GitHub releases of kagent, K3s and Kubescape. A failed lookup is shown as failed rather than assumed up to date.
 
 ```bash
 make airgap-sbom          # generate SPDX, digest and license evidence for already-downloaded bundle images (no pull)
@@ -164,4 +182,4 @@ kubectl --context <context> get pods -n kubemetal
 kubectl --context <context> get application -A | grep kubemetal   # whether ArgoCD owns it
 ```
 
-Related: [Architecture](/oss/en/kubemetal/architecture) · [Usage](/oss/en/kubemetal/usage)
+Related: [Architecture](/oss/en/kubemetal/architecture) · [Usage](/oss/en/kubemetal/usage) · [Make Targets & Scripts Reference](/oss/en/kubemetal/cli-reference)

@@ -56,7 +56,7 @@ quota 명령은 NFS client 마운트를 통해서는 동작하지 않으므로, 
 - **운영 도구**: 내장 Web UI, 감사 로그, 사용량 이력, orphan 정리(dry-run 기본), advisory namespace 정책 뷰
 - **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
 - **HA 게이트**: 외부 HA 도구가 관리하는 파일로 active/standby를 구분해 standby 노드의 quota 변경을 차단
-- **배포·공급망**: Helm chart(DaemonSet), cosign 서명 릴리스, air-gapped offline bundle
+- **배포·공급망**: Helm chart(DaemonSet), 멀티아치 이미지(amd64·arm64·arm/v7), cosign 서명 릴리스와 SBOM, 오프라인 검증 스크립트, air-gapped offline bundle
 
 ## v0.6.0에서 달라진 점
 
@@ -78,3 +78,6 @@ v0.5.0 이후 v0.5.1(2026-11-08)과 v0.6.0(2026-11-14)이 릴리스되었습니�
 | [운영 및 모니터링](/oss/nfs-quota-agent/operations) | 알림, 튜닝, HA, 장애 대응 |
 | [부가 기능 가이드](/oss/nfs-quota-agent/features) | 감사 로그, 이력, orphan 정리, CLI |
 | [웹 UI](/oss/nfs-quota-agent/web-ui) | 대시보드 탭과 REST API |
+| [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference) | 명령별 플래그·기본값·출력 형식 |
+| [Helm 값 레퍼런스](/oss/nfs-quota-agent/helm-values) | 전체 values, 렌더링 리소스, RBAC |
+| [보안 및 릴리스 검증](/oss/nfs-quota-agent/security) | 권한·Pod Security, 입력 검증, 서명 검증 |

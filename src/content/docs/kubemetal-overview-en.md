@@ -53,4 +53,4 @@ The app has eight tabs — Dashboard, kagent Ops, Pipeline, Model Hub, MLX Studi
 
 The stack's home is the app's own K3s. An existing cluster is, by default, attached only as an observation/diagnostics target with the kagent agent installed (L1). There is also a diagnosis-only path through a single read-only ServiceAccount (L0) and an opt-in path that deploys the whole MLOps stack (L2). See [External Cluster Integration](/oss/en/kubemetal/integration).
 
-Related: [System Architecture](/oss/en/kubemetal/architecture) · [App Setup & Installation](/oss/en/kubemetal/getting-started) · [MLOps Pipelines](/oss/en/kubemetal/mlops) · [Performance & Operations](/oss/en/kubemetal/operations)
+Related: [System Architecture](/oss/en/kubemetal/architecture) · [App Setup & Installation](/oss/en/kubemetal/getting-started) · [MLOps Pipelines](/oss/en/kubemetal/mlops) · [Performance & Operations](/oss/en/kubemetal/operations) · [Local Inference Runtime](/oss/en/kubemetal/local-inference) · [Make Targets & Scripts Reference](/oss/en/kubemetal/cli-reference)

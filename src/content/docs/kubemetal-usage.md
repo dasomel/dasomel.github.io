@@ -46,6 +46,12 @@ Apple Silicon 전용입니다. Intel Mac에서는 MLX 연산 경로가 존재하
 
 MLX 환경이 설치되기 전에는 학습·서빙 카드가 잠긴 미리보기로 표시됩니다.
 
+### 공통 화면 요소
+
+- **상단 헤더**: 호스트 메모리 사용량(사용/전체 GB와 비율), 읽을 수 있을 때 GPU 사용률, `VM: vz + virtiofs` 배지, 한국어/영어 전환 버튼.
+- **사이드바**: 탭 목록과 함께 칩 이름, CPU 코어 수, GPU 코어 수(읽은 경우), 메모리를 보여 줍니다. 하드웨어 스펙은 앱 실행 중 한 번만 조회합니다.
+- **상태 요약 스트립(대시보드)**: 클러스터 / 스택 / 연동 / 포워딩 네 상태를 점으로 보여 주고, 모두 준비되면 "전체 스택 준비 완료"로 표시합니다.
+
 ## 구동 순서
 
 ### 1. 앱 실행
@@ -154,4 +160,4 @@ kubectl --context "$COLIMA_CONTEXT" get pods -n default
 kubectl --context <컨텍스트> get pods -n kubemetal
 ```
 
-관련 문서: [아키텍처](/oss/kubemetal/architecture) · [외부 클러스터 연동](/oss/kubemetal/integration) · [성능 최적화 & 운영](/oss/kubemetal/operations)
+관련 문서: [아키텍처](/oss/kubemetal/architecture) · [외부 클러스터 연동](/oss/kubemetal/integration) · [성능 최적화 & 운영](/oss/kubemetal/operations) · [로컬 추론 런타임](/oss/kubemetal/local-inference) · [Make 타깃·스크립트 레퍼런스](/oss/kubemetal/cli-reference)

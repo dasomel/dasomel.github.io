@@ -37,7 +37,7 @@ openforge baseline check .openforge/baseline.json current.json --require-compati
 openforge ontology validate
 ```
 
-하위 명령 없이 `openforge .` 형태로 호출하는 기존 방식도 계속 지원합니다.
+하위 명령 없이 `openforge .` 형태로 호출하는 기존 방식도 계속 지원합니다. `--rules`, `--namespace`, `--post-restore-spec`, `--output`을 포함한 전체 플래그와 정책·보정·복구 검증 파일 형식, `OPENFORGE_NOW` 환경 변수는 [CLI 레퍼런스](/oss/openforge/reference/cli)에, 규칙별 ID·가중치·판정 기준은 [평가 규칙 카탈로그](/oss/openforge/reference/assessment-rules)에 정리했습니다.
 
 ## 평가 계층
 
@@ -71,7 +71,7 @@ openforge ontology validate
 
 ## 비교, baseline, 보정
 
-- `compare`: 규칙별로 `IMPROVED`, `REGRESSED`, `ADDED`, `REMOVED`, `UNCHANGED`로 분류하고, `--fail-on-regression`이면 회귀 시 종료 코드 2를 반환합니다.
+- `compare`: 규칙별로 `IMPROVED`, `REGRESSED`, `ADDED`, `REMOVED`, `UNCHANGED`와 그 밖의 상태 변화인 `CHANGED`로 분류하고, `--fail-on-regression`이면 회귀 시 종료 코드 2를 반환합니다.
 - `baseline`: 평가 JSON을 리뷰 가능한 baseline으로 저장하고 비교합니다. 종료 코드는 0(회귀 없음), 2(회귀), 3(`--require-compatible`인데 스키마·규칙 세트·정책 신원이 바뀜), 1(입력 오류)입니다.
 - `calibrate`: 실패 판정을 `true_finding`, `false_positive`, `not_applicable`, `accepted`로 라벨링해 규칙 정확도를 측정합니다. `--require-complete`는 분류되지 않은 활성 PASS/FAIL 규칙이 남으면 종료 코드 2를 반환합니다.
 

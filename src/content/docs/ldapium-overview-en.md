@@ -65,3 +65,8 @@ The adoption guide states that ldapium does not claim OpenLDAP MDB transparent e
 - [Air-Gap Deployment](/oss/en/ldapium/air-gap)
 - [Operations & Backup](/oss/en/ldapium/operations)
 - [ldapium Deployment Guide](/oss/en/ldapium/deployment)
+- [Configuration Reference](/oss/en/ldapium/configuration)
+- [Management UI and HTTP API](/oss/en/ldapium/management-ui)
+- [Machine Bearer Authentication](/oss/en/ldapium/machine-auth)
+- [Audit and Observability](/oss/en/ldapium/audit-observability)
+- [Operator Scripts and Make Targets](/oss/en/ldapium/operator-scripts)

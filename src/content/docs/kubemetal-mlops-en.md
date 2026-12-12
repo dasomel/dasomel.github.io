@@ -67,6 +67,16 @@ Before a model load, a host-resource preflight refuses the load when memory pres
 
 Clients treat the runtime purely as an API endpoint — OpenAI-compatible `http://127.0.0.1:<port>/v1` locally, and inside K3s, once the bridge is on, `http://mac-gpu-service:<bridge-port>/v1`.
 
+Launch options, model-pool management, the API probe, connection profile and diagnostics, cache cleanup and the verification scripts of the local inference runtime are covered separately on [Local Inference Runtime](/oss/en/kubemetal/local-inference).
+
+### Chat Playground
+
+The chat playground on the Serving & Chat sub-tab sends streaming requests to the running server.
+
+- Settings: streaming on/off, temperature (default 0.7), max tokens (default 512), system prompt and preset prompt buttons.
+- **RAG context injection** (on by default): before sending, it runs a RAG search (top-K default 3) and prepends at most 3 chunks, 2,000 characters in total, with their sources. A chunk that does not fit is marked as truncated, and if the search fails the message is sent without context. A badge on the sent message shows which sources were injected.
+- **Image attachments**: open only while serving with mlx-vlm (drag and drop or paste). `mlx_lm.server` does not take image input.
+
 ## 5. Evaluation and Ingestion (Prefect)
 
 The Prefect server runs in K3s and the flow runner on the host. Prefect owns two flows.
@@ -74,11 +84,23 @@ The Prefect server runs in K3s and the flow runner on the host. Prefect owns two
 - **evaluate**: runs `lm-eval` against the model being served (default task `gsm8k`) and records results in the MLflow experiment `kubemetal-eval`.
 - **ingest**: collects data from web/RSS, Hugging Face datasets or a local folder, chunks it, indexes it into LanceDB, and optionally backs it up with DVC.
 
+The Orchestration card on the Pipeline tab covers the following.
+
+- **Environment install**: installs Prefect (`pip install -U prefect`) and the evaluation stack (`lm-eval[api]`) into the MLX venv. Refused without an MLX environment and during an environment rebuild.
+- **Runner start/stop**: the host flow runner gets the Prefect API address from the port the port-forward actually took.
+- **Run an evaluation**: pick the task (default `gsm8k`) and the sample limit (`limit`, at least 1, flow default 8), and the `evaluate` deployment runs against `http://127.0.0.1:<port>/v1` of the serving port. Without port forwarding or a runner it fails and says why.
+- **Results and history**: the 5 most recent flow runs and per-run, per-task metrics from the MLflow `kubemetal-eval` experiment.
+
 ## 6. Data and RAG (Data Tab)
 
 - The ingestion DAG card, RAG card and DVC card live on the Data tab.
 - Default chunking is fixed-length (500 characters, 50 overlap); heading-aware and Python-source-aware chunking are opt-in. The default embedding model is `sentence-transformers/all-MiniLM-L6-v2`.
 - Retrieval modes are dense, lexical (BM25), hybrid, exact (exact filename/path match) and auto. Auto explains which mode it picked and routes Korean questions to hybrid. The opt-in local query rewrite falls back to the original query on timeout.
 - Every ingestion writes a provenance manifest with source hashes, chunking settings, the embedding model and the device used, and files skipped or unreadable during indexing are reported.
+- Ingesting a **different dataset version** into an existing collection is refused (overwrite guard). The app has no override; only running the script directly with `--overwrite-existing` allows it.
+- The RAG environment install adds `lancedb`, `sentence-transformers` and `dvc[s3]` to the MLX venv. The index lives in `~/.kubemetal/lancedb`, and the folder to index, the local ingestion folder and the DVC data directory must be under the home directory.
+- Web/RSS ingestion URLs must be `http`/`https`, and internal targets such as `localhost`, `.internal`, `.local`, loopback and private addresses are refused.
+- Ingested collections can be listed again afterwards.
+- **DVC**: commits the data directory (the LanceDB directory by default) and pushes it to the `dvc-repo` bucket on SeaweedFS S3. S3 credentials reach the child process through environment variables, not command arguments. The DVC card shows whether DVC is initialized, the remote URL, the current tag and the list of version tags.
 
-Related: [Architecture](/oss/en/kubemetal/architecture) · [Usage](/oss/en/kubemetal/usage) · [Performance & Operations](/oss/en/kubemetal/operations)
+Related: [Architecture](/oss/en/kubemetal/architecture) · [Usage](/oss/en/kubemetal/usage) · [Performance & Operations](/oss/en/kubemetal/operations) · [Local Inference Runtime](/oss/en/kubemetal/local-inference)

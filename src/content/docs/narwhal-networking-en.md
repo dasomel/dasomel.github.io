@@ -38,4 +38,4 @@ In this flow **MetalLB is the external entry point**, **APISIX is the TLS, authe
 
 ## What Changes on Kakao Cloud
 
-Kakao Cloud has no MetalLB: a worker load balancer sends traffic to the APISIX NodePort, and a CoreDNS wildcard hairpin zone replaces dnsmasq for in-cluster name resolution. Service domains are `*.kakao.narwhal.internal`.
+Kakao Cloud has no MetalLB: the master load balancer (the default; the worker LB with `INGRESS_LB=worker`) sends traffic to the APISIX NodePorts 31080/31443, and a CoreDNS wildcard hairpin zone replaces dnsmasq for in-cluster name resolution. Service domains are `*.kakao.narwhal.internal`. Infrastructure and provisioning are covered in [Kakao Cloud Deployment](/oss/narwhal/kakao-cloud).

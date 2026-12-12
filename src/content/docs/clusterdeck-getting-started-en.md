@@ -27,6 +27,8 @@ xattr -d com.apple.quarantine /Applications/ClusterDeck.app
 
 File-access permissions such as Documents may need re-granting after an update. New versions are checked at launch and from **ClusterDeck → Check for Updates…** in the menu bar, but downloading and replacing the app stays manual.
 
+The app bundle's `Info.plist` declares `NSLocalNetworkUsageDescription` (for discovering cluster nodes and reaching Kubernetes APIs). If macOS asks for local network access, allow it so the app can reach nodes and APIs on private ranges.
+
 ### From source
 
 You need Node.js 24 or later, pnpm, and a Rust toolchain.
@@ -44,6 +46,24 @@ cargo check --manifest-path src-tauri/Cargo.toml
 make verify
 ```
 
+`Makefile` targets (also listed by `make help`):
+
+| Target | Runs |
+|---|---|
+| `install` | `pnpm install` |
+| `dev` | `pnpm tauri dev` (launches the desktop app) |
+| `release` | `pnpm tauri build` (produces the `.app` and `.dmg` bundles, ad-hoc signed) |
+| `verify` | `format` → `lint` → `test` → `build` (the same gate as CI) |
+| `format` / `fmt` | `cargo fmt --check` / apply formatting |
+| `lint` | `cargo clippy --all-targets --all-features -D warnings` |
+| `test` | `cargo test --all-targets --all-features` |
+| `build` | `pnpm build` (frontend assets only, not the app binary) |
+| `clean` | `cargo clean` and removes `dist/` |
+| `evidence` | Runs the verify stages and records only per-stage duration and result in `research/evidence/<YYYY-MM>.jsonl` (no output content) |
+| `research-check` | Validates the `research/evidence` records against their schema |
+
+For contributors changing the connection flow (SSH, bastion, kubeconfig, verification), an Agent Skill lives in `.agents/skills/clusterdeck-connection-workflow/`. It describes a workflow that keeps process execution behind `CommandRunner`, validates input, stays within the user config files ClusterDeck owns, and requires real SSH/kubectl evidence.
+
 ## Adding a cluster
 
 There are three ways to create a Profile:
@@ -51,6 +71,8 @@ There are three ways to create a Profile:
 1. **Clusters → Add cluster** (`⌘N`) for manual entry. The editor's **Detect local VM** finds Colima, Lima, and Vagrant machines and prefills the host fields; nothing is written until you save.
 2. **Infrastructure → Set up cluster** saves and selects a Profile directly from an observed local VM environment. See [Infrastructure and local VMs](/oss/en/clusterdeck/infrastructure).
 3. The empty **Overview** screen also offers Detect local VMs / Add cluster manually.
+
+Which `profiles.yaml` field each editor input becomes, with defaults and validation rules, is listed in the [Profile configuration reference](/oss/en/clusterdeck/configuration).
 
 Since v0.9.2, when a Vagrant VM's private IP cannot be determined, ClusterDeck no longer fills the host with a volatile `127.0.0.1:<forwarded port>`; it asks you to start the VM, add a `private_network`, use Set up cluster, or type the IP.
 
@@ -60,7 +82,7 @@ On the Clusters screen, **Connect / Sync** (`⌘Enter`) runs the following in se
 
 1. Probe SSH connectivity for every host in the Profile (Profiles created from Colima/Lima re-resolve the current SSH address and port each time).
 2. Optionally deploy a public key using a one-time password (key-auth hosts only).
-3. Write the alias and bastion `ProxyCommand` to `~/.clusterdeck/ssh/<id>.conf`.
+3. Write the aliases (`<id>-<host name>`, `<id>-bastion`) and bastion `ProxyCommand` to `~/.clusterdeck/ssh/<id>.conf`.
 4. Fetch the kubeconfig from the control-plane host and normalize it around the Profile; for an API behind a bastion, start the SSH API tunnel.
 5. Verify the Kubernetes API with the local Profile kubeconfig.
 6. Discover endpoints and refresh the `/etc/hosts` block or local DNS according to `host_mapping`.
@@ -81,7 +103,7 @@ Settings (`⌘,`) chooses the browser that opens URLs and the terminal for SSH s
 - Browsers: Safari, Chrome, Firefox, Edge, Brave, Arc, Vivaldi, Opera, Whale, Orion, Zen
 - Terminals: Terminal, iTerm2, Ghostty, WezTerm, kitty, Alacritty, Tabby
 
-If a chosen app is later removed, ClusterDeck falls back to the system default and shows a notice.
+If a chosen app is later removed, ClusterDeck falls back to the system default and shows a notice. For shortcuts and per-screen actions, see the [Screens and keyboard reference](/oss/en/clusterdeck/ui-reference).
 
 ## Security notes
 

@@ -68,7 +68,8 @@ NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입
   Note over Q,E: 실패 시 rate-limited 재시도 (최대 30s backoff)`} />
 
 - **필터링**: `Bound` 상태, NFS 소스(native 또는 `nfs.csi.k8s.io`), provisioner 일치(또는 `--process-all-nfs`)인 PV만 처리합니다.
-- **reconcile 큐**: watch 이벤트와 파일시스템 작업을 분리합니다. 같은 PV에 대한 중복 이벤트는 하나로 합쳐지고, 실패한 항목은 5ms에서 시작해 최대 30초까지 늘어나는 backoff로 재시도합니다.
+- **경로 매핑**: native NFS PV는 `spec.nfs.path`, CSI PV는 `volumeAttributes`의 `share`와 `subDir`(소문자 `subdir`도 인정)을 이어 붙입니다. `subDir`가 없으면 `share/<PV 이름>`을 씁니다. 이 경로가 `--nfs-server-path`로 시작하면 그 접두사를 `--nfs-base-path`로 바꾸고, 그렇지 않으면 `--nfs-base-path/<마지막 경로 요소>`로 대체(fallback)하면서 경고 로그를 남깁니다. fallback은 다른 PV와 경로가 겹칠 수 있으므로, `storageClassNames`를 쓰는 `QuotaPolicy`가 선택된 PV에서는 적용을 거부합니다(`StorageClassBindingPathFallbackRejected`).
+- **reconcile 큐**: watch 이벤트와 파일시스템 작업을 분리합니다. 같은 PV에 대한 중복 이벤트는 하나로 합쳐지고, 실패한 항목은 5ms에서 시작해 최대 30초까지 늘어나는 backoff로 재시도합니다. 재시도 사유는 `apply_error`(적용 실패), `verify_failed`(read-back 불일치), `policy_snapshot_pending`(QuotaPolicy 스냅샷 준비 전)으로 구분되어 `nfs_quota_agent_reconcile_retries_total{reason}`에 집계됩니다.
 - **전역 mutex**: `ensureQuota`는 실행 내내 하나의 lock을 잡습니다. 같은 노드에서 `/etc/projects`·`/etc/projid`를 쓰는 주체가 하나라는 단일 writer 전제를 지키기 위해서입니다.
 - **주기 full sync**: `--sync-interval`(기본 30s)마다 전체 PV를 다시 조회해 누락·drift를 보정합니다. `QuotaPolicy`도 이 주기에서 다시 해석됩니다.
 - **검증**: 적용 후 quota 도구의 리포트를 다시 읽어 설정된 limit을 확인합니다. 불일치는 `nfs_quota_agent_verification_failures_total`로 집계됩니다. 이 검증은 도구의 기록을 확인하는 것이며, 디렉터리 inode가 실제로 해당 project에 묶였는지까지 증명하지는 않습니다.
@@ -78,7 +79,8 @@ NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입
 
 - project 이름은 `nfs.io/project-name` annotation 값, 없으면 `pv_` + PV 이름(하이픈은 밑줄, 최대 32자)입니다.
 - project ID는 이름의 FNV 계열 해시에서 시작하고, 이미 다른 이름이 쓰는 ID면 다음 값을 탐색합니다. orphan으로 남은 기존 ID도 사용 중으로 취급합니다.
-- XFS/ext4는 `/etc/projects`(ID:경로)와 `/etc/projid`(이름:ID)를 호스트에서 hostPath로 마운트해 사용합니다. 파일을 고쳐 쓰기 전 `--state-dir`(기본 `/var/lib/nfs-quota-agent`)에 백업을 두고 fsync하여, 중간에 프로세스가 죽어도 복구할 수 있게 합니다.
+- XFS/ext4는 `/etc/projects`(ID:경로)와 `/etc/projid`(이름:ID)를 호스트에서 hostPath로 마운트해 사용합니다. 파일에서 줄을 지우며 고쳐 쓰기 전 `--state-dir`(기본 `/var/lib/nfs-quota-agent`)에 `.bak` 백업을 두고 fsync하며, 에이전트가 다음에 시작할 때 남아 있는 백업이 있으면 그것으로 두 파일을 복구합니다. 이어서 두 파일 중 한쪽에만 있는 project ID를 찾아 로그로 보고하며, 자동으로 고치지는 않습니다. `--state-dir`를 비우면 백업 없이 동작합니다.
+- project 이름은 공백·따옴표·제어 문자·`:`를 포함하거나, `Project`와 같거나, `#`·`-`로 시작하면 거부됩니다. quota 도구는 셸을 거치지 않고 인자 배열로 실행됩니다.
 - v0.6.0부터 두 파일의 파싱 결과를 파일 메타데이터(device, inode, size, mtime, ctime) 기준으로 캐시합니다. PV 수가 늘수록 반복 읽기·파싱 비용이 커지던 부분을 줄이기 위한 것이며, `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 비활성화할 수 있습니다.
 
 ## 파일시스템 백엔드

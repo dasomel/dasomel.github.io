@@ -53,6 +53,16 @@ The last change under `src/siqoq/` is from 2026-09-29; later commits cover docs,
 
 ## Evaluation documents
 
-`docs/evaluations/` holds evaluations written to scope work before implementing it: Isaac Sim, Gazebo, ROS 2 bridge, TensorRT, Jetson deployment profile, K3s/Kubernetes, LeRobot, MCP bridge, Windows support, digital-twin validation, a smolvm-based execution sandbox (Phase A), and the sim-to-edge skill re-verification. The smolvm evaluation confirms that the current code has no dynamic code-execution path and records the conclusion that a sandbox would be new infrastructure introduced ahead of a feature that does not exist yet.
+`docs/evaluations/` holds evaluations written to scope work before implementing it: Isaac Sim, Gazebo, ROS 2 bridge, TensorRT, Jetson deployment profile, K3s/Kubernetes, LeRobot, MCP bridge, Windows support, digital-twin validation, a smolvm-based execution sandbox (Phase A), the sim-to-edge skill re-verification, and a replay record of the hardware-free sim-to-edge workflow. The smolvm evaluation confirms that the current code has no dynamic code-execution path and records the conclusion that a sandbox would be new infrastructure introduced ahead of a feature that does not exist yet.
 
 The documentation describes the target architecture without presenting planned work as executable behavior.
+
+## Documents
+
+| Document | Content |
+|---|---|
+| [Architecture](/oss/en/siqoq/architecture) | Contracts and layers, scenario and fleet models, deployment modes |
+| [Development and Verification](/oss/en/siqoq/development) | Install, Makefile, CI, regression gate, research evidence |
+| [CLI Reference](/oss/en/siqoq/cli) | Commands, options, input file formats, running in a container |
+| [Adapters and Python API](/oss/en/siqoq/adapters) | Sensor, inference, transport, action, and telemetry classes |
+| [Local Web Dashboard](/oss/en/siqoq/dashboard) | Screens, API, and security boundary of `ui serve` |

@@ -78,6 +78,29 @@ formatter / linter / tests / policy-as-code / CI
 
 `CLAUDE.md`, `GEMINI.md` 같은 도구별 파일은 런타임 문법, 훅, 고유 기능 안내만 담는 얇은 어댑터로 두고 일반 엔지니어링 규칙을 모델별로 나누지 않습니다. 커밋은 저장소의 기존 규칙을 먼저 따릅니다.
 
+## 에이전트 엔지니어링 감사와 false-green
+
+`audit-agent-engineering.py`는 저장소의 지침 파일, 정본 명령(verify/build/test/lint), 결정적 통제(포맷·린트·테스트·정적 분석·보안 정책·생성 파일), Agent Skills, 저장소 로컬 CI 게이트를 모아 `openforge-agent-audit/v1` 보고서를 만듭니다. false-green은 두 종류로 잡습니다.
+
+- **소유자 없음**: 지침이 있는데 결정적 통제가 하나도 없거나, 지침이 lint·test를 언급하는데 해당 소유자가 없거나, Agent Skills 감사에 오류가 있거나, 에이전트 계약 변경에 로컬 CI 게이트가 없는 경우입니다.
+- **소유자는 있지만 판정을 버림**: `swallowed_failure_detector.py`가 검증기 종료 코드를 무조건 버리는 패턴을 찾습니다. 대상 패턴은 줄 끝 `|| true`, `|| :`, `|| exit 0`, make 레시피의 `-` 접두사, `continue-on-error: true`, 종료 상태를 읽지 않는 `set +e`, 판정을 출력만 하고 항상 0으로 끝나는 `&& echo ... || echo ...` 분기입니다. 관용구가 아니라 프로그램으로 판정하므로 `grep ... || true`처럼 비영 종료가 데이터인 경우는 보고하지 않고, 모르는 프로그램도 보고하지 않습니다. 오탐은 `# openforge: allow-swallow` 주석으로 제외합니다.
+
+탐지기가 읽는 곳은 `.github/workflows/*.yml`, 루트 `package.json`의 scripts, Makefile·`.mk`, `.sh`·`.bash`, `AGENTS.md`·`CLAUDE.md`·`GEMINI.md`·`CODING_STANDARDS.md`, `.agents/skills/`·`.claude/skills/`의 `SKILL.md`, `.claude/commands/`·`.agents/commands/`의 마크다운입니다. 마크다운은 fenced 코드 블록만 검사해, 이 패턴을 설명하는 문장이 스스로 걸리지 않게 합니다. 고위험 경로, 버그 재현 자동화, 중복·낡은 프롬프트 규칙, 아키텍처 경계 안내는 수동 리뷰 항목(`review-required`)으로 남습니다.
+
+`generate-agent-audit-matrix.py`는 포트폴리오 저장소별 감사를 Repository, Revision, Instructions, Verify/Build/Test/Lint, Deterministic controls, Local gate, Swallowed, False-green, Manual review 열의 표(`docs/agent-audit-matrix.md`)로 만듭니다. 인자는 [스크립트 레퍼런스](/oss/openforge/reference/scripts)를 참고하세요.
+
+## AGENTS.md와 CLAUDE.md 공유 지침
+
+`AGENTS.md`가 저장소 전체 지침의 정본이고 `CLAUDE.md`는 선택적인 얇은 Claude Code 어댑터입니다. 두 파일이 함께 있는 저장소는 다음을 만족해야 합니다.
+
+1. `AGENTS.md`가 존재하고 저장소 전체 계약을 소유합니다.
+2. `CLAUDE.md`가 있으면 코드 펜스·코드 스팬 밖에 활성 `@AGENTS.md` import가 있어야 합니다. 없으면 Claude 전용 지침이 필요 없고, 지원하는 Claude 런타임이 네이티브 `AGENTS.md` fallback을 쓰는 것이 확인된 상태여야 합니다.
+3. 일반 엔지니어링 정책을 어댑터에 복제하지 않습니다(`AGENTS.md` 전체를 `CLAUDE.md`에 복사하면 정책 소유자가 둘이 됩니다).
+4. Claude 전용 추가 내용이 정본 계약을 약화하거나 모순되지 않아야 합니다.
+5. 저장소의 정확성이 개인 `~/.claude/CLAUDE.md`에 의존하지 않아야 합니다.
+
+원문은 Claude Code v2.1.277의 `AGENTS.md` 지원을 `CLAUDE.md`가 없을 때의 fallback으로 설명하므로, 두 파일이 모두 있으면 `CLAUDE.md` 맨 위의 명시적 import를 유지합니다. `.claude/`와 `.agents/`는 서로 바꿔 쓰지 않습니다. 이식 가능한 skill·워크플로는 `.agents/`에, Claude 전용 명령·훅·규칙·에이전트·런타임 설정은 `.claude/`에 둡니다. `audit-instruction-debt.py`는 `CLAUDE.md`에서 `@AGENTS.md` import와 제목을 뺀 나머지에 Claude 전용 내용(`.claude/`, 훅, 명령, 권한, 런타임 등)이 없으면 `CLAUDE-ADAPTER-REDUNDANT` 정보성 항목을 남깁니다.
+
 ## 관련 표준
 
 - [에이전트 실행 보안 계약](/oss/openforge/standards/agent-execution-security)

@@ -33,7 +33,7 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 
 ## HA / Replication
 
-`replicaCount: 3`이면 N-way multi-provider replication이 자동으로 켜지고, StatefulSet ordinal과 headless Service로 peer 목록이 구성됩니다. v0.3.0부터 이미지에 동일 항목 쓰기 경쟁(#432) 수정 패치가 들어가 있고, opt-in `replication.check.divergence.enabled`로 provider 간 발산 감지 CronJob을 켤 수 있습니다. Active-Standby와 사이트 간 replication은 지원하지 않습니다.
+`replicaCount: 3`이면 N-way multi-provider replication이 자동으로 켜지고, StatefulSet ordinal과 headless Service로 peer 목록이 구성됩니다. v0.3.0부터 이미지에 동일 항목 쓰기 경쟁(#432) 수정 패치가 들어가 있고, opt-in `replication.check.divergence.enabled`로 provider 간 발산 감지 CronJob을 켤 수 있습니다(`replication.identity=dedicated` 필요). Active-Standby와 사이트 간 replication은 지원하지 않습니다.
 
 ## TLS
 

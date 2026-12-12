@@ -1,6 +1,6 @@
 ---
 title: Day-2 Operations & DR
-description: Velero, CNPG, and OpenBao backup schedules, restore commands, topologies, air-gap bundles, Harbor security DB refresh, and known limits.
+description: Velero, CNPG, and OpenBao backup schedules, restore commands, topologies, air-gap bundle scripts, Harbor security DB refresh, reboot self-healing, and known limits.
 project: Narwhal
 path: narwhal/operations
 order: 1107
@@ -60,6 +60,22 @@ scripts/test/verify-isolation.sh local
 
 In the v1.5.0 source, `images.txt` lists 108 images (one list shared by both architectures), and the chart discovery script (`lib/discover-charts.py`) finds 26 Helm charts. `09-verify-bundle-completeness.sh` fails closed when the image list, manifest, OCI layout, and digest rows disagree. v1.5.0 updated the busybox, valkey, and kong digests, so existing bundles must be rebuilt and re-verified (#611, #663).
 
+The full set of bundle pipeline scripts is below. Shared settings live in `00-config.sh`; override `AIRGAP_REGISTRY` (default `registry.airgap.local:5000`), `AIRGAP_ARCH` (default `linux/arm64`, one architecture per bundle), `AIRGAP_BUNDLE_DIR` (default `./narwhal-airgap-bundle-<arch>`), and `AIRGAP_BOOTSTRAP_REGISTRY_IMAGE` (default `docker.io/library/registry:2`) with environment variables.
+
+| Script | Role |
+|---|---|
+| `01-generate-image-list.sh [--live [OUT]]` | Generates `images.txt`. `--live` (recommended) merges a pod snapshot of a running cluster with transient Job images and `kubeadm config images list`. The argument-less static scan misses chart-default images |
+| `02-save-images.sh --list FILE [--out DIR]` | Saves images as OCI layouts with skopeo and records the `images.digests.json` inventory |
+| `03-save-helm-charts.sh [--out DIR]` | Saves Helm chart tarballs |
+| `04-bootstrap-registry.sh [--addr] [--data] [--bundle]` | Runs a standalone `registry:2` to serve images until Harbor is up (the registry image is loaded from a tar in the bundle) |
+| `05-load-images.sh [--bundle] [--registry]` | Pushes the bundle images to the air-gap registry |
+| `06-configure-mirrors.sh [--local-only]` | Writes containerd `hosts.toml` mirror entries per upstream registry |
+| `07-save-binaries.sh`, `07-save-apt-packages.sh` | Saves the helm, cilium-cli, hubble, and yq binaries with the remote manifests, and the OS packages (`--docker`, `--ssh`, `--platform`, `--out` on the apt side) |
+| `08-generate-sbom.sh --bundle DIR [--output] [--commit]` | Generates a CycloneDX SBOM of the bundle contents, with per-image licenses from `lib/component-licenses.tsv` |
+| `09-verify-bundle-completeness.sh [--list] [--bundle] [--digests] [--report]` | Completeness gate matching image list, manifest, OCI layout, and digests one to one |
+| `10-verify-image-signatures.sh [--bundle] [--key] [--mode]` | Cosign signature and SBOM attestation gate. `--mode` is `audit` (default) or `enforce`; the Portal image public key is `keys/cosign.pub` |
+| `check-bundle.sh` | Checks that the bundle holds the charts (exact versions), manifests, and binaries the repo requires |
+
 ## 5. Harbor Security DB Refresh
 
 The `trivy-db-refresh` CronJob copies `trivy-db:2` and `trivy-java-db:1` into the Harbor `trivy-db` project every 6 hours. It is not rendered on Kakao Cloud, which has no egress; there the fetch → promote (`--approved-by`) → push flow in `scripts/airgap/README.md` applies. On a new cluster `trivy-server` stays in CrashLoopBackOff until the first run, so trigger it once by hand:
@@ -68,7 +84,19 @@ The `trivy-db-refresh` CronJob copies `trivy-db:2` and `trivy-java-db:1` into th
 kubectl -n security-system create job --from=cronjob/trivy-db-refresh <name>
 ```
 
-## 6. Known Limits (v1.5.0)
+## 6. Reboot Self-Healing and Ghost Pod Cleanup
+
+`06-boot-heal-install.sh` installs systemd units during provisioning, so they run on later reboots without any manual step.
+
+| Unit | Scope | Behaviour |
+|---|---|---|
+| `narwhal-boot-heal.service` | Every node, once at boot | Exits at once if `kubelet.conf` is absent (not joined yet). After a 45-second wait, if kubelet is inactive, `ctr` does not answer, or the kubelet log shows `failed to reserve container name` at least twice in the last 90 seconds, it restarts containerd then kubelet, and if needed cleans up the container holding the reserved name |
+| `narwhal-boot-heal.timer` | Every node, every 2 minutes | Runs the same script with `--periodic` (no wait) to catch wedges that appear after boot |
+| `narwhal-cluster-heal.service` | master-1 | Waits up to 300 seconds for the API server and Ready nodes, force-deletes Unknown and not-Ready Cilium pods and cluster-wide Unknown ghost pods, and gracefully deletes CrashLoopBackOff and CreateContainerError pods in `platform-system`, `devtools`, `monitoring`, `storage`, and `security-system`. If a filter selects every pod it looked at, it treats that as a filter bug and deletes nothing. It checks convergence for up to 450 seconds and always exits 0 |
+
+On the GitOps side, the `ghost-pod-reaper` CronJob (`kube-system`, every 15 minutes) force-deletes pods in phase `Unknown` and pods that have been Terminating longer than `GRACE_MINUTES` (15 minutes); with `DRY_RUN=true` it only prints. For manual recovery of the mesh layer use `99-recover-mesh.sh` ([Operator Tooling Reference](/oss/narwhal/reference)).
+
+## 7. Known Limits (v1.5.0)
 
 - **#657**: Full-backup success is still being tracked. Treat `PartiallyFailed` as a failure and verify the full backup and restore path.
 - **#656**: The Keycloak Operator can stay NotReady after an API connectivity outage. Host CPU contention is the suspected cause of local etcd leader changes (#660).
