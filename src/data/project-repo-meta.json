@@ -9,9 +9,9 @@
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-09T22:54:00Z",
+    "pushedAt": "2026-12-12T01:59:36Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1131,
+    "commitCount": 1132,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1796515200,
-        "total": 33
+        "total": 34
       }
     ],
     "latestRelease": {
@@ -246,9 +246,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-10T04:53:20Z",
+    "pushedAt": "2026-12-11T10:18:47Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 410,
+    "commitCount": 411,
     "releaseCount": 17,
     "contributorCount": 3,
     "activity": [
@@ -458,7 +458,7 @@
       },
       {
         "week": 1796515200,
-        "total": 1
+        "total": 2
       }
     ],
     "latestRelease": {
@@ -1193,9 +1193,9 @@
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-08T01:12:09Z",
+    "pushedAt": "2026-12-11T10:18:51Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 417,
+    "commitCount": 418,
     "releaseCount": 15,
     "contributorCount": 3,
     "activity": [
@@ -1405,7 +1405,7 @@
       },
       {
         "week": 1796515200,
-        "total": 3
+        "total": 4
       }
     ],
     "latestRelease": {
@@ -1430,9 +1430,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-10T16:13:54Z",
+    "pushedAt": "2026-12-12T01:26:54Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 651,
+    "commitCount": 652,
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1796515200,
-        "total": 16
+        "total": 17
       }
     ],
     "latestRelease": {
@@ -1663,13 +1663,13 @@
     "description": "ldapium — OpenLDAP 2.6 compiled from upstream source: server image, management UI, and Helm chart. No sample data, no default admin password.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 9,
+    "openIssues": 7,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-09T14:17:50Z",
+    "pushedAt": "2026-12-12T03:41:50Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
-    "commitCount": 543,
+    "commitCount": 545,
     "releaseCount": 7,
     "contributorCount": 3,
     "activity": [
@@ -1879,7 +1879,7 @@
       },
       {
         "week": 1796515200,
-        "total": 0
+        "total": 2
       }
     ],
     "latestRelease": {
@@ -1904,9 +1904,9 @@
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-09T23:43:40Z",
+    "pushedAt": "2026-12-12T04:59:48Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1632,
+    "commitCount": 1635,
     "releaseCount": 50,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1796515200,
-        "total": 45
+        "total": 48
       }
     ],
     "latestRelease": {
@@ -2131,243 +2131,6 @@
       "url": "https://api.github.com/repos/dasomel/narwhal/commits/c9ea9ec5f3ce2170bb6b3b698fc82c5ec3857c7e"
     }
   },
-  "dasomel/narwhal-portal": {
-    "repo": "dasomel/narwhal-portal",
-    "htmlUrl": "https://github.com/dasomel/narwhal-portal",
-    "description": "ARCHIVED — moved to dasomel/narwhal (portal/). Issues transferred to narwhal #356-#382; history imported.",
-    "stars": 2,
-    "forks": 0,
-    "openIssues": 0,
-    "language": "TypeScript",
-    "license": "Apache-2.0",
-    "createdAt": "2026-07-07T12:19:04Z",
-    "pushedAt": "2026-10-15T11:42:30Z",
-    "firstCommitAt": "2026-03-23T15:51:11Z",
-    "commitCount": 416,
-    "releaseCount": 6,
-    "contributorCount": 2,
-    "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
-      {
-        "week": 1766278800,
-        "total": 0
-      },
-      {
-        "week": 1766883600,
-        "total": 0
-      },
-      {
-        "week": 1767488400,
-        "total": 0
-      },
-      {
-        "week": 1768093200,
-        "total": 0
-      },
-      {
-        "week": 1768698000,
-        "total": 0
-      },
-      {
-        "week": 1769302800,
-        "total": 0
-      },
-      {
-        "week": 1769907600,
-        "total": 0
-      },
-      {
-        "week": 1770512400,
-        "total": 0
-      },
-      {
-        "week": 1771117200,
-        "total": 0
-      },
-      {
-        "week": 1771722000,
-        "total": 0
-      },
-      {
-        "week": 1772326800,
-        "total": 0
-      },
-      {
-        "week": 1772931600,
-        "total": 0
-      },
-      {
-        "week": 1773532800,
-        "total": 0
-      },
-      {
-        "week": 1774137600,
-        "total": 1
-      },
-      {
-        "week": 1774742400,
-        "total": 0
-      },
-      {
-        "week": 1775347200,
-        "total": 0
-      },
-      {
-        "week": 1775952000,
-        "total": 1
-      },
-      {
-        "week": 1776556800,
-        "total": 0
-      },
-      {
-        "week": 1777161600,
-        "total": 0
-      },
-      {
-        "week": 1777766400,
-        "total": 0
-      },
-      {
-        "week": 1778371200,
-        "total": 1
-      },
-      {
-        "week": 1778976000,
-        "total": 0
-      },
-      {
-        "week": 1779580800,
-        "total": 0
-      },
-      {
-        "week": 1780185600,
-        "total": 0
-      },
-      {
-        "week": 1780790400,
-        "total": 56
-      },
-      {
-        "week": 1781395200,
-        "total": 15
-      },
-      {
-        "week": 1782000000,
-        "total": 2
-      },
-      {
-        "week": 1782604800,
-        "total": 7
-      },
-      {
-        "week": 1783209600,
-        "total": 31
-      },
-      {
-        "week": 1783814400,
-        "total": 8
-      },
-      {
-        "week": 1784419200,
-        "total": 10
-      },
-      {
-        "week": 1785024000,
-        "total": 3
-      },
-      {
-        "week": 1785628800,
-        "total": 0
-      },
-      {
-        "week": 1786233600,
-        "total": 12
-      },
-      {
-        "week": 1786838400,
-        "total": 20
-      },
-      {
-        "week": 1787443200,
-        "total": 38
-      },
-      {
-        "week": 1788048000,
-        "total": 6
-      },
-      {
-        "week": 1788652800,
-        "total": 41
-      },
-      {
-        "week": 1789257600,
-        "total": 30
-      },
-      {
-        "week": 1789862400,
-        "total": 32
-      },
-      {
-        "week": 1790467200,
-        "total": 59
-      },
-      {
-        "week": 1791072000,
-        "total": 18
-      },
-      {
-        "week": 1791676800,
-        "total": 23
-      },
-      {
-        "week": 1792281600,
-        "total": 0
-      },
-      {
-        "week": 1792886400,
-        "total": 0
-      },
-      {
-        "week": 1793491200,
-        "total": 0
-      },
-      {
-        "week": 1794096000,
-        "total": 0
-      },
-      {
-        "week": 1794700800,
-        "total": 0
-      },
-      {
-        "week": 1795305600,
-        "total": 0
-      },
-      {
-        "week": 1795910400,
-        "total": 0
-      },
-      {
-        "week": 1796515200,
-        "total": 0
-      }
-    ],
-    "latestRelease": {
-      "tag": "v1.0.17",
-      "name": "v1.0.17",
-      "publishedAt": "2026-08-09T14:56:46Z",
-      "url": "https://github.com/dasomel/narwhal-portal/releases/tag/v1.0.17"
-    },
-    "latestTag": {
-      "name": "v1.0.19",
-      "commitSha": "6c5ac48b2eed050f8505f810e4220636755fff01",
-      "url": "https://api.github.com/repos/dasomel/narwhal-portal/commits/6c5ac48b2eed050f8505f810e4220636755fff01"
-    }
-  },
   "dasomel/nfs-quota-agent": {
     "repo": "dasomel/nfs-quota-agent",
     "htmlUrl": "https://github.com/dasomel/nfs-quota-agent",
@@ -2378,9 +2141,9 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-07T08:01:13Z",
+    "pushedAt": "2026-12-12T02:45:37Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 817,
+    "commitCount": 830,
     "releaseCount": 21,
     "contributorCount": 3,
     "activity": [
@@ -2590,7 +2353,7 @@
       },
       {
         "week": 1796515200,
-        "total": 1
+        "total": 10
       }
     ],
     "latestRelease": {
@@ -2841,9 +2604,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-09T23:01:07Z",
+    "pushedAt": "2026-12-12T02:41:02Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 319,
+    "commitCount": 322,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3053,7 +2816,7 @@
       },
       {
         "week": 1796515200,
-        "total": 13
+        "total": 16
       }
     ]
   },
@@ -3066,9 +2829,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-25T13:32:05Z",
-    "pushedAt": "2026-12-07T07:59:41Z",
+    "pushedAt": "2026-12-11T10:18:45Z",
     "firstCommitAt": "2026-08-25T13:33:51Z",
-    "commitCount": 103,
+    "commitCount": 104,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3278,7 +3041,7 @@
       },
       {
         "week": 1796515200,
-        "total": 1
+        "total": 2
       }
     ]
   },
