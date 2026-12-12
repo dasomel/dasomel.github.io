@@ -13,6 +13,7 @@
     "test": "bun test",
     "events:fetch": "bun scripts/fetch-seoul-events.mjs",
     "festivals:fetch": "bun scripts/fetch-festivals.mjs",
+    "docs:baseline": "bun scripts/check-doc-baselines.mjs",
     "start": "bun run next start",
     "lint": "bun run eslint .",
     "projects:refresh": "bun scripts/refresh-project-metadata.mjs && bun scripts/refresh-project-audit.mjs && bun scripts/refresh-oss-issues.mjs && bun scripts/refresh-oss-open-issues.mjs && bun scripts/refresh-oss-adoption-discovery.mjs"
