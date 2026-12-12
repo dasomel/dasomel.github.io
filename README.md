@@ -26,11 +26,11 @@ The site is available in **Korean and English**. Localized content follows a sha
 
 Open-source Kubernetes **Internal Developer Platform (IDP)** integrating GitOps, IAM/SSO, Service Mesh, Observability, Registry, Storage, Backup, Policy, API Gateway, and a management portal.
 
-- Kubernetes v1.35 based
-- 35 GitOps-managed applications
-- 51-check CI regression suite
-- 263 recorded integration / incident lessons with regression-test linkage
-- Vagrant ARM64, Kakao Cloud AMD64, and air-gapped scenarios
+- Kubernetes v1.35 based (figures below as of v1.5.0, released 2026-11-14)
+- 48 GitOps-managed Argo CD applications
+- 400+ static regression checks run on every push and PR
+- 532 dated integration / incident lessons with regression-test linkage
+- Vagrant ARM64 (HA or single-node), Kakao Cloud AMD64, and air-gapped scenarios
 
 ### [Narwhal Portal](https://github.com/dasomel/narwhal-portal)
 
