@@ -86,6 +86,15 @@ cron 진입점은 `scheduler.yml` 하나다. 새 cron 을 넣을 때 정시(`0 *
 - 교훈은 유효하다: **조용한 no-op 을 만들지 말 것.** `gh ... || true` 로 실패를 삼키면 "할 일 없음"과
   구분되지 않는다. 실패는 `::error::` + 비정상 종료로 드러낸다.
 
+## AI Infrastructure Weekly — 자동 발행
+
+- 주간 GPT 작업은 1차 출처 기반 리서치와 한·영 Markdown 쌍 생성, PR 생성까지만 담당한다. 실제 병합·배포는 .github/workflows/auto-merge.yml이 맡는다.
+- ai-infra-weekly/YYYY-MM-DD PR은 CI 성공 후 자동 병합 대상이다. 워크플로는 작성자 dasomel, 대상 브랜치 main, 제목·날짜 일치, draft: false, AI 보조 리서치 고지, 게시물 한·영 파일 정확히 2개만 변경하는 조건을 검증한다.
+- 조건을 만족하면 squash merge 후 workflow_dispatch로 deploy.yml을 명시 실행한다. GITHUB_TOKEN으로 발생한 main 업데이트의 push 이벤트만 믿지 않는다.
+- 배포 완료 후 한·영 게시물 URL과 /ko/ai-infra/, /en/ai-infra/ 응답을 확인한다. PR 생성이나 CI 성공만으로 발행 완료라고 보고하지 않는다.
+- 조건 불일치, CI·merge·deploy·라이브 URL 검증 실패는 Actions 실패로 노출한다. daily-digest/* 자동 병합 제외는 유지하고 Daily Tech Digest 파이프라인은 되살리지 않는다.
+- 편집 범위·출처 기준은 docs/ai-infrastructure-weekly.md를 단일 기준으로 삼는다.
+
 ## ⚠️ 락파일 규칙 (CI 빌드 깨짐 방지)
 
 패키지 매니저는 **bun**(`bun.lock`, 커밋됨)이고 CI는 `bun install --frozen-lockfile`(Bun 1.4.0)이다. `package-lock.json`은 없다.
