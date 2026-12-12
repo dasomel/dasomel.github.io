@@ -141,6 +141,7 @@ jobs:
         run: |
           set -euo pipefail
 
+          export DISPATCHED_AT
           DISPATCHED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           gh workflow run deploy.yml --repo "$REPO" --ref main
 
@@ -159,6 +160,7 @@ jobs:
           fi
 
           gh run watch "$RUN_ID" --repo "$REPO" --exit-status --interval 10
+          echo "Pages deployment run $RUN_ID completed after merge $MERGE_SHA."
 
           SITE_URL="https://cne.io.kr"
           if [[ -n "$ISSUE_DATE" ]]; then
