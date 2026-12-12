@@ -164,7 +164,7 @@ jobs:
 
           SITE_URL="https://cne.io.kr"
           if [[ -n "$ISSUE_DATE" ]]; then
-            for URL in "$SITE_URL/ko/posts/ai-infra-weekly-${ISSUE_DATE}/" "$SITE_URL/en/posts/ai-infra-weekly-${ISSUE_DATE}-en/" "$SITE_URL/ko/ai-infra/" "$SITE_URL/en/ai-infra/"; do
+            for URL in "$SITE_URL/ko/posts/ai-infra-weekly-${ISSUE_DATE}/" "$SITE_URL/en/posts/ai-infra-weekly-${ISSUE_DATE}/" "$SITE_URL/ko/ai-infra/" "$SITE_URL/en/ai-infra/"; do
               curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 5 "$URL" -o /dev/null
               echo "Verified live URL: $URL"
             done
