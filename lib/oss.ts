@@ -170,3 +170,62 @@ export const OSS_PORTFOLIO_GROUPS: readonly OssPortfolioGroup[] = [
 ];
 
 export const OSS_PORTFOLIO_ORDER = OSS_PORTFOLIO_GROUPS.flatMap((group) => group.projects);
+
+export type OssNavProject = { slug: string; title: string; github: string; group: string };
+
+// Client-safe project list for navigation menus (no fs access). Titles and repositories mirror
+// the frontmatter in src/content/projects/<slug>.md; keep them in sync when a project is added or renamed.
+const OSS_PROJECT_META: Record<string, { title: string; github: string }> = {
+  openforge: { title: 'OpenForge', github: 'https://github.com/dasomel/openforge' },
+  'kube-ready-box': { title: 'Kube-Ready-Box', github: 'https://github.com/dasomel/kube-ready-box' },
+  clusterdeck: { title: 'ClusterDeck', github: 'https://github.com/dasomel/clusterdeck' },
+  narwhal: { title: 'Narwhal', github: 'https://github.com/dasomel/narwhal' },
+  'narwhal-portal': { title: 'Narwhal Portal', github: 'https://github.com/dasomel/narwhal/tree/main/portal' },
+  'nfs-quota-agent': { title: 'NFS Quota Agent', github: 'https://github.com/dasomel/nfs-quota-agent' },
+  ldapium: { title: 'ldapium', github: 'https://github.com/dasomel/ldapium' },
+  beluga: { title: 'Beluga', github: 'https://github.com/dasomel/beluga' },
+  kubemetal: { title: 'KubeMetal', github: 'https://github.com/dasomel/kubemetal' },
+  siqoq: { title: 'Siqoq', github: 'https://github.com/dasomel/siqoq' },
+};
+
+export const OSS_NAV_PROJECTS: readonly OssNavProject[] = OSS_PORTFOLIO_GROUPS.flatMap((group) =>
+  group.projects.map((slug) => ({
+    slug,
+    title: OSS_PROJECT_META[slug]?.title ?? slug,
+    github: OSS_PROJECT_META[slug]?.github ?? `https://github.com/dasomel/${slug}`,
+    group: group.label,
+  })),
+);
+
+export function ossGroupAnchor(label: string) {
+  return `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
+/** Project slug for an /oss/<slug>/… or /oss/en/<slug>/… path, or null outside a project. */
+export function ossProjectFromPath(pathname: string): string | null {
+  const rest = pathname.replace(/^\/oss(\/en)?\/?/, '');
+  const slug = rest.split('/')[0];
+  return OSS_NAV_PROJECTS.some((project) => project.slug === slug) ? slug : null;
+}
+
+export type OssSectionKey = 'hub' | 'dashboard' | 'why' | 'evidence' | 'story' | 'standards';
+
+export function ossSectionLinks(locale: 'ko' | 'en'): readonly { key: OssSectionKey; href: string; label: string }[] {
+  const en = locale === 'en';
+  return [
+    { key: 'hub', href: en ? '/oss/en/' : '/oss/', label: en ? 'OSS Home' : 'OSS 홈' },
+    { key: 'dashboard', href: `/${locale}/oss/dashboard/`, label: en ? 'Dashboard' : '포트폴리오 대시보드' },
+    { key: 'why', href: `/${locale}/oss/why/`, label: en ? 'Why OSS' : '왜 OSS인가' },
+    { key: 'evidence', href: `/${locale}/oss/evidence/`, label: 'Evidence' },
+    { key: 'standards', href: en ? '/oss/en/openforge/' : '/oss/openforge/', label: en ? 'Standards' : '표준 / OpenForge' },
+    { key: 'story', href: `/${locale}/oss/story/`, label: 'Engineering Story' },
+  ];
+}
+
+export function ossProjectHref(slug: string, locale: 'ko' | 'en') {
+  return locale === 'en' ? `/oss/en/${slug}/` : `/oss/${slug}/`;
+}
+
+export function ossHubHref(locale: 'ko' | 'en') {
+  return locale === 'en' ? '/oss/en/' : '/oss/';
+}
