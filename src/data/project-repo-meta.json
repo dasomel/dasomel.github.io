@@ -5,11 +5,11 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 117,
+    "openIssues": 124,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-12T01:59:36Z",
+    "pushedAt": "2026-12-13T01:22:52Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
     "commitCount": 1132,
     "releaseCount": 2,
@@ -727,10 +727,6 @@
     "contributorCount": 347,
     "activity": [
       {
-        "week": 1765670400,
-        "total": 0
-      },
-      {
         "week": 1766275200,
         "total": 0
       },
@@ -932,6 +928,10 @@
       },
       {
         "week": 1796515200,
+        "total": 0
+      },
+      {
+        "week": 1797120000,
         "total": 0
       }
     ],
@@ -1900,7 +1900,7 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 177,
+    "openIssues": 172,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
