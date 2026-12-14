@@ -5,20 +5,16 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 124,
+    "openIssues": 118,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-13T01:22:52Z",
+    "pushedAt": "2026-12-14T07:13:38Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1132,
+    "commitCount": 1162,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -222,6 +218,10 @@
       {
         "week": 1796515200,
         "total": 34
+      },
+      {
+        "week": 1797120000,
+        "total": 30
       }
     ],
     "latestRelease": {
@@ -252,10 +252,6 @@
     "releaseCount": 17,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -459,6 +455,10 @@
       {
         "week": 1796515200,
         "total": 2
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -489,10 +489,6 @@
     "releaseCount": 8,
     "contributorCount": 2,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -696,6 +692,10 @@
       {
         "week": 1796515200,
         "total": 1
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -724,7 +724,7 @@
     "firstCommitAt": "2016-02-01T11:59:10Z",
     "commitCount": 13215,
     "releaseCount": 5,
-    "contributorCount": 347,
+    "contributorCount": 346,
     "activity": [
       {
         "week": 1766275200,
@@ -963,10 +963,6 @@
     "contributorCount": 1,
     "activity": [
       {
-        "week": 1765670400,
-        "total": 0
-      },
-      {
         "week": 1766275200,
         "total": 0
       },
@@ -1169,6 +1165,10 @@
       {
         "week": 1796515200,
         "total": 0
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -1199,10 +1199,6 @@
     "releaseCount": 15,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765670400,
-        "total": 0
-      },
       {
         "week": 1766275200,
         "total": 0
@@ -1406,6 +1402,10 @@
       {
         "week": 1796515200,
         "total": 4
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -1426,7 +1426,7 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 37,
+    "openIssues": 38,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
@@ -1436,10 +1436,6 @@
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -1643,6 +1639,10 @@
       {
         "week": 1796515200,
         "total": 17
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -1673,10 +1673,6 @@
     "releaseCount": 7,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -1880,6 +1876,10 @@
       {
         "week": 1796515200,
         "total": 2
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -1900,20 +1900,16 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 172,
+    "openIssues": 166,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-12T04:59:48Z",
+    "pushedAt": "2026-12-14T06:54:13Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1635,
+    "commitCount": 1668,
     "releaseCount": 50,
     "contributorCount": 4,
     "activity": [
-      {
-        "week": 1765670400,
-        "total": 0
-      },
       {
         "week": 1766275200,
         "total": 0
@@ -2117,6 +2113,10 @@
       {
         "week": 1796515200,
         "total": 48
+      },
+      {
+        "week": 1797120000,
+        "total": 33
       }
     ],
     "latestRelease": {
@@ -2141,16 +2141,12 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-12T02:45:37Z",
+    "pushedAt": "2026-12-14T00:54:41Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
     "commitCount": 830,
     "releaseCount": 21,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765670400,
-        "total": 0
-      },
       {
         "week": 1766275200,
         "total": 0
@@ -2354,6 +2350,10 @@
       {
         "week": 1796515200,
         "total": 10
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ],
     "latestRelease": {
@@ -2384,10 +2384,6 @@
     "releaseCount": 0,
     "contributorCount": 1,
     "activity": [
-      {
-        "week": 1765670400,
-        "total": 0
-      },
       {
         "week": 1766275200,
         "total": 0
@@ -2591,6 +2587,10 @@
       {
         "week": 1796515200,
         "total": 0
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ]
   },
@@ -2604,16 +2604,12 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-12T02:41:02Z",
+    "pushedAt": "2026-12-14T06:54:35Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
     "commitCount": 322,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -2817,6 +2813,10 @@
       {
         "week": 1796515200,
         "total": 16
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ]
   },
@@ -2835,10 +2835,6 @@
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
-      {
-        "week": 1765674000,
-        "total": 0
-      },
       {
         "week": 1766278800,
         "total": 0
@@ -3042,6 +3038,10 @@
       {
         "week": 1796515200,
         "total": 2
+      },
+      {
+        "week": 1797120000,
+        "total": 0
       }
     ]
   },
@@ -3061,10 +3061,6 @@
     "releaseCount": 3,
     "contributorCount": 35,
     "activity": [
-      {
-        "week": 1765670400,
-        "total": 0
-      },
       {
         "week": 1766275200,
         "total": 5
@@ -3267,6 +3263,10 @@
       },
       {
         "week": 1796515200,
+        "total": 0
+      },
+      {
+        "week": 1797120000,
         "total": 0
       }
     ],
