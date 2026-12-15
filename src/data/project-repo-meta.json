@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 118,
+    "openIssues": 114,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-14T07:13:38Z",
+    "pushedAt": "2026-12-15T07:31:20Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1162,
+    "commitCount": 1191,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1797120000,
-        "total": 30
+        "total": 59
       }
     ],
     "latestRelease": {
@@ -246,9 +246,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-11T10:18:47Z",
+    "pushedAt": "2026-12-14T13:59:08Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 411,
+    "commitCount": 412,
     "releaseCount": 17,
     "contributorCount": 3,
     "activity": [
@@ -458,7 +458,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
@@ -483,9 +483,9 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-07-14T15:01:24Z",
-    "pushedAt": "2026-12-07T08:08:17Z",
+    "pushedAt": "2026-12-14T14:02:35Z",
     "firstCommitAt": "2026-07-14T14:52:01Z",
-    "commitCount": 40,
+    "commitCount": 41,
     "releaseCount": 8,
     "contributorCount": 2,
     "activity": [
@@ -695,7 +695,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
@@ -724,7 +724,7 @@
     "firstCommitAt": "2016-02-01T11:59:10Z",
     "commitCount": 13215,
     "releaseCount": 5,
-    "contributorCount": 346,
+    "contributorCount": 347,
     "activity": [
       {
         "week": 1766275200,
@@ -1193,9 +1193,9 @@
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-11T10:18:51Z",
+    "pushedAt": "2026-12-14T15:41:00Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 418,
+    "commitCount": 420,
     "releaseCount": 15,
     "contributorCount": 3,
     "activity": [
@@ -1405,7 +1405,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 2
       }
     ],
     "latestRelease": {
@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 38,
+    "openIssues": 36,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-12T01:26:54Z",
+    "pushedAt": "2026-12-14T16:33:19Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 652,
+    "commitCount": 656,
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 3
       }
     ],
     "latestRelease": {
@@ -1667,10 +1667,10 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-12T03:41:50Z",
+    "pushedAt": "2026-12-15T08:22:20Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
-    "commitCount": 545,
-    "releaseCount": 7,
+    "commitCount": 546,
+    "releaseCount": 8,
     "contributorCount": 3,
     "activity": [
       {
@@ -1879,19 +1879,19 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
-      "tag": "v0.3.2",
-      "name": "v0.3.2",
-      "publishedAt": "2026-11-13T00:43:17Z",
-      "url": "https://github.com/dasomel/ldapium/releases/tag/v0.3.2"
+      "tag": "v0.3.3",
+      "name": "v0.3.3",
+      "publishedAt": "2026-12-15T08:24:46Z",
+      "url": "https://github.com/dasomel/ldapium/releases/tag/v0.3.3"
     },
     "latestTag": {
-      "name": "v0.3.2",
-      "commitSha": "57d3bccb6b9da17e5cc8518080e5364f27600b89",
-      "url": "https://api.github.com/repos/dasomel/ldapium/commits/57d3bccb6b9da17e5cc8518080e5364f27600b89"
+      "name": "v0.3.3",
+      "commitSha": "b112936751a1e015d491b5b5de97f943c215a7b5",
+      "url": "https://api.github.com/repos/dasomel/ldapium/commits/b112936751a1e015d491b5b5de97f943c215a7b5"
     }
   },
   "dasomel/narwhal": {
@@ -1900,13 +1900,13 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 166,
+    "openIssues": 171,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-14T06:54:13Z",
+    "pushedAt": "2026-12-15T08:17:37Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1668,
+    "commitCount": 1685,
     "releaseCount": 50,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1797120000,
-        "total": 33
+        "total": 50
       }
     ],
     "latestRelease": {
@@ -2137,13 +2137,13 @@
     "description": "NFS Quota Agent for Kubernetes - Enforce storage quotas on NFS PVs",
     "stars": 5,
     "forks": 0,
-    "openIssues": 8,
+    "openIssues": 9,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-14T00:54:41Z",
+    "pushedAt": "2026-12-14T16:33:28Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 830,
+    "commitCount": 831,
     "releaseCount": 21,
     "contributorCount": 3,
     "activity": [
@@ -2353,7 +2353,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
@@ -2604,7 +2604,7 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-14T06:54:35Z",
+    "pushedAt": "2026-12-15T07:45:50Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
     "commitCount": 322,
     "releaseCount": 0,
@@ -2829,9 +2829,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-25T13:32:05Z",
-    "pushedAt": "2026-12-11T10:18:45Z",
+    "pushedAt": "2026-12-14T13:57:22Z",
     "firstCommitAt": "2026-08-25T13:33:51Z",
-    "commitCount": 104,
+    "commitCount": 105,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3041,7 +3041,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 1
       }
     ]
   },
