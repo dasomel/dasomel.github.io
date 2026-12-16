@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T16:56:37.944Z",
+  "updatedAt": "2026-12-16T10:15:49.023Z",
   "events": [
     {
       "id": "tour-3481597",
@@ -147,7 +147,7 @@
       "dateRange": "2026.03.14 ~ 2026.12.26",
       "isFree": true,
       "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/04/4185404_image2_1.jpg",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/10/4272610_image2_1.jpg",
       "organizer": "",
       "thema": ""
     },
@@ -2192,17 +2192,17 @@
       "thema": ""
     },
     {
-      "id": "tour-4181749",
-      "title": "횡성 트윙클 크리스마스가든 축제",
+      "id": "tour-4271041",
+      "title": "ACC 윈터 페스타",
       "category": "축제",
-      "place": "강원특별자치도 횡성군 횡성읍 문예로 75",
+      "place": "전남광주통합특별시 동구 문화전당로 38 (광산동)",
       "guName": "",
       "startDate": "2026-12-18",
       "endDate": "2026-12-27",
       "dateRange": "2026.12.18 ~ 2026.12.27",
-      "isFree": true,
+      "isFree": false,
       "link": "",
-      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/50/4181750_image2_1.jpg",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/52/4271052_image2_1.png",
       "organizer": "",
       "thema": ""
     },
