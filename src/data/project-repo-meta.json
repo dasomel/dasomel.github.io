@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 114,
+    "openIssues": 115,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-15T07:31:20Z",
+    "pushedAt": "2026-12-15T17:43:58Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1191,
+    "commitCount": 1193,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1797120000,
-        "total": 59
+        "total": 61
       }
     ],
     "latestRelease": {
@@ -242,13 +242,13 @@
     "description": "A macOS desktop app for managing SSH access, kubeconfig, local CA trust, and connectivity across Kubernetes clusters.",
     "stars": 0,
     "forks": 0,
-    "openIssues": 10,
+    "openIssues": 6,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-14T13:59:08Z",
+    "pushedAt": "2026-12-15T23:38:11Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 412,
+    "commitCount": 413,
     "releaseCount": 17,
     "contributorCount": 3,
     "activity": [
@@ -458,7 +458,7 @@
       },
       {
         "week": 1797120000,
-        "total": 1
+        "total": 2
       }
     ],
     "latestRelease": {
@@ -479,13 +479,13 @@
     "description": "Local GUI launcher + CLI scripts for building, running, and debugging eGovFrame Standard Framework sample projects in VSCode (community)",
     "stars": 1,
     "forks": 0,
-    "openIssues": 6,
+    "openIssues": 5,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-07-14T15:01:24Z",
-    "pushedAt": "2026-12-14T14:02:35Z",
+    "pushedAt": "2026-12-15T23:37:45Z",
     "firstCommitAt": "2026-07-14T14:52:01Z",
-    "commitCount": 41,
+    "commitCount": 42,
     "releaseCount": 8,
     "contributorCount": 2,
     "activity": [
@@ -695,7 +695,7 @@
       },
       {
         "week": 1797120000,
-        "total": 1
+        "total": 2
       }
     ],
     "latestRelease": {
@@ -1193,9 +1193,9 @@
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-14T15:41:00Z",
+    "pushedAt": "2026-12-15T23:37:37Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 420,
+    "commitCount": 421,
     "releaseCount": 15,
     "contributorCount": 3,
     "activity": [
@@ -1405,7 +1405,7 @@
       },
       {
         "week": 1797120000,
-        "total": 2
+        "total": 3
       }
     ],
     "latestRelease": {
@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 36,
+    "openIssues": 32,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-14T16:33:19Z",
+    "pushedAt": "2026-12-15T23:38:17Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 656,
+    "commitCount": 657,
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1797120000,
-        "total": 3
+        "total": 4
       }
     ],
     "latestRelease": {
@@ -1663,13 +1663,13 @@
     "description": "ldapium — OpenLDAP 2.6 compiled from upstream source: server image, management UI, and Helm chart. No sample data, no default admin password.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 7,
+    "openIssues": 4,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-15T08:22:20Z",
+    "pushedAt": "2026-12-15T23:41:35Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
-    "commitCount": 546,
+    "commitCount": 547,
     "releaseCount": 8,
     "contributorCount": 3,
     "activity": [
@@ -1879,7 +1879,7 @@
       },
       {
         "week": 1797120000,
-        "total": 1
+        "total": 2
       }
     ],
     "latestRelease": {
@@ -1900,11 +1900,11 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 171,
+    "openIssues": 172,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-15T08:17:37Z",
+    "pushedAt": "2026-12-15T17:49:49Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
     "commitCount": 1685,
     "releaseCount": 50,
@@ -2137,15 +2137,15 @@
     "description": "NFS Quota Agent for Kubernetes - Enforce storage quotas on NFS PVs",
     "stars": 5,
     "forks": 0,
-    "openIssues": 9,
+    "openIssues": 3,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-14T16:33:28Z",
+    "pushedAt": "2026-12-15T23:37:27Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 831,
+    "commitCount": 838,
     "releaseCount": 21,
-    "contributorCount": 3,
+    "contributorCount": 4,
     "activity": [
       {
         "week": 1766275200,
@@ -2353,7 +2353,7 @@
       },
       {
         "week": 1797120000,
-        "total": 1
+        "total": 6
       }
     ],
     "latestRelease": {
@@ -2600,13 +2600,13 @@
     "description": "Open Source Project Blueprint & Engineering Standards",
     "stars": 1,
     "forks": 0,
-    "openIssues": 12,
+    "openIssues": 11,
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-15T07:45:50Z",
+    "pushedAt": "2026-12-16T05:06:17Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 322,
+    "commitCount": 324,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -2816,7 +2816,7 @@
       },
       {
         "week": 1797120000,
-        "total": 0
+        "total": 2
       }
     ]
   },
@@ -2829,9 +2829,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-25T13:32:05Z",
-    "pushedAt": "2026-12-14T13:57:22Z",
+    "pushedAt": "2026-12-15T23:35:17Z",
     "firstCommitAt": "2026-08-25T13:33:51Z",
-    "commitCount": 105,
+    "commitCount": 106,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3041,7 +3041,7 @@
       },
       {
         "week": 1797120000,
-        "total": 1
+        "total": 2
       }
     ]
   },
