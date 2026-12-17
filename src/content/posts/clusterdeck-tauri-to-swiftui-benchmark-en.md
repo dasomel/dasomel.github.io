@@ -25,7 +25,7 @@ ClusterDeck always aimed to be a **native Mac app**. The backend was written in 
 | Memory @10 s | 131 MB | 63 MB | 62 MB |
 | Peak memory | 229 MB | 102 MB | 98 MB |
 | Idle CPU (% of one core) | 3.9 | 18.3 | 0.07 |
-| CPU settled (<5% for 1 s) | 6.4 s | not reached in 5/6 | ~1 s |
+| CPU settled (below 5% for 1 s) | 6.4 s | not reached in 5/6 | ~1 s |
 | First window | 229 ms | 226 ms | – |
 | Quit | 94 ms | 96 ms | 91 ms |
 | Helper processes (max) | 9 | 5 | – |
