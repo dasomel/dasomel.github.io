@@ -1,37 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="-apple-system,Helvetica,Arial,sans-serif">
-<rect width="760" height="360" fill="#fff"/>
-<text x="70" y="28" font-size="17" font-weight="600" fill="#111">Idle CPU (10 s to end)</text>
-<text x="70" y="46" font-size="11" fill="#666">% of one core, lower is better  ·  bar = median, whisker = min–max</text>
-<line x1="70" x2="740" y1="290.0" y2="290.0" stroke="#e5e7eb"/>
-<text x="62" y="294.0" font-size="11" text-anchor="end" fill="#666">0</text>
-<line x1="70" x2="740" y1="232.5" y2="232.5" stroke="#e5e7eb"/>
-<text x="62" y="236.5" font-size="11" text-anchor="end" fill="#666">5.428</text>
-<line x1="70" x2="740" y1="175.0" y2="175.0" stroke="#e5e7eb"/>
-<text x="62" y="179.0" font-size="11" text-anchor="end" fill="#666">10.86</text>
-<line x1="70" x2="740" y1="117.5" y2="117.5" stroke="#e5e7eb"/>
-<text x="62" y="121.5" font-size="11" text-anchor="end" fill="#666">16.28</text>
-<line x1="70" x2="740" y1="60.0" y2="60.0" stroke="#e5e7eb"/>
-<text x="62" y="64.0" font-size="11" text-anchor="end" fill="#666">21.71</text>
-<rect x="114.0" y="248.9" width="132.0" height="41.1" fill="#6b7280" rx="3"/>
-<line x1="180.0" x2="180.0" y1="253.5" y2="247.2" stroke="#111"/>
-<line x1="174.0" x2="186.0" y1="253.5" y2="253.5" stroke="#111"/>
-<line x1="174.0" x2="186.0" y1="247.2" y2="247.2" stroke="#111"/>
-<text x="180.0" y="241.2" font-size="12" font-weight="600" text-anchor="middle" fill="#111">3.88</text>
-<text x="180.0" y="308" font-size="11" text-anchor="middle" fill="#333">Tauri</text>
-<text x="180.0" y="322" font-size="11" text-anchor="middle" fill="#333">(WebKit)</text>
-<rect x="334.0" y="96.1" width="132.0" height="193.9" fill="#d97706" rx="3"/>
-<line x1="400.0" x2="400.0" y1="244.7" y2="90.0" stroke="#111"/>
-<line x1="394.0" x2="406.0" y1="244.7" y2="244.7" stroke="#111"/>
-<line x1="394.0" x2="406.0" y1="90.0" y2="90.0" stroke="#111"/>
-<text x="400.0" y="84.0" font-size="12" font-weight="600" text-anchor="middle" fill="#111">18.3</text>
-<text x="400.0" y="308" font-size="11" text-anchor="middle" fill="#333">SwiftUI</text>
-<text x="400.0" y="322" font-size="11" text-anchor="middle" fill="#333">(before fix)</text>
-<rect x="554.0" y="289.3" width="132.0" height="0.7" fill="#2563eb" rx="3"/>
-<line x1="620.0" x2="620.0" y1="289.3" y2="289.2" stroke="#111"/>
-<line x1="614.0" x2="626.0" y1="289.3" y2="289.3" stroke="#111"/>
-<line x1="614.0" x2="626.0" y1="289.2" y2="289.2" stroke="#111"/>
-<text x="620.0" y="283.2" font-size="12" font-weight="600" text-anchor="middle" fill="#111">0.07</text>
-<text x="620.0" y="308" font-size="11" text-anchor="middle" fill="#333">SwiftUI</text>
-<text x="620.0" y="322" font-size="11" text-anchor="middle" fill="#333">(after fix)</text>
-<text x="70" y="350" font-size="10" fill="#888">Pre-fix SwiftUI idled at ~18% because of an endless skeleton animation</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif">
+<rect x="0.5" y="0.5" width="759" height="359" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="70" y="28" font-size="17" font-weight="600" fill="#0f172a">Idle CPU (10 s to end)</text>
+<text x="70" y="46" font-size="11" fill="#475569">% of one core, lower is better  ·  bar = median, whisker = min–max</text>
+<line x1="70" x2="740" y1="290.0" y2="290.0" stroke="#e2e8f0"/>
+<text x="62" y="294.0" font-size="11" text-anchor="end" fill="#475569">0</text>
+<line x1="70" x2="740" y1="232.5" y2="232.5" stroke="#e2e8f0"/>
+<text x="62" y="236.5" font-size="11" text-anchor="end" fill="#475569">5.428</text>
+<line x1="70" x2="740" y1="175.0" y2="175.0" stroke="#e2e8f0"/>
+<text x="62" y="179.0" font-size="11" text-anchor="end" fill="#475569">10.86</text>
+<line x1="70" x2="740" y1="117.5" y2="117.5" stroke="#e2e8f0"/>
+<text x="62" y="121.5" font-size="11" text-anchor="end" fill="#475569">16.28</text>
+<line x1="70" x2="740" y1="60.0" y2="60.0" stroke="#e2e8f0"/>
+<text x="62" y="64.0" font-size="11" text-anchor="end" fill="#475569">21.71</text>
+<rect x="114.0" y="248.9" width="132.0" height="41.1" fill="#64748b" rx="3"/>
+<line x1="180.0" x2="180.0" y1="253.5" y2="247.2" stroke="#0f172a"/>
+<line x1="174.0" x2="186.0" y1="253.5" y2="253.5" stroke="#0f172a"/>
+<line x1="174.0" x2="186.0" y1="247.2" y2="247.2" stroke="#0f172a"/>
+<text x="180.0" y="241.2" font-size="12" font-weight="600" text-anchor="middle" fill="#0f172a">3.88</text>
+<text x="180.0" y="308" font-size="11" text-anchor="middle" fill="#475569">Tauri</text>
+<text x="180.0" y="322" font-size="11" text-anchor="middle" fill="#475569">(WebKit)</text>
+<rect x="334.0" y="96.1" width="132.0" height="193.9" fill="#ef4444" rx="3"/>
+<line x1="400.0" x2="400.0" y1="244.7" y2="90.0" stroke="#0f172a"/>
+<line x1="394.0" x2="406.0" y1="244.7" y2="244.7" stroke="#0f172a"/>
+<line x1="394.0" x2="406.0" y1="90.0" y2="90.0" stroke="#0f172a"/>
+<text x="400.0" y="84.0" font-size="12" font-weight="600" text-anchor="middle" fill="#0f172a">18.3</text>
+<text x="400.0" y="308" font-size="11" text-anchor="middle" fill="#475569">SwiftUI</text>
+<text x="400.0" y="322" font-size="11" text-anchor="middle" fill="#475569">(before fix)</text>
+<rect x="554.0" y="289.3" width="132.0" height="0.7" fill="#6366f1" rx="3"/>
+<line x1="620.0" x2="620.0" y1="289.3" y2="289.2" stroke="#0f172a"/>
+<line x1="614.0" x2="626.0" y1="289.3" y2="289.3" stroke="#0f172a"/>
+<line x1="614.0" x2="626.0" y1="289.2" y2="289.2" stroke="#0f172a"/>
+<text x="620.0" y="283.2" font-size="12" font-weight="600" text-anchor="middle" fill="#0f172a">0.07</text>
+<text x="620.0" y="308" font-size="11" text-anchor="middle" fill="#475569">SwiftUI</text>
+<text x="620.0" y="322" font-size="11" text-anchor="middle" fill="#475569">(after fix)</text>
+<text x="70" y="350" font-size="10" fill="#64748b">Pre-fix SwiftUI idled at ~18% because of an endless skeleton animation</text>
 </svg>
