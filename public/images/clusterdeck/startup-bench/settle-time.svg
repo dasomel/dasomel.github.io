@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="760" height="360" fill="#fff"/>
+<text x="70" y="28" font-size="17" font-weight="600" fill="#111">Time until CPU < 5% for 1 s</text>
+<text x="70" y="46" font-size="11" fill="#666">ms, lower is better  ·  bar = median, whisker = min–max</text>
+<line x1="70" x2="740" y1="290.0" y2="290.0" stroke="#e5e7eb"/>
+<text x="62" y="294.0" font-size="11" text-anchor="end" fill="#666">0</text>
+<line x1="70" x2="740" y1="232.5" y2="232.5" stroke="#e5e7eb"/>
+<text x="62" y="236.5" font-size="11" text-anchor="end" fill="#666">2249</text>
+<line x1="70" x2="740" y1="175.0" y2="175.0" stroke="#e5e7eb"/>
+<text x="62" y="179.0" font-size="11" text-anchor="end" fill="#666">4498</text>
+<line x1="70" x2="740" y1="117.5" y2="117.5" stroke="#e5e7eb"/>
+<text x="62" y="121.5" font-size="11" text-anchor="end" fill="#666">6747</text>
+<line x1="70" x2="740" y1="60.0" y2="60.0" stroke="#e5e7eb"/>
+<text x="62" y="64.0" font-size="11" text-anchor="end" fill="#666">8996</text>
+<rect x="114.0" y="127.5" width="132.0" height="162.5" fill="#6b7280" rx="3"/>
+<line x1="180.0" x2="180.0" y1="231.4" y2="90.0" stroke="#111"/>
+<line x1="174.0" x2="186.0" y1="231.4" y2="231.4" stroke="#111"/>
+<line x1="174.0" x2="186.0" y1="90.0" y2="90.0" stroke="#111"/>
+<text x="180.0" y="84.0" font-size="12" font-weight="600" text-anchor="middle" fill="#111">6357</text>
+<text x="180.0" y="308" font-size="11" text-anchor="middle" fill="#333">Tauri</text>
+<text x="180.0" y="322" font-size="11" text-anchor="middle" fill="#333">(WebKit)</text>
+<text x="400.0" y="282" font-size="12" text-anchor="middle" fill="#b91c1c">never settled</text>
+<text x="400.0" y="308" font-size="11" text-anchor="middle" fill="#333">SwiftUI</text>
+<text x="400.0" y="322" font-size="11" text-anchor="middle" fill="#333">(before fix)</text>
+<rect x="554.0" y="264.2" width="132.0" height="25.8" fill="#2563eb" rx="3"/>
+<line x1="620.0" x2="620.0" y1="264.6" y2="255.2" stroke="#111"/>
+<line x1="614.0" x2="626.0" y1="264.6" y2="264.6" stroke="#111"/>
+<line x1="614.0" x2="626.0" y1="255.2" y2="255.2" stroke="#111"/>
+<text x="620.0" y="249.2" font-size="12" font-weight="600" text-anchor="middle" fill="#111">1011</text>
+<text x="620.0" y="308" font-size="11" text-anchor="middle" fill="#333">SwiftUI</text>
+<text x="620.0" y="322" font-size="11" text-anchor="middle" fill="#333">(after fix)</text>
+<text x="70" y="350" font-size="10" fill="#888">Pre-fix SwiftUI never settled in 5 of 6 runs (inventory probe outlived the window)</text>
+</svg>
