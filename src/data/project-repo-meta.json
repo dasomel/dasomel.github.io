@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 114,
+    "openIssues": 115,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-16T14:52:00Z",
+    "pushedAt": "2026-12-18T16:00:11Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1195,
+    "commitCount": 1199,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1797120000,
-        "total": 63
+        "total": 67
       }
     ],
     "latestRelease": {
@@ -1193,10 +1193,10 @@
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-17T03:23:21Z",
+    "pushedAt": "2026-12-18T15:40:05Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 421,
-    "releaseCount": 15,
+    "commitCount": 422,
+    "releaseCount": 16,
     "contributorCount": 3,
     "activity": [
       {
@@ -1405,14 +1405,14 @@
       },
       {
         "week": 1797120000,
-        "total": 3
+        "total": 4
       }
     ],
     "latestRelease": {
-      "tag": "v0.3.8",
-      "name": "v0.3.8 - Security rebuild (Rocky kernel CRITICAL, Ubuntu backlog, NixOS kernel)",
-      "publishedAt": "2026-12-08T01:12:00Z",
-      "url": "https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8"
+      "tag": "v0.3.9",
+      "name": "v0.3.9 - CVE rebuild (Ubuntu 0.3.9, Rocky 0.1.7)",
+      "publishedAt": "2026-12-18T15:39:48Z",
+      "url": "https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.9"
     },
     "latestTag": {
       "name": "v1.1.0",
@@ -1900,13 +1900,13 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 173,
+    "openIssues": 172,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-17T16:32:15Z",
+    "pushedAt": "2026-12-18T09:59:32Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1692,
+    "commitCount": 1696,
     "releaseCount": 50,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1797120000,
-        "total": 57
+        "total": 61
       }
     ],
     "latestRelease": {
@@ -2604,9 +2604,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-17T08:11:25Z",
+    "pushedAt": "2026-12-18T16:25:29Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 327,
+    "commitCount": 352,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -2816,7 +2816,7 @@
       },
       {
         "week": 1797120000,
-        "total": 5
+        "total": 30
       }
     ]
   },
