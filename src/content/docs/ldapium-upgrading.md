@@ -4,19 +4,19 @@ description: ldapium 릴리스 간 업그레이드 절차. 사전 점검, helm u
 project: ldapium
 path: ldapium/upgrading
 order: 1712
-lastModified: 2026-12-12
+lastModified: 2026-12-21
 ---
 
 # 업그레이드
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-12 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
-저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/main/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.3.2 이후 main에 추가된 문서라, 여기에는 v0.3.2에 실제로 있는 값과 동작만 옮겼습니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
+저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.3.3/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.3.3 릴리스에 함께 들어갔습니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
 
 ## 버전 번호 읽는 법
 
 - **git 태그 `vX.Y.Z` 하나가 chart와 이미지 두 개를 같은 번호로 냅니다.** `image.tag`와 `ui.image.tag`는 비워 두면 chart 버전을 따르므로 chart를 올리면 두 이미지도 함께 올라갑니다.
-- **`appVersion`은 서버 이미지에 컴파일된 OpenLDAP 버전입니다**(chart 0.3.2에서 `2.6.16`). 이미지 태그로 쓰이지 않습니다.
+- **`appVersion`은 서버 이미지에 컴파일된 OpenLDAP 버전입니다**(chart 0.3.3에서 `2.6.16`). 이미지 태그로 쓰이지 않습니다.
 - 0.x 동안은 minor 릴리스에서도 호환이 깨질 수 있고, 그럴 때는 CHANGELOG가 밝힙니다.
 
 ## 업그레이드 전 점검
@@ -100,6 +100,7 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 | 0.2.1 → 0.3.0 | 없음 | syncrepl `retry_diff` 패치, `replication.check.divergence.enabled` opt-in |
 | 0.3.0 → 0.3.1 | 없음 | `ui.basePath` opt-in |
 | 0.3.1 → 0.3.2 | 없음 | OpenLDAP 2.6.15 → 2.6.16 |
+| 0.3.2 → 0.3.3 | 없음 | 보안·유지보수 릴리스, `appVersion` `2.6.16` 그대로 |
 
 ### 0.1.x → 0.2.0
 
@@ -130,3 +131,4 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 - **0.3.0**: multi-provider 데이터 유실 경쟁을 고치는 syncrepl `retry_diff` 패치가 들어가(#432, #434) 바이너리가 upstream과 다르고, `appVersion`은 `2.6.15` 그대로입니다. `replication.check.divergence.enabled`는 점검 CronJob(`replication.check.enabled`, `replication.identity=dedicated` 필요)이 있어야 동작합니다.
 - **0.3.1**: `ui.basePath`(`UI_BASE_PATH`)를 켜면 프록시가 접두사를 지우지 않고 넘겨야 하고, SSO redirect URI에 접두사를 넣어야 하며, 쿠키도 접두사 범위로 바뀝니다.
 - **0.3.2**: CI가 매번 검증하는 2.6.x 패치 이동입니다. #398 accesslog 문제는 2.6.16에도 남아 `extended`/`all`은 계속 거부됩니다.
+- **0.3.3**: 설정 변경 없이 이미지와 chart 버전만 올리면 됩니다. UI 백엔드와 exporter를 Go `1.27.5`(`ui/backend`는 `go 1.26.12`)와 `golang.org/x/net` v0.64.0으로 빌드해, UI 백엔드에서 도달 가능한 표준 라이브러리 취약점 다섯 건을 고쳤습니다. 서버 이미지를 직접 빌드한다면 새 빌드 인자 `APPLY_RETRY_DIFF_PATCH`(기본 `true`)가 0.3.0의 `retry_diff` 패치 적용 여부를 정합니다. 기본값을 그대로 두면 이전과 같습니다.

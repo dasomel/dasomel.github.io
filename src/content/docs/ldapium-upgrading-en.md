@@ -4,19 +4,19 @@ description: Moving ldapium from one release to the next. Preflight, helm upgrad
 project: ldapium
 path: ldapium/upgrading
 order: 1712
-lastModified: 2026-12-12
+lastModified: 2026-12-21
 ---
 
 # Upgrading
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-12
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
-This page summarizes [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/main/docs/upgrading.md) from the repository: the upgrade procedure and what each release asks of an operator. The original was added on main after v0.3.2, so only the values and behaviour that exist in v0.3.2 are carried over here. The reference is the Upgrades section of the chart README; when the two disagree, the chart README wins. `<ns>` is the namespace, `<release>` the Helm release name, `<fullname>` the resource prefix (`<release>-ldapium` by default) and `<new>` the target version.
+This page summarizes [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.3.3/docs/upgrading.md) from the repository: the upgrade procedure and what each release asks of an operator. The original shipped with v0.3.3. The reference is the Upgrades section of the chart README; when the two disagree, the chart README wins. `<ns>` is the namespace, `<release>` the Helm release name, `<fullname>` the resource prefix (`<release>-ldapium` by default) and `<new>` the target version.
 
 ## Which number is which
 
 - **One git tag `vX.Y.Z` publishes the chart and both images under the same version.** `image.tag` and `ui.image.tag` default to the chart version when empty, so upgrading the chart upgrades both images.
-- **`appVersion` is the OpenLDAP release compiled into the server image** (`2.6.16` in chart 0.3.2). It is never used as an image tag.
+- **`appVersion` is the OpenLDAP release compiled into the server image** (`2.6.16` in chart 0.3.3). It is never used as an image tag.
 - While the project is on 0.x, a minor release may break compatibility; the CHANGELOG says so when it does.
 
 ## Before every upgrade
@@ -100,6 +100,7 @@ Only changes that need an action or break something that worked before are liste
 | 0.2.1 → 0.3.0 | None | syncrepl `retry_diff` patch; opt-in `replication.check.divergence.enabled` |
 | 0.3.0 → 0.3.1 | None | Opt-in `ui.basePath` |
 | 0.3.1 → 0.3.2 | None | OpenLDAP 2.6.15 → 2.6.16 |
+| 0.3.2 → 0.3.3 | None | Security and maintenance release; `appVersion` stays `2.6.16` |
 
 ### 0.1.x → 0.2.0
 
@@ -130,3 +131,4 @@ Only changes that need an action or break something that worked before are liste
 - **0.3.0**: the server image carries a syncrepl `retry_diff` patch for a multi-provider data-loss race (#432, #434), so its binaries differ from upstream; `appVersion` stays `2.6.15`. `replication.check.divergence.enabled` works only with the check CronJob (`replication.check.enabled`, which needs `replication.identity=dedicated`).
 - **0.3.1**: with `ui.basePath` (`UI_BASE_PATH`) on, the proxy must forward the prefix unchanged, the SSO redirect URIs must include it, and cookies are scoped to it.
 - **0.3.2**: a patch move inside 2.6.x, the path CI tests on every run. The #398 accesslog abort is still present in 2.6.16, so `extended`/`all` stay refused.
+- **0.3.3**: no configuration change; bump the image and chart version. The UI backend and exporter are built with Go `1.27.5` (`go 1.26.12` in `ui/backend`) and `golang.org/x/net` v0.64.0, fixing five standard-library advisories reachable from the UI backend. If you build the server image yourself, the new build argument `APPLY_RETRY_DIFF_PATCH` (default `true`) controls whether the 0.3.0 `retry_diff` patch is applied; leaving the default keeps the earlier behaviour.
