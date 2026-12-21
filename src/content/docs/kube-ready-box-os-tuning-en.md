@@ -4,14 +4,14 @@ description: The sysctl values, resource limits, kernel modules, packages, time 
 project: Kube-Ready-Box
 path: kube-ready-box/os-tuning
 order: 1405
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # OS Tuning Reference
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
-This page lists, file by file, the OS settings that the Packer provisioning scripts (`packer/scripts/`) put into the boxes. For the execution order see [System Architecture](/oss/kube-ready-box/architecture). All values come from the v0.3.8 scripts.
+This page lists, file by file, the OS settings that the Packer provisioning scripts (`packer/scripts/`) put into the boxes. For the execution order see [System Architecture](/oss/kube-ready-box/architecture). All values come from the v0.3.9 scripts.
 
 ## Kernel parameters (sysctl)
 
@@ -100,7 +100,7 @@ Two tools that are not distribution packages are pinned to a version and SHA-256
 
 | Tool | Pinned version | Installed to | Override |
 |---|---|---|---|
-| `yq` (mikefarah) | v4.54.3, amd64/arm64 checksums pinned | `/usr/local/bin/yq` | `YQ_VERSION`, `YQ_SHA256` |
+| `yq` (mikefarah) | v4.55.1 (built with Go 1.27.5), amd64/arm64 checksums pinned; the Ubuntu 0.3.8 and Rocky 0.1.6 boxes carry v4.54.3 | `/usr/local/bin/yq` | `YQ_VERSION`, `YQ_SHA256` |
 | `dool` | 1.3.8 `.deb` | dpkg | `DOOL_VERSION`, `DOOL_SHA256` |
 
 If the GitHub `releases/download` path fails, the script fetches the same asset once more through the `api.github.com` asset API. Either way it installs only after `sha256sum -c` passes, and it refuses to install on an architecture without a pinned checksum.

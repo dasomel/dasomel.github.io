@@ -4,12 +4,12 @@ description: network·storage·time·security·observability·sandbox 영역별 
 project: Kube-Ready-Box
 path: kube-ready-box/readiness-modules
 order: 1407
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Readiness 모듈 & Evidence 계약
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
 [노드 검증 체크리스트](/oss/kube-ready-box/verification)의 `k8s-node-preflight`와 `node-readiness-attest.sh` 외에도, 저장소에는 영역별 검증기가 따로 있습니다. 모두 노드 안에서 실행하고 `/proc`, `/sys`, systemd, 패키지 DB만 읽으며, 결과를 versioned JSON 한 줄로 stdout에 냅니다. 이 스크립트들은 박스에 들어 있지 않으므로 저장소를 노드에 복사해서 실행합니다.
 
@@ -88,7 +88,7 @@ kube-ready-verifier verify-evidence RELEASE_DIR
 | `sandbox` | runsc(gVisor) runtime handler와 Kubernetes `RuntimeClass` |
 | `hardened-sandbox` | sandbox에 노드 taint/label, 제한적인 seccomp/capability baseline, NetworkPolicy 요구를 더함 |
 
-- **이미지에 넣기**: 빌드 시 `SANDBOX_PROFILE=1`이면 `10-sandbox-runtime.sh`가 고정 해시로 확인한 gVisor tarball에서 `/usr/local/bin/runsc`, `containerd-shim-runsc-v1`, helper를 설치하고 `/etc/vagrant-box/sandbox-manifest.json`을 씁니다. containerd 설정은 `/etc/containerd/conf.d/50-runsc.toml`에 참조용으로 두며, containerd가 이 디렉터리를 자동으로 읽지 않으므로 `config.toml`의 `imports`로 연결해야 합니다. 이미 `config.toml`이 있으면 runsc 핸들러를 덧붙입니다. Packer 변수 지정은 [빌드·릴리스 도구 레퍼런스](/oss/kube-ready-box/tools-reference)를 참고하세요.
+- **이미지에 넣기**: 빌드 시 `SANDBOX_PROFILE=1`이면 `10-sandbox-runtime.sh`가 고정 해시로 확인한 gVisor tarball(고정 릴리스 `20261123.2`, 롤백용 `20261026.0`)에서 `/usr/local/bin/runsc`, `containerd-shim-runsc-v1`, helper를 설치하고 `/etc/vagrant-box/sandbox-manifest.json`을 씁니다. containerd 설정은 `/etc/containerd/conf.d/50-runsc.toml`에 참조용으로 두며, containerd가 이 디렉터리를 자동으로 읽지 않으므로 `config.toml`의 `imports`로 연결해야 합니다. 이미 `config.toml`이 있으면 runsc 핸들러를 덧붙입니다. Packer 변수 지정은 [빌드·릴리스 도구 레퍼런스](/oss/kube-ready-box/tools-reference)를 참고하세요.
 - **노드 점검**: `sudo ./sandbox/preflight-sandbox.sh`(`SANDBOX_PROFILE` 기본 `standard`, `SANDBOX_REPORT` 기본 `/tmp/kube-ready-box-sandbox.json`, 스키마 `kube-ready-sandbox/v1`). runsc가 없거나 containerd 핸들러가 없으면 standard에서는 UNKNOWN, 그 외 profile에서는 FAIL입니다. user namespace, `pid_max`, `overlay`/`br_netfilter`도 봅니다.
 - **artifact 정보**: `sandbox/artifact-manifest.sh`(`RUNSC_PATH`, `RUNTIME_CONFIG`)가 runsc 버전·digest를 기록합니다.
 - **클러스터 매니페스트**: `sandbox/runtimeclass.yaml`은 `RuntimeClass` `gvisor`(handler `runsc`, pod overhead CPU 10m·메모리 16Mi, nodeSelector `kube-ready-box/sandbox: "true"`와 같은 키의 NoSchedule toleration)입니다. `sandbox/network-policy.yaml`은 `sandbox` 네임스페이스의 기본 egress를 `kube-system`으로 가는 DNS(UDP/TCP 53)만 허용합니다.

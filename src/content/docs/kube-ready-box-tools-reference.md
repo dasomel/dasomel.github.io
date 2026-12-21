@@ -4,12 +4,12 @@ description: Makefile 타깃, packer/build.sh 옵션과 Packer 변수, 릴리스
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 빌드·릴리스 도구 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
 저장소에 있는 사용자·운영자용 명령을 한곳에 모았습니다. 빌드와 릴리스 흐름 자체는 [Packer 빌드 & 릴리스](/oss/kube-ready-box/operations), 노드 쪽 검증기는 [Readiness 모듈 & Evidence 계약](/oss/kube-ready-box/readiness-modules)에 있습니다.
 
@@ -70,7 +70,7 @@ lastModified: 2026-12-11
 | `restrict_build_egress` | `0` | `1`이면 `00-egress-restrict.sh`가 빌드 egress 제한 |
 | `commit_sha`, `build_id`, `workflow_run`, `box_version` | `unknown`, `local`, `local`, `0.2.3` | 출처 정보(보통 `build.sh`가 `PKR_VAR_*`로 덮어씀) |
 
-`build.sh`에는 sandbox·egress 옵션이 없으므로 `PKR_VAR_sandbox_profile=1`처럼 환경변수로 줍니다. `10-sandbox-runtime.sh`는 gVisor `20261026.0`의 x86_64/aarch64 SHA-256만 코드에 고정하고, 그 밖의 릴리스는 `GVISOR_SHA256`이 없으면 설치 전에 중단합니다. 그래서 sandbox 빌드에서는 `PKR_VAR_gvisor_release=20261026.0`을 함께 지정해야 합니다(기본 `latest`에는 고정 해시가 없음).
+`build.sh`에는 sandbox·egress 옵션이 없으므로 `PKR_VAR_sandbox_profile=1`처럼 환경변수로 줍니다. `10-sandbox-runtime.sh`는 gVisor `20261123.2`와 `20261026.0`의 x86_64/aarch64 SHA-256을 코드에 고정하고, 그 밖의 릴리스는 `GVISOR_SHA256`이 없으면 설치 전에 중단합니다. 스크립트 자체의 기본값은 `20261123.2`이고 `20261026.0`은 롤백 대상으로 남겨 두었습니다. 하지만 Packer는 `gvisor_release` 기본값 `latest`를 `GVISOR_RELEASE`로 넘기고 `latest`에는 고정 해시가 없으므로, sandbox 빌드에서는 `PKR_VAR_gvisor_release=20261123.2`를 함께 지정해야 합니다. `20261123.2`는 컨테이너 안에서 스크립트를 실행한 증거만 있고, 이 버전으로 빌드한 박스는 아직 없습니다.
 
 플러그인은 `virtualbox = 1.1.3`, `vmware = 2.1.4`, `vagrant = 1.1.7`로 정확한 버전에 고정되어 있습니다. CI용 `tools/packer-init.sh`는 `packer init`이 실패하면(VMware 플러그인 다운로드 504) 같은 버전을 `gh release download`로 받아 SHA256SUMS를 확인한 뒤 설치합니다(Linux x86_64 전용).
 
@@ -97,7 +97,7 @@ lastModified: 2026-12-11
 | `sudo tools/box-pkgdb-extract.sh <disk-image> <out-dir>` | vmdk/qcow2/raw 디스크를 읽기 전용으로 마운트해 os-release, dpkg status, rpmdb, 박스 manifest와 허용 목록 단독 바이너리만 꺼냄. 비어 있지 않은 출력 디렉터리는 거부, 호스트당 한 번에 하나(lock) |
 | `tools/box-cve-report.py <summaries-dir> <expected-count> <run-url>` | 박스별 `summary.json`으로 이슈 본문 생성. 종료 0 전부 PASS, 1 FAIL/UNKNOWN/누락, 2 사용법, 3 내부 오류 |
 
-수용된 예외는 `tools/box-cve-scan.trivyignore.yaml`에만 둘 수 있고 환경변수로 바꿀 수 없습니다. 항목은 바이너리 경로로 범위를 좁히고 `expired_at`이 지나면 억제가 풀립니다. v0.3.8 시점 예외 목록은 비어 있습니다.
+수용된 예외는 `tools/box-cve-scan.trivyignore.yaml`에만 둘 수 있고 환경변수로 바꿀 수 없습니다. 항목은 바이너리 경로로 범위를 좁히고 `expired_at`이 지나면 억제가 풀립니다. v0.3.9 시점 예외 목록은 비어 있습니다(이전 `yq` 예외는 v4.55.1로 해소).
 
 ## release-promote 상태 기계
 
@@ -139,7 +139,7 @@ lastModified: 2026-12-11
 | `bash test-vm/matrix.sh` | `MATRIX='provider\|box,...'`(또는 `PROVIDER`, `BOX`), `STRICT_RUNTIME`(기본 0), `RFP_PROFILE`(기본 1), `OUTPUT`(기본 `matrix-evidence.json`, 스키마 `kube-ready-vm-matrix/v1`) |
 | `test-vm/lima/prepare-image.sh <box> <qcow2>` → `test-vm/lima/run.sh <qcow2>` | Ubuntu arm64 박스를 qcow2로 바꿔 lima(vz)에서 박스 검증과 단일 노드 kubeadm 클러스터를 확인하는 PoC. `LIMA_NAME`, `LIMA_CPUS`(4), `LIMA_MEMORY`(6GiB), `LIMA_DISK`(1000GiB), `POD_CIDR`, `KEEP=1` |
 
-Lima 경로는 PoC이며 배포 형식은 Vagrant 박스뿐입니다. 2026-11-08 실행에서 26.04 박스로 kubeadm 초기화, Flannel, Service DNS까지 확인했습니다.
+Lima 경로는 PoC이며 배포 형식은 Vagrant 박스뿐입니다. 2026-11-08 실행에서 26.04 박스와 kubeadm v1.37.2로 초기화, Flannel, Service DNS까지 확인했습니다. 게스트 설치 스크립트의 Kubernetes 마이너 기본값은 `K8S_MINOR=v1.37`입니다.
 
 ## GitHub Actions 워크플로
 

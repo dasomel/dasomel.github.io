@@ -4,12 +4,12 @@ description: Local pnpm development, secret bootstrap, and in-cluster live devel
 project: Narwhal Portal
 path: narwhal-portal/getting-started
 order: 1202
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Development Setup
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 The portal source lives in the `portal/` directory of the narwhal repository, and every command below runs from `portal/`. The package manager is pnpm, pinned to `pnpm@10.27.0` by the `packageManager` field in `package.json`.
 
@@ -67,7 +67,7 @@ Helper commands from `package.json` and the `Makefile` used during development a
 
 | Command | What it does |
 |---|---|
-| `pnpm run harbor:setup` | `scripts/harbor-kaniko-setup.sh`. Creates the Kaniko push Secret `devtools/idp-portal-kaniko-harbor` from the Harbor admin password and copies the Narwhal Root CA Secret from `platform-system` to `devtools`. Safe to re-run; run it again after a password rotation or CA renewal |
+| `pnpm run harbor:setup` | `scripts/harbor-kaniko-setup.sh`. Creates the Kaniko push Secret `devtools/idp-portal-kaniko-harbor` from the Harbor admin password and copies the Narwhal Root CA Secret from `platform-system` to `devtools`. Since 1.2.0 the Secret is created by piping a base64 manifest to `kubectl` on stdin, so the credentials never appear on the `kubectl` argv. Safe to re-run; run it again after a password rotation or CA renewal |
 | `pnpm run notices` | Regenerates `THIRD-PARTY-NOTICES.md` with the license texts of production dependencies. CI fails when the committed file is stale |
 | `pnpm run check:supply-chain` | Checks that the build-time dependency trust boundary (one-line config controls such as no install scripts) is still in place |
 | `pnpm run check:cooling` | Checks that package versions newly added to the lockfile are older than the cooling window (default 7 days, changed with `COOLING_DAYS`) |
@@ -75,4 +75,6 @@ Helper commands from `package.json` and the `Makefile` used during development a
 | `make build` / `make push` / `make all` / `make login` | Builds and pushes `harbor.local.narwhal.internal/library/narwhal-portal:v<version>` and `latest` with local Docker |
 | `make research-check` | Checks the evidence format of research records with `scripts/research/check-research-evidence.py` |
 
-There are also generated-data sync scripts. `node scripts/gen-oss-versions.mjs --check` verifies that the repository-root `VERSIONS.md` matches `src/data/oss-versions.generated.json` used by the OSS updates tab, and `scripts/gen-kisa-policy-baseline.mjs` and `scripts/gen-trivy-check-catalogue.mjs` generate the KISA tab's Kyverno and NetworkPolicy baseline and the Trivy check catalogue from the GitOps manifests and the pinned trivy-checks version.
+There are also generated-data sync scripts. `node scripts/gen-oss-versions.mjs --check` verifies that the repository-root `VERSIONS.md` matches `src/data/oss-versions.generated.json` used by the OSS updates tab, and `scripts/gen-kisa-policy-baseline.mjs` and `scripts/gen-trivy-check-catalogue.mjs` generate the KISA tab's Kyverno and NetworkPolicy baseline and the Trivy check catalogue from the GitOps manifests and the pinned trivy-checks version. In 1.2.0 the KISA baseline also reads the `policies.kyverno.io` CEL policies in `gitops/resources/kyverno-policies.yaml`, and the Trivy check catalogue was regenerated for trivy-operator 0.37.0 with trivy-checks `v1.12.2-0.20261130103318-671ed08f30d4`.
+
+Node tuning apply (`POST /api/nodes/[name]/tuning/apply`) needs the Valkey approval ledger since 1.2.0. Started with `pnpm dev` and no reachable Valkey (the dev default `VALKEY_URL` is `redis://localhost:6379`), this route answers 503 `approval-store-unavailable`; unlike the cache used by other screens, it does not fall back to memory.

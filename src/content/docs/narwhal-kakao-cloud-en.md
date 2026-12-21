@@ -4,12 +4,12 @@ description: Kakao Cloud infrastructure built with OpenTofu, the bastion proxy a
 project: Narwhal
 path: narwhal/kakao-cloud
 order: 1110
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Kakao Cloud Deployment
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-21
 
 A Kakao Cloud (AMD64) deployment uses the same platform scripts as Vagrant, but nodes, load balancers, DNS, and image delivery differ. The OpenTofu configuration in `csp/kakao-cloud/terraform/` builds the infrastructure, and the scripts in `scripts/cloud/` install the cluster through the bastion.
 
@@ -70,7 +70,9 @@ Per the measurements recorded in the README (2026-07-26), `tofu apply` takes abo
 ./scripts/cloud/provision-kakao.sh phase2  # one stage only
 ```
 
-`provision-kakao.sh` reads every address from OpenTofu state and runs each stage through the bastion. Each stage leaves a marker under `/home/vagrant/.narwhal-stage/` on the node and is skipped on re-run; `FORCE=1` runs it again.
+`provision-kakao.sh` reads every address from OpenTofu state and runs each stage through the bastion. Each stage leaves a marker under `/home/vagrant/.narwhal-stage/` on the node and is skipped on re-run; `FORCE=1` runs it again. `all` runs `proxy` → `registry` → `base` → `mirror` → `init` → `join` → `nfs` → `phase1` → `phase2`, and with `AIRGAP=1` it skips `proxy` so node egress is not restored.
+
+Since v1.6.0, `stage-kakao-nodes.sh`, `configure-node-proxy.sh`, and `provision-kakao.sh` check the OS of every node before changing any of them (`preflight_supported_os`, #959). The supported OS is Ubuntu 24.04 or 26.04; if any node differs, they print the detected `ID`/`VERSION_ID` and abort for all nodes. `NARWHAL_ALLOW_UNSUPPORTED_OS=1` continues with a warning and is forwarded to the nodes.
 
 | Stage | What it does |
 |---|---|
@@ -79,12 +81,13 @@ Per the measurements recorded in the README (2026-07-26), `tofu apply` takes abo
 | `base` | `01-prerequisites`, `02-containerd`, `03-k8s-install`, `06-boot-heal-install` (all nodes) |
 | `runtime` | Re-runs only `02-containerd` + mirror (runtime upgrade without redoing base) |
 | `mirror` | `06-configure-mirrors --local-only` (all nodes) |
-| `init` | `01-nfs-server`, `02-init-cluster`, `03-cni-install` (master-1) |
+| `init` | Checks that every node's hostname is the `host-<IP with dots as dashes>` form the kubelet CSR approver allows, then `01-nfs-server`, `02-init-cluster`, `03-cni-install` (master-1) |
 | `join` | Distributes join artifacts, then control planes one at a time, then workers |
 | `nfs` | Re-runs `01-nfs-server` only (re-export without kubeadm init) |
 | `phase1` | `04-addons`, `05-nfs-quota-agent` (master-1) |
-| `phase2` | `06-phase2-start` (master-1) + `apply-apiserver-oidc-kakao.sh` |
+| `phase2` | `06-phase2-start` (master-1) + `apply-harbor-ca-kakao.sh` + `apply-apiserver-oidc-kakao.sh`; prints a warning if Phase 2 left degraded items |
 | `oidc` | Applies master-1's CA and the seven `--oidc-*` flags to the other masters |
+| `harbor-ca` | Distributes master-1's Harbor containerd CA trust to the other nodes (run from the operator host through the bastion, because Kakao nodes have no node-to-node SSH trust) |
 
 | Variable | Default |
 |---|---|
@@ -95,7 +98,9 @@ Per the measurements recorded in the README (2026-07-26), `tofu apply` takes abo
 | `AIRGAP`, `AIRGAP_BUNDLE_DIR`, `AIRGAP_REGISTRY` | `0`, `narwhal-airgap-bundle-<arch>`, `<bastion private IP>:5000` |
 | `FORCE` | `0` |
 
-The GitOps chart gets `provider: kakao`, so MetalLB and `trivy-db-refresh` are not rendered and APISIX is exposed on NodePorts 31080/31443. `10-dnsmasq.sh` is skipped.
+The GitOps chart gets `provider: kakao`, so MetalLB and `trivy-db-refresh` are not rendered and APISIX is exposed on NodePorts 31080/31443. `10-dnsmasq.sh` is skipped. `provision-kakao.sh` builds `KUBELET_CSR_NODES` from the node names and private IPs in the OpenTofu state, and on Kakao the chart fails to render when `kubeletCsrNodes` is empty.
+
+The v1.6.0 release was verified on local single-node clusters only; the Kakao path was not exercised in this release.
 
 ## 4. Access
 

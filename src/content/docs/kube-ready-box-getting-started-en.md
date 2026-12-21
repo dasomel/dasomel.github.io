@@ -4,12 +4,12 @@ description: Catalog URLs, provider selection per host, and multi-node Vagrantfi
 project: Kube-Ready-Box
 path: kube-ready-box/getting-started
 order: 1402
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Vagrantfile Guide
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
 How to load Kube-Ready-Box in a Vagrantfile for single-node and multi-node clusters.
 
@@ -19,12 +19,13 @@ Vagrant Cloud is gone, so the boxes are GitHub Release assets with a catalog on 
 
 | Box name | Latest version | Provider to use |
 |---|---|---|
-| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.8 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/ubuntu-26.04-ext4` / `-xfs` | 0.3.8 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.6 | Apple Silicon: `vmware_desktop` |
+| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/ubuntu-26.04-ext4` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/ubuntu-26.04-xfs` | 0.3.9 (`virtualbox`), 0.3.8 (`vmware_desktop`) | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.7 | Apple Silicon: `vmware_desktop` |
 | `dasomel/nixos-kube-ready` | 0.2.5 | macOS: `qemu` (vagrant-qemu), Linux: `libvirt` |
 
-Each catalog version holds the arm64 `vmware_desktop` and amd64 `virtualbox` boxes together, and Vagrant picks the one that matches the host. `vagrant box outdated` and `vagrant box update` work through the catalog.
+An Ubuntu catalog version holds the arm64 `vmware_desktop` and amd64 `virtualbox` boxes together, and Vagrant picks the one that matches the host. The exception is `ubuntu-26.04-xfs` 0.3.9, which has only the `virtualbox` amd64 box. On Apple Silicon (`vmware_desktop`) the latest version of that box is 0.3.8, so a `box_version` constraint of `>= 0.3.9` finds no matching box. `vagrant box outdated` and `vagrant box update` work through the catalog.
 
 > If you ever pulled Ubuntu 1.1.0 from Vagrant Cloud, run `vagrant box remove dasomel/<box> --box-version 1.1.0` first. Vagrant ranks 1.1.0 above 0.3.x and keeps using it.
 

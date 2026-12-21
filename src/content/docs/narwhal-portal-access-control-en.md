@@ -4,12 +4,12 @@ description: Keycloak group roles, role-filter.json team mappings and narwhal.io
 project: Narwhal Portal
 path: narwhal-portal/access-control
 order: 1207
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Access Control & Multi-Cluster
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 Portal permissions have two axes. The **role** decides which features a user may use; the **effective scope** decides which namespaces and ArgoCD projects that user may see data from. Both are recomputed by the server routes on every request; hiding menu entries is only a convenience.
 
@@ -26,7 +26,7 @@ Portal permissions have two axes. The **role** decides which features a user may
 ## How the role is chosen
 
 - From the ID token's `groups` claim, only the allowlisted `cluster-admin`, `developer`, `viewer` and `guest` remain as role candidates, and one is chosen in that order of precedence. If none remain, the role is `guest`.
-- Values in the same `groups` claim that are not role names are treated as **teams**.
+- Values in the same `groups` claim that are not role names and match `^[a-zA-Z0-9_-]{1,64}$` (`TEAM_GROUP_RE`, moved to `src/lib/tenant-ids.ts` in 1.2.0) are treated as **teams**. Claim sanitising did not change in 1.2.0.
 - Role-like values not on the allowlist (for example the typo `cluster-admins`) are dropped, logged as a server warning, and recorded on the session as `groupClaimStatus`. The effective permissions tab in Settings shows this state.
 - When a token refresh fails, the session is lowered to `guest` with no teams and flagged with an error so the user signs in again.
 
@@ -45,6 +45,7 @@ Further rules:
 - **`roleDefaults` grant nothing**: the shipped `developer`/`viewer` `namespaces: ["*"]` values remain only for compatibility and diagnostics and are not used to compute non-admin visibility.
 - **Per-cluster mappings**: without `teamMappings[].clusters` (a list of cluster ids or `["*"]`) a mapping applies to the default cluster only. A malformed `clusters` value makes only that mapping primary-only and logs an error.
 - **Writes are separate**: visibility is never reused as write permission. A `developer` ArgoCD sync needs an allowed project (`ARGOCD_DEVELOPER_PROJECTS` united with the team mapping's projects) and a target namespace in scope, and Rollback is `cluster-admin` only. For non-admins, a silence must use exact `namespace` matchers for namespaces in scope.
+- **Owner team of a namespace request**: on `POST /api/namespaces` a non-admin may name only a team they belong to (otherwise 403), and the first team is used when none is named. A cluster-admin may name any team. Since 1.2.0 this team must pass the Kubernetes label-value rule (`[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?`, at most 63 characters, no `.`) for every role, or the request is 400 `Invalid team name`. The rule is narrower than the claim rule, so a 64-character team or one that starts or ends with `-`/`_` is accepted as a session team but cannot own a namespace.
 
 ### Migrating a team (`config/README.md`)
 

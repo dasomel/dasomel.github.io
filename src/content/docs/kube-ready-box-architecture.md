@@ -4,12 +4,12 @@ description: Ubuntu/Rocky 설치 ISO와 NixOS 선언형 구성에서 검증된 K
 project: Kube-Ready-Box
 path: kube-ready-box/architecture
 order: 1401
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 시스템 구조
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
 <Mermaid chart={`flowchart LR
   ISO["Ubuntu live-server ISO<br/>(autoinstall)"] --> PACKER["Packer Templates"]
@@ -32,7 +32,7 @@ Kube Ready Box의 제품 경계는 **검증된 OS 이미지**입니다. Ubuntu�
 | Rocky Linux 9 | Rocky 9.8 minimal ISO (aarch64) | kickstart 설치 후 `dnf -y update`로 9.9까지 갱신 |
 | NixOS | `nixos/` flake (`nixos-26.05` pin) | nixos-generators로 `raw-efi` 디스크 이미지를 만들고 `package-box.sh`로 libvirt 박스 포장 |
 
-ISO와 checksum은 `packer/plugins.pkr.hcl`에 고정되어 있습니다. 소스 코드가 바뀌지 않아도 재빌드하면 그 시점의 배포판 보안 패치가 들어가며, 최근 릴리스(v0.3.5–v0.3.8)는 이 방식의 CVE 재빌드입니다.
+ISO와 checksum은 `packer/plugins.pkr.hcl`에 고정되어 있습니다. 소스 코드가 바뀌지 않아도 재빌드하면 그 시점의 배포판 보안 패치가 들어가며, v0.3.5–v0.3.8은 이 방식의 CVE 재빌드이고, v0.3.9는 여기에 고정 `yq` 버전 갱신(v4.55.1)을 더한 재빌드입니다.
 
 ## Provisioning 순서 (Ubuntu)
 

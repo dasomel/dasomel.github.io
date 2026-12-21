@@ -4,12 +4,12 @@ description: 카탈로그 URL 지정, 호스트별 provider 선택, 멀티 노�
 project: Kube-Ready-Box
 path: kube-ready-box/getting-started
 order: 1402
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Vagrantfile 가이드
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
 Vagrantfile에서 Kube-Ready-Box를 불러와 단일 노드와 다중 노드 클러스터를 정의하는 방법입니다.
 
@@ -19,12 +19,13 @@ Vagrant Cloud가 종료되어 박스는 GitHub Release 자산과 GitHub Pages �
 
 | 박스 이름 | 최신 버전 | 사용할 provider |
 |---|---|---|
-| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.8 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/ubuntu-26.04-ext4` / `-xfs` | 0.3.8 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.6 | Apple Silicon: `vmware_desktop` |
+| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/ubuntu-26.04-ext4` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/ubuntu-26.04-xfs` | 0.3.9 (`virtualbox`), 0.3.8 (`vmware_desktop`) | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.7 | Apple Silicon: `vmware_desktop` |
 | `dasomel/nixos-kube-ready` | 0.2.5 | macOS: `qemu`(vagrant-qemu), Linux: `libvirt` |
 
-같은 카탈로그 버전에 arm64 `vmware_desktop`과 amd64 `virtualbox` 박스가 함께 들어 있어 Vagrant가 호스트에 맞는 것을 고릅니다. `vagrant box outdated`와 `vagrant box update`도 카탈로그를 통해 동작합니다.
+Ubuntu 카탈로그는 한 버전에 arm64 `vmware_desktop`과 amd64 `virtualbox` 박스를 함께 담고, Vagrant가 호스트에 맞는 것을 고릅니다. 예외는 `ubuntu-26.04-xfs` 0.3.9로, `virtualbox` amd64 박스만 있습니다. Apple Silicon(`vmware_desktop`)에서 이 박스의 최신은 0.3.8이므로 `box_version`을 `>= 0.3.9`로 제한하면 맞는 박스가 없습니다. `vagrant box outdated`와 `vagrant box update`도 카탈로그를 통해 동작합니다.
 
 > 과거 Vagrant Cloud에서 Ubuntu 1.1.0을 받은 적이 있다면 먼저 `vagrant box remove dasomel/<box> --box-version 1.1.0`을 실행하세요. Vagrant는 1.1.0을 0.3.x보다 높은 버전으로 취급해 계속 1.1.0을 씁니다.
 

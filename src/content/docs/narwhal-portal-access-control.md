@@ -4,12 +4,12 @@ description: Keycloak 그룹 기반 역할, role-filter.json 팀 매핑과 narwh
 project: Narwhal Portal
 path: narwhal-portal/access-control
 order: 1207
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 접근 제어와 멀티 클러스터
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 포털의 권한은 두 축으로 나뉩니다. **역할**은 사용자가 어떤 기능을 쓸 수 있는지, **유효 범위(effective scope)**는 그 기능에서 어떤 네임스페이스·ArgoCD 프로젝트의 데이터를 볼 수 있는지를 정합니다. 둘 다 서버 라우트에서 매 요청 다시 계산하며, 화면 메뉴 숨김은 편의 기능일 뿐입니다.
 
@@ -26,7 +26,7 @@ lastModified: 2026-12-11
 ## 역할 결정
 
 - ID 토큰의 `groups` 클레임 중 허용 목록에 있는 `cluster-admin`, `developer`, `viewer`, `guest`만 역할 후보로 남기고, 그 우선순위대로 하나를 고릅니다. 남는 값이 없으면 `guest`입니다.
-- 같은 `groups` 클레임에서 역할 이름이 아닌 값은 **팀**으로 취급합니다.
+- 같은 `groups` 클레임에서 역할 이름이 아니고 `^[a-zA-Z0-9_-]{1,64}$`(`TEAM_GROUP_RE`, 1.2.0에서 `src/lib/tenant-ids.ts`로 이동)에 맞는 값은 **팀**으로 취급합니다. 클레임 정제 규칙은 1.2.0에서도 바뀌지 않았습니다.
 - 허용 목록에 없는 역할 비슷한 값(예: 오타 `cluster-admins`)은 버리고, 서버 로그에 경고를 남기며, 세션에 `groupClaimStatus`로 표시합니다. 설정 화면의 유효 권한 탭이 이 상태를 보여 줍니다.
 - 토큰 갱신이 실패하면 세션을 `guest`·팀 없음으로 낮추고 오류를 표시해 다시 로그인하게 합니다.
 
@@ -45,6 +45,7 @@ lastModified: 2026-12-11
 - **`roleDefaults`는 권한을 주지 않음**: 저장소의 `developer`/`viewer` `namespaces: ["*"]` 값은 호환·진단용으로만 남아 있으며, 비관리자 가시 범위 계산에는 쓰이지 않습니다.
 - **클러스터별 매핑**: `teamMappings[].clusters`(클러스터 id 목록 또는 `["*"]`)가 없으면 그 매핑은 기본 클러스터에만 적용됩니다. 형식이 틀린 `clusters`는 해당 매핑만 primary 전용으로 취급하고 오류를 기록합니다.
 - **쓰기 권한은 별도**: 가시 범위를 쓰기 권한으로 재사용하지 않습니다. `developer`의 ArgoCD Sync는 허용 프로젝트(`ARGOCD_DEVELOPER_PROJECTS` 합집합 팀 매핑 프로젝트)이면서 대상 네임스페이스도 범위 안이어야 하고, Rollback은 `cluster-admin`만 가능합니다. Silence는 비관리자의 경우 범위 안 네임스페이스에 대한 정확 일치 `namespace` 매처만 허용합니다.
+- **네임스페이스 요청의 소유 팀**: `POST /api/namespaces`에서 비관리자는 자신이 속한 팀만 소유 팀으로 지정할 수 있고(아니면 403), 지정하지 않으면 첫 번째 팀이 쓰입니다. cluster-admin은 어떤 팀이든 지정할 수 있습니다. 1.2.0부터 이 팀 값은 역할과 관계없이 Kubernetes 라벨 값 규칙(`[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?`, 최대 63자, `.` 불가)을 통과해야 하며, 아니면 400 `Invalid team name`입니다. 클레임 규칙보다 좁으므로 64자 팀이나 `-`/`_`로 시작·끝나는 팀은 세션의 팀으로는 인정되지만 네임스페이스 소유 팀으로는 쓸 수 없습니다.
 
 ### 팀 이전 절차 (`config/README.md`)
 

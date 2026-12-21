@@ -4,12 +4,12 @@ description: 모노레포 통합, Skaffold 기반 클러스터 내 개발 워크
 project: Narwhal Portal
 path: narwhal-portal/adr
 order: 1204
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 아키텍처 결정 기록 (ADR)
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 Narwhal Portal과 관련된 아키텍처 결정 기록(ADR)입니다. 저장소 전체 ADR은 narwhal 저장소 `docs/adr/`에, 포털 내부 ADR은 `portal/docs/`에 있습니다.
 
@@ -33,4 +33,8 @@ Narwhal Portal과 관련된 아키텍처 결정 기록(ADR)입니다. 저장소 
 - **배경**: Cost Insights의 기본 단가(`COST_CPU_HOURLY=0.04`, `COST_MEM_GB_HOURLY=0.005`, `COST_STORAGE_GB_HOURLY=0.0001`)는 산출 근거가 없는 placeholder였습니다.
 - **제안**: 비용 표시는 청구(chargeback)가 아닌 인식·비교용 showback으로 정의하고, 하드웨어·스토리지 감가상각(36개월 정액법)과 전력비로 월 원가를 구합니다. 공유 호스트의 클러스터 귀속분은 할당 비율 β로 나누고, CPU와 메모리 가중치는 0.65 : 0.35, 월 환산 계수는 730시간, 통화는 KRW로 둡니다.
 
-narwhal 저장소의 ADR-0002(에이전트 실행 증거 체인, Proposed)는 포털을 다루지 않으므로 이 목록에 포함하지 않았습니다.
+## narwhal ADR-0002: 에이전트 실행 증거 체인 (포털 1.2.0과의 관계)
+- **상태**: 제안됨 (Proposed, 2026-10-17)
+- **위치**: `docs/adr/0002-agent-execution-evidence-chain.md`
+- **내용**: 에이전트 도구 실행의 intent·result 기록을 서명된 해시 체인으로 남기는 설계입니다. 결과 기록 없이 intent만 남은 실행은 "consumed, outcome unknown"으로 보고하고, D-EV-8은 재시작 이후에도 승인(grant)이 한 번만 소비되도록 요구합니다.
+- **포털 1.2.0과의 관계**: 이 ADR 자체는 포털을 위한 결정이 아니지만, 1.2.0의 노드 튜닝 승인 원장(`src/lib/approval-ledger.ts`)이 그 의미를 따릅니다. Job timeout이나 실행 중 예외로 결과를 모르는 승인은 `reserved`(소비됨, 결과 불명)로 남겨 다시 쓸 수 없게 합니다. 다만 포털 Valkey는 영속성이 없어 재시작 후 소비 이력이 사라지므로 D-EV-8은 아직 충족하지 못하며, 원장 전용 영속 저장소나 HMAC 서명 grant는 #971로 미뤄져 있습니다. 같은 맥락의 `domain/agent-invocation.ts`는 1.2.0에서도 라우트에 연결되지 않았습니다.

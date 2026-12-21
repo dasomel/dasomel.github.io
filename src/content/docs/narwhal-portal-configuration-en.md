@@ -4,12 +4,12 @@ description: Environment variables, file-backed credentials, config/ JSON files 
 project: Narwhal Portal
 path: narwhal-portal/configuration
 order: 1206
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Configuration Reference
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 The portal receives runtime configuration from deployment resources (environment variables, mounted files, `config/` JSON), not from the UI bundle. Defaults in the tables below are the values in `portal/src/`; a "dev default" applies only when `NODE_ENV` is not `production`. In production, a dependency URL that has a dev default and is left empty makes `getDependencyUrl` throw at call time.
 
@@ -36,7 +36,7 @@ The portal receives runtime configuration from deployment resources (environment
 | `SLO_CHAIN_START` | dev: `https://gitea.local.narwhal.internal/apisix/logout` | First redirect after federated logout (start of the single-logout chain) |
 | `AUTH_MOCK`, `NEXT_PUBLIC_AUTH_MOCK` | off | Mock sign-in for development and E2E. Startup fails in production |
 
-`scripts/bootstrap-secrets.sh` writes the portal OIDC secret placeholder under the name `OIDC_CLIENT_SECRET`, but the name `src/` reads at v1.1.43 is `KEYCLOAK_CLIENT_SECRET`. To use a real Keycloak sign-in locally, put `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID` and `KEYCLOAK_CLIENT_SECRET` into `.env.local` yourself.
+`scripts/bootstrap-secrets.sh` writes the portal OIDC secret placeholder under the name `OIDC_CLIENT_SECRET`, but the name `src/` reads at v1.2.0 is still `KEYCLOAK_CLIENT_SECRET`. To use a real Keycloak sign-in locally, put `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID` and `KEYCLOAK_CLIENT_SECRET` into `.env.local` yourself.
 
 ## Kubernetes API
 
@@ -97,7 +97,7 @@ The Keycloak admin, ArgoCD, APISIX and Gitea credentials above all support `<VAR
 
 | Variable | Default | Description |
 |---|---|---|
-| `VALKEY_URL` | `redis://localhost:6379` | `rediss://` required in production |
+| `VALKEY_URL` | `redis://localhost:6379` | `rediss://` required in production. Since 1.2.0 the node tuning approval ledger (`agent-approval-ledger:*` keys) uses this connection too; when it cannot connect, tuning apply is refused with 503 |
 | `VALKEY_TLS`, `VALKEY_USERNAME`, `VALKEY_PASSWORD` | none | Required in production |
 | `LIVE_INGEST_SECRET`, `LIVE_INGEST_SECRET_OLD` | none | Global event-intake secret and the previous value kept during rotation (comma-separated values allowed) |
 | `LIVE_INGEST_SECRET_<PRODUCER>`, `LIVE_INGEST_SECRET_<PRODUCER>_OLD` | none | Per-producer secrets. The producer name is upper-cased and non-alphanumerics become `_` |
@@ -117,7 +117,7 @@ The Keycloak admin, ArgoCD, APISIX and Gitea credentials above all support `<VAR
 | `SCORECARD_CONFIGMAP_NAME`, `SCORECARD_CONFIGMAP_NAMESPACE` | `narwhal-scorecard-rules`, `devtools` | Scorecard rules ConfigMap |
 | `KEYCLOAK_K8S_CLIENT_ID` | `kubernetes` | `oidc-login` client ID in the kubeconfig |
 | `KEYCLOAK_K8S_ISSUER` | `https://keycloak.local.narwhal.internal/realms/narwhal` | Issuer in the kubeconfig |
-| `TUNING_JOB_IMAGE` | none | Privileged node-tuning Job image. An `@sha256:` digest is required |
+| `TUNING_JOB_IMAGE` | none | Privileged node-tuning Job image. An `@sha256:` digest is required. Applying also needs Valkey (approval ledger) |
 | `TUNING_JOB_NAMESPACE`, `TUNING_JOB_SERVICE_ACCOUNT` | `devtools`, `narwhal-tuning-job` | Where the tuning Job runs and its SA |
 | `TRIVY_DB_REGISTRY` | `harbor.devtools.svc.cluster.local/trivy-db/aquasecurity/trivy-db` | Registry path shown on the Trivy DB status card (display only) |
 | `VULN_DB_LAST_SYNC` | none | Fallback for the Trivy DB last-sync time when the cluster does not provide it |

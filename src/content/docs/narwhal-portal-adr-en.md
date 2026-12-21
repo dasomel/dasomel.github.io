@@ -4,12 +4,12 @@ description: Decision records on the monorepo consolidation, the Skaffold-based 
 project: Narwhal Portal
 path: narwhal-portal/adr
 order: 1204
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Architecture Decision Records
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 Architecture decision records (ADRs) relevant to Narwhal Portal. Repository-wide ADRs live in the narwhal repository under `docs/adr/`, and portal-internal ADRs under `portal/docs/`.
 
@@ -33,4 +33,8 @@ Architecture decision records (ADRs) relevant to Narwhal Portal. Repository-wide
 - **Context**: the Cost Insights default rates (`COST_CPU_HOURLY=0.04`, `COST_MEM_GB_HOURLY=0.005`, `COST_STORAGE_GB_HOURLY=0.0001`) were placeholders with no derivation.
 - **Proposal**: define cost display as showback for awareness and comparison, not chargeback, and derive the monthly cost from hardware and storage depreciation (36-month straight line) plus power. The cluster's share of a shared host is set by an allocation ratio β, with CPU and memory weighted 0.65 : 0.35, a 730-hour monthly factor, and KRW as the currency.
 
-The narwhal repository's ADR-0002 (agent execution evidence chain, Proposed) does not cover the portal, so it is not listed here.
+## narwhal ADR-0002: Agent execution evidence chain (relation to portal 1.2.0)
+- **Status**: Proposed (2026-10-17)
+- **Location**: `docs/adr/0002-agent-execution-evidence-chain.md`
+- **Content**: a design that records the intent and result of agent tool executions in a signed hash chain. An execution with an intent but no result is reported as "consumed, outcome unknown", and D-EV-8 requires a grant to be spent only once, also across restarts.
+- **Relation to portal 1.2.0**: the ADR itself is not a portal decision, but the 1.2.0 node tuning approval ledger (`src/lib/approval-ledger.ts`) follows its semantics. An approval whose outcome is unknown after a job timeout or an exception mid-run stays `reserved` (consumed, outcome unknown) and cannot be used again. The portal Valkey has no persistence, so the consumption history is lost on restart and D-EV-8 is not yet met; a ledger-only persistent store or HMAC-signed grants are deferred to #971. The related `domain/agent-invocation.ts` is still not wired to any route in 1.2.0.

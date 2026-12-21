@@ -4,14 +4,14 @@ description: Methods, required roles, main parameters and response rules for the
 project: Narwhal Portal
 path: narwhal-portal/api-reference
 order: 1205
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # API Reference
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
-All portal data goes through the Next.js server routes under `portal/src/app/api/`. At v1.1.43 there are 89 route files. This page lists each route's methods and the role the server checks, taken directly from the code. It is an internal API called with the browser session cookie and has no version prefix (such as `/v1`).
+All portal data goes through the Next.js server routes under `portal/src/app/api/`. At v1.2.0 there are 89 route files, and the path list is the same as in v1.1.43 (1.2.0 added or removed no route). Routes whose behavior or error responses changed in 1.2.0 are collected in "Changes in 1.2.0". This page lists each route's methods and the role the server checks, taken directly from the code. It is an internal API called with the browser session cookie and has no version prefix (such as `/v1`).
 
 ## Common rules
 
@@ -54,7 +54,7 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/templates` | GET | scope | Scaffolding templates (`nextjs-web`, `api-service`, `cronjob`) |
 | `/api/templates` | POST | cluster-admin, developer | Validates a provisioning request. Only `mode: "preview"` is supported; it returns a preview of the Gitea repository, ArgoCD app and namespace that would be created |
 | `/api/namespaces` | GET | scope | Namespaces the caller may see. `cluster_id` |
-| `/api/namespaces` | POST | cluster-admin, developer | Opens a pull request in the GitOps repository (Gitea) requesting a `dev-` prefixed namespace. Duplicate is 409, Gitea not configured is 503 |
+| `/api/namespaces` | POST | cluster-admin, developer | Opens a pull request in the GitOps repository (Gitea) requesting a `dev-` prefixed namespace. Invalid name or missing `dev-` is 400, a malformed team is 400 `Invalid team name` (1.2.0), naming a team you are not in is 403, duplicate is 409, Gitea not configured is 503 |
 
 ## Workloads and observability
 
@@ -119,16 +119,16 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/compliance/infra-audit` | GET | cluster-admin | Node Infra Assessment. `node` |
 | `/api/compliance/kisa` | GET | cluster-admin | KISA security control checks |
 | `/api/secrets` | GET | cluster-admin | OpenBao secret metadata (no values). Logs the reader as a structured record |
-| `/api/domain/policies` | GET | scope | Policy domain objects. `cluster_id` |
+| `/api/domain/policies` | GET | scope | Policy domain objects. Includes `policies.kyverno.io` CEL policies and `PolicyException` since 1.2.0. `cluster_id` |
 
 ## Node tuning and preflights
 
 | Path | Method | Required role | Contents |
 |---|---|---|---|
 | `/api/nodes/[name]/tuning/approval` | POST | cluster-admin | The server resolves the tuning items and issues an invocation digest and a one-time approval (valid 2 minutes). Control-plane nodes are 403 |
-| `/api/nodes/[name]/tuning/apply` | POST | cluster-admin | Runs the privileged Job with the approval envelope. `dryRun: true` returns only the planned script |
+| `/api/nodes/[name]/tuning/apply` | POST | cluster-admin | Runs the privileged Job with the approval envelope. `dryRun: true` returns only the planned script. Requires the Valkey approval ledger since 1.2.0 (503 without it, see below) |
 | `/api/dr/restore-preflight` | POST | cluster-admin, developer | Restore preflight (see below) |
-| `/api/storage/pvc-expansion-preflight` | POST | cluster-admin, developer | PVC expansion preflight (see below) |
+| `/api/storage/pvc-expansion-preflight` | POST | cluster-admin, developer | PVC expansion preflight. Applies LimitRange since 1.2.0 (see below) |
 
 ## Settings and accounts
 
@@ -140,7 +140,7 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/settings/routes` | GET, PATCH | cluster-admin | APISIX routes, toggled with `{ id, enable }` |
 | `/api/settings/certs` | GET | cluster-admin | cert-manager Certificates. `cluster_id` |
 | `/api/settings/certs/renew` | POST | cluster-admin | Checks the certificate exists, then triggers renewal (duplicate requests deduplicated) |
-| `/api/settings/policies` | GET | cluster-admin | Kyverno policies in raw shape. `cluster_id` |
+| `/api/settings/policies` | GET | cluster-admin | Kyverno policy list. Since 1.2.0 the six `policies.kyverno.io/v1` CEL policy types are projected into the same shape and returned next to the legacy `kyverno.io` ClusterPolicy and Policy. `cluster_id` |
 | `/api/settings/notification-channels` | GET, PUT | cluster-admin | Notification channel settings (returns per-key booleans, never values) |
 | `/api/settings/oss-updates` | GET | cluster-admin | Declared, running and upstream versions of OSS components |
 | `/api/settings/oss-updates/request` | POST | cluster-admin | Generates upgrade-request issue text (14-day dedup per component and target) |
@@ -170,7 +170,38 @@ External producers such as Alertmanager and ArgoCD push events into the live fee
 
 Both routes support only the default cluster today (another `cluster_id` is 403) and only namespaces the caller may see. Missing evidence is never promoted to a pass.
 
-- **Restore preflight** `POST /api/dr/restore-preflight`: the body is `cluster_id`, `backup_id`, `source_namespace`, `target_namespace`. The tenant comes from the target namespace's `narwhal.io/team` owner label; without the label the answer is 403. v1.1.43 has no backup backend adapter, so `verdict` is always `needs-evidence` and all nine required checks come back in `missing_check_ids`. The approval and execution API exists only as a PROPOSED contract in `portal/docs/backup-restore-self-service-contract.md`.
-- **PVC expansion preflight** `POST /api/storage/pvc-expansion-preflight`: the body is `cluster_id`, `namespace`, `pvc_name`, `requested_size`. It reads the PVC conditions, whether the StorageClass allows expansion, and ResourceQuota headroom, and returns `needs-evidence` instead of `allowed` when any of them could not be confirmed. LimitRange and PV backend limits are not read yet.
+- **Restore preflight** `POST /api/dr/restore-preflight`: the body is `cluster_id`, `backup_id`, `source_namespace`, `target_namespace`. The tenant comes from the target namespace's `narwhal.io/team` owner label; without the label the answer is 403. v1.2.0 still has no backup backend adapter, so `verdict` is always `needs-evidence` and all nine required checks come back in `missing_check_ids`. The approval and execution API exists only as a PROPOSED contract in `portal/docs/backup-restore-self-service-contract.md`.
+- **PVC expansion preflight** `POST /api/storage/pvc-expansion-preflight`: the body is `cluster_id`, `namespace`, `pvc_name`, `requested_size`. It reads the PVC conditions, whether the StorageClass allows expansion, ResourceQuota headroom and, since 1.2.0, the namespace's LimitRanges, and returns a `verdict` (`allowed`, `blocked`, `needs-evidence`) with `reasons`, `facts` and `evidence_gaps`. When any item could not be confirmed, the answer is `needs-evidence` instead of `allowed`.
+  - **LimitRange (1.2.0)**: after the ResourceQuota read it lists LimitRanges (`limit=100`) and applies the smallest `max.storage` and the largest `min.storage` of the `PersistentVolumeClaim` entries. A request above the max is `blocked` with the reason `exceeds-limit-range-max`, one below the min with `below-limit-range-min`; a value that cannot be parsed is `limit-range-evidence-missing`.
+  - A complete list with no PVC max/min counts as evidence of "no LimitRange bound", so `limit-range` leaves `evidence_gaps`. A 403 or failed read, a `continue` token (truncated list) or an unreadable item keeps the `limit-range` gap.
+  - The response `facts` gain `limit_range_max_bytes_text` and `limit_range_min_bytes_text` (a byte string or `null`).
+  - `allowed` means the admission-level preflight passed (StorageClass, quota, LimitRange); PV backend limits are still not read.
 
-The two preflights, `/api/settings/clusters`, `/api/settings/role-mappings/preflight`, `/api/domain/clusters`/`services`/`policies`, `/api/secrets` and `POST /api/namespaces` have no screen calling them in the v1.1.43 UI; they are API-only.
+The two preflights, `/api/settings/clusters`, `/api/settings/role-mappings/preflight`, `/api/domain/clusters`/`services`/`policies`, `/api/secrets` and `POST /api/namespaces` still have no screen calling them in the v1.2.0 UI; they are API-only.
+
+## Node Tuning Apply Responses (`POST /api/nodes/[name]/tuning/apply`)
+
+The body is `items` plus the approval envelope (`approvalId`, `resolutionId`, `invocationDigest`, `canonicalizationVersion`, `approvedAt`, `expiresAt`). With `dryRun: true` no envelope is needed; the route returns only the planned script (`preview`) and consumes no approval.
+
+| Status | Body | Condition |
+|---|---|---|
+| 400 | `{ error }` | Malformed node name, an item outside the allowlist, a missing envelope field |
+| 403 | `{ error: "Forbidden", message }` | Control-plane node |
+| 404 | `{ error: "Node not found" }` | No such node |
+| 409 | `{ error: "Approval rejected", reason }` | Approval check failed. `reason` is `approval-expired`, `approval-not-approved`, `invocation-digest-mismatch`, `resolution-mismatch`, `canonicalization-version-mismatch`, or, from the 1.2.0 approval ledger, `approval-replayed` (reuse with the same digest) or `approval-ledger-digest-mismatch` (reuse with another digest) |
+| 503 | `{ error: "Approval ledger unavailable", reason: "approval-store-unavailable" }` | 1.2.0. The ledger cannot be used because of a Valkey error, timeout or lost response. The Job is not run |
+| 200 / 500 | `{ ok, jobName, logs, verification, evidence, ... }` | Job result. 200 when the post-apply verification also matches; a failed Job or a verification mismatch is 500 |
+
+Since 1.2.0 an envelope whose `expiresAt` cannot be parsed, or lies more than 2 minutes after `approvedAt` or more than 2 minutes plus 30 seconds after now, is also `approval-expired`. An `approvalId` recorded in the ledger can never be used again, whatever the outcome, so after a 409 or a timeout a new approval must be requested from `tuning/approval`.
+
+## Changes in 1.2.0
+
+| Path | Change |
+|---|---|
+| `POST /api/namespaces` | A requested or default team that breaks the label-value rule (`[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?`) is 400 `Invalid team name` for every role. The generated `narwhal.io/team` label value is double-quoted |
+| `POST /api/nodes/[name]/tuning/apply` | Single use is checked against the Valkey approval ledger. Adds 503 `approval-store-unavailable` and 409 `approval-replayed`/`approval-ledger-digest-mismatch` |
+| `POST /api/storage/pvc-expansion-preflight` | Applies LimitRange `max.storage`/`min.storage`; adds the reasons `exceeds-limit-range-max`, `below-limit-range-min` and `limit-range-evidence-missing` and `facts.limit_range_*_bytes_text` |
+| `GET /api/settings/policies`, `GET /api/domain/policies` | Read the `policies.kyverno.io/v1` CEL policies (`ValidatingPolicy`, `MutatingPolicy`, `ImageValidatingPolicy` and their namespaced forms) next to the legacy `kyverno.io` policies. The `/api/domain/policies` evidence also counts `policies.kyverno.io` `PolicyException` and the `Kyverno*Policy` report sources |
+| `GET /api/compliance/kisa` | The Kyverno policy checks also read the three cluster-scoped CEL policy types and judge readiness from `status.conditionStatus.ready` |
+
+Without `policies.kyverno.io` read access in the portal ClusterRole, the CEL policy and exception reads above are treated as a read failure, not an empty list.

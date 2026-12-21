@@ -3,12 +3,12 @@ title: "사용법"
 description: "Kube-Ready-Box를 활용한 Vagrantfile 작성, Provider 설정 및 K8s 설치 가이드"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 사용법
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
 ## Vagrantfile 설정 및 활용
 
@@ -87,7 +87,7 @@ sudo systemctl restart containerd && sudo systemctl enable containerd
 
 ```bash
 # 원하는 Kubernetes 버전 설정
-K8S_VERSION="v1.31"
+K8S_VERSION="v1.37"   # 또는 v1.36, v1.35 등 지원 중인 마이너
 curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/Release.key" | \
   sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/ /" | \
@@ -98,6 +98,28 @@ sudo apt-mark hold kubelet kubeadm kubectl
 
 # 클러스터 초기화 (Master Node)
 sudo kubeadm init --apiserver-advertise-address=192.168.56.10 --pod-network-cidr=10.244.0.0/16
+```
+
+설정 파일로 초기화할 때는 `kubeadm.k8s.io/v1beta4`를 씁니다. kubeadm v1.37에는 `v1beta3`이 없습니다. kubelet 리소스 예약까지 넣은 전체 예시는 저장소의 [K8s 설치 후 권장 설정](https://github.com/dasomel/kube-ready-box/blob/main/docs/k8s-post-install.md)에 있습니다.
+
+```bash
+cat <<EOF > kubeadm-config.yaml
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: "v1.37.4"
+networking:
+  podSubnet: "10.244.0.0/16"
+EOF
+sudo kubeadm init --config kubeadm-config.yaml
+```
+
+`crictl`(cri-tools)도 박스에 없습니다. Kubernetes 마이너 버전과 맞는 버전을 직접 설치합니다(v1.37이면 `v1.37.0`).
+
+```bash
+VERSION="v1.37.0"
+ARCH=$(dpkg --print-architecture)   # amd64 / arm64
+curl -LO "https://github.com/kubernetes-sigs/cri-tools/releases/download/${VERSION}/crictl-${VERSION}-linux-${ARCH}.tar.gz"
+sudo tar zxvf "crictl-${VERSION}-linux-${ARCH}.tar.gz" -C /usr/local/bin
 ```
 
 ### 3. CNI 적용

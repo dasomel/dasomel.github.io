@@ -4,12 +4,12 @@ description: Build architecture and product boundary from Ubuntu/Rocky installer
 project: Kube-Ready-Box
 path: kube-ready-box/architecture
 order: 1401
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # System Architecture
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
 <Mermaid chart={`flowchart LR
   ISO["Ubuntu live-server ISO<br/>(autoinstall)"] --> PACKER["Packer Templates"]
@@ -32,7 +32,7 @@ The Kube Ready Box product boundary is a **verified OS image**. The Ubuntu and R
 | Rocky Linux 9 | Rocky 9.8 minimal ISO (aarch64) | kickstart install, then `dnf -y update` brings it to 9.9 |
 | NixOS | `nixos/` flake (pinned `nixos-26.05`) | nixos-generators builds a `raw-efi` disk image; `package-box.sh` wraps it as a libvirt box |
 
-ISO URLs and checksums are pinned in `packer/plugins.pkr.hcl`. A rebuild picks up the distro security patches available at build time even without a source change; the recent releases (v0.3.5–v0.3.8) are CVE rebuilds of this kind.
+ISO URLs and checksums are pinned in `packer/plugins.pkr.hcl`. A rebuild picks up the distro security patches available at build time even without a source change; v0.3.5–v0.3.8 are CVE rebuilds of this kind, and v0.3.9 is such a rebuild plus a bump of the pinned `yq` (v4.55.1).
 
 ## Provisioning Order (Ubuntu)
 

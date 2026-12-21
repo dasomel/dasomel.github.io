@@ -4,12 +4,12 @@ description: Checking node readiness with the built-in k8s-node-preflight, the v
 project: Kube-Ready-Box
 path: kube-ready-box/verification
 order: 1404
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Node Verification
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
 How to verify right after boot that a Kube-Ready-Box node meets Kubernetes requirements. Results are `PASS`, `FAIL`, `UNKNOWN` (could not be established) or `SKIP` (not applicable); `UNKNOWN` is never treated as healthy.
 
@@ -77,7 +77,7 @@ bash ../verify_box.sh vmware_desktop --rfp-profile
 
 `tools/node-readiness-attest.sh` produces `kube-ready-readiness/v1` evidence independently of any Kubernetes install (default output `/etc/vagrant-box/node-readiness.json`). It covers cgroup v2, swap, kernel modules, sysctls, bpffs, containerd SystemdCgroup (searching `/etc/containerd` only), runc/ctr, CSI prerequisites, chrony, AppArmor/seccomp/auditd, conntrack/network, nofile, root filesystem, architecture and provider. `STRICT_READINESS=1` also fails on `UNKNOWN`. The output path can be changed with `READINESS_OUTPUT` and the provider label with `VAGRANT_PROVIDER` (or `PROVIDER`); `KUBERNETES_VERSION` and `CONTAINERD_VERSION` are recorded under `kubernetes_compatibility` and `runtime_compatibility` (judged `UNKNOWN`, since there is no matrix of installed components).
 
-- `tools/node-readiness-manifest.sh [box-info] [readiness] [output]`: writes an immutable manifest binding the box info and readiness report digests (default output `/etc/vagrant-box/node-readiness-manifest.json`). The first argument defaults to `/etc/vagrant-box/info.json`, which does not exist in the v0.3.8 boxes, so pass an existing file such as `/etc/vagrant-box/manifest.json`.
+- `tools/node-readiness-manifest.sh [box-info] [readiness] [output]`: writes an immutable manifest binding the box info and readiness report digests (default output `/etc/vagrant-box/node-readiness-manifest.json`). The first argument defaults to `/etc/vagrant-box/manifest.json`, which every Ubuntu, Rocky and NixOS box ships with a `version` field. Up to v0.3.8 the script defaulted to `/etc/vagrant-box/info.json`, which no build creates, so a run without arguments failed; the v0.3.9 source fixes this. If the `version` cannot be read from the box info file, it is recorded as `UNKNOWN` with a warning.
 - `tools/node-readiness-drift.sh [baseline] [current]`: re-measures after provisioning, compares with the baseline and reports changed state as `DRIFT` (exits 2 if a fresh report cannot be produced)
 - The validator reads only local `/proc`, `/sys` and systemd state and installs or queries nothing, so it can be replayed offline.
 
@@ -99,4 +99,4 @@ The per-area tools that share this contract (`network/`, `storage/`, `time/`, `s
 
 ## Rocky and NixOS
 
-The Rocky boxes do not include `k8s-node-preflight`. The repository's `rocky/preflight.sh` checks SELinux enforcing, firewalld/NetworkManager, cgroup v2, swap, kernel modules, sysctls, bpffs, chrony, CSI tools and filesystem under the same PASS/FAIL/UNKNOWN contract. NixOS uses `nixos/preflight.sh`; at v0.3.8 its result matches the 0.2.x baseline (`containerd_systemdcgroup` FAIL, `runtime_runc` and `time_sync` UNKNOWN).
+The Rocky boxes do not include `k8s-node-preflight`. The repository's `rocky/preflight.sh` checks SELinux enforcing, firewalld/NetworkManager, cgroup v2, swap, kernel modules, sysctls, bpffs, chrony, CSI tools and filesystem under the same PASS/FAIL/UNKNOWN contract. NixOS uses `nixos/preflight.sh`; for the latest NixOS box, 0.2.5, its result matches the 0.2.x baseline (`containerd_systemdcgroup` FAIL, `runtime_runc` and `time_sync` UNKNOWN).

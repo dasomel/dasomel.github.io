@@ -3,12 +3,12 @@ title: "Usage"
 description: "Vagrantfile configuration, provider selection, and K8s post-installation guide for Kube-Ready-Box"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Usage
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
 ## Vagrantfile Configuration and Usage
 
@@ -87,7 +87,7 @@ After installing, `sudo containerd config dump | grep -i SystemdCgroup` shows th
 
 ```bash
 # Set your desired Kubernetes version
-K8S_VERSION="v1.31"
+K8S_VERSION="v1.37"   # or another supported minor such as v1.36 or v1.35
 curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/Release.key" | \
   sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/ /" | \
@@ -98,6 +98,28 @@ sudo apt-mark hold kubelet kubeadm kubectl
 
 # Initialize cluster (Master Node)
 sudo kubeadm init --apiserver-advertise-address=192.168.56.10 --pod-network-cidr=10.244.0.0/16
+```
+
+To initialize from a config file, use `kubeadm.k8s.io/v1beta4`; kubeadm v1.37 no longer ships `v1beta3`. The full example, including kubelet resource reservations, is in the repository's [K8s post-install guide](https://github.com/dasomel/kube-ready-box/blob/main/docs/k8s-post-install.md).
+
+```bash
+cat <<EOF > kubeadm-config.yaml
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: "v1.37.4"
+networking:
+  podSubnet: "10.244.0.0/16"
+EOF
+sudo kubeadm init --config kubeadm-config.yaml
+```
+
+`crictl` (cri-tools) is not in the box either. Install the version that matches your Kubernetes minor (`v1.37.0` for v1.37).
+
+```bash
+VERSION="v1.37.0"
+ARCH=$(dpkg --print-architecture)   # amd64 / arm64
+curl -LO "https://github.com/kubernetes-sigs/cri-tools/releases/download/${VERSION}/crictl-${VERSION}-linux-${ARCH}.tar.gz"
+sudo tar zxvf "crictl-${VERSION}-linux-${ARCH}.tar.gz" -C /usr/local/bin
 ```
 
 ### 3. Apply CNI

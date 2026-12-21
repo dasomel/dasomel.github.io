@@ -3,10 +3,10 @@ title: "포털 개발 워크플로우"
 description: "narwhal 모노레포 portal/에서 Skaffold, Harbor, Kaniko와 pnpm을 활용하는 클러스터 내 포털 개발 가이드"
 project: "Narwhal Portal"
 order: 202
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 ## 개발 워크플로우 디자인 근거 (ADR-001)
 
@@ -47,7 +47,7 @@ make dev-cluster          # = pnpm run dev:cluster = bash scripts/dev-cluster.sh
 `} />
 
 - **dev 프로필 빌드 (로컬 Docker)**: `skaffold dev`에서 활성화되는 `dev` 프로필은 `Dockerfile.dev`를 로컬 Docker로 빌드해 `harbor.local.narwhal.internal/library/narwhal-portal`에 push합니다. 작은 VM 노드에서는 클러스터 내 Kaniko가 `node_modules` 스냅샷 중 OOM으로 죽기 때문입니다(`skaffold.yaml` 주석). 이미지 태그는 `dev-{USER}-{YYYYMMDD-HHMMSS}`입니다.
-- **개발 이미지**: `Dockerfile.dev`는 Skaffold 파일 동기화에 GNU tar가 필요해 데비안 기반 `node:22-slim`(digest 고정)을 쓰고, `nextjs`(UID 1001) 사용자로 `pnpm dev`를 실행합니다.
+- **개발 이미지**: `Dockerfile.dev`는 Skaffold 파일 동기화에 GNU tar가 필요해 데비안 기반 `node:22-slim`(digest 고정)을 쓰고, `nextjs`(UID 1001) 사용자로 `pnpm dev`를 실행합니다. 의존성은 `pnpm install --frozen-lockfile`로만 설치하며, 1.2.0에서 쓰이지 않던 `bun.lock*` COPY 패턴을 제거했습니다.
 - **Skaffold 파일 동기화**: `sync.manual` 규칙에 따라 `src/**/*.{ts,tsx,js,jsx,css}`, `public/**/*`, `next.config.ts` 변경은 이미지 재빌드 없이 컨테이너 `/app`으로 복사됩니다.
 - **포트 포워딩**: `narwhal-portal` Service의 3000 포트가 `localhost:3000`으로 연결됩니다.
 - **종료와 복원**: Ctrl+C로 종료하면 trap이 차트의 Deployment(고정 이미지)를 `argocd-controller` field manager로 다시 적용해 소유권을 돌려줍니다. 강제 종료 후에는 `bash scripts/dev-cluster.sh --restore`를 실행합니다.
@@ -82,4 +82,8 @@ cd narwhal/portal
 #       (HARBOR_TAG=vX.Y.Z 지정 시 해당 태그) + build-evidence/<HARBOR_TAG>.json
 ```
 
-빌드한 이미지를 배포하려면 `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`의 이미지를 `<tag>@sha256:<digest>` 형태로 바꾸고 Gitea에 push(`scripts/gitops/push-to-gitea.sh`)해 ArgoCD가 동기화하게 합니다. `kubectl`로 직접 고친 내용은 ArgoCD selfHeal이 되돌리고, ArgoCD는 매니페스트 diff가 있어야 재배포하므로 `:latest` 대신 불변 태그를 씁니다. 로컬 Docker가 있다면 `make all`로 `v<package.json 버전>`과 `latest` 태그를 Harbor에 빌드·push할 수도 있습니다.
+빌드한 이미지를 배포하려면 `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`의 이미지를 `<tag>@sha256:<digest>` 형태로 바꾸고 Gitea에 push(`scripts/gitops/push-to-gitea.sh`)해 ArgoCD가 동기화하게 합니다. `kubectl`로 직접 고친 내용은 ArgoCD selfHeal이 되돌리고, ArgoCD는 매니페스트 diff가 있어야 재배포하므로 `:latest` 대신 불변 태그를 씁니다. 로컬 Docker가 있다면 `make all`로 `v<package.json 버전>`(1.2.0이면 `v1.2.0`)과 `latest` 태그를 Harbor에 빌드·push할 수도 있습니다.
+
+- **소스 클론 이미지**: Kaniko Job(`deploy/kaniko-build-job.yaml`)의 `git-clone` init 컨테이너는 1.2.0에서 `alpine/git:v2.56.1`(다이제스트 고정, 이전 v2.54.0)로 올라갔습니다.
+- **적용 전 검사**: `scripts/kaniko-build.sh`는 `Dockerfile`의 외부 `FROM` 이미지와 `COPY --from=<이미지>`가 모두 `@sha256:<64 hex>`로 고정돼 있는지 확인하고, 아니면 Job을 적용하지 않습니다.
+- **Harbor 인증 Secret**: `pnpm run harbor:setup`(`scripts/harbor-kaniko-setup.sh`)은 1.2.0부터 Secret 값을 `--from-literal` 인자가 아니라 stdin의 base64 매니페스트로 `kubectl`에 넘깁니다.

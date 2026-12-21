@@ -1,15 +1,15 @@
 ---
 title: 화면별 기능 가이드
-description: Narwhal Portal v1.1.43의 메뉴 구성과 화면별 기능(라이브 피드, 플랫폼 상태, 알림, 카탈로그, 거버넌스, 보안, 컴플라이언스, 노드 튜닝, 설정 탭)과 역할별 접근 범위.
+description: Narwhal Portal v1.2.0의 메뉴 구성과 화면별 기능(라이브 피드, 플랫폼 상태, 알림, 카탈로그, 거버넌스, 보안, 컴플라이언스, 노드 튜닝, 설정 탭)과 역할별 접근 범위.
 project: Narwhal Portal
 path: narwhal-portal/features
 order: 1208
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 화면별 기능 가이드
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 화면은 `portal/src/app/(dashboard)/` 아래에 있고, 메뉴 구성은 `src/components/shell/navigation.ts`가 정합니다. 각 화면이 호출하는 API의 역할 게이트는 "API 레퍼런스" 문서에 정리했습니다.
 
@@ -60,11 +60,11 @@ lastModified: 2026-12-11
 - **서비스 카탈로그 (`/catalog`, `/catalog/[name]`)**: 호출자 범위로 거른 서비스 목록과 상세 화면입니다. 상세 화면 탭은 개요, 품질(스코어카드), 의존성, 비용, 로그(파드 로그 뷰어)입니다. Sync는 cluster-admin과 허용 프로젝트·소유 네임스페이스를 가진 developer가, Rollback은 cluster-admin이 실행합니다. 두 작업 모두 ArgoCD가 요청을 받은 것과 실제 조정 완료를 구분하기 위해 앱을 다시 읽어 `operationState.phase`를 확인한 뒤 결과를 표시합니다.
 - **아키텍처 (`/architecture`)**: 워크로드 준비 상태, 인프라 뷰, 서비스 맵입니다. 서비스 그래프 소스는 `SERVICE_GRAPH_SOURCE`(`istio` 기본, `hubble`, `both`)로 고르며, cluster-admin은 Hubble Relay 흐름을 2초 단위로 집계한 실시간 스트림을 볼 수 있습니다. Prometheus가 응답하지 않으면 빈 그래프와 안내를 돌려줍니다.
 - **도구 (`/tools`)**: 역할과 Keycloak 그룹 속성에 따라 플랫폼 도구 카드를 보여 주고, 각 도구 엔드포인트의 응답 여부를 확인합니다.
-- **템플릿 (`/templates`)**: `nextjs-web`(Next.js Web App), `api-service`(REST API Service, `go`/`node`, 선택 PostgreSQL), `cronjob`(CronJob Worker) 세 가지 템플릿 양식입니다. v1.1.43의 생성 요청은 `mode: "preview"`만 받아, 만들어질 Gitea 저장소·ArgoCD 앱·네임스페이스 목록을 미리보기로만 돌려줍니다.
+- **템플릿 (`/templates`)**: `nextjs-web`(Next.js Web App), `api-service`(REST API Service, `go`/`node`, 선택 PostgreSQL), `cronjob`(CronJob Worker) 세 가지 템플릿 양식입니다. v1.2.0의 생성 요청도 `mode: "preview"`만 받아, 만들어질 Gitea 저장소·ArgoCD 앱·네임스페이스 목록을 미리보기로만 돌려줍니다.
 
 ### 네임스페이스 요청 (API 전용)
 
-`POST /api/namespaces`(cluster-admin, developer)는 네임스페이스를 직접 만들지 않고 GitOps 저장소(Gitea)에 테넌트 네임스페이스 PR을 엽니다. 이름은 `dev-`로 시작하는 DNS 라벨이어야 하고, 소유 팀은 요청자의 팀 중에서 서버가 확정합니다. 같은 요청이 이미 열려 있으면 409, Gitea 자격 증명이 없으면 503입니다. 병합(사람의 결정) 후에 네임스페이스가 생깁니다. 이 요청 양식 컴포넌트는 저장소에 있지만 v1.1.43 화면에는 연결되어 있지 않습니다.
+`POST /api/namespaces`(cluster-admin, developer)는 네임스페이스를 직접 만들지 않고 GitOps 저장소(Gitea)에 테넌트 네임스페이스 PR을 엽니다. 이름은 `dev-`로 시작하는 DNS 라벨이어야 하고, 소유 팀은 요청자의 팀 중에서 서버가 확정합니다(cluster-admin은 다른 팀도 지정 가능). 1.2.0부터 요청한 팀 또는 기본값으로 쓰이는 첫 번째 팀이 Kubernetes 라벨 값 규칙(`[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?`, 최대 63자)에 맞지 않으면 역할과 관계없이 400 `Invalid team name`입니다. 생성되는 테넌트 매니페스트의 `narwhal.io/team` 라벨 값은 큰따옴표로 감쌉니다. 같은 요청이 이미 열려 있으면 409, Gitea 자격 증명이 없으면 503입니다. 병합(사람의 결정) 후에 네임스페이스가 생깁니다. 이 요청 양식 컴포넌트는 저장소에 있지만 v1.2.0 화면에도 연결되어 있지 않습니다.
 
 ## 거버넌스와 비용
 
@@ -83,15 +83,18 @@ lastModified: 2026-12-11
 - **보안 (`/security`)**: 취약점 탭(Trivy Operator 보고서, 심각도 분포, 이미지별 상세 `/security/image/[image]`)과 런타임 탭(Falco 이벤트, falcosidekick이 Loki에 JSON으로 적재한 것을 조회)이 있습니다. Trivy DB 상태 카드는 마지막 동기화 시각과 경과 일수를 보여 주며 갱신을 실행하지는 않습니다.
 - **컴플라이언스 (`/compliance`)** 탭:
   - **프레임워크**: Trivy `ClusterComplianceReport`(예: `k8s-cis-1.23`) 기반. CIS 항목은 `security-system` 네임스페이스의 kube-bench 결과 ConfigMap(`narwhal.io/compliance-tool=kube-bench`)도 사용하며, 26시간보다 오래된 결과는 stale로 실패 처리합니다.
-  - **KISA**: KISA 보안 통제 체크리스트. Kyverno 정책 준비 상태와 검토된 기준선 일치, PSA 라벨, Alertmanager 외부 수신자, Falco 기동, Trivy CVE 등 클러스터 객체를 읽어 판정하고, 읽지 못하면 미평가 사유를 표시합니다.
-  - **Config Audit / RBAC / Infra**: Trivy Operator의 ConfigAudit, RBAC Assessment, 노드 Infra Assessment 보고서. 플랫폼 구성상 불가피한 항목(정적 파드, CNI, 메시, 빌트인 역할 등)은 사유와 함께 "수용됨"으로 따로 표시하고 조치 대상 개수에서 뺍니다.
+  - **KISA**: KISA 보안 통제 체크리스트. Kyverno 정책 준비 상태(1.2.0부터 `policies.kyverno.io/v1` CEL 정책은 `status.conditionStatus.ready`로 판단)와 검토된 기준선 일치, PSA 라벨, Alertmanager 외부 수신자, Falco 기동, Trivy CVE 등 클러스터 객체를 읽어 판정하고, 읽지 못하면 미평가 사유를 표시합니다.
+  - **Config Audit / RBAC / Infra**: Trivy Operator의 ConfigAudit, RBAC Assessment, 노드 Infra Assessment 보고서. 플랫폼 구성상 불가피한 항목(정적 파드, CNI, 메시, 빌트인 역할 등)은 사유와 함께 "수용됨"으로 따로 표시하고 조치 대상 개수에서 뺍니다. 1.2.0에서 kubeadm 컨트롤 플레인, etcd, CoreDNS 수용 사유가 Kubernetes 1.38.0 기준으로 다시 측정되었고, 수용 매칭 규칙 자체는 바뀌지 않았습니다.
 
 ## 노드 상세와 튜닝 Auto-Fix
 
-`/nodes/[name]`의 탭은 개요, 텔레메트리(메트릭 차트), 점검(audit)입니다. 점검 탭은 커널 파라미터 등 권장 설정과 현재 값을 비교하고, cluster-admin은 차이를 노드에 적용할 수 있습니다.
+`/nodes/[name]`의 탭은 개요, 텔레메트리(메트릭 차트), 점검(audit)입니다. 점검 탭은 커널 파라미터 등 권장 설정과 현재 값을 비교하고, cluster-admin은 차이를 노드에 적용할 수 있습니다. 1.2.0의 containerd 설정 행은 키를 `pinned_images.sandbox (1.x: sandbox_image)`로 표시하고 `registry.k8s.io/pause:3.10.2`를 권장합니다.
 
 1. 화면이 선택 항목으로 `POST /api/nodes/[name]/tuning/approval`을 호출합니다. 서버는 항목을 허용 목록으로 검증하고 실행할 대상·인자를 직접 해석해 invocation digest와 1회용 승인(2분 유효)을 발급합니다. 컨트롤 플레인 노드는 거부합니다.
 2. 사용자가 해석된 실행 내용을 확인하고 승인하면 `POST /api/nodes/[name]/tuning/apply`가 digest를 서버에서 다시 계산하고, 실행자·만료·재사용 여부를 확인한 뒤 특권 Job을 실행합니다. Job 이미지는 `TUNING_JOB_IMAGE`에 다이제스트로 고정해야 합니다.
+   - 1.2.0부터 재사용 확인은 Valkey 승인 원장이 맡습니다. 한 번 소비된 `approvalId`는 다시 쓸 수 없으며(409 `approval-replayed` 또는 `approval-ledger-digest-mismatch`), Job이 timeout으로 끝나 결과를 알 수 없을 때도 같은 승인으로 재시도할 수 없습니다.
+   - Valkey에 연결할 수 없으면 Job을 실행하지 않고 503 `approval-store-unavailable`을 반환합니다. 따라서 Valkey 없이 띄운 개발 환경에서는 튜닝 적용이 동작하지 않습니다.
+   - `expiresAt`을 해석할 수 없거나 `approvedAt` 또는 현재 시각에서 2분(시계 오차 30초 허용)을 넘으면 409 `approval-expired`입니다.
 3. 허용되는 항목 종류는 `kernel-param`(sysctl, `/etc/sysctl.d/`에 영구 기록), `kernel-module`(`br_netfilter`, `overlay`, `ip_vs` 계열, `nf_conntrack`), `ulimit`, `package`, `swap-off`, `service-enable`, `ethtool`, `tuning-script`입니다. `dryRun: true`로 호출하면 승인을 소비하지 않고 계획된 스크립트만 돌려줍니다.
 
 ## 온보딩
@@ -109,6 +112,6 @@ lastModified: 2026-12-11
 | 사용자 | Keycloak 사용자 목록(마지막 로그인: 최근 `LOGIN` 이벤트, 없으면 세션 시작 시각, 최대 60초 캐시), 사용자 생성, 활성/비활성 |
 | 그룹 | 그룹 멤버 추가·제거, 그룹 속성 수정 |
 | 인증서 | cert-manager Certificate 목록과 갱신 트리거 |
-| 정책 | Kyverno 정책 목록 |
+| 정책 | Kyverno 정책 목록. 1.2.0부터 `policies.kyverno.io/v1`의 `ValidatingPolicy`, `MutatingPolicy`, `ImageValidatingPolicy`와 각각의 네임스페이스형을 기존 `kyverno.io` ClusterPolicy·Policy와 함께 표시(Kyverno 1.20 미만 클러스터 대응) |
 | 유효 권한 | 그룹 → 역할 → 팀 → 네임스페이스 → 프로젝트 해석 결과 |
 | OSS 업데이트 | 플랫폼 OSS 컴포넌트의 선언 버전(저장소 `VERSIONS.md` 스냅샷), 실행 중 버전(ArgoCD·Trivy), 업스트림 최신 버전(`OSS_UPDATES_UPSTREAM=true`일 때만) 비교. 업그레이드 요청은 이슈 본문(7일 쿨링 확인 항목 포함)을 만들어 줄 뿐이며, 이슈 등록과 업그레이드 PR은 사람이 합니다. 업스트림이 아는 릴리스가 7일보다 새것이면 409로 거부하고, 같은 컴포넌트·대상은 14일 동안 다시 요청할 수 없습니다 |

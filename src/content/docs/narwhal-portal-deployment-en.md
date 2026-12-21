@@ -3,10 +3,10 @@ title: "Portal Deployment & Security"
 description: "Pinned GHCR image deployment for the Narwhal IDP Portal and clean-install secret and security hardening procedures"
 project: "Narwhal Portal"
 order: 203
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 ## Deployment Strategy
 
@@ -49,10 +49,10 @@ The portal is deployed by ArgoCD syncing a **pinned-tag image** that GitHub Acti
   style HAR fill:#f9fafb,stroke:#d1d5db,color:#111
 `} />
 
-- **Deployment image**: at the `portal/v1.1.43` tag, the GitOps chart (`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`) pins `ghcr.io/dasomel/narwhal-portal:1.1.42`. An upgrade is a commit that bumps this tag; `:latest` is not used because it produces no manifest diff, so ArgoCD would not redeploy.
+- **Deployment image**: the GitOps chart of narwhal v1.6.0 (2026-12-21) (`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`) pins `ghcr.io/dasomel/narwhal-portal:1.2.0`. At the `portal/v1.2.0` tag commit the chart still pinned `1.1.43`; the pin bump to 1.2.0 shipped in narwhal v1.6.0. An upgrade is a commit that bumps this tag; `:latest` is not used because it produces no manifest diff, so ArgoCD would not redeploy.
 - **No in-cluster build required**: the cluster install script (`scripts/cluster/15-narwhal-portal.sh`) builds nothing and only waits for the Deployment ArgoCD creates to become ready.
-- **Base image pinning**: `portal/Dockerfile` pins `node:22-alpine` and `oven/bun:1.3.13-alpine` by `@sha256:` digest, and `Dockerfile.dev` pins `node:22-slim` the same way. `scripts/kaniko-build.sh` checks the digest pins on the Job and the `Dockerfile` before applying.
-- **Signature policy**: the Kyverno `verify-image-signatures` policy checks the Cosign signature and CycloneDX SBOM attestation of `ghcr.io/dasomel/narwhal-portal`; it currently runs in Audit mode (logs, does not block).
+- **Base image pinning**: `portal/Dockerfile` pins `node:22-alpine` (Node 22.24.0, resolved 2026-12-19) by `@sha256:` digest, and `Dockerfile.dev` pins `node:22-slim` the same way. 1.2.0 removed the never-executed Bun install branch and the `oven/bun` base image from `portal/Dockerfile`, so dependency install is `pnpm install --frozen-lockfile` only. `scripts/kaniko-build.sh` checks the digest pins on the Job and the `Dockerfile` before applying.
+- **Signature policy**: the Kyverno `verify-image-signatures` policy (a `policies.kyverno.io/v1` `ImageValidatingPolicy` since narwhal v1.6.0) checks the Cosign signature and CycloneDX SBOM attestation of `ghcr.io/dasomel/narwhal-portal`; it currently runs in Audit mode (logs, does not block).
 
 ## Secret Bootstrap (Clean Install)
 
@@ -75,7 +75,7 @@ bash scripts/bootstrap-secrets.sh
 
 ## Security Hardening and Operational Configuration
 
-Key security settings per `portal/docs/security-clean-install.md` and the v1.1.43 code.
+Key security settings per `portal/docs/security-clean-install.md` and the v1.2.0 code. A version in parentheses is the portal version that introduced the behavior.
 
 ### 1. Keycloak OIDC and API Authentication
 - **OIDC client**: portal login uses the `narwhal-portal` client in realm `narwhal` (redirect `/api/auth/callback/keycloak`) with scopes `openid email profile groups`, and the `groups` claim exposes only the four roles `cluster-admin`, `developer`, `viewer` and `guest`.
@@ -92,3 +92,10 @@ Key security settings per `portal/docs/security-clean-install.md` and the v1.1.4
 - **Short-lived tokens (TokenRequest API)**: Kubernetes API calls use a projected token (`K8S_SA_TOKEN_FILE`) with `expirationSeconds: 3600` and audience `https://kubernetes.default.svc.cluster.local`; the portal caches the file for at most 60 seconds and re-reads it immediately on a 401. In production the `K8S_SA_TOKEN` environment variable is ignored and a missing file raises `K8sTokenError`. A token issued with `kubectl create token` is a development-only fallback.
 - **Provider credential file rotation**: Keycloak admin, Gitea, ArgoCD and APISIX credentials are mounted from `narwhal-portal-secrets` read-only (`defaultMode 0440`) at `/var/run/secrets/narwhal-portal/providers`, with paths passed through `*_FILE` environment variables. A changed file is picked up on the next call, so rotation needs no pod restart (v1.1.43).
 - **Tuning Job digest verification**: the privileged node-tuning Job image must be given as `TUNING_JOB_IMAGE=...@sha256:<64hex>`; a tag-only reference is rejected by the check in `k8s-job-runner.ts`.
+- **Single-use tuning approvals (v1.2.0)**: each consumed `approvalId` is recorded in the Valkey approval ledger (`agent-approval-ledger:` keys, no TTL); when the ledger cannot be used, the Job is not run and the route answers 503 `approval-store-unavailable`. The portal Valkey has no persistence, so the consumption history is lost after a Valkey restart (#971), and an operator who prunes `agent-approval-ledger:*` keys makes the pruned approval ids usable again.
+- **Team identifier validation (v1.2.0)**: the `team` value of `POST /api/namespaces` flows into a Gitea file path (`resources/tenants/<team>/<ns>.yaml`) and generated YAML, so a value that breaks the Kubernetes label-value rule is rejected with 400 `Invalid team name` for every role. `tenantPath()`/`tenantManifest()` also throw on an invalid team or namespace.
+
+### 4. Checks When Upgrading to 1.2.0
+- **ClusterRole**: the portal ClusterRole needs `get`, `list` and `watch` on the six `policies.kyverno.io` policy types (`validatingpolicies`, `mutatingpolicies`, `imagevalidatingpolicies` and their `namespaced*` forms) and `list` on `policyexceptions`. It ships in the GitOps chart (`narwhal-portal-k8s.yaml`); without it the CEL policy and exception reads show a read failure instead of an empty list.
+- **Valkey**: node tuning apply now requires Valkey. The portal Valkey image in the narwhal v1.6.0 chart is `docker.io/valkey/valkey:9.2.2-alpine` (pinned by digest).
+- **Image findings**: pnpm overrides raise `cross-spawn` (`^7.1.1`) and `ws` (`8.23.2`), and the `alpine/git` init image of the kaniko build Job moves to v2.56.1. The `tar` findings in the npm bundled with the base image are not claimed fixed (`docs/common/security-review-2026-12-18.md`).

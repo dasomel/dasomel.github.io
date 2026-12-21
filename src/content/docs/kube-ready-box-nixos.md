@@ -4,14 +4,14 @@ description: 선언형 NixOS 박스(dasomel/nixos-kube-ready)의 구성 내용, 
 project: Kube-Ready-Box
 path: kube-ready-box/nixos
 order: 1408
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # NixOS 박스
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
-`dasomel/nixos-kube-ready`(v0.3.8 기준 0.2.5, libvirt/arm64)는 Ubuntu·Rocky 박스와 같은 readiness contract를 NixOS 선언형 구성(`nixos/configuration.nix`)으로 구현한 박스입니다. 사용 방법은 [Vagrantfile 가이드](/oss/kube-ready-box/getting-started)의 NixOS 절을 참고하세요.
+`dasomel/nixos-kube-ready`(최신 0.2.5, libvirt/arm64)는 Ubuntu·Rocky 박스와 같은 readiness contract를 NixOS 선언형 구성(`nixos/configuration.nix`)으로 구현한 박스입니다. 0.2.5는 v0.3.8 릴리스의 asset이며 v0.3.9에서는 다시 빌드하지 않았습니다. 사용 방법은 [Vagrantfile 가이드](/oss/kube-ready-box/getting-started)의 NixOS 절을 참고하세요.
 
 ## 구성 내용
 
@@ -86,6 +86,6 @@ HARDENED=1 HARDENED_SSH_KEY="ssh-ed25519 AAAA..." ./nixos/build.sh raw
 
 ## 검증
 
-- 노드 안에서는 저장소의 `nixos/preflight.sh`(`kube-ready-readiness/v1`)로 점검합니다. v0.3.8 기준 결과는 [노드 검증 체크리스트](/oss/kube-ready-box/verification)에 있습니다.
+- 노드 안에서는 저장소의 `nixos/preflight.sh`(`kube-ready-readiness/v1`)로 점검합니다. 0.2.5 박스의 결과는 [노드 검증 체크리스트](/oss/kube-ready-box/verification)에 있습니다.
 - `nix flake check`는 `configuration`(nixosSystem 평가)을 확인하고, x86_64에서는 `apparmor-vm` 테스트도 실행합니다. 이 테스트는 KVM이 필요한 2노드 NixOS VM 테스트로, `enabled` 노드에서 AppArmor 활성과 containerd 프로파일 적용을, `disabled` 노드(`apparmor=0`)에서 거부 사례를 확인합니다. GitHub Actions의 `nixos-apparmor-vm-test.yml`이 관련 PR에서 실행합니다.
 - `box-cve-scan`은 NixOS 박스를 스캔하지 못하고(dpkg/rpm DB 없음) `UNKNOWN`으로 보고합니다. 보안 갱신은 nixpkgs pin을 올려 추적합니다.

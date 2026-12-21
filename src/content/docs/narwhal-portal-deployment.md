@@ -3,10 +3,10 @@ title: "포털 배포 & 보안"
 description: "Narwhal IDP 포털의 GHCR 고정 이미지 배포 전략과 클린 설치 시크릿·보안 하드닝 절차"
 project: "Narwhal Portal"
 order: 203
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 ## 배포 전략
 
@@ -49,10 +49,10 @@ lastModified: 2026-12-11
   style HAR fill:#f9fafb,stroke:#d1d5db,color:#111
 `} />
 
-- **배포 이미지**: `portal/v1.1.43` 태그 시점의 GitOps 차트(`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`)는 `ghcr.io/dasomel/narwhal-portal:1.1.42`를 고정합니다. 업그레이드는 이 태그를 올리는 커밋으로 이루어지며, `:latest`는 매니페스트 diff가 없어 ArgoCD가 재배포하지 않으므로 쓰지 않습니다.
+- **배포 이미지**: narwhal v1.6.0(2026-12-21)의 GitOps 차트(`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`)는 `ghcr.io/dasomel/narwhal-portal:1.2.0`을 고정합니다. `portal/v1.2.0` 태그 커밋 시점의 차트는 아직 `1.1.43`이었고, 1.2.0으로 올리는 핀 변경은 narwhal v1.6.0에 들어갔습니다. 업그레이드는 이 태그를 올리는 커밋으로 이루어지며, `:latest`는 매니페스트 diff가 없어 ArgoCD가 재배포하지 않으므로 쓰지 않습니다.
 - **인-클러스터 빌드 불필요**: 클러스터 설치 스크립트(`scripts/cluster/15-narwhal-portal.sh`)는 이미지를 빌드하지 않고 ArgoCD가 만든 Deployment가 준비될 때까지 기다리기만 합니다.
-- **베이스 이미지 핀 고정**: `portal/Dockerfile`은 `node:22-alpine`과 `oven/bun:1.3.13-alpine`을 `@sha256:` 다이제스트로 고정하고, `Dockerfile.dev`도 `node:22-slim`을 다이제스트로 고정합니다. `scripts/kaniko-build.sh`는 Job과 `Dockerfile`의 다이제스트 고정을 적용 전에 검사합니다.
-- **서명 검증 정책**: Kyverno `verify-image-signatures` 정책은 `ghcr.io/dasomel/narwhal-portal`의 Cosign 서명과 CycloneDX SBOM attestation을 확인하며, 현재 Audit 모드(차단하지 않고 기록)입니다.
+- **베이스 이미지 핀 고정**: `portal/Dockerfile`은 `node:22-alpine`(Node 22.24.0, 2026-12-19 확인)을 `@sha256:` 다이제스트로 고정하고, `Dockerfile.dev`도 `node:22-slim`을 다이제스트로 고정합니다. 1.2.0에서 실행된 적 없던 Bun 설치 분기와 `oven/bun` 베이스 이미지를 `portal/Dockerfile`에서 제거해, 의존성 설치는 `pnpm install --frozen-lockfile` 하나만 남았습니다. `scripts/kaniko-build.sh`는 Job과 `Dockerfile`의 다이제스트 고정을 적용 전에 검사합니다.
+- **서명 검증 정책**: Kyverno `verify-image-signatures` 정책(narwhal v1.6.0부터 `policies.kyverno.io/v1` `ImageValidatingPolicy`)은 `ghcr.io/dasomel/narwhal-portal`의 Cosign 서명과 CycloneDX SBOM attestation을 확인하며, 현재 Audit 모드(차단하지 않고 기록)입니다.
 
 ## 시크릿 부트스트랩 (Clean Install)
 
@@ -75,7 +75,7 @@ bash scripts/bootstrap-secrets.sh
 
 ## 보안 하드닝 및 운영 설정
 
-`portal/docs/security-clean-install.md`와 v1.1.43 코드 기준의 주요 보안 설정입니다.
+`portal/docs/security-clean-install.md`와 v1.2.0 코드 기준의 주요 보안 설정입니다. 괄호 안의 버전은 해당 동작이 들어간 포털 버전입니다.
 
 ### 1. Keycloak OIDC 및 API 인증
 - **OIDC 클라이언트**: 포털 로그인은 realm `narwhal`의 `narwhal-portal` 클라이언트(redirect `/api/auth/callback/keycloak`)를 쓰며, Scopes는 `openid email profile groups`이고 `groups` 클레임에는 `cluster-admin`, `developer`, `viewer`, `guest` 네 역할만 노출합니다.
@@ -92,3 +92,10 @@ bash scripts/bootstrap-secrets.sh
 - **단기 수명 토큰 (TokenRequest API)**: Kubernetes API 호출은 `expirationSeconds: 3600`, audience `https://kubernetes.default.svc.cluster.local`의 projected 토큰(`K8S_SA_TOKEN_FILE`)을 사용하며, 포털은 파일을 최대 60초 캐시하고 401이면 즉시 다시 읽습니다. production에서는 `K8S_SA_TOKEN` 환경변수를 무시하고 파일이 없으면 `K8sTokenError`를 냅니다. `kubectl create token`으로 발급한 토큰은 개발 전용 폴백입니다.
 - **프로바이더 자격 증명 파일 회전**: Keycloak admin, Gitea, ArgoCD, APISIX 자격 증명은 `narwhal-portal-secrets`를 `/var/run/secrets/narwhal-portal/providers`에 읽기 전용(`defaultMode 0440`)으로 마운트하고 `*_FILE` 환경변수로 경로를 알려 줍니다. 파일이 바뀌면 다음 호출에 반영되므로 회전에 파드 재시작이 필요 없습니다(v1.1.43).
 - **Tuning Job 다이제스트 검증**: 노드 튜닝용 특권(privileged) Job 이미지는 `TUNING_JOB_IMAGE=...@sha256:<64hex>` 형식이어야 하며, 태그만 있으면 `k8s-job-runner.ts`의 검증이 거부합니다.
+- **튜닝 승인 단일 사용 (v1.2.0)**: 소비된 `approvalId`를 Valkey 승인 원장(`agent-approval-ledger:` 키, TTL 없음)에 기록하고, 원장을 쓸 수 없으면 Job을 실행하지 않고 503 `approval-store-unavailable`을 반환합니다. 포털 Valkey는 영속성이 없어 Valkey 재시작 후에는 소비 이력이 사라지며(#971), 운영자가 `agent-approval-ledger:*` 키를 정리하면 정리된 승인 id를 다시 쓸 수 있게 됩니다.
+- **팀 식별자 검증 (v1.2.0)**: `POST /api/namespaces`의 `team` 값은 Gitea 파일 경로(`resources/tenants/<team>/<ns>.yaml`)와 생성 YAML로 들어가므로, Kubernetes 라벨 값 규칙에 맞지 않으면 역할과 관계없이 400 `Invalid team name`으로 거부합니다. `tenantPath()`/`tenantManifest()`도 잘못된 team이나 namespace를 받으면 예외를 던집니다.
+
+### 4. 1.2.0 업그레이드 시 확인 사항
+- **ClusterRole**: 포털 ClusterRole에 `policies.kyverno.io`의 정책 6종(`validatingpolicies`, `mutatingpolicies`, `imagevalidatingpolicies`와 각각의 `namespaced*` 형태)에 대한 `get`·`list`·`watch`와 `policyexceptions`에 대한 `list`가 필요합니다. GitOps 차트(`narwhal-portal-k8s.yaml`)에 포함되어 있으며, 권한이 없으면 CEL 정책·예외 조회가 빈 목록이 아니라 읽기 실패로 표시됩니다.
+- **Valkey**: 노드 튜닝 적용이 Valkey를 필수로 요구합니다. narwhal v1.6.0 차트의 포털 Valkey 이미지는 `docker.io/valkey/valkey:9.2.2-alpine`(다이제스트 고정)입니다.
+- **이미지 취약점**: pnpm override로 `cross-spawn`(`^7.1.1`)과 `ws`(`8.23.2`)를 올렸고, kaniko 빌드 Job의 `alpine/git` init 이미지를 v2.56.1로 올렸습니다. 베이스 이미지에 번들된 npm의 `tar` 항목은 해소됐다고 주장하지 않습니다(`docs/common/security-review-2026-12-18.md`).

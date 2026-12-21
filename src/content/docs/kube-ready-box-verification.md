@@ -4,12 +4,12 @@ description: 박스에 내장된 k8s-node-preflight, verify_box.sh RFP profile, 
 project: Kube-Ready-Box
 path: kube-ready-box/verification
 order: 1404
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 노드 검증 체크리스트
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
 Kube-Ready-Box 부팅 직후 노드가 Kubernetes 요구조건을 충족하는지 검증하는 방법입니다. 판정은 `PASS`, `FAIL`, `UNKNOWN`(확인 불가), `SKIP`(해당 없음)으로 나뉘며, `UNKNOWN`은 정상으로 취급하지 않습니다.
 
@@ -77,7 +77,7 @@ bash ../verify_box.sh vmware_desktop --rfp-profile
 
 `tools/node-readiness-attest.sh`는 Kubernetes 설치와 독립적으로 `kube-ready-readiness/v1` evidence를 만듭니다(기본 출력 `/etc/vagrant-box/node-readiness.json`). 점검 범위는 cgroup v2, swap, 커널 모듈, sysctl, bpffs, containerd SystemdCgroup(`/etc/containerd`만 탐색), runc/ctr, CSI 전제조건, chrony, AppArmor/seccomp/auditd, conntrack/network, nofile, 루트 파일시스템, 아키텍처와 provider입니다. `STRICT_READINESS=1`이면 `UNKNOWN`도 실패로 처리합니다. 출력 경로는 `READINESS_OUTPUT`, provider 표기는 `VAGRANT_PROVIDER`(또는 `PROVIDER`)로 바꿀 수 있고, `KUBERNETES_VERSION`·`CONTAINERD_VERSION`을 주면 `kubernetes_compatibility`·`runtime_compatibility`에 기록됩니다(설치된 구성 요소 매트릭스가 없으므로 판정은 `UNKNOWN`).
 
-- `tools/node-readiness-manifest.sh [박스정보] [readiness] [출력]`: 박스 정보와 readiness 리포트의 digest를 묶은 immutable manifest 생성(기본 출력 `/etc/vagrant-box/node-readiness-manifest.json`). 첫 인자 기본값 `/etc/vagrant-box/info.json`은 v0.3.8 박스에 없으므로 `/etc/vagrant-box/manifest.json`처럼 있는 파일을 지정해야 합니다.
+- `tools/node-readiness-manifest.sh [박스정보] [readiness] [출력]`: 박스 정보와 readiness 리포트의 digest를 묶은 immutable manifest 생성(기본 출력 `/etc/vagrant-box/node-readiness-manifest.json`). 첫 인자 기본값은 `/etc/vagrant-box/manifest.json`으로, Ubuntu·Rocky·NixOS 박스 모두에 있고 `version` 필드를 담고 있습니다. v0.3.8 시점 스크립트는 어떤 빌드도 만들지 않는 `/etc/vagrant-box/info.json`을 기본값으로 써서 인자 없이 실행하면 실패했으며, v0.3.9 소스에서 고쳐졌습니다. 박스 정보 파일에서 `version`을 읽지 못하면 `UNKNOWN`으로 기록하고 경고합니다.
 - `tools/node-readiness-drift.sh [baseline] [current]`: 프로비저닝 이후 다시 측정해 baseline과 비교하고 바뀐 상태를 `DRIFT`로 보고(새 리포트를 만들 수 없으면 종료 코드 2)
 - 검증기는 로컬 `/proc`, `/sys`, systemd 상태만 읽고 패키지 설치나 온라인 조회를 하지 않아 오프라인에서 재현할 수 있습니다.
 
@@ -99,4 +99,4 @@ bash ../verify_box.sh vmware_desktop --rfp-profile
 
 ## Rocky와 NixOS
 
-Rocky 박스에는 `k8s-node-preflight`가 들어 있지 않습니다. 대신 저장소의 `rocky/preflight.sh`가 SELinux enforcing, firewalld/NetworkManager, cgroup v2, swap, 커널 모듈, sysctl, bpffs, chrony, CSI 도구, 파일시스템을 같은 PASS/FAIL/UNKNOWN 계약으로 점검합니다. NixOS는 `nixos/preflight.sh`를 쓰며, v0.3.8 기준 결과는 0.2.x baseline과 같습니다(`containerd_systemdcgroup` FAIL, `runtime_runc`·`time_sync` UNKNOWN).
+Rocky 박스에는 `k8s-node-preflight`가 들어 있지 않습니다. 대신 저장소의 `rocky/preflight.sh`가 SELinux enforcing, firewalld/NetworkManager, cgroup v2, swap, 커널 모듈, sysctl, bpffs, chrony, CSI 도구, 파일시스템을 같은 PASS/FAIL/UNKNOWN 계약으로 점검합니다. NixOS는 `nixos/preflight.sh`를 쓰며, 최신 NixOS 박스 0.2.5의 결과는 0.2.x baseline과 같습니다(`containerd_systemdcgroup` FAIL, `runtime_runc`·`time_sync` UNKNOWN).

@@ -4,12 +4,12 @@ description: Narwhal Portal이 읽는 환경 변수, 파일 기반 자격 증명
 project: Narwhal Portal
 path: narwhal-portal/configuration
 order: 1206
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 설정 레퍼런스
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 포털은 런타임 설정을 UI 번들이 아니라 배포 리소스(환경 변수, 마운트된 파일, `config/` JSON)로 받습니다. 아래 표의 기본값은 `portal/src/` 코드에 있는 값이며, "dev 기본값"은 `NODE_ENV`가 `production`이 아닐 때만 쓰입니다. production에서 dev 기본값이 있는 의존성 URL이 비어 있으면 `getDependencyUrl`이 호출 시점에 오류를 냅니다.
 
@@ -36,7 +36,7 @@ lastModified: 2026-12-11
 | `SLO_CHAIN_START` | dev: `https://gitea.local.narwhal.internal/apisix/logout` | 연동 로그아웃 후 처음 이동할 주소(단일 로그아웃 체인의 시작점) |
 | `AUTH_MOCK`, `NEXT_PUBLIC_AUTH_MOCK` | 꺼짐 | 개발·E2E용 mock 로그인. production에서는 기동 실패 |
 
-`scripts/bootstrap-secrets.sh`는 포털 OIDC 시크릿 placeholder를 `OIDC_CLIENT_SECRET`이라는 이름으로 쓰지만, v1.1.43 `src/`가 읽는 이름은 `KEYCLOAK_CLIENT_SECRET`입니다. 로컬에서 실제 Keycloak 로그인을 쓰려면 `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`을 `.env.local`에 직접 넣어야 합니다.
+`scripts/bootstrap-secrets.sh`는 포털 OIDC 시크릿 placeholder를 `OIDC_CLIENT_SECRET`이라는 이름으로 쓰지만, v1.2.0 `src/`가 읽는 이름도 `KEYCLOAK_CLIENT_SECRET`입니다. 로컬에서 실제 Keycloak 로그인을 쓰려면 `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`을 `.env.local`에 직접 넣어야 합니다.
 
 ## Kubernetes API
 
@@ -97,7 +97,7 @@ lastModified: 2026-12-11
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `VALKEY_URL` | `redis://localhost:6379` | production은 `rediss://` 필수 |
+| `VALKEY_URL` | `redis://localhost:6379` | production은 `rediss://` 필수. 1.2.0부터 노드 튜닝 승인 원장(`agent-approval-ledger:*` 키)도 이 연결을 쓰며, 연결할 수 없으면 튜닝 적용이 503으로 거부됩니다 |
 | `VALKEY_TLS`, `VALKEY_USERNAME`, `VALKEY_PASSWORD` | 없음 | production 필수 |
 | `LIVE_INGEST_SECRET`, `LIVE_INGEST_SECRET_OLD` | 없음 | 이벤트 수신 전역 비밀과 회전용 이전 값(쉼표로 여러 개) |
 | `LIVE_INGEST_SECRET_<PRODUCER>`, `LIVE_INGEST_SECRET_<PRODUCER>_OLD` | 없음 | 생산자별 비밀. 생산자 이름은 대문자화하고 영숫자 외 문자는 `_`로 바꿈 |
@@ -117,7 +117,7 @@ lastModified: 2026-12-11
 | `SCORECARD_CONFIGMAP_NAME`, `SCORECARD_CONFIGMAP_NAMESPACE` | `narwhal-scorecard-rules`, `devtools` | 스코어카드 규칙 ConfigMap |
 | `KEYCLOAK_K8S_CLIENT_ID` | `kubernetes` | kubeconfig의 `oidc-login` 클라이언트 ID |
 | `KEYCLOAK_K8S_ISSUER` | `https://keycloak.local.narwhal.internal/realms/narwhal` | kubeconfig의 issuer |
-| `TUNING_JOB_IMAGE` | 없음 | 노드 튜닝 특권 Job 이미지. `@sha256:` 다이제스트 필수 |
+| `TUNING_JOB_IMAGE` | 없음 | 노드 튜닝 특권 Job 이미지. `@sha256:` 다이제스트 필수. 적용에는 Valkey(승인 원장)도 필요 |
 | `TUNING_JOB_NAMESPACE`, `TUNING_JOB_SERVICE_ACCOUNT` | `devtools`, `narwhal-tuning-job` | 튜닝 Job 실행 위치와 SA |
 | `TRIVY_DB_REGISTRY` | `harbor.devtools.svc.cluster.local/trivy-db/aquasecurity/trivy-db` | Trivy DB 상태 카드에 표시하는 레지스트리 경로(표시 전용) |
 | `VULN_DB_LAST_SYNC` | 없음 | Trivy DB 마지막 동기화 시각을 클러스터에서 얻지 못할 때의 대체값 |

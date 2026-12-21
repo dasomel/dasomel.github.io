@@ -4,12 +4,12 @@ description: OpenTofu로 만드는 Kakao Cloud 인프라, bastion 프록시·레
 project: Narwhal
 path: narwhal/kakao-cloud
 order: 1110
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Kakao Cloud 배포
 
-> 기준 버전: narwhal v1.5.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-21 확인
 
 Kakao Cloud(AMD64) 배포는 Vagrant와 같은 플랫폼 스크립트를 쓰지만 노드, 로드밸런서, DNS, 이미지 전달 경로가 다릅니다. 인프라는 `csp/kakao-cloud/terraform/`의 OpenTofu 구성이 만들고, 클러스터는 `scripts/cloud/`의 스크립트가 bastion을 거쳐 설치합니다.
 
@@ -70,7 +70,9 @@ README에 기록된 측정값(2026-07-26)으로는 `tofu apply`에 약 45분(리
 ./scripts/cloud/provision-kakao.sh phase2  # 특정 단계만
 ```
 
-`provision-kakao.sh`는 모든 주소를 OpenTofu state에서 읽고, 각 단계를 bastion 경유로 실행합니다. 단계마다 노드의 `/home/vagrant/.narwhal-stage/`에 완료 표식을 남겨 재실행 시 건너뛰며, `FORCE=1`이면 다시 실행합니다.
+`provision-kakao.sh`는 모든 주소를 OpenTofu state에서 읽고, 각 단계를 bastion 경유로 실행합니다. 단계마다 노드의 `/home/vagrant/.narwhal-stage/`에 완료 표식을 남겨 재실행 시 건너뛰며, `FORCE=1`이면 다시 실행합니다. `all`은 `proxy` → `registry` → `base` → `mirror` → `init` → `join` → `nfs` → `phase1` → `phase2` 순서로 돌고, `AIRGAP=1`이면 노드 egress를 되살리지 않도록 `proxy`를 건너뜁니다.
+
+v1.6.0부터 `stage-kakao-nodes.sh`, `configure-node-proxy.sh`, `provision-kakao.sh`는 노드를 바꾸기 전에 모든 노드의 OS를 먼저 확인합니다(`preflight_supported_os`, #959). 지원 OS는 Ubuntu 24.04와 26.04이며, 하나라도 맞지 않으면 감지한 `ID`/`VERSION_ID`를 보여 주고 전체를 중단합니다. `NARWHAL_ALLOW_UNSUPPORTED_OS=1`이면 경고만 내고 계속하며, 이 값은 노드에도 전달됩니다.
 
 | 단계 | 내용 |
 |---|---|
@@ -79,12 +81,13 @@ README에 기록된 측정값(2026-07-26)으로는 `tofu apply`에 약 45분(리
 | `base` | `01-prerequisites`, `02-containerd`, `03-k8s-install`, `06-boot-heal-install` (전체 노드) |
 | `runtime` | `02-containerd` + mirror만 다시 (base 재실행 없이 런타임 업그레이드) |
 | `mirror` | `06-configure-mirrors --local-only` (전체 노드) |
-| `init` | `01-nfs-server`, `02-init-cluster`, `03-cni-install` (master-1) |
+| `init` | 모든 노드의 호스트 이름이 kubelet CSR 승인기가 허용하는 `host-<IP의 점을 대시로>`인지 확인한 뒤 `01-nfs-server`, `02-init-cluster`, `03-cni-install` (master-1) |
 | `join` | join 아티팩트 배포 후 control plane을 순차로, 이어서 워커 |
 | `nfs` | `01-nfs-server`만 다시 (kubeadm init 없이 재export) |
 | `phase1` | `04-addons`, `05-nfs-quota-agent` (master-1) |
-| `phase2` | `06-phase2-start` (master-1) + `apply-apiserver-oidc-kakao.sh` |
+| `phase2` | `06-phase2-start` (master-1) + `apply-harbor-ca-kakao.sh` + `apply-apiserver-oidc-kakao.sh`. Phase 2가 남긴 degraded 항목이 있으면 경고로 출력 |
 | `oidc` | master-1의 CA와 `--oidc-*` 플래그 7개를 나머지 master에 적용 |
+| `harbor-ca` | master-1의 Harbor containerd CA 신뢰를 나머지 노드에 배포 (Kakao 노드 사이에는 SSH 신뢰가 없어 운영자 호스트에서 bastion 경유로 실행) |
 
 | 환경 변수 | 기본값 |
 |---|---|
@@ -95,7 +98,9 @@ README에 기록된 측정값(2026-07-26)으로는 `tofu apply`에 약 45분(리
 | `AIRGAP`, `AIRGAP_BUNDLE_DIR`, `AIRGAP_REGISTRY` | `0`, `narwhal-airgap-bundle-<arch>`, `<bastion 사설 IP>:5000` |
 | `FORCE` | `0` |
 
-GitOps 차트에는 `provider: kakao`가 들어가서 MetalLB와 `trivy-db-refresh`가 렌더링되지 않고, APISIX는 NodePort 31080/31443으로 노출됩니다. `10-dnsmasq.sh`는 건너뜁니다.
+GitOps 차트에는 `provider: kakao`가 들어가서 MetalLB와 `trivy-db-refresh`가 렌더링되지 않고, APISIX는 NodePort 31080/31443으로 노출됩니다. `10-dnsmasq.sh`는 건너뜁니다. `provision-kakao.sh`는 OpenTofu state의 노드 이름과 사설 IP로 `KUBELET_CSR_NODES`를 만들어 넘기며, Kakao에서 `kubeletCsrNodes`가 비어 있으면 차트 렌더링이 실패합니다.
+
+v1.6.0 릴리스 검증은 로컬 single 노드에서만 했으며, Kakao 경로는 이번 릴리스에서 실행하지 않았습니다.
 
 ## 4. 접속
 

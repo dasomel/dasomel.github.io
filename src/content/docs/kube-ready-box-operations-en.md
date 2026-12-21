@@ -4,12 +4,12 @@ description: Packer builds with build.sh, tools/release release builds and candi
 project: Kube-Ready-Box
 path: kube-ready-box/operations
 order: 1403
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Packer Builds & Releases
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
 The Packer box build and the GitHub Release/Pages distribution pipeline.
 
@@ -59,7 +59,7 @@ Release boxes are built and checked with the scripts in `tools/release/`. Publis
   REL --> CAT["box-catalog.py → site/boxes<br/>(deployed by pages.yml)"]`} />
 
 1. **amd64**: dispatch `build-amd64.yml` for Ubuntu 24.04 and 26.04. It builds with VirtualBox on GitHub's x86 runners (`ubuntu-22.04`) and boot-tests with `vagrant up` on the same runner; only boxes that pass are taken as artifacts.
-2. **arm64**: `tools/release/build-arm64.sh --ubuntu-version 0.3.8 --rocky-version 0.1.6` builds the targets one at a time, retries each target once, and skips targets already in `packer/dist`.
+2. **arm64**: `tools/release/build-arm64.sh --ubuntu-version 0.3.9 --rocky-version 0.1.7` builds the targets one at a time, retries each target once, and skips targets already in `packer/dist`.
 3. **Candidate gate**: `tools/release/verify-candidate.sh` runs a Trivy scan (only PASS passes) and a VMware Fusion boot check (guest check, `vagrant reload`) per box. For amd64 the boot evidence is the CI run from step 1.
 4. **Evidence**: `tools/release/evidence.py` writes `BOX-SHA256SUMS` and `v<version>-evidence.json` and refuses if any scan or boot is not PASS. The evidence is committed under `docs/releases/`.
 5. **Publish**: upload the `.box` files, `BOX-SHA256SUMS` and the evidence JSON to a draft Release, compare the uploaded asset digests with the local SHA-256, then publish. `tools/box-catalog.py` updates the `site/boxes/` catalogs; merging to main lets `pages.yml` deploy GitHub Pages.
@@ -69,6 +69,6 @@ For the Rust verifier `kube-ready-verifier`, `release-verifier.yml` attaches x86
 ## Distribution and Daily CVE Scan
 
 - `.box` files are GitHub Release assets; the Vagrant catalog JSON lives under `https://dasomel.github.io/kube-ready-box/boxes/`, one JSON per box name. A catalog checksum must be the SHA-256 of the exact file attached to the Release.
-- The latest release is [v0.3.8](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8) (2026-12-08), holding all 11 boxes: Ubuntu 0.3.8, Rocky 9 0.1.6 and NixOS 0.2.5. See [Release & Distribution](/oss/en/kube-ready-box/release) for the version history.
+- The latest release is [v0.3.9](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.9) (2026-12-19), holding 9 boxes: Ubuntu 0.3.9 and Rocky 9 0.1.7. The arm64 boxes were built at commit `4708fce` and the amd64 CI boxes at `1b7c87b`. The `ubuntu-26.04-xfs` `vmware_desktop` arm64 box, which could not be rebuilt (0.3.8), and NixOS 0.2.5 remain assets of the v0.3.8 release. See [Release & Distribution](/en/docs/kube-ready-box-release) for the version history.
 - `.github/workflows/box-cve-scan.yml` runs **daily** (01:17 UTC). It downloads the boxes the catalogs point to, checks their SHA-256, and runs Trivy on the package database extracted from the disk plus allowlisted standalone binaries (`yq`, gVisor components). A fixable CRITICAL/HIGH fails the run, which is the rebuild signal. Results are synced to a single `security` issue (opened or updated on FAIL/UNKNOWN, closed only when every box scans PASS).
 - The Vagrant Cloud upload paths (`upload-boxes.sh`, `nixos/upload-nixos.sh`, `packer/scripts/upload-all.sh`) are deprecated, and the CI `Publish to Vagrant Cloud` jobs were removed on 2026-11-04.

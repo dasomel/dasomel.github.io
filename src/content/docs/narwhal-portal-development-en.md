@@ -3,10 +3,10 @@ title: "Portal Development Workflow"
 description: "Guide to in-cluster portal development from portal/ in the narwhal monorepo using Skaffold, Harbor, Kaniko, and pnpm"
 project: "Narwhal Portal"
 order: 202
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 ## Development Workflow Design Rationale (ADR-001)
 
@@ -47,7 +47,7 @@ make dev-cluster          # = pnpm run dev:cluster = bash scripts/dev-cluster.sh
 `} />
 
 - **dev profile build (local Docker)**: the `dev` profile, activated by `skaffold dev`, builds `Dockerfile.dev` with local Docker and pushes to `harbor.local.narwhal.internal/library/narwhal-portal`, because in-cluster Kaniko OOMs on small VM nodes while snapshotting `node_modules` (`skaffold.yaml` comment). Image tags are `dev-{USER}-{YYYYMMDD-HHMMSS}`.
-- **Development image**: `Dockerfile.dev` uses the Debian-based `node:22-slim` (digest-pinned) because Skaffold file sync needs GNU tar, and runs `pnpm dev` as the `nextjs` user (UID 1001).
+- **Development image**: `Dockerfile.dev` uses the Debian-based `node:22-slim` (digest-pinned) because Skaffold file sync needs GNU tar, and runs `pnpm dev` as the `nextjs` user (UID 1001). Dependencies are installed only with `pnpm install --frozen-lockfile`; 1.2.0 removed the unused `bun.lock*` COPY pattern.
 - **Skaffold file sync**: per the `sync.manual` rules, changes to `src/**/*.{ts,tsx,js,jsx,css}`, `public/**/*` and `next.config.ts` are copied into the container's `/app` without an image rebuild.
 - **Port forwarding**: port 3000 of the `narwhal-portal` Service is forwarded to `localhost:3000`.
 - **Exit and restore**: on Ctrl+C a trap re-applies the chart Deployment (pinned image) with the `argocd-controller` field manager to hand ownership back. After a forced stop run `bash scripts/dev-cluster.sh --restore`.
@@ -82,4 +82,8 @@ cd narwhal/portal
 #         (or HARBOR_TAG=vX.Y.Z when given) + build-evidence/<HARBOR_TAG>.json
 ```
 
-To deploy that image, change the image in `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml` to `<tag>@sha256:<digest>` and push to Gitea (`scripts/gitops/push-to-gitea.sh`) so ArgoCD syncs it. Direct `kubectl` edits are reverted by ArgoCD selfHeal, and because ArgoCD only rolls out manifest diffs, use an immutable tag rather than `:latest`. With local Docker available, `make all` also builds and pushes `v<package.json version>` and `latest` tags to Harbor.
+To deploy that image, change the image in `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml` to `<tag>@sha256:<digest>` and push to Gitea (`scripts/gitops/push-to-gitea.sh`) so ArgoCD syncs it. Direct `kubectl` edits are reverted by ArgoCD selfHeal, and because ArgoCD only rolls out manifest diffs, use an immutable tag rather than `:latest`. With local Docker available, `make all` also builds and pushes `v<package.json version>` (`v1.2.0` for 1.2.0) and `latest` tags to Harbor.
+
+- **Source clone image**: the `git-clone` init container of the Kaniko Job (`deploy/kaniko-build-job.yaml`) moved to `alpine/git:v2.56.1` (digest-pinned, was v2.54.0) in 1.2.0.
+- **Pre-apply check**: `scripts/kaniko-build.sh` verifies that every external `FROM` image and every `COPY --from=<image>` in the `Dockerfile` is pinned by `@sha256:<64 hex>`, and does not apply the Job otherwise.
+- **Harbor credential Secret**: since 1.2.0 `pnpm run harbor:setup` (`scripts/harbor-kaniko-setup.sh`) hands the Secret values to `kubectl` as a base64 manifest on stdin instead of `--from-literal` arguments.

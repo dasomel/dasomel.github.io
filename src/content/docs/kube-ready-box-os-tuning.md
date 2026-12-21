@@ -4,14 +4,14 @@ description: Ubuntu·Rocky 박스에 빌드 시점에 들어가는 sysctl, 리�
 project: Kube-Ready-Box
 path: kube-ready-box/os-tuning
 order: 1405
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # OS 튜닝 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-19 릴리스) · 2026-12-21 확인
 
-Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설정을 파일 단위로 정리했습니다. 실행 순서는 [시스템 구조](/oss/kube-ready-box/architecture)를 참고하세요. 값은 모두 v0.3.8 스크립트 기준입니다.
+Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설정을 파일 단위로 정리했습니다. 실행 순서는 [시스템 구조](/oss/kube-ready-box/architecture)를 참고하세요. 값은 모두 v0.3.9 스크립트 기준입니다.
 
 ## 커널 파라미터 (sysctl)
 
@@ -100,7 +100,7 @@ Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설�
 
 | 도구 | 고정 버전 | 설치 위치 | override |
 |---|---|---|---|
-| `yq` (mikefarah) | v4.54.3, amd64/arm64 체크섬 고정 | `/usr/local/bin/yq` | `YQ_VERSION`, `YQ_SHA256` |
+| `yq` (mikefarah) | v4.55.1(Go 1.27.5 빌드), amd64/arm64 체크섬 고정. Ubuntu 0.3.8·Rocky 0.1.6 박스는 v4.54.3 | `/usr/local/bin/yq` | `YQ_VERSION`, `YQ_SHA256` |
 | `dool` | 1.3.8 `.deb` | dpkg | `DOOL_VERSION`, `DOOL_SHA256` |
 
 GitHub `releases/download` 경로가 실패하면 `api.github.com`의 asset API로 한 번 더 받습니다. 어느 경로든 `sha256sum -c`가 통과해야 설치하고, 고정 체크섬이 없는 아키텍처면 설치를 거부합니다.

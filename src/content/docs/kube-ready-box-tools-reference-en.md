@@ -4,12 +4,12 @@ description: Makefile targets, packer/build.sh options and Packer variables, rel
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Build & Release Tools Reference
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
 This page collects the user- and operator-facing commands in the repository. The build and release flow itself is in [Packer Builds & Releases](/oss/kube-ready-box/operations), and the node-side validators are in [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules).
 
@@ -70,7 +70,7 @@ Thin wrappers that give the existing tools the portfolio's common target names.
 | `restrict_build_egress` | `0` | `1` makes `00-egress-restrict.sh` restrict build egress |
 | `commit_sha`, `build_id`, `workflow_run`, `box_version` | `unknown`, `local`, `local`, `0.2.3` | Provenance (normally overridden by `build.sh` via `PKR_VAR_*`) |
 
-`build.sh` has no sandbox or egress option, so pass them as environment variables such as `PKR_VAR_sandbox_profile=1`. `10-sandbox-runtime.sh` pins SHA-256 values only for gVisor `20261026.0` (x86_64 and aarch64) and stops before installing any other release unless `GVISOR_SHA256` is set. A sandbox build therefore also needs `PKR_VAR_gvisor_release=20261026.0` (the default `latest` has no pinned hash).
+`build.sh` has no sandbox or egress option, so pass them as environment variables such as `PKR_VAR_sandbox_profile=1`. `10-sandbox-runtime.sh` pins x86_64 and aarch64 SHA-256 values for gVisor `20261123.2` and `20261026.0`, and stops before installing any other release unless `GVISOR_SHA256` is set. The script's own default is `20261123.2`; `20261026.0` stays as the rollback target. Packer, however, passes its `gvisor_release` default `latest` as `GVISOR_RELEASE`, and `latest` has no pinned hash, so a sandbox build also needs `PKR_VAR_gvisor_release=20261123.2`. `20261123.2` has only container-level evidence (the script run inside a container); no box has been built with it yet.
 
 Plugins are pinned to exact versions: `virtualbox = 1.1.3`, `vmware = 2.1.4`, `vagrant = 1.1.7`. The CI helper `tools/packer-init.sh` falls back, when `packer init` fails (VMware plugin download returning 504), to fetching the same version with `gh release download`, checking its SHA256SUMS and installing it (Linux x86_64 only).
 
@@ -97,7 +97,7 @@ With `RESTRICT_BUILD_EGRESS=1` (Packer variable `restrict_build_egress=1`), outb
 | `sudo tools/box-pkgdb-extract.sh <disk-image> <out-dir>` | Mounts a vmdk/qcow2/raw disk read-only and copies out only os-release, dpkg status, rpmdb, the box manifest and allowlisted standalone binaries. Refuses a non-empty output dir; one extraction per host at a time (lock) |
 | `tools/box-cve-report.py <summaries-dir> <expected-count> <run-url>` | Builds the issue body from per-box `summary.json` files. Exit 0 all PASS, 1 FAIL/UNKNOWN/missing, 2 usage, 3 internal error |
 
-Accepted exceptions can live only in `tools/box-cve-scan.trivyignore.yaml` and cannot be changed through environment variables. Entries are scoped to binary paths and stop suppressing once `expired_at` passes. The list is empty at v0.3.8.
+Accepted exceptions can live only in `tools/box-cve-scan.trivyignore.yaml` and cannot be changed through environment variables. Entries are scoped to binary paths and stop suppressing once `expired_at` passes. The list is empty at v0.3.9 (the former `yq` exception was resolved by v4.55.1).
 
 ## release-promote state machine
 
@@ -139,7 +139,7 @@ With `RUN_RUST_VERIFIER=1`, `kube-ready-verifier verify-evidence` cross-checks t
 | `bash test-vm/matrix.sh` | `MATRIX='provider\|box,...'` (or `PROVIDER`, `BOX`), `STRICT_RUNTIME` (default 0), `RFP_PROFILE` (default 1), `OUTPUT` (default `matrix-evidence.json`, schema `kube-ready-vm-matrix/v1`) |
 | `test-vm/lima/prepare-image.sh <box> <qcow2>` → `test-vm/lima/run.sh <qcow2>` | PoC that converts an Ubuntu arm64 box to qcow2 and runs box checks and a single-node kubeadm cluster on lima (vz). `LIMA_NAME`, `LIMA_CPUS` (4), `LIMA_MEMORY` (6GiB), `LIMA_DISK` (1000GiB), `POD_CIDR`, `KEEP=1` |
 
-The Lima path is a PoC; the only distribution format is the Vagrant box. A 2026-11-08 run with a 26.04 box got through kubeadm init, Flannel and Service DNS.
+The Lima path is a PoC; the only distribution format is the Vagrant box. A 2026-11-08 run with a 26.04 box and kubeadm v1.37.2 got through init, Flannel and Service DNS. The guest install script defaults to the Kubernetes minor `K8S_MINOR=v1.37`.
 
 ## GitHub Actions workflows
 

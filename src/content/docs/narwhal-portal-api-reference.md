@@ -4,14 +4,14 @@ description: Narwhal Portal 서버 라우트(src/app/api) 89개의 메서드, �
 project: Narwhal Portal
 path: narwhal-portal/api-reference
 order: 1205
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # API 레퍼런스
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
-포털의 모든 데이터는 `portal/src/app/api/` 아래 Next.js 서버 라우트를 거칩니다. v1.1.43 기준 라우트 파일은 89개입니다. 이 문서는 라우트별 메서드와 서버가 검사하는 역할을 코드에서 그대로 옮긴 것입니다. 브라우저 세션 쿠키로 호출하는 내부 API이며, 별도 버전 접두사(`/v1` 등)는 없습니다.
+포털의 모든 데이터는 `portal/src/app/api/` 아래 Next.js 서버 라우트를 거칩니다. v1.2.0 기준 라우트 파일은 89개이며, 경로 목록은 v1.1.43과 같습니다(1.2.0에서 추가·삭제된 라우트 없음). 1.2.0에서 동작이나 오류 응답이 바뀐 라우트는 "1.2.0 변경 사항" 절에 모았습니다. 이 문서는 라우트별 메서드와 서버가 검사하는 역할을 코드에서 그대로 옮긴 것입니다. 브라우저 세션 쿠키로 호출하는 내부 API이며, 별도 버전 접두사(`/v1` 등)는 없습니다.
 
 ## 공통 규칙
 
@@ -54,7 +54,7 @@ lastModified: 2026-12-11
 | `/api/templates` | GET | 범위 | 스캐폴딩 템플릿 목록(`nextjs-web`, `api-service`, `cronjob`) |
 | `/api/templates` | POST | cluster-admin, developer | 프로비저닝 요청 검증. `mode: "preview"`만 지원하며 생성될 Gitea 저장소·ArgoCD 앱·네임스페이스 미리보기만 반환 |
 | `/api/namespaces` | GET | 범위 | 볼 수 있는 네임스페이스 목록. `cluster_id` |
-| `/api/namespaces` | POST | cluster-admin, developer | `dev-` 접두사 네임스페이스 요청을 GitOps 저장소(Gitea) PR로 생성. 중복은 409, Gitea 미설정은 503 |
+| `/api/namespaces` | POST | cluster-admin, developer | `dev-` 접두사 네임스페이스 요청을 GitOps 저장소(Gitea) PR로 생성. 잘못된 이름·`dev-` 미사용은 400, 형식이 잘못된 팀은 400 `Invalid team name`(1.2.0), 속하지 않은 팀 지정은 403, 중복은 409, Gitea 미설정은 503 |
 
 ## 워크로드와 관측
 
@@ -119,16 +119,16 @@ lastModified: 2026-12-11
 | `/api/compliance/infra-audit` | GET | cluster-admin | 노드 Infra Assessment. `node` |
 | `/api/compliance/kisa` | GET | cluster-admin | KISA 보안 통제 점검 결과 |
 | `/api/secrets` | GET | cluster-admin | OpenBao 시크릿 메타데이터 목록(값 없음). 조회자를 구조화 로그로 기록 |
-| `/api/domain/policies` | GET | 범위 | Policy 도메인 객체. `cluster_id` |
+| `/api/domain/policies` | GET | 범위 | Policy 도메인 객체. 1.2.0부터 `policies.kyverno.io` CEL 정책과 `PolicyException` 포함. `cluster_id` |
 
 ## 노드 튜닝, 사전 점검
 
 | 경로 | 메서드 | 필요 역할 | 내용 |
 |---|---|---|---|
 | `/api/nodes/[name]/tuning/approval` | POST | cluster-admin | 튜닝 항목을 서버가 해석해 invocation digest와 1회용 승인(2분 유효)을 발급. 컨트롤 플레인 노드는 403 |
-| `/api/nodes/[name]/tuning/apply` | POST | cluster-admin | 승인 envelope로 특권 Job 실행. `dryRun: true`는 계획된 스크립트만 반환 |
+| `/api/nodes/[name]/tuning/apply` | POST | cluster-admin | 승인 envelope로 특권 Job 실행. `dryRun: true`는 계획된 스크립트만 반환. 1.2.0부터 Valkey 승인 원장 필수(없으면 503, 아래 별도 절) |
 | `/api/dr/restore-preflight` | POST | cluster-admin, developer | 복원 사전 점검(아래 별도 절) |
-| `/api/storage/pvc-expansion-preflight` | POST | cluster-admin, developer | PVC 확장 사전 점검(아래 별도 절) |
+| `/api/storage/pvc-expansion-preflight` | POST | cluster-admin, developer | PVC 확장 사전 점검. 1.2.0부터 LimitRange 반영(아래 별도 절) |
 
 ## 설정과 계정
 
@@ -140,7 +140,7 @@ lastModified: 2026-12-11
 | `/api/settings/routes` | GET, PATCH | cluster-admin | APISIX 라우트 목록, `{ id, enable }`로 켜고 끄기 |
 | `/api/settings/certs` | GET | cluster-admin | cert-manager Certificate 목록. `cluster_id` |
 | `/api/settings/certs/renew` | POST | cluster-admin | 인증서 존재 확인 후 갱신 트리거(중복 요청 제거) |
-| `/api/settings/policies` | GET | cluster-admin | Kyverno 정책 원본 형식. `cluster_id` |
+| `/api/settings/policies` | GET | cluster-admin | Kyverno 정책 목록. 1.2.0부터 기존 `kyverno.io` ClusterPolicy·Policy와 함께 `policies.kyverno.io/v1` CEL 정책 6종을 같은 형태로 투영해 반환. `cluster_id` |
 | `/api/settings/notification-channels` | GET, PUT | cluster-admin | 알림 채널 설정(값 대신 설정 여부 boolean만 반환) |
 | `/api/settings/oss-updates` | GET | cluster-admin | OSS 컴포넌트 선언·실행·업스트림 버전 비교 |
 | `/api/settings/oss-updates/request` | POST | cluster-admin | 업그레이드 요청 이슈 본문 생성(컴포넌트+대상별 14일 중복 방지) |
@@ -170,7 +170,38 @@ Alertmanager, ArgoCD 같은 외부 생산자가 라이브 피드에 이벤트를
 
 두 라우트 모두 현재 기본 클러스터만 지원해 다른 `cluster_id`는 403이고, 호출자가 볼 수 있는 네임스페이스만 대상으로 합니다. 증거가 없으면 통과로 올리지 않습니다.
 
-- **복원 사전 점검** `POST /api/dr/restore-preflight`: 본문은 `cluster_id`, `backup_id`, `source_namespace`, `target_namespace`입니다. 대상 네임스페이스의 `narwhal.io/team` 소유 라벨로 테넌트를 정하며 라벨이 없으면 403입니다. v1.1.43에는 백업 백엔드 어댑터가 없어 `verdict`는 항상 `needs-evidence`이고, 필수 점검 9개가 모두 `missing_check_ids`로 돌아옵니다. 승인·실행 API는 `portal/docs/backup-restore-self-service-contract.md`에 제안(PROPOSED) 상태로만 있습니다.
-- **PVC 확장 사전 점검** `POST /api/storage/pvc-expansion-preflight`: 본문은 `cluster_id`, `namespace`, `pvc_name`, `requested_size`입니다. PVC 조건, StorageClass의 확장 허용 여부, ResourceQuota 여유를 읽어 판정하고, 확인하지 못한 항목이 있으면 `allowed` 대신 `needs-evidence`를 돌려줍니다. LimitRange와 PV 백엔드 한도는 아직 읽지 않습니다.
+- **복원 사전 점검** `POST /api/dr/restore-preflight`: 본문은 `cluster_id`, `backup_id`, `source_namespace`, `target_namespace`입니다. 대상 네임스페이스의 `narwhal.io/team` 소유 라벨로 테넌트를 정하며 라벨이 없으면 403입니다. v1.2.0에도 백업 백엔드 어댑터가 없어 `verdict`는 항상 `needs-evidence`이고, 필수 점검 9개가 모두 `missing_check_ids`로 돌아옵니다. 승인·실행 API는 `portal/docs/backup-restore-self-service-contract.md`에 제안(PROPOSED) 상태로만 있습니다.
+- **PVC 확장 사전 점검** `POST /api/storage/pvc-expansion-preflight`: 본문은 `cluster_id`, `namespace`, `pvc_name`, `requested_size`입니다. PVC 조건, StorageClass의 확장 허용 여부, ResourceQuota 여유, 1.2.0부터는 네임스페이스의 LimitRange까지 읽어 `verdict`(`allowed`, `blocked`, `needs-evidence`)와 `reasons`, `facts`, `evidence_gaps`를 돌려줍니다. 확인하지 못한 항목이 있으면 `allowed` 대신 `needs-evidence`입니다.
+  - **LimitRange (1.2.0)**: ResourceQuota 다음에 LimitRange 목록(`limit=100`)을 읽고, `PersistentVolumeClaim` 항목의 가장 작은 `max.storage`와 가장 큰 `min.storage`를 적용합니다. 요청이 max를 넘으면 `exceeds-limit-range-max`, min 미만이면 `below-limit-range-min` 사유로 `blocked`이며, 값을 해석할 수 없으면 `limit-range-evidence-missing`입니다.
+  - PVC max/min이 없는 완전한 목록은 "LimitRange 한도 없음"이라는 증거로 인정되어 `evidence_gaps`에서 `limit-range`가 빠집니다. 403·읽기 실패, `continue` 토큰(목록 잘림), 읽을 수 없는 항목은 `limit-range` gap으로 남습니다.
+  - 응답 `facts`에 `limit_range_max_bytes_text`, `limit_range_min_bytes_text`(바이트 문자열 또는 `null`)가 추가되었습니다.
+  - `allowed`는 admission 수준 사전 점검(StorageClass, quota, LimitRange) 통과를 뜻하며, PV 백엔드 한도는 여전히 읽지 않습니다.
 
-두 사전 점검과 `/api/settings/clusters`, `/api/settings/role-mappings/preflight`, `/api/domain/clusters`·`services`·`policies`, `/api/secrets`, `POST /api/namespaces`는 v1.1.43 UI에서 호출하는 화면이 없는 API 전용 경로입니다.
+두 사전 점검과 `/api/settings/clusters`, `/api/settings/role-mappings/preflight`, `/api/domain/clusters`·`services`·`policies`, `/api/secrets`, `POST /api/namespaces`는 v1.2.0 UI에서도 호출하는 화면이 없는 API 전용 경로입니다.
+
+## 노드 튜닝 적용 응답 (`POST /api/nodes/[name]/tuning/apply`)
+
+본문은 `items`와 승인 envelope(`approvalId`, `resolutionId`, `invocationDigest`, `canonicalizationVersion`, `approvedAt`, `expiresAt`)이며, `dryRun: true`이면 envelope 없이 계획된 스크립트(`preview`)만 돌려주고 승인을 소비하지 않습니다.
+
+| 상태 | 본문 | 조건 |
+|---|---|---|
+| 400 | `{ error }` | 노드 이름 형식 오류, 허용 목록에 없는 항목, envelope 필드 누락 |
+| 403 | `{ error: "Forbidden", message }` | 컨트롤 플레인 노드 |
+| 404 | `{ error: "Node not found" }` | 노드 없음 |
+| 409 | `{ error: "Approval rejected", reason }` | 승인 검증 실패. `reason`은 `approval-expired`, `approval-not-approved`, `invocation-digest-mismatch`, `resolution-mismatch`, `canonicalization-version-mismatch`, 그리고 1.2.0 승인 원장의 `approval-replayed`(같은 digest로 재사용), `approval-ledger-digest-mismatch`(다른 digest로 재사용) |
+| 503 | `{ error: "Approval ledger unavailable", reason: "approval-store-unavailable" }` | 1.2.0. Valkey 오류·timeout·응답 유실로 원장을 쓸 수 없음. Job은 실행하지 않음 |
+| 200 / 500 | `{ ok, jobName, logs, verification, evidence, ... }` | Job 실행 결과. 적용 후 검증까지 일치하면 200, Job 실패나 검증 불일치는 500 |
+
+1.2.0부터 `expiresAt`을 해석할 수 없거나 `approvedAt`에서 2분, 현재 시각에서 2분+30초를 넘는 envelope도 `approval-expired`입니다. 한 번 원장에 기록된 `approvalId`는 결과와 관계없이 다시 쓸 수 없으므로, 409나 timeout 뒤에는 `tuning/approval`로 새 승인을 받아야 합니다.
+
+## 1.2.0 변경 사항
+
+| 경로 | 변경 |
+|---|---|
+| `POST /api/namespaces` | 요청 팀 또는 기본 팀이 라벨 값 규칙(`[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?`)에 맞지 않으면 역할과 관계없이 400 `Invalid team name`. 생성되는 `narwhal.io/team` 라벨 값은 큰따옴표로 감쌈 |
+| `POST /api/nodes/[name]/tuning/apply` | Valkey 승인 원장으로 단일 사용 확인. 503 `approval-store-unavailable`, 409 `approval-replayed`·`approval-ledger-digest-mismatch` 추가 |
+| `POST /api/storage/pvc-expansion-preflight` | LimitRange `max.storage`/`min.storage` 반영, 사유 `exceeds-limit-range-max`·`below-limit-range-min`·`limit-range-evidence-missing`, `facts.limit_range_*_bytes_text` 추가 |
+| `GET /api/settings/policies`, `GET /api/domain/policies` | 기존 `kyverno.io` 정책과 함께 `policies.kyverno.io/v1` CEL 정책(`ValidatingPolicy`, `MutatingPolicy`, `ImageValidatingPolicy`와 각각의 네임스페이스형)을 읽음. `/api/domain/policies`의 evidence는 `policies.kyverno.io` `PolicyException`과 `Kyverno*Policy` 리포트 소스도 집계 |
+| `GET /api/compliance/kisa` | Kyverno 정책 점검이 클러스터 범위 CEL 정책 3종도 읽고, 준비 상태를 `status.conditionStatus.ready`로 판단 |
+
+포털 ClusterRole에 `policies.kyverno.io` 읽기 권한이 없으면 위 CEL 정책·예외 조회는 빈 목록이 아니라 읽기 실패로 처리됩니다.

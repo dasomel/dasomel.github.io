@@ -4,14 +4,14 @@ description: What the declarative NixOS box (dasomel/nixos-kube-ready) contains,
 project: Kube-Ready-Box
 path: kube-ready-box/nixos
 order: 1408
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # NixOS Box
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-19) · checked 2026-12-21
 
-`dasomel/nixos-kube-ready` (0.2.5 at v0.3.8, libvirt/arm64) implements the same readiness contract as the Ubuntu and Rocky boxes through a declarative NixOS configuration (`nixos/configuration.nix`). For usage see the NixOS section of the [Vagrantfile Guide](/oss/kube-ready-box/getting-started).
+`dasomel/nixos-kube-ready` (latest 0.2.5, libvirt/arm64) implements the same readiness contract as the Ubuntu and Rocky boxes through a declarative NixOS configuration (`nixos/configuration.nix`). 0.2.5 is an asset of the v0.3.8 release and was not rebuilt for v0.3.9. For usage see the NixOS section of the [Vagrantfile Guide](/oss/kube-ready-box/getting-started).
 
 ## What it contains
 
@@ -86,6 +86,6 @@ An empty `hardenedAuthorizedKeys` would produce an image nobody can log in to, s
 
 ## Verification
 
-- Inside the node, check with the repository's `nixos/preflight.sh` (`kube-ready-readiness/v1`). The v0.3.8 result is in [Node Verification](/oss/kube-ready-box/verification).
+- Inside the node, check with the repository's `nixos/preflight.sh` (`kube-ready-readiness/v1`). The result for the 0.2.5 box is in [Node Verification](/oss/kube-ready-box/verification).
 - `nix flake check` evaluates `configuration` (nixosSystem) and, on x86_64, also runs the `apparmor-vm` test. That is a two-node NixOS VM test that needs KVM: the `enabled` node checks that AppArmor is active and the containerd profile is enforced, and the `disabled` node (`apparmor=0`) checks the deny case. GitHub Actions runs it in `nixos-apparmor-vm-test.yml` on related PRs.
 - `box-cve-scan` cannot scan the NixOS box (no dpkg/rpm database) and reports it as `UNKNOWN`. Security updates are tracked by bumping the nixpkgs pin.

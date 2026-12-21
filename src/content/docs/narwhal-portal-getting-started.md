@@ -4,12 +4,12 @@ description: narwhal 모노레포의 portal/ 디렉터리에서 pnpm 로컬 개�
 project: Narwhal Portal
 path: narwhal-portal/getting-started
 order: 1202
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 개발 환경 설정
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
 
 포털 소스는 narwhal 저장소의 `portal/` 디렉터리에 있습니다. 모든 명령은 `portal/`에서 실행합니다. 패키지 매니저는 pnpm이며 `package.json`의 `packageManager`가 `pnpm@10.27.0`으로 고정합니다.
 
@@ -67,7 +67,7 @@ pnpm test:e2e         # Playwright 브라우저 테스트 (로그인·세션, AP
 
 | 명령 | 동작 |
 |---|---|
-| `pnpm run harbor:setup` | `scripts/harbor-kaniko-setup.sh`. Harbor 관리자 비밀번호로 Kaniko push용 Secret `devtools/idp-portal-kaniko-harbor`를 만들고, Narwhal Root CA Secret을 `platform-system`에서 `devtools`로 복제합니다. 재실행해도 안전하며 비밀번호 회전이나 CA 갱신 후 다시 실행합니다 |
+| `pnpm run harbor:setup` | `scripts/harbor-kaniko-setup.sh`. Harbor 관리자 비밀번호로 Kaniko push용 Secret `devtools/idp-portal-kaniko-harbor`를 만들고, Narwhal Root CA Secret을 `platform-system`에서 `devtools`로 복제합니다. 1.2.0부터 Secret은 base64 매니페스트를 stdin으로 `kubectl`에 넘겨 만들므로 인증값이 `kubectl` 인자에 나타나지 않습니다. 재실행해도 안전하며 비밀번호 회전이나 CA 갱신 후 다시 실행합니다 |
 | `pnpm run notices` | 운영 의존성의 라이선스 원문을 모은 `THIRD-PARTY-NOTICES.md`를 다시 생성합니다. CI는 커밋된 파일이 오래되면 실패합니다 |
 | `pnpm run check:supply-chain` | 빌드 시점 의존성 신뢰 경계(설치 스크립트 금지 등 설정 한 줄짜리 통제)가 그대로인지 검사합니다 |
 | `pnpm run check:cooling` | lockfile에 새로 들어온 패키지 버전이 쿨링 기간(기본 7일, `COOLING_DAYS`로 변경) 이상 지났는지 검사합니다 |
@@ -75,4 +75,6 @@ pnpm test:e2e         # Playwright 브라우저 테스트 (로그인·세션, AP
 | `make build` / `make push` / `make all` / `make login` | 로컬 Docker로 `harbor.local.narwhal.internal/library/narwhal-portal:v<버전>`과 `latest`를 빌드·push합니다 |
 | `make research-check` | `scripts/research/check-research-evidence.py`로 연구 기록의 증거 형식을 검사합니다 |
 
-생성 데이터 동기화 스크립트도 있습니다. `node scripts/gen-oss-versions.mjs --check`는 저장소 루트 `VERSIONS.md`와 OSS 업데이트 탭이 쓰는 `src/data/oss-versions.generated.json`이 일치하는지 확인하고, `scripts/gen-kisa-policy-baseline.mjs`와 `scripts/gen-trivy-check-catalogue.mjs`는 KISA 탭의 Kyverno·NetworkPolicy 기준선과 Trivy 점검 카탈로그를 GitOps 매니페스트와 고정된 trivy-checks 버전에서 생성합니다.
+생성 데이터 동기화 스크립트도 있습니다. `node scripts/gen-oss-versions.mjs --check`는 저장소 루트 `VERSIONS.md`와 OSS 업데이트 탭이 쓰는 `src/data/oss-versions.generated.json`이 일치하는지 확인하고, `scripts/gen-kisa-policy-baseline.mjs`와 `scripts/gen-trivy-check-catalogue.mjs`는 KISA 탭의 Kyverno·NetworkPolicy 기준선과 Trivy 점검 카탈로그를 GitOps 매니페스트와 고정된 trivy-checks 버전에서 생성합니다. 1.2.0에서 KISA 기준선은 `gitops/resources/kyverno-policies.yaml`의 `policies.kyverno.io` CEL 정책도 읽고, Trivy 점검 카탈로그는 trivy-operator 0.37.0용 trivy-checks `v1.12.2-0.20261130103318-671ed08f30d4`로 다시 생성되었습니다.
+
+노드 튜닝 적용(`POST /api/nodes/[name]/tuning/apply`)은 1.2.0부터 Valkey 승인 원장이 있어야 동작합니다. 연결할 Valkey(dev 기본 `VALKEY_URL`은 `redis://localhost:6379`) 없이 `pnpm dev`로 띄우면 이 라우트는 503 `approval-store-unavailable`을 반환하며, 다른 화면의 캐시처럼 메모리로 대체하지 않습니다.

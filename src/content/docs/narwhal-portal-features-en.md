@@ -1,15 +1,15 @@
 ---
 title: Feature Guide by Screen
-description: Menu layout and per-screen features of Narwhal Portal v1.1.43 (live feed, platform status, alerts, catalog, governance, security, compliance, node tuning, settings tabs) and which roles reach them.
+description: Menu layout and per-screen features of Narwhal Portal v1.2.0 (live feed, platform status, alerts, catalog, governance, security, compliance, node tuning, settings tabs) and which roles reach them.
 project: Narwhal Portal
 path: narwhal-portal/features
 order: 1208
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Feature Guide by Screen
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
 
 Screens live under `portal/src/app/(dashboard)/`, and `src/components/shell/navigation.ts` defines the menu. The role gates of the APIs each screen calls are listed in "API Reference".
 
@@ -60,11 +60,11 @@ Screens outside the menu are `/templates` (scaffolding templates), `/me/permissi
 - **Service catalog (`/catalog`, `/catalog/[name]`)**: the service list filtered to the caller's scope, and a detail screen with tabs overview, quality (scorecard), dependencies, cost and logs (pod log viewer). Sync is run by cluster-admin and by developers with an allowed project and an owned namespace; Rollback is run by cluster-admin. Both re-read the app and check `operationState.phase` before showing a result, to separate "ArgoCD accepted the request" from "reconciliation finished".
 - **Architecture (`/architecture`)**: workload readiness, the infrastructure view and the service map. `SERVICE_GRAPH_SOURCE` picks the graph source (`istio` by default, `hubble`, `both`), and cluster-admins can watch a live stream of Hubble Relay flows aggregated every 2 seconds. When Prometheus does not answer, an empty graph with a notice is returned.
 - **Tools (`/tools`)**: platform tool cards chosen by role and Keycloak group attributes, with a reachability check for each tool endpoint.
-- **Templates (`/templates`)**: forms for three templates: `nextjs-web` (Next.js Web App), `api-service` (REST API Service, `go`/`node`, optional PostgreSQL) and `cronjob` (CronJob Worker). At v1.1.43 a create request accepts only `mode: "preview"` and returns just a preview of the Gitea repository, ArgoCD app and namespace that would be created.
+- **Templates (`/templates`)**: forms for three templates: `nextjs-web` (Next.js Web App), `api-service` (REST API Service, `go`/`node`, optional PostgreSQL) and `cronjob` (CronJob Worker). At v1.2.0 a create request still accepts only `mode: "preview"` and returns just a preview of the Gitea repository, ArgoCD app and namespace that would be created.
 
 ### Namespace requests (API only)
 
-`POST /api/namespaces` (cluster-admin, developer) does not create a namespace; it opens a tenant namespace pull request in the GitOps repository (Gitea). The name must be a DNS label starting with `dev-`, and the server settles the owner team from the requester's teams. An already open request is 409; missing Gitea credentials are 503. The namespace appears after the merge, which is a person's decision. The request form component exists in the repository but is not wired into any v1.1.43 screen.
+`POST /api/namespaces` (cluster-admin, developer) does not create a namespace; it opens a tenant namespace pull request in the GitOps repository (Gitea). The name must be a DNS label starting with `dev-`, and the server settles the owner team from the requester's teams (a cluster-admin may name another team). Since 1.2.0 a requested team, or the first team used as the default, that does not follow the Kubernetes label-value rule (`[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?`, at most 63 characters) is rejected with 400 `Invalid team name` for every role. The `narwhal.io/team` label value in the generated tenant manifest is double-quoted. An already open request is 409; missing Gitea credentials are 503. The namespace appears after the merge, which is a person's decision. The request form component exists in the repository but is still not wired into any v1.2.0 screen.
 
 ## Governance and cost
 
@@ -83,15 +83,18 @@ Screens outside the menu are `/templates` (scaffolding templates), `/me/permissi
 - **Security (`/security`)**: a vulnerabilities tab (Trivy Operator reports, severity distribution, per-image detail at `/security/image/[image]`) and a runtime tab (Falco events, read from what falcosidekick stores in Loki as JSON). The Trivy DB status card shows the last sync time and age in days and never triggers an update.
 - **Compliance (`/compliance`)** tabs:
   - **Frameworks**: based on Trivy `ClusterComplianceReport` (for example `k8s-cis-1.23`). CIS items also use the kube-bench result ConfigMaps in the `security-system` namespace (`narwhal.io/compliance-tool=kube-bench`), and results older than 26 hours fail as stale.
-  - **KISA**: a KISA security control checklist. It reads cluster objects (Kyverno policy readiness and match with the reviewed baseline, PSA labels, Alertmanager external receivers, Falco running, Trivy CVEs and more) and shows a not-evaluated reason when it cannot read them.
-  - **Config Audit / RBAC / Infra**: Trivy Operator ConfigAudit, RBAC Assessment and node Infra Assessment reports. Items that are unavoidable in the platform design (static pods, CNI, mesh, built-in roles and so on) are shown separately as "accepted" with a reason and excluded from the actionable counts.
+  - **KISA**: a KISA security control checklist. It reads cluster objects (Kyverno policy readiness, judged from `status.conditionStatus.ready` for `policies.kyverno.io/v1` CEL policies since 1.2.0, and match with the reviewed baseline, PSA labels, Alertmanager external receivers, Falco running, Trivy CVEs and more) and shows a not-evaluated reason when it cannot read them.
+  - **Config Audit / RBAC / Infra**: Trivy Operator ConfigAudit, RBAC Assessment and node Infra Assessment reports. Items that are unavoidable in the platform design (static pods, CNI, mesh, built-in roles and so on) are shown separately as "accepted" with a reason and excluded from the actionable counts. In 1.2.0 the kubeadm control-plane, etcd and CoreDNS accept reasons were re-measured on Kubernetes 1.38.0; the acceptance matching itself did not change.
 
 ## Node detail and tuning Auto-Fix
 
-`/nodes/[name]` has the tabs overview, telemetry (metric charts) and audit. The audit tab compares recommended settings such as kernel parameters with current values, and a cluster-admin can apply the differences to the node.
+`/nodes/[name]` has the tabs overview, telemetry (metric charts) and audit. The audit tab compares recommended settings such as kernel parameters with current values, and a cluster-admin can apply the differences to the node. In 1.2.0 the containerd config row shows the key `pinned_images.sandbox (1.x: sandbox_image)` and recommends `registry.k8s.io/pause:3.10.2`.
 
 1. The screen calls `POST /api/nodes/[name]/tuning/approval` with the selected items. The server validates them against the allowlist, resolves the target and arguments itself, and issues an invocation digest and a one-time approval (valid 2 minutes). Control-plane nodes are refused.
 2. When the user reviews the resolved invocation and approves, `POST /api/nodes/[name]/tuning/apply` recomputes the digest on the server, checks actor, expiry and replay, and then runs a privileged Job. The Job image must be pinned by digest in `TUNING_JOB_IMAGE`.
+   - Since 1.2.0 the replay check is done by the Valkey approval ledger. An `approvalId` that was consumed once cannot be used again (409 `approval-replayed` or `approval-ledger-digest-mismatch`), and the same approval cannot be retried even when the Job timed out and its outcome is unknown.
+   - When Valkey cannot be reached, the Job is not run and the route answers 503 `approval-store-unavailable`. Tuning apply therefore does not work in a development setup without Valkey.
+   - An `expiresAt` that cannot be parsed, or that lies more than 2 minutes after `approvedAt` or after now (30 seconds of clock skew allowed), is 409 `approval-expired`.
 3. Allowed item kinds are `kernel-param` (sysctl, persisted under `/etc/sysctl.d/`), `kernel-module` (`br_netfilter`, `overlay`, the `ip_vs` family, `nf_conntrack`), `ulimit`, `package`, `swap-off`, `service-enable`, `ethtool` and `tuning-script`. A call with `dryRun: true` returns only the planned script without consuming an approval.
 
 ## Onboarding
@@ -109,6 +112,6 @@ Screens outside the menu are `/templates` (scaffolding templates), `/me/permissi
 | Users | Keycloak users (last login from the latest `LOGIN` event, otherwise the session start; cached up to 60 seconds), user creation, enable/disable |
 | Groups | Add and remove group members, edit group attributes |
 | Certificates | cert-manager Certificates and a renewal trigger |
-| Policies | Kyverno policies |
+| Policies | Kyverno policies. Since 1.2.0 the `policies.kyverno.io/v1` `ValidatingPolicy`, `MutatingPolicy` and `ImageValidatingPolicy` and their namespaced forms are listed next to the legacy `kyverno.io` ClusterPolicy and Policy (kept for clusters on Kyverno older than 1.20) |
 | Effective permissions | Resolved group → role → team → namespace → project chain |
 | OSS updates | Compares declared versions of platform OSS components (snapshot of the repository's `VERSIONS.md`), running versions (ArgoCD, Trivy) and the latest upstream version (only with `OSS_UPDATES_UPSTREAM=true`). An upgrade request only generates issue text (including a 7-day cooling check item); a person files the issue and the upgrade PR. A release the upstream knows to be younger than 7 days is refused with 409, and the same component and target cannot be requested again for 14 days |
