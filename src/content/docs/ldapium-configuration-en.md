@@ -4,12 +4,12 @@ description: Tables of the server image environment variables and Helm chart val
 project: ldapium
 path: ldapium/configuration
 order: 1706
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Configuration Reference
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 This page collects the settings that the server image (`image/entrypoint.sh`, `image/README.md`) and the Helm chart (`charts/ldapium/values.yaml`, `charts/ldapium/README.md`) accept. Management UI and machine-auth settings are in [Management UI and HTTP API](/oss/en/ldapium/management-ui) and [Machine Bearer Authentication](/oss/en/ldapium/machine-auth); audit and metrics settings are in [Audit and Observability](/oss/en/ldapium/audit-observability).
 

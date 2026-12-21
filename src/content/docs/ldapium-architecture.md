@@ -4,12 +4,12 @@ description: OpenLDAP 2.6.16 서버 이미지, 관리 UI, Helm chart의 런타�
 project: ldapium
 path: ldapium/architecture
 order: 1701
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 디렉토리 아키텍처
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)입니다. 관리 UI와 백업·테스트 작업은 별도의 신원 데이터베이스를 두지 않고 일반 LDAP 인터페이스로 디렉터리에 접근합니다.
 
@@ -35,7 +35,7 @@ ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)�
 
 ## 서버 이미지
 
-- **OpenLDAP 2.6.16**을 업스트림 tarball(버전과 sha256 고정)에서 빌드하고 `image/patches/`의 syncrepl `retry_diff` 패치를 `patch --fuzz=0`으로 적용합니다. 버전을 올릴 때 패치가 맞지 않으면 빌드가 실패합니다.
+- **OpenLDAP 2.6.16**을 업스트림 tarball(버전과 sha256 고정)에서 빌드하고 `image/patches/`의 syncrepl `retry_diff` 패치를 `patch --fuzz=0`으로 적용합니다. 버전을 올릴 때 패치가 맞지 않으면 빌드가 실패합니다. v0.3.3부터는 빌드 인자 `APPLY_RETRY_DIFF_PATCH`(기본 `true`)로 적용 여부를 정하며, `false`는 검토된 원본 릴리스 검증용입니다.
 - 백엔드는 `back-mdb`입니다. 첫 부팅 설정은 `cn=config`로만 이루어집니다.
 - 기본으로 켜지는 overlay: `memberof`, `refint`, `ppolicy`, `unique`(기본 `uid,mail`), `deref`, `constraint`. `syncprov`는 replication이 켜질 때 구성됩니다.
 - `accesslog`/`auditlog`는 chart의 `audit.*` 값으로 켜고, `dynlist`, `sssvlv`, `nestgroup`, `otp`는 모듈로 들어 있지만 opt-in입니다.

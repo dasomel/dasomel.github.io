@@ -1,17 +1,17 @@
 ---
 title: Installation Guide
-description: make-based Docker Compose local run, installing the OCI Helm chart 0.3.2, and verifying with helm test.
+description: make-based Docker Compose local run, installing the OCI Helm chart 0.3.3, and verifying with helm test.
 project: ldapium
 path: ldapium/getting-started
 order: 1702
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Installation Guide
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
-You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.3.2` means the same thing everywhere.
+You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.3.3` means the same thing everywhere.
 
 ## Docker Compose (local)
 
@@ -32,7 +32,7 @@ make local-credentials
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.2 \
+  --version 0.3.3 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -48,7 +48,7 @@ To keep the password out of shell history and `helm get values`, create the Secr
 (umask 077; openssl rand -base64 24 | tr -d '\n' > admin.pw)
 kubectl create namespace directory
 kubectl -n directory create secret generic ldapium-admin --from-file=admin-password=admin.pw
-helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.2 \
+helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.3 \
   --namespace directory --set auth.existingSecret=ldapium-admin
 ```
 

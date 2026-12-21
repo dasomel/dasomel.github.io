@@ -4,14 +4,14 @@ description: Symptom-first ldapium troubleshooting. Server start-up refusals, TL
 project: ldapium
 path: ldapium/troubleshooting
 order: 1711
-lastModified: 2026-12-12
+lastModified: 2026-12-21
 ---
 
 # Troubleshooting
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-12
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
-This page summarizes [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/main/docs/troubleshooting.md) from the repository as symptom → cause → fix. The original was added on main after v0.3.2, so only the messages and settings that exist in v0.3.2 are carried over here. `<ns>` is the namespace, `<release>` the Helm release name, and `<fullname>` the resource prefix (`<release>-ldapium` by default).
+This page summarizes [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/v0.3.3/docs/troubleshooting.md) from the repository as symptom → cause → fix. The original shipped with v0.3.3. `<ns>` is the namespace, `<release>` the Helm release name, and `<fullname>` the resource prefix (`<release>-ldapium` by default).
 
 ## First steps
 
@@ -58,7 +58,7 @@ Some problems produce no `ERROR:` line:
 
 - **A consumer stalls silently with `rc 49`.** With the default admin identity, the replication password differs from the admin password. The entrypoint logs `WARNING: LDAP_REPLICATION_PASSWORD differs from the admin password ...` but still starts. With the `dedicated` identity, the `cn=replicator` password and the Secret disagree; use `scripts/replication-identity.sh reconcile`.
 - **`LDAPiumReplicationLag` (30 s) / `LDAPiumContextCSNDivergence` (300 s).** Suspect a TLS mismatch, DNS, disk, clock skew or a network partition. Compare `ldapsearch -b <root DN> -s base contextCSN` on each node, fix the cause, then restart the lagging pod.
-- **One entry differs between providers and no alert fires.** Writing the same entry on two providers within milliseconds can leave one node with a wrong entry on stock OpenLDAP 2.6.15/2.6.16 (syncrepl defect, ITS#10664), while `contextCSN` looks the same on both. The v0.3.2 image carries a patch for it. The clue is `be_modify <dn> (122)` in the log; rewrite the entry from the provider with the later `entryCSN` to converge. For periodic detection, use `replication.check.divergence.enabled`.
+- **One entry differs between providers and no alert fires.** Writing the same entry on two providers within milliseconds can leave one node with a wrong entry on stock OpenLDAP 2.6.15/2.6.16 (syncrepl defect, ITS#10664), while `contextCSN` looks the same on both. The v0.3.3 image carries a patch for it in its default build. The clue is `be_modify <dn> (122)` in the log; rewrite the entry from the provider with the later `entryCSN` to converge. For periodic detection, use `replication.check.divergence.enabled`.
 - **A password change or lockout made on another node was undone.** The `pwdLastSuccess` write from `ldap.lastBind.enabled` can win last-write-wins. Keep it off on multi-provider deployments.
 - **The replication check CronJob does not render.** It needs `replication.identity=dedicated` and `replication.check.image.repository` (a derived image with python3). Job exit 1 is a defect; exit 2 means no verdict (for example, an unreachable node).
 

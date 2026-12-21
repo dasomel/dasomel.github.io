@@ -4,12 +4,12 @@ description: Runtime boundaries of the OpenLDAP 2.6.16 server image, management 
 project: ldapium
 path: ldapium/architecture
 order: 1701
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Directory Architecture
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 In ldapium the LDAP directory is always the system of record. The management UI and the backup and test jobs use normal LDAP interfaces rather than maintaining a second identity database.
 
@@ -35,7 +35,7 @@ In ldapium the LDAP directory is always the system of record. The management UI 
 
 ## Server image
 
-- **OpenLDAP 2.6.16** is built from the upstream tarball (version and sha256 pinned), with the syncrepl `retry_diff` patch from `image/patches/` applied with `patch --fuzz=0`, so a version bump that no longer matches fails the build.
+- **OpenLDAP 2.6.16** is built from the upstream tarball (version and sha256 pinned), with the syncrepl `retry_diff` patch from `image/patches/` applied with `patch --fuzz=0`, so a version bump that no longer matches fails the build. Since v0.3.3 the build argument `APPLY_RETRY_DIFF_PATCH` (default `true`) controls whether it is applied; `false` is only for reviewed stock-release validation.
 - The backend is `back-mdb`; configuration lives entirely in `cn=config`.
 - Overlays enabled by default: `memberof`, `refint`, `ppolicy`, `unique` (default `uid,mail`), `deref`, `constraint`. `syncprov` is configured when replication is on.
 - `accesslog`/`auditlog` are switched on through the chart's `audit.*` values; `dynlist`, `sssvlv`, `nestgroup` and `otp` ship as modules but are opt-in.

@@ -4,12 +4,12 @@ description: Keycloak 서비스 계정 토큰으로 /api를 호출하는 opt-in 
 project: ldapium
 path: ldapium/machine-auth
 order: 1708
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 머신 bearer 인증
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 관리 UI backend는 기본적으로 세션 쿠키만 받습니다. `MACHINE_AUTH_ENABLED=true`(chart `ui.machineAuth.enabled`)를 켜면 Keycloak 서비스 계정의 access token(`client_credentials`)을 `Authorization: Bearer`로 받아 정해진 오퍼레이션만 실행합니다. 꺼져 있으면 `Authorization` 헤더는 무시되고 어떤 응답도 달라지지 않으며, chart도 아무것도 렌더하지 않습니다. 정본은 저장소의 `docs/api.md`("머신 bearer 인증"), `docs/machine-keycloak-client.md`, `docs/machine-ldap-account.md`, `docs/machine-write-account.md`, `docs/machine-auth-operations.md`입니다.
 

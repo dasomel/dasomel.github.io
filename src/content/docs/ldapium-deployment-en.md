@@ -1,27 +1,27 @@
 ---
 title: "ldapium Deployment Guide"
-description: "A checklist for deploying ldapium v0.3.2 with Kubernetes Helm or Docker Compose: TLS, SSO and backup settings, and install verification"
+description: "A checklist for deploying ldapium v0.3.3 with Kubernetes Helm or Docker Compose: TLS, SSO and backup settings, and install verification"
 project: ldapium
 path: ldapium/deployment
 order: 1705
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 This page gathers what to check before a deployment. For the full procedures see the [Installation Guide](/oss/en/ldapium/getting-started), [Operations & Backup](/oss/en/ldapium/operations) and [Air-Gap Deployment](/oss/en/ldapium/air-gap).
 
 ## Release status
 
 - The project README still states the status as **prototype**: nobody other than the author has run it yet, so verify an install yourself with `helm test`.
-- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1` and `0.3.2`. Verify the one you install, for example with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.2 --repo dasomel/ldapium`.
+- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2` and `0.3.3`. Verify the one you install, for example with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.3 --repo dasomel/ldapium`.
 - `release.yml` refuses the tag unless the vulnerability scan, rolling upgrade/rollback, backup restore and 3-node restore, machine bearer authentication and writes, and the generated-credential and API error-code checks all pass on that commit.
 
 ## Kubernetes / Helm
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.2 \
+  --version 0.3.3 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -37,7 +37,7 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 
 ## TLS
 
-As of v0.3.2, TLS is verified end to end in CI. The `tls` job in `e2e.yml` covers standalone and 3-node installs: strict certificate verification, replication converging over `ldaps://`, certificate rotation and two-step CA rotation (the "TLS unverified" limitation of the initial v0.1.0 no longer applies).
+As of v0.3.3, TLS is verified end to end in CI. The `tls` job in `e2e.yml` covers standalone and 3-node installs: strict certificate verification, replication converging over `ldaps://`, certificate rotation and two-step CA rotation (the "TLS unverified" limitation of the initial v0.1.0 no longer applies).
 
 - `tls.enabled=true`, `tls.existingSecret` (keys `tls.crt`, `tls.key`, optional `ca.crt`)
 - Renew a certificate by updating the Secret and doing a rolling restart; rotate a CA in two steps.

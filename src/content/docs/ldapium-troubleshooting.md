@@ -4,14 +4,14 @@ description: 증상별 ldapium 장애 대응. 서버 기동 거부 메시지, TL
 project: ldapium
 path: ldapium/troubleshooting
 order: 1711
-lastModified: 2026-12-12
+lastModified: 2026-12-21
 ---
 
 # 문제 해결
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-12 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
-저장소의 [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/main/docs/troubleshooting.md)를 증상 → 원인 → 조치 순으로 요약했습니다. 원문은 v0.3.2 이후 main에 추가된 문서라, 여기에는 v0.3.2에 실제로 있는 메시지와 설정만 옮겼습니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`)입니다.
+저장소의 [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/v0.3.3/docs/troubleshooting.md)를 증상 → 원인 → 조치 순으로 요약했습니다. 원문은 v0.3.3 릴리스에 함께 들어갔습니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`)입니다.
 
 ## 먼저 확인할 것
 
@@ -58,7 +58,7 @@ entrypoint는 볼륨을 건드리기 전에 환경 변수를 모두 검증하므
 
 - **consumer가 `rc 49`로 조용히 멈춤.** 기본 admin 신원에서 복제 비밀번호가 관리자 비밀번호와 다를 때입니다. `WARNING: LDAP_REPLICATION_PASSWORD differs from the admin password ...`가 남지만 기동은 합니다. `dedicated` 신원이면 `cn=replicator` 비밀번호와 Secret이 어긋난 경우로, `scripts/replication-identity.sh reconcile`을 씁니다.
 - **`LDAPiumReplicationLag`(30초) / `LDAPiumContextCSNDivergence`(300초).** TLS 불일치, DNS, 디스크, 시계, 네트워크 분할을 의심합니다. 노드마다 `ldapsearch -b <root DN> -s base contextCSN`을 비교하고, 원인을 고친 뒤 뒤처진 pod를 재시작합니다.
-- **같은 항목이 provider마다 다른데 알림이 없음.** 같은 항목을 밀리초 차이로 두 provider에 쓰면 OpenLDAP 2.6.15/2.6.16 원본의 syncrepl 결함(ITS#10664)으로 한쪽에 잘못된 항목이 남을 수 있고, `contextCSN`은 같아 보입니다. v0.3.2 이미지는 이를 고치는 패치를 포함합니다. 로그의 `be_modify <dn> (122)`가 단서이며, 더 뒤의 `entryCSN`을 가진 쪽 기준으로 항목을 다시 써야 수렴합니다. 주기 감시는 `replication.check.divergence.enabled`입니다.
+- **같은 항목이 provider마다 다른데 알림이 없음.** 같은 항목을 밀리초 차이로 두 provider에 쓰면 OpenLDAP 2.6.15/2.6.16 원본의 syncrepl 결함(ITS#10664)으로 한쪽에 잘못된 항목이 남을 수 있고, `contextCSN`은 같아 보입니다. v0.3.3 이미지는 기본 빌드에서 이를 고치는 패치를 포함합니다. 로그의 `be_modify <dn> (122)`가 단서이며, 더 뒤의 `entryCSN`을 가진 쪽 기준으로 항목을 다시 써야 수렴합니다. 주기 감시는 `replication.check.divergence.enabled`입니다.
 - **다른 노드에서 바꾼 비밀번호나 잠금이 되돌아감.** `ldap.lastBind.enabled`의 `pwdLastSuccess` 기록이 last-write-wins로 이길 수 있습니다. multi-provider에서는 끕니다.
 - **복제 점검 CronJob이 렌더되지 않음.** `replication.identity=dedicated`와 `replication.check.image.repository`(python3 포함 파생 이미지)가 필요합니다. Job 종료 코드 1은 결함, 2는 판정 불가(노드 접근 불가 등)입니다.
 

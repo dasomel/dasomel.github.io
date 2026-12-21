@@ -4,12 +4,12 @@ description: make 타깃, 자격 증명·백업·복원 스크립트 옵션, 전
 project: ldapium
 path: ldapium/operator-scripts
 order: 1710
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 운영 스크립트와 make 타깃
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 저장소의 `Makefile`과 `scripts/`에 있는 도구 중 운영자와 사용자를 위한 것을 정리했습니다. CI 전용 헬퍼(예: `e2e-ldaps-probe.sh`)와 테스트 픽스처는 뺐습니다. 모든 스크립트는 비밀번호를 명령줄 인자로 받지 않고 파일이나 환경 변수에서 읽는 것을 원칙으로 합니다.
 
