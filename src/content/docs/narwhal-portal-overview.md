@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # 포털 개요
 
-> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
+> 기준 버전: Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal 저장소 portal/) · 2026-12-22 확인
 
 **Narwhal Portal**은 Narwhal Kubernetes IDP의 클러스터·배포·보안·비용·관측 데이터를 하나의 도메인 중심 UI로 보여 주는 운영자·개발자용 관리 포털입니다. 클러스터 내부에서 APISIX 게이트웨이를 통해 `https://portal.local.narwhal.internal`로 제공됩니다.
 

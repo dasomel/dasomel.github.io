@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # 설정 레퍼런스
 
-> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
+> 기준 버전: Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal 저장소 portal/) · 2026-12-22 확인
 
 포털은 런타임 설정을 UI 번들이 아니라 배포 리소스(환경 변수, 마운트된 파일, `config/` JSON)로 받습니다. 아래 표의 기본값은 `portal/src/` 코드에 있는 값이며, "dev 기본값"은 `NODE_ENV`가 `production`이 아닐 때만 쓰입니다. production에서 dev 기본값이 있는 의존성 URL이 비어 있으면 `getDependencyUrl`이 호출 시점에 오류를 냅니다.
 

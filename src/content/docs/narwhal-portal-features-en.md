@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Feature Guide by Screen
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 Screens live under `portal/src/app/(dashboard)/`, and `src/components/shell/navigation.ts` defines the menu. The role gates of the APIs each screen calls are listed in "API Reference".
 

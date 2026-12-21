@@ -10,7 +10,7 @@ problem: "A Kubernetes IDP can expose dozens of independent dashboards while lea
 solution: "A unified Next.js portal that presents cluster, application, catalog, security, cost, governance, and onboarding workflows as one operational surface"
 ---
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 ## Project Overview
 
@@ -68,13 +68,14 @@ Versions are taken from `portal/package.json` (v1.2.0).
 
 **The `dasomel/narwhal-portal` repository is archived, and the portal code now lives in the [`portal/` directory of `dasomel/narwhal`](https://github.com/dasomel/narwhal/tree/main/portal)** (narwhal ADR-0001: the 415-commit history was imported with `git-filter-repo`, and the 27 open issues were transferred to narwhal #356-#382). Versions are tracked as `portal/vX.Y.Z` tags in the narwhal repository, and GitHub Releases are titled `Portal vX.Y.Z`. The container image name stays `ghcr.io/dasomel/narwhal-portal`.
 
-The latest release is **Portal v1.2.0** (`portal/v1.2.0`, 2026-12-20). The first version cut from the monorepo is v1.1.0 (2026-10-15), and the last release of the old repository is v1.0.17 (2026-08-09).
+The latest release is **Portal v1.2.1** (`portal/v1.2.1`, 2026-12-21). The first version cut from the monorepo is v1.1.0 (2026-10-15), and the last release of the old repository is v1.0.17 (2026-08-09).
 
+- **v1.2.1 (2026-12-21)**: patch release. Dependency bumps only, with no source change (OpenTelemetry packages, `shadcn` 4.24.1, `tailwind-merge` 3.7.3, `@tanstack/react-query` 5.108.7). Browser and live-cluster behaviour were not re-verified
 - **v1.2.0 (2026-12-20)**: minor release. The policy page, the policy evidence view and the KISA checks read the Kyverno 1.20 `policies.kyverno.io/v1` CEL policies and `PolicyException` (the legacy `kyverno.io` kinds are still read); node tuning approvals are single-use through a Valkey approval ledger (503 `approval-store-unavailable` without Valkey); the team value of `POST /api/namespaces` is validated against the label-value rule (400 `Invalid team name` otherwise); the PVC expansion preflight applies LimitRange `max.storage`/`min.storage`. An error-budget change-approval gate (`src/lib/domain/change-approval.ts`) was added as a pure function not wired to any route, and the stack moved to Next.js 16.5.1 and a Node 22.24.0 base image. The portal ClusterRole needs read access to `policies.kyverno.io`
 - **v1.1.43 (2026-12-06)**: added `GET /api/governance/audit-evidence` (cluster-admin only) serving Kubernetes audit evidence from Loki; Keycloak admin, Gitea, ArgoCD and APISIX credentials are read from mounted files and rotate without a pod restart; an ArgoCD outage now shows as a 503 or an `unavailable` state instead of an empty list, a zero count or "not found"; production startup fails closed on a missing or `http://` `AUTH_URL`
 - **v1.1.0 (2026-10-15)**: first version cut from the monorepo. Production now requires authenticated Valkey TLS, OpenBao auth mode must be explicit, and write routes distinguish rejected, credential and outcome-unknown results so provider failures are no longer reported as healthy
 
-The GitOps chart of narwhal v1.6.0 (2026-12-21) pins the portal image to `1.2.0`. At the `portal/v1.2.0` tag commit the chart still pointed at `1.1.43`; the 1.2.0 pin shipped with the narwhal v1.6.0 release.
+The GitOps chart of narwhal v1.6.0 (2026-12-21) pins the portal image to `1.2.0`. At the `portal/v1.2.0` tag commit the chart still pointed at `1.1.43`; the 1.2.0 pin shipped with the narwhal v1.6.0 release. After v1.6.0, narwhal `main` pins the portal image to `1.2.1` (#1108); that pin ships in the next narwhal release.
 
 ## Deployment Model
 

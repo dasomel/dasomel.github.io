@@ -10,7 +10,7 @@ problem: "Kubernetes IDP를 구성하는 GitOps, SSO, 모니터링, 스토리지
 solution: "Narwhal 클러스터의 상태·애플리케이션·노드·카탈로그·보안·비용·거버넌스 정보를 하나의 Next.js 기반 포털로 통합하고, 백엔드 API와 Kubernetes 환경을 통해 day-2 운영 경험을 단순화"
 ---
 
-> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
+> 기준 버전: Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal 저장소 portal/) · 2026-12-22 확인
 
 ## 프로젝트 소개
 
@@ -68,13 +68,14 @@ Portal은 Narwhal 클러스터와 분리된 별도 제품이 아니라 **Narwhal
 
 **`dasomel/narwhal-portal` 저장소는 아카이브되었고, 포털 코드는 [`dasomel/narwhal`의 `portal/`](https://github.com/dasomel/narwhal/tree/main/portal) 디렉토리로 이동했습니다**(narwhal ADR-0001: 커밋 415건 history를 `git-filter-repo`로 이관, 열린 이슈 27건은 narwhal #356~#382로 이전). 버전은 narwhal 저장소의 `portal/vX.Y.Z` 태그로 관리되며, GitHub Release 제목은 `Portal vX.Y.Z`입니다. 컨테이너 이미지 이름은 그대로 `ghcr.io/dasomel/narwhal-portal`입니다.
 
-최신 릴리스는 **Portal v1.2.0**(`portal/v1.2.0`, 2026-12-20)입니다. 모노레포에서 처음 만든 버전은 v1.1.0(2026-10-15)이며, 이전 저장소의 마지막 릴리스는 v1.0.17(2026-08-09)입니다.
+최신 릴리스는 **Portal v1.2.1**(`portal/v1.2.1`, 2026-12-21)입니다. 모노레포에서 처음 만든 버전은 v1.1.0(2026-10-15)이며, 이전 저장소의 마지막 릴리스는 v1.0.17(2026-08-09)입니다.
 
+- **v1.2.1 (2026-12-21)**: 패치 릴리스. 소스 변경 없이 의존성만 올렸습니다(OpenTelemetry 패키지, `shadcn` 4.24.1, `tailwind-merge` 3.7.3, `@tanstack/react-query` 5.108.7). 브라우저와 라이브 클러스터 동작은 다시 검증하지 않았습니다
 - **v1.2.0 (2026-12-20)**: 마이너 릴리스. 정책 화면·정책 evidence·KISA 점검이 Kyverno 1.20의 `policies.kyverno.io/v1` CEL 정책과 `PolicyException`을 읽고(기존 `kyverno.io` 종류도 계속 읽음), 노드 튜닝 승인을 Valkey 승인 원장으로 단일 사용 처리(Valkey가 없으면 503 `approval-store-unavailable`), `POST /api/namespaces`의 팀 값을 라벨 값 규칙으로 검증(위반 시 400 `Invalid team name`), PVC 확장 사전 점검이 LimitRange `max.storage`/`min.storage`를 반영. 라우트에 연결되지 않은 순수 함수로 error budget 기반 변경 승인 게이트(`src/lib/domain/change-approval.ts`)를 추가했고, Next.js 16.5.1과 Node 22.24.0 베이스 이미지로 올렸습니다. 포털 ClusterRole에 `policies.kyverno.io` 읽기 권한이 필요합니다
 - **v1.1.43 (2026-12-06)**: Loki의 Kubernetes 감사 로그를 읽는 `GET /api/governance/audit-evidence`(cluster-admin 전용) 추가, Keycloak admin·Gitea·ArgoCD·APISIX 자격 증명을 파일 마운트로 읽어 파드 재시작 없이 회전, ArgoCD 장애를 빈 목록·0건·"not found" 대신 503 또는 `unavailable` 상태로 표시, production에서 `AUTH_URL`이 없거나 `http://`이면 기동을 막는 보안 강화
 - **v1.1.0 (2026-10-15)**: monorepo 이관 후 첫 버전. 프로덕션 Valkey TLS 인증 필수화, OpenBao 인증 방식 명시, provider 실패를 정상으로 가리지 않도록 write route 결과 구분 등 운영 자세 하드닝
 
-narwhal v1.6.0(2026-12-21)의 GitOps 차트가 포털 이미지를 `1.2.0`으로 핀 고정합니다. `portal/v1.2.0` 태그 커밋 시점의 차트는 아직 `1.1.43`을 가리켰고, 1.2.0 핀은 narwhal v1.6.0 릴리스에 포함되었습니다.
+narwhal v1.6.0(2026-12-21)의 GitOps 차트가 포털 이미지를 `1.2.0`으로 핀 고정합니다. `portal/v1.2.0` 태그 커밋 시점의 차트는 아직 `1.1.43`을 가리켰고, 1.2.0 핀은 narwhal v1.6.0 릴리스에 포함되었습니다. v1.6.0 이후 narwhal `main`은 포털 이미지를 `1.2.1`로 핀 고정했고(#1108), 이 핀은 다음 narwhal 릴리스에 들어갑니다.
 
 ## 개발 및 배포 모델
 

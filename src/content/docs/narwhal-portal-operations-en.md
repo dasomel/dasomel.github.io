@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Deployment & Operations
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 Production deployment and operating guidelines for Narwhal Portal. The deployment manifest lives in the narwhal repository at `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml` and is synced by ArgoCD.
 

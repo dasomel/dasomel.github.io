@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # 화면별 기능 가이드
 
-> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
+> 기준 버전: Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal 저장소 portal/) · 2026-12-22 확인
 
 화면은 `portal/src/app/(dashboard)/` 아래에 있고, 메뉴 구성은 `src/components/shell/navigation.ts`가 정합니다. 각 화면이 호출하는 API의 역할 게이트는 "API 레퍼런스" 문서에 정리했습니다.
 

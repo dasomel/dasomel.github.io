@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Configuration Reference
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 The portal receives runtime configuration from deployment resources (environment variables, mounted files, `config/` JSON), not from the UI bundle. Defaults in the tables below are the values in `portal/src/`; a "dev default" applies only when `NODE_ENV` is not `production`. In production, a dependency URL that has a dev default and is left empty makes `getDependencyUrl` throw at call time.
 

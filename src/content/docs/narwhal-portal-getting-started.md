@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # 개발 환경 설정
 
-> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
+> 기준 버전: Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal 저장소 portal/) · 2026-12-22 확인
 
 포털 소스는 narwhal 저장소의 `portal/` 디렉터리에 있습니다. 모든 명령은 `portal/`에서 실행합니다. 패키지 매니저는 pnpm이며 `package.json`의 `packageManager`가 `pnpm@10.27.0`으로 고정합니다.
 

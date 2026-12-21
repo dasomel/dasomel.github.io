@@ -51,4 +51,6 @@ This release was verified on a single node only. The HA topology, air-gap, the K
 
 When upgrading, the portal ClusterRole needs read access to `policies.kyverno.io`; the GitOps chart already includes it.
 
+Portal 1.2.1 followed the same day. It only bumps dependencies (OpenTelemetry, `shadcn`, `tailwind-merge`, `@tanstack/react-query`) with no source change; narwhal `main` already pins that image, so it ships with the next narwhal release.
+
 The docs were updated to these releases as well: see the [Narwhal docs](/oss/en/narwhal/overview) and the [Portal docs](/oss/en/narwhal-portal/features).

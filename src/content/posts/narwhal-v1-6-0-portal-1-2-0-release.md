@@ -51,4 +51,6 @@ Kyverno는 1.20.0으로 올렸습니다. 1.20은 기존 `kyverno.io` ClusterPoli
 
 업그레이드할 때는 포털 ClusterRole에 `policies.kyverno.io` 읽기 권한이 필요합니다. GitOps 차트에는 이미 들어 있습니다.
 
+같은 날 Portal 1.2.1 패치도 나왔습니다. 소스 변경 없이 OpenTelemetry, `shadcn`, `tailwind-merge`, `@tanstack/react-query` 의존성만 올린 릴리스이고, narwhal `main`이 이 이미지를 고정해 두었으니 다음 narwhal 릴리스에 함께 들어갑니다.
+
 문서도 이번 릴리스 기준으로 고쳤습니다. 자세한 내용은 [Narwhal 문서](/oss/narwhal/overview)와 [Portal 문서](/oss/narwhal-portal/features)에 있습니다.

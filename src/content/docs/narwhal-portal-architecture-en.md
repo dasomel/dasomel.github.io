@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Portal Architecture
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 Narwhal Portal places Next.js server routes between the browser and the platform APIs. The portal reads and orchestrates those APIs; Kubernetes, Argo CD, the identity provider and the observability backends remain the systems of record.
 

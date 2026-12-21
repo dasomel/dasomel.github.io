@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Access Control & Multi-Cluster
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 Portal permissions have two axes. The **role** decides which features a user may use; the **effective scope** decides which namespaces and ArgoCD projects that user may see data from. Both are recomputed by the server routes on every request; hiding menu entries is only a convenience.
 

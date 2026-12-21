@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Portal Overview
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 **Narwhal Portal** is the management portal operators and developers use to see the cluster, delivery, security, cost and observability data of a Narwhal Kubernetes IDP through one domain-oriented UI. It is served in-cluster at `https://portal.local.narwhal.internal` through the APISIX gateway.
 

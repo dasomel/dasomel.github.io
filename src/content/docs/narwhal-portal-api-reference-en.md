@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # API Reference
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 All portal data goes through the Next.js server routes under `portal/src/app/api/`. At v1.2.0 there are 89 route files, and the path list is the same as in v1.1.43 (1.2.0 added or removed no route). Routes whose behavior or error responses changed in 1.2.0 are collected in "Changes in 1.2.0". This page lists each route's methods and the role the server checks, taken directly from the code. It is an internal API called with the browser session cookie and has no version prefix (such as `/v1`).
 

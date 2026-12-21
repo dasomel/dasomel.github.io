@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # Architecture Decision Records
 
-> Based on Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal repo portal/) · checked 2026-12-21
+> Based on Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal repo portal/) · checked 2026-12-22
 
 Architecture decision records (ADRs) relevant to Narwhal Portal. Repository-wide ADRs live in the narwhal repository under `docs/adr/`, and portal-internal ADRs under `portal/docs/`.
 

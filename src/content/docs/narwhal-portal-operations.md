@@ -9,7 +9,7 @@ lastModified: 2026-12-21
 
 # 배포 및 운영
 
-> 기준 버전: Narwhal Portal portal/v1.2.0 (2026-12-20, narwhal 저장소 portal/) · 2026-12-21 확인
+> 기준 버전: Narwhal Portal portal/v1.2.1 (2026-12-21, narwhal 저장소 portal/) · 2026-12-22 확인
 
 Narwhal Portal의 프로덕션 배포 및 운영 기준입니다. 배포 매니페스트는 narwhal 저장소의 `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`에 있고 ArgoCD가 동기화합니다.
 
