@@ -11,7 +11,7 @@ lastModified: 2026-12-21
 
 > 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
-ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.3.3`는 어디서나 같은 의미입니다.
+ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.3.3`은 어디서나 같은 의미입니다.
 
 ## Docker Compose (로컬)
 
