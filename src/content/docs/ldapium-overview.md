@@ -4,19 +4,19 @@ description: 업스트림 소스로 직접 빌드한 OpenLDAP 2.6.16 서버, 관
 project: ldapium
 path: ldapium/overview
 order: 1700
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # ldapium 개요
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 **ldapium**은 Kubernetes에서 쓸 수 있는 OpenLDAP 기반 디렉터리 스택입니다. 업스트림 OpenLDAP 소스를 직접 빌드한 서버 이미지, 선택형 관리 UI, Helm chart를 하나의 저장소와 하나의 버전으로 제공합니다. 새 LDAP 구현이 아니라 upstream OpenLDAP을 재현 가능하게 빌드·배포·운영하기 위한 packaging 경계라는 점이 핵심입니다.
 
 ## 현재 상태
 
 - 프로젝트 README가 밝힌 상태는 **prototype**입니다. README의 내용은 실제 실행 환경에서 확인했지만 작성자 외에는 아직 실행해 본 사람이 없다고 명시되어 있으므로, 설치 후 `helm test`로 직접 확인하는 것을 전제로 합니다.
-- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`에 대해 존재합니다.
+- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3`에 대해 존재합니다.
 - 하나의 git tag `vX.Y.Z`가 chart와 두 이미지를 같은 버전으로 발행합니다. chart의 `appVersion`은 이미지에 들어간 OpenLDAP 버전(`2.6.16`)을 뜻합니다.
 
 ## 해결하려는 문제
@@ -50,9 +50,9 @@ lastModified: 2026-12-11
 
 ## 이미지
 
-- `ghcr.io/dasomel/ldapium:0.3.2` — OpenLDAP 서버
-- `ghcr.io/dasomel/ldapium-ui:0.3.2` — 관리 UI(Go backend + React frontend)
-- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.2` — Helm chart
+- `ghcr.io/dasomel/ldapium:0.3.3` — OpenLDAP 서버
+- `ghcr.io/dasomel/ldapium-ui:0.3.3` — 관리 UI(Go backend + React frontend)
+- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.3` — Helm chart
 
 ## 범위 밖으로 명시한 것
 

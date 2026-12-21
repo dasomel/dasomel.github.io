@@ -4,12 +4,12 @@ description: TLS renewal and two-step CA rotation, the ldapsearch-based backup C
 project: ldapium
 path: ldapium/operations
 order: 1704
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Operations & Backup
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 This page summarizes the operating procedures in `charts/ldapium/README.md` and `docs/ha-profile.md`. Read the original runbooks before applying them.
 
@@ -78,7 +78,7 @@ The chart README also documents a manual path in a throwaway pod with the PVCs a
 
 ## Upgrades
 
-- v0.3.1 → v0.3.2 needs no configuration change, only the image/chart version bump (CHANGELOG).
+- v0.3.1 → v0.3.2 and v0.3.2 → v0.3.3 need no configuration change, only the image/chart version bump (CHANGELOG). Per-release actions are collected on [Upgrading](/oss/en/ldapium/upgrading).
 - Patch upgrades within 2.6.x and chart-version bumps on the same OpenLDAP are verified in place on every CI run. 2.5.x → 2.6.x and image downgrades are not tested; treat them as a backup restore.
 - Preflight: back up and verify → `helm upgrade --dry-run=client` and check the image → `scripts/check-versions.sh` → know the revision to roll back to. Rollback is `helm rollback <release>`.
 

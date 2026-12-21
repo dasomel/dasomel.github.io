@@ -4,12 +4,12 @@ description: Management UI screens and auth modes, environment variables and ui.
 project: ldapium
 path: ldapium/management-ui
 order: 1707
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Management UI and HTTP API
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 The management UI (`ghcr.io/dasomel/ldapium-ui`) is an optional component that bundles a Go backend and a React frontend into one binary. It has no user database of its own; every directory operation goes over LDAP. The same backend serves the web console's `/api` JSON API to scripts and agents. The source documents are `ui/README.md`, `docs/api.md` and `docs/ui-operations.md` in the repository, and the OpenAPI 3.1 spec is available from a running server at `GET /api/v1/openapi.json`.
 

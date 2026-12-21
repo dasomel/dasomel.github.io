@@ -4,12 +4,12 @@ description: 관리 UI의 화면과 인증 모드, 환경 변수와 ui.* Helm �
 project: ldapium
 path: ldapium/management-ui
 order: 1707
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 관리 UI와 HTTP API
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 관리 UI(`ghcr.io/dasomel/ldapium-ui`)는 Go backend와 React frontend를 한 바이너리로 묶은 선택형 구성 요소입니다. 별도의 사용자 DB가 없고, 모든 디렉터리 작업은 LDAP로만 합니다. 같은 backend가 웹 콘솔용 `/api` JSON API를 스크립트와 에이전트에도 제공합니다. 정본 문서는 저장소의 `ui/README.md`, `docs/api.md`, `docs/ui-operations.md`이며 OpenAPI 3.1 명세는 실행 중인 서버의 `GET /api/v1/openapi.json`에서 받을 수 있습니다.
 

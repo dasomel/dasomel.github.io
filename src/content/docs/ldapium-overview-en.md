@@ -4,19 +4,19 @@ description: A directory stack of an OpenLDAP 2.6.16 server built from upstream 
 project: ldapium
 path: ldapium/overview
 order: 1700
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # ldapium Overview
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 **ldapium** is an OpenLDAP-based directory stack for Kubernetes. It ships a server image compiled from upstream OpenLDAP source, an optional management UI, and a Helm chart, from one repository under one version. It is not a new LDAP implementation: it is a packaging boundary for building, deploying and operating upstream OpenLDAP reproducibly.
 
 ## Current status
 
 - The project README states the status as **prototype**. Everything in the README was checked against something running, but nobody other than the author has run it yet, so the expectation is that you verify an install yourself with `helm test`.
-- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1` and `0.3.2`.
+- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2` and `0.3.3`.
 - One git tag `vX.Y.Z` publishes the chart and both images under the same version. The chart's `appVersion` is the OpenLDAP version inside the image (`2.6.16`).
 
 ## The problem it addresses
@@ -50,9 +50,9 @@ Existing OpenLDAP containers and charts rarely combined a current OpenLDAP relea
 
 ## Images
 
-- `ghcr.io/dasomel/ldapium:0.3.2` — OpenLDAP server
-- `ghcr.io/dasomel/ldapium-ui:0.3.2` — management UI (Go backend + React frontend)
-- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.2` — Helm chart
+- `ghcr.io/dasomel/ldapium:0.3.3` — OpenLDAP server
+- `ghcr.io/dasomel/ldapium-ui:0.3.3` — management UI (Go backend + React frontend)
+- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.3` — Helm chart
 
 ## Explicitly out of scope
 

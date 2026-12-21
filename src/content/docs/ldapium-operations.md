@@ -4,12 +4,12 @@ description: TLS 인증서 갱신과 2단계 CA 교체, ldapsearch 기반 백업
 project: ldapium
 path: ldapium/operations
 order: 1704
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 운영 및 백업/복구
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 이 문서는 `charts/ldapium/README.md`와 `docs/ha-profile.md`의 운영 절차를 요약합니다. 실제 적용 전에는 원문 런북을 함께 확인하십시오.
 
@@ -78,7 +78,7 @@ chart README에는 throwaway pod에 PVC를 붙여 `slapadd -n 0`(config) → `sl
 
 ## 업그레이드
 
-- v0.3.1 → v0.3.2는 설정 변경 없이 이미지/chart 버전만 올리면 됩니다(CHANGELOG).
+- v0.3.1 → v0.3.2와 v0.3.2 → v0.3.3은 설정 변경 없이 이미지/chart 버전만 올리면 됩니다(CHANGELOG). 버전별 조치는 [업그레이드](/oss/ldapium/upgrading)에 모아 두었습니다.
 - 2.6.x 안의 패치 업그레이드와 같은 OpenLDAP의 chart 버전 상향은 제자리 업그레이드로 매 CI에서 검증됩니다. 2.5.x → 2.6.x와 이미지 다운그레이드는 검증되지 않았으므로 백업 복원으로 처리합니다.
 - 사전 점검: 백업과 검증 → `helm upgrade --dry-run=client`로 이미지 확인 → `scripts/check-versions.sh` → 롤백할 revision 확인. 롤백은 `helm rollback <release>`입니다.
 

@@ -1,27 +1,27 @@
 ---
 title: "ldapium 배포 가이드"
-description: "ldapium v0.3.2의 Kubernetes Helm 및 Docker Compose 배포, TLS·SSO·백업 설정과 설치 검증 점검 목록"
+description: "ldapium v0.3.3의 Kubernetes Helm 및 Docker Compose 배포, TLS·SSO·백업 설정과 설치 검증 점검 목록"
 project: ldapium
 path: ldapium/deployment
 order: 1705
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 배포 전에 확인할 항목을 한 페이지로 모은 점검 목록입니다. 각 절차의 자세한 내용은 [설치 및 배포 가이드](/oss/ldapium/getting-started), [운영 및 백업/복구](/oss/ldapium/operations), [에어갭 배포 가이드](/oss/ldapium/air-gap)를 참고하십시오.
 
 ## 릴리스 상태
 
 - 프로젝트 README의 상태는 여전히 **prototype**입니다. 작성자 외에는 아직 실행해 본 사람이 없다고 명시되어 있으므로, 설치 결과는 `helm test`로 직접 확인합니다.
-- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`에 대해 존재합니다. 설치할 버전은 `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.2 --repo dasomel/ldapium` 같은 명령으로 직접 확인하십시오.
+- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3`에 대해 존재합니다. 설치할 버전은 `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.3 --repo dasomel/ldapium` 같은 명령으로 직접 확인하십시오.
 - `release.yml`은 취약점 스캔, rolling 업그레이드/롤백, 백업 복원과 3노드 복원, 머신 bearer 인증·쓰기, 생성된 credential과 API 오류 코드 검사가 해당 commit에서 모두 성공하지 않으면 tag를 거부합니다.
 
 ## Kubernetes / Helm
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.2 \
+  --version 0.3.3 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -37,7 +37,7 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 
 ## TLS
 
-v0.3.2 기준으로 TLS는 CI에서 end-to-end 검증됩니다. `e2e.yml`의 `tls` job이 단독·3노드 설치에서 엄격한 인증서 검증, `ldaps://` 복제 수렴, 인증서 교체, 2단계 CA 교체를 확인합니다(초기 v0.1.0의 "TLS 미검증" 제한은 더 이상 해당하지 않습니다).
+v0.3.3 기준으로 TLS는 CI에서 end-to-end 검증됩니다. `e2e.yml`의 `tls` job이 단독·3노드 설치에서 엄격한 인증서 검증, `ldaps://` 복제 수렴, 인증서 교체, 2단계 CA 교체를 확인합니다(초기 v0.1.0의 "TLS 미검증" 제한은 더 이상 해당하지 않습니다).
 
 - `tls.enabled=true`, `tls.existingSecret`(키 `tls.crt`, `tls.key`, 선택 `ca.crt`)
 - 인증서 갱신은 Secret 갱신 후 rolling restart, CA 교체는 두 단계로 진행합니다.

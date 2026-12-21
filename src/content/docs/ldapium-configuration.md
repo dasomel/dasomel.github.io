@@ -4,12 +4,12 @@ description: 서버 이미지 환경 변수와 Helm chart 값(디렉터리, 한�
 project: ldapium
 path: ldapium/configuration
 order: 1706
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 설정 레퍼런스
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
 이 문서는 서버 이미지(`image/entrypoint.sh`, `image/README.md`)와 Helm chart(`charts/ldapium/values.yaml`, `charts/ldapium/README.md`)가 받는 설정을 한곳에 모은 것입니다. 관리 UI와 머신 인증 설정은 [관리 UI와 HTTP API](/oss/ldapium/management-ui), [머신 bearer 인증](/oss/ldapium/machine-auth)에, 감사·지표 설정은 [감사 로그와 관측성](/oss/ldapium/audit-observability)에 따로 정리했습니다.
 

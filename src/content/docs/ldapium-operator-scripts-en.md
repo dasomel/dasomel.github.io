@@ -4,12 +4,12 @@ description: Make targets, credential, backup and restore script options, dedica
 project: ldapium
 path: ldapium/operator-scripts
 order: 1710
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Operator Scripts and Make Targets
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 This page lists the operator- and user-facing tools in the repository's `Makefile` and `scripts/`. CI-only helpers (for example `e2e-ldaps-probe.sh`) and test fixtures are left out. As a rule, no script takes a password as a command-line argument; they read it from a file or an environment variable.
 

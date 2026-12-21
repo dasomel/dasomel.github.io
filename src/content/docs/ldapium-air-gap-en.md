@@ -4,19 +4,19 @@ description: The single-directory bundle built by offline-bundle.sh, verificatio
 project: ldapium
 path: ldapium/air-gap
 order: 1703
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Air-Gap Deployment
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 Everything ldapium needs at runtime can travel as one directory. Build the bundle with `scripts/offline-bundle.sh` on a connected machine, then verify and install it with `scripts/offline-install.sh` inside the disconnected network. There is no script that pushes to an internal registry; the image archives are loaded onto the nodes directly.
 
 ## 1. Build the bundle (connected machine)
 
 ```bash
-scripts/offline-bundle.sh 0.3.2 ./bundle
+scripts/offline-bundle.sh 0.3.3 ./bundle
 ```
 
 It requires `docker`, `docker buildx`, `helm`, `jq` and `sha256sum`. The result looks like this:

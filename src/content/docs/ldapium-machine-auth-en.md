@@ -4,12 +4,12 @@ description: Opt-in machine auth that calls /api with Keycloak service account t
 project: ldapium
 path: ldapium/machine-auth
 order: 1708
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # Machine Bearer Authentication
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
 
 By default the management UI backend accepts only session cookies. With `MACHINE_AUTH_ENABLED=true` (chart `ui.machineAuth.enabled`), it accepts a Keycloak service account access token (`client_credentials`) as `Authorization: Bearer` and runs only a fixed set of operations. When off, the `Authorization` header is ignored, no response changes, and the chart renders nothing for it. The source documents are `docs/api.md` (machine bearer auth section), `docs/machine-keycloak-client.md`, `docs/machine-ldap-account.md`, `docs/machine-write-account.md` and `docs/machine-auth-operations.md` in the repository.
 

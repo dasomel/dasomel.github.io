@@ -1,17 +1,17 @@
 ---
 title: 설치 및 배포 가이드
-description: make 기반 Docker Compose 로컬 실행과 OCI Helm chart 0.3.2 설치, helm test 검증.
+description: make 기반 Docker Compose 로컬 실행과 OCI Helm chart 0.3.3 설치, helm test 검증.
 project: ldapium
 path: ldapium/getting-started
 order: 1702
-lastModified: 2026-12-11
+lastModified: 2026-12-21
 ---
 
 # 설치 및 배포 가이드
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
 
-ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.3.2`는 어디서나 같은 의미입니다.
+ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.3.3`은 어디서나 같은 의미입니다.
 
 ## Docker Compose (로컬)
 
@@ -32,7 +32,7 @@ make local-credentials
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.2 \
+  --version 0.3.3 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -48,7 +48,7 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 (umask 077; openssl rand -base64 24 | tr -d '\n' > admin.pw)
 kubectl create namespace directory
 kubectl -n directory create secret generic ldapium-admin --from-file=admin-password=admin.pw
-helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.2 \
+helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.3 \
   --namespace directory --set auth.existingSecret=ldapium-admin
 ```
 
