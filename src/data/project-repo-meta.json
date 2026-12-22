@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 113,
+    "openIssues": 116,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-20T12:57:42Z",
+    "pushedAt": "2026-12-21T19:24:59Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1236,
+    "commitCount": 1258,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1797724800,
-        "total": 19
+        "total": 41
       }
     ],
     "latestRelease": {
@@ -242,14 +242,14 @@
     "description": "A macOS desktop app for managing SSH access, kubeconfig, local CA trust, and connectivity across Kubernetes clusters.",
     "stars": 0,
     "forks": 0,
-    "openIssues": 7,
+    "openIssues": 6,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-17T01:48:10Z",
+    "pushedAt": "2026-12-21T16:10:51Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 421,
-    "releaseCount": 17,
+    "commitCount": 424,
+    "releaseCount": 18,
     "contributorCount": 3,
     "activity": [
       {
@@ -458,19 +458,19 @@
       },
       {
         "week": 1797724800,
-        "total": 0
+        "total": 3
       }
     ],
     "latestRelease": {
-      "tag": "v0.9.2",
-      "name": "ClusterDeck v0.9.2",
-      "publishedAt": "2026-11-24T23:56:00Z",
-      "url": "https://github.com/dasomel/clusterdeck/releases/tag/v0.9.2"
+      "tag": "v0.10.0",
+      "name": "ClusterDeck v0.10.0",
+      "publishedAt": "2026-12-21T16:14:38Z",
+      "url": "https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0"
     },
     "latestTag": {
-      "name": "v0.9.2",
-      "commitSha": "76445a67d91c8ee37367ed31352b59b19319423f",
-      "url": "https://api.github.com/repos/dasomel/clusterdeck/commits/76445a67d91c8ee37367ed31352b59b19319423f"
+      "name": "v0.10.0",
+      "commitSha": "dfb2a21eaae23702f771eddf536af532a48ed316",
+      "url": "https://api.github.com/repos/dasomel/clusterdeck/commits/dfb2a21eaae23702f771eddf536af532a48ed316"
     }
   },
   "dasomel/egovframe-launcher": {
@@ -483,9 +483,9 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-07-14T15:01:24Z",
-    "pushedAt": "2026-12-17T04:13:11Z",
+    "pushedAt": "2026-12-21T05:39:33Z",
     "firstCommitAt": "2026-07-14T14:52:01Z",
-    "commitCount": 42,
+    "commitCount": 43,
     "releaseCount": 8,
     "contributorCount": 2,
     "activity": [
@@ -695,7 +695,7 @@
       },
       {
         "week": 1797724800,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
@@ -1189,13 +1189,13 @@
     "description": "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Box",
     "stars": 1,
     "forks": 0,
-    "openIssues": 21,
+    "openIssues": 20,
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-20T02:17:31Z",
+    "pushedAt": "2026-12-21T13:41:20Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 423,
+    "commitCount": 426,
     "releaseCount": 16,
     "contributorCount": 3,
     "activity": [
@@ -1405,7 +1405,7 @@
       },
       {
         "week": 1797724800,
-        "total": 1
+        "total": 4
       }
     ],
     "latestRelease": {
@@ -1430,9 +1430,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-17T16:14:03Z",
+    "pushedAt": "2026-12-21T05:49:54Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 657,
+    "commitCount": 658,
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1797724800,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
@@ -1667,7 +1667,7 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-16T14:17:57Z",
+    "pushedAt": "2026-12-21T05:54:53Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
     "commitCount": 547,
     "releaseCount": 8,
@@ -1900,14 +1900,14 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 171,
+    "openIssues": 169,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-20T17:45:05Z",
+    "pushedAt": "2026-12-21T16:03:49Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1707,
-    "releaseCount": 51,
+    "commitCount": 1711,
+    "releaseCount": 53,
     "contributorCount": 4,
     "activity": [
       {
@@ -2116,19 +2116,19 @@
       },
       {
         "week": 1797724800,
-        "total": 10
+        "total": 14
       }
     ],
     "latestRelease": {
-      "tag": "portal/v1.2.0",
-      "name": "Portal v1.2.0",
-      "publishedAt": "2026-12-20T15:02:34Z",
-      "url": "https://github.com/dasomel/narwhal/releases/tag/portal/v1.2.0"
+      "tag": "portal/v1.2.1",
+      "name": "Portal v1.2.1",
+      "publishedAt": "2026-12-21T14:01:23Z",
+      "url": "https://github.com/dasomel/narwhal/releases/tag/portal/v1.2.1"
     },
     "latestTag": {
-      "name": "v1.5.0",
-      "commitSha": "c9ea9ec5f3ce2170bb6b3b698fc82c5ec3857c7e",
-      "url": "https://api.github.com/repos/dasomel/narwhal/commits/c9ea9ec5f3ce2170bb6b3b698fc82c5ec3857c7e"
+      "name": "v1.6.0",
+      "commitSha": "ba8382f3099dffc40847f028303ad2e1ddaf2442",
+      "url": "https://api.github.com/repos/dasomel/narwhal/commits/ba8382f3099dffc40847f028303ad2e1ddaf2442"
     }
   },
   "dasomel/nfs-quota-agent": {
@@ -2141,9 +2141,9 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-15T23:37:27Z",
+    "pushedAt": "2026-12-21T15:52:42Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 838,
+    "commitCount": 849,
     "releaseCount": 21,
     "contributorCount": 4,
     "activity": [
@@ -2353,7 +2353,7 @@
       },
       {
         "week": 1797724800,
-        "total": 0
+        "total": 6
       }
     ],
     "latestRelease": {
@@ -2600,13 +2600,13 @@
     "description": "Open Source Project Blueprint & Engineering Standards",
     "stars": 1,
     "forks": 0,
-    "openIssues": 10,
+    "openIssues": 11,
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-20T04:48:10Z",
+    "pushedAt": "2026-12-21T16:02:34Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 357,
+    "commitCount": 358,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -2816,7 +2816,7 @@
       },
       {
         "week": 1797724800,
-        "total": 3
+        "total": 4
       }
     ]
   },
@@ -2829,9 +2829,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-25T13:32:05Z",
-    "pushedAt": "2026-12-15T23:35:17Z",
+    "pushedAt": "2026-12-21T05:29:07Z",
     "firstCommitAt": "2026-08-25T13:33:51Z",
-    "commitCount": 106,
+    "commitCount": 107,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3041,7 +3041,7 @@
       },
       {
         "week": 1797724800,
-        "total": 0
+        "total": 1
       }
     ]
   },
