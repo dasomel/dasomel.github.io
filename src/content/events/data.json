@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T02:28:33.913Z",
+  "updatedAt": "2026-12-22T04:04:04.986Z",
   "events": [
     {
       "id": "tour-3481597",
@@ -242,21 +242,6 @@
       "thema": ""
     },
     {
-      "id": "[서울식물원] 2026 서울식물원 겨울전시 [겨울과 식물사이 : 오늘, 난·겨울의 축복, 포인세티아]",
-      "title": "[서울식물원] 2026 서울식물원 겨울전시 [겨울과 식물사이 : 오늘, 난·겨울의 축복, 포인세티아]",
-      "category": "전시/미술",
-      "place": "서울식물원 전시온실(지중해관, 열대관)",
-      "guName": "강서구",
-      "startDate": "2026-11-13",
-      "endDate": "2027-01-31",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://botanicpark.seoul.go.kr/front/board/newsView.do?sn=20986&searchCondition=&searchKeyword=&pageIndex=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=69635767faeb4beeb14f6cf99086d1f8&thumb=Y",
-      "organizer": "서울식물원",
-      "thema": ""
-    },
-    {
       "id": "[서울문화예술교육센터 은평] 춤추는 라운지 상설전시 《UFO: Unlimited bodies, Fun & Open》",
       "title": "[서울문화예술교육센터 은평] 춤추는 라운지 상설전시 《UFO: Unlimited bodies, Fun & Open》",
       "category": "전시/미술",
@@ -272,21 +257,6 @@
       "thema": ""
     },
     {
-      "id": "[서울역사박물관] 다시 모은 조각들, 인사동의 시간",
-      "title": "[서울역사박물관] 다시 모은 조각들, 인사동의 시간",
-      "category": "전시/미술",
-      "place": "인사도시유적전시관 기획전시실",
-      "guName": "종로구",
-      "startDate": "2026-11-17",
-      "endDate": "2027-03-28",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://museum.seoul.go.kr/www/board/NR_boardView.do?sortName=&q_listType=THUMBNAIL&searchVal=&bbsCd=1002&endDt=&searchKey=TITLE___1002&sso=ok&regPwd=N&museumCd=&pageType=&sortOrder=&q_exhSttus=next&startDt=&currentPage=&seq=20261106093257087&ctgCd=&showSummaryYn=N",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=03d0141078a04b3eb04e310436c5e1cc&thumb=Y",
-      "organizer": "서울역사박물관",
-      "thema": ""
-    },
-    {
       "id": "[청계천박물관] 도시의 경계, 중랑천",
       "title": "[청계천박물관] 도시의 경계, 중랑천",
       "category": "전시/미술",
@@ -299,6 +269,21 @@
       "link": "https://museum.seoul.go.kr/cgcm/board/NR_boardView.do?bbsCd=1002&seq=20261102161113083",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=e96dc05c1f0743608cb18f5b7d23d6ff&thumb=Y",
       "organizer": "청계천박물관",
+      "thema": ""
+    },
+    {
+      "id": "[서울역사박물관] 다시 모은 조각들, 인사동의 시간",
+      "title": "[서울역사박물관] 다시 모은 조각들, 인사동의 시간",
+      "category": "전시/미술",
+      "place": "인사도시유적전시관 기획전시실",
+      "guName": "종로구",
+      "startDate": "2026-11-17",
+      "endDate": "2027-03-28",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://museum.seoul.go.kr/www/board/NR_boardView.do?sortName=&q_listType=THUMBNAIL&searchVal=&bbsCd=1002&endDt=&searchKey=TITLE___1002&sso=ok&regPwd=N&museumCd=&pageType=&sortOrder=&q_exhSttus=next&startDt=&currentPage=&seq=20261106093257087&ctgCd=&showSummaryYn=N",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=03d0141078a04b3eb04e310436c5e1cc&thumb=Y",
+      "organizer": "서울역사박물관",
       "thema": ""
     },
     {
@@ -647,21 +632,6 @@
       "thema": ""
     },
     {
-      "id": "2026 아뜰리에 광화 네 번째 전시 [스미는 빛]",
-      "title": "2026 아뜰리에 광화 네 번째 전시 [스미는 빛]",
-      "category": "전시/미술",
-      "place": "세종문화회관 외벽 미디어파사드",
-      "guName": "종로구",
-      "startDate": "2026-12-01",
-      "endDate": "2027-03-19",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://news.seoul.go.kr/culture/archives/535498?listPage=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=644f991bb93a44bd9968c4f717bf3a9b&thumb=Y",
-      "organizer": "서울시청",
-      "thema": ""
-    },
-    {
       "id": "2026 해치마당 미디어월 네 번째 전시 [빛으로 살아나는 풍경]",
       "title": "2026 해치마당 미디어월 네 번째 전시 [빛으로 살아나는 풍경]",
       "category": "전시/미술",
@@ -677,17 +647,17 @@
       "thema": ""
     },
     {
-      "id": "2026 서울로미디어캔버스 네 번째 전시",
-      "title": "2026 서울로미디어캔버스 네 번째 전시",
+      "id": "2026 아뜰리에 광화 네 번째 전시 [스미는 빛]",
+      "title": "2026 아뜰리에 광화 네 번째 전시 [스미는 빛]",
       "category": "전시/미술",
-      "place": "서울로미디어캔버스(서울특별시 중구 만리재로 215, 우리은행 중림동지점)",
-      "guName": "중구",
+      "place": "세종문화회관 외벽 미디어파사드",
+      "guName": "종로구",
       "startDate": "2026-12-01",
-      "endDate": "2027-02-28",
+      "endDate": "2027-03-19",
       "dateRange": "",
       "isFree": true,
-      "link": "https://news.seoul.go.kr/culture/archives/535092",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=a9493d95f0ac49e2ae14b3f4bb71c9ef&thumb=Y",
+      "link": "https://news.seoul.go.kr/culture/archives/535498?listPage=1",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=644f991bb93a44bd9968c4f717bf3a9b&thumb=Y",
       "organizer": "서울시청",
       "thema": ""
     },
@@ -707,18 +677,18 @@
       "thema": ""
     },
     {
-      "id": "서울, 소원을 남겨봐 [Seoul XR Festival]",
-      "title": "서울, 소원을 남겨봐 [Seoul XR Festival]",
-      "category": "기타",
-      "place": "서울 전역 어디서나",
-      "guName": "종로구",
+      "id": "2026 서울로미디어캔버스 네 번째 전시",
+      "title": "2026 서울로미디어캔버스 네 번째 전시",
+      "category": "전시/미술",
+      "place": "서울로미디어캔버스(서울특별시 중구 만리재로 215, 우리은행 중림동지점)",
+      "guName": "중구",
       "startDate": "2026-12-01",
-      "endDate": "2027-01-31",
+      "endDate": "2027-02-28",
       "dateRange": "",
       "isFree": true,
-      "link": "https://blog.nin.earth/2026/11/Seoul%20XR%20Festival.html",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=5c7720ec4698444c8b9d96e6a4e983b5&thumb=Y",
-      "organizer": "기타",
+      "link": "https://news.seoul.go.kr/culture/archives/535092",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=a9493d95f0ac49e2ae14b3f4bb71c9ef&thumb=Y",
+      "organizer": "서울시청",
       "thema": ""
     },
     {
@@ -737,6 +707,21 @@
       "thema": ""
     },
     {
+      "id": "서울, 소원을 남겨봐 [Seoul XR Festival]",
+      "title": "서울, 소원을 남겨봐 [Seoul XR Festival]",
+      "category": "기타",
+      "place": "서울 전역 어디서나",
+      "guName": "종로구",
+      "startDate": "2026-12-01",
+      "endDate": "2027-01-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://blog.nin.earth/2026/11/Seoul%20XR%20Festival.html",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=5c7720ec4698444c8b9d96e6a4e983b5&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
       "id": "[구립증산도서관] 테마로 즐기는 도서관 II - 12월 테마전시체험전 [고흥 유자 호랑이/제주 감귤 토끼]",
       "title": "[구립증산도서관] 테마로 즐기는 도서관 II - 12월 테마전시체험전 [고흥 유자 호랑이/제주 감귤 토끼]",
       "category": "전시/미술",
@@ -749,6 +734,51 @@
       "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238736&manageCd=MB&searchTarget=&searchStatus=OPEN",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=793ebff76c6f4c9c867be3a5e592b17c&thumb=Y",
       "organizer": "은평구청",
+      "thema": ""
+    },
+    {
+      "id": "[중랑문화재단] 12월 한평갤러리 '이달의 작가' 김보람《요구의 계보_세대를 잇는 기대》",
+      "title": "[중랑문화재단] 12월 한평갤러리 '이달의 작가' 김보람《요구의 계보_세대를 잇는 기대》",
+      "category": "전시/미술",
+      "place": "중랑아트센터 한평갤러리",
+      "guName": "중랑구",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.instagram.com/p/DgRlXV9EsTB/?img_index=1",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=29d30a5d5b084e3ab32ef3f7663c2777&thumb=Y",
+      "organizer": "중랑문화재단",
+      "thema": ""
+    },
+    {
+      "id": "[마포구립서강도서관] 12월 문화프로그램",
+      "title": "[마포구립서강도서관] 12월 문화프로그램",
+      "category": "교육/체험",
+      "place": "마포구립서강도서관",
+      "guName": "마포구",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://mplib.mapo.go.kr/sglib/MENU1199/PGM3028/eventDetail.do?currentPageNo=1&eventSn=13730",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1b832f5e7e5942ec966a083fb6f0513d&thumb=Y",
+      "organizer": "마포구청",
+      "thema": ""
+    },
+    {
+      "id": "서은혜 작가를 포함한 14인의 발달장애 작가들과 함께하는 [아프리카 미술여행]",
+      "title": "서은혜 작가를 포함한 14인의 발달장애 작가들과 함께하는 [아프리카 미술여행]",
+      "category": "전시/미술",
+      "place": "서울시 강남구 가로수길 70-3, 아트강갤러리 1층, 2층",
+      "guName": "강남구",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.instagram.com/p/DfmIfLNygOu/",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=df036d4e6ee34bcabb61889c7b0af7e9&thumb=Y",
+      "organizer": "기타",
       "thema": ""
     },
     {
@@ -767,6 +797,21 @@
       "thema": ""
     },
     {
+      "id": "[구립증산도서관] 2026년 12월 북인사이트 : 겨울",
+      "title": "[구립증산도서관] 2026년 12월 북인사이트 : 겨울",
+      "category": "기타",
+      "place": "구립증산도서관 2층 종합자료실 앞",
+      "guName": "은평구",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238573&manageCd=MB&searchTarget=&searchStatus=OPEN",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=3cdaa3621f0f4ac49da6f83667d4165b&thumb=Y",
+      "organizer": "은평구청",
+      "thema": ""
+    },
+    {
       "id": "DDP 버스킹 12월 공연 일정 안내",
       "title": "DDP 버스킹 12월 공연 일정 안내",
       "category": "콘서트",
@@ -779,6 +824,21 @@
       "link": "https://ddp.or.kr/index.html?menuno=239&siteno=2&bbsno=40&boardno=147&bbstopno=40&act=view&subno=",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1951aa422dd74f678df9f033dcb71ca1&thumb=Y",
       "organizer": "동대문디자인플라자(DDP)",
+      "thema": ""
+    },
+    {
+      "id": "[구립증산도서관] 2026년 12월 자녀교육 특성화 온라인 북큐레이션 [부모의 한 장이 아이의 한 걸음으로] 배려하는 마음은 어떻게 자랄까",
+      "title": "[구립증산도서관] 2026년 12월 자녀교육 특성화 온라인 북큐레이션 [부모의 한 장이 아이의 한 걸음으로] 배려하는 마음은 어떻게 자랄까",
+      "category": "교육/체험",
+      "place": "구립증산도서관 홈페이지",
+      "guName": "은평구",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.eplib.or.kr/jslib/menu/10486/program/30113/curationDetail.do?currentPageNo=1&curationIdx=238563&manageCd=MB",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b6f9f62a0d0e4a6d945b138bbf801a91&thumb=Y",
+      "organizer": "은평구청",
       "thema": ""
     },
     {
@@ -797,6 +857,21 @@
       "thema": ""
     },
     {
+      "id": "[송파 청년아티스트센터] 예술가와 함께하는 풍납 탐구 생활 12월 프로그램",
+      "title": "[송파 청년아티스트센터] 예술가와 함께하는 풍납 탐구 생활 12월 프로그램",
+      "category": "교육/체험",
+      "place": "송파 청년아티스트센터 1층",
+      "guName": "송파구",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://litt.ly/artistcenter_songpa",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=74fdc0af0d374704a2ea0dc91ac300e2&thumb=Y",
+      "organizer": "송파구청",
+      "thema": ""
+    },
+    {
       "id": "[마포구립서강도서관] 12월/팟캐스트 서강도서관 피셜 73회 [소란한 속삭임]",
       "title": "[마포구립서강도서관] 12월/팟캐스트 서강도서관 피셜 73회 [소란한 속삭임]",
       "category": "기타",
@@ -812,21 +887,6 @@
       "thema": ""
     },
     {
-      "id": "[구립증산도서관] 가족열람실 12월 북큐레이션 [같이 놀자, 겨울]",
-      "title": "[구립증산도서관] 가족열람실 12월 북큐레이션 [같이 놀자, 겨울]",
-      "category": "기타",
-      "place": "구립증산도서관 3층 가족열람실",
-      "guName": "은평구",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238737&manageCd=MB&searchTarget=&searchStatus=OPEN",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=ffdebeb866c247bfbf3bd0a8f44e7d4f&thumb=Y",
-      "organizer": "은평구청",
-      "thema": ""
-    },
-    {
       "id": "[구립증산도서관] 온라인 북큐레이션 [어른이를 위한 그림책] 12월 : 지금, 행복한가요?",
       "title": "[구립증산도서관] 온라인 북큐레이션 [어른이를 위한 그림책] 12월 : 지금, 행복한가요?",
       "category": "기타",
@@ -838,21 +898,6 @@
       "isFree": true,
       "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238729&manageCd=MB&searchTarget=&searchStatus=OPEN",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=c4665a57d2bd413d97ed81dbd9dc386d&thumb=Y",
-      "organizer": "은평구청",
-      "thema": ""
-    },
-    {
-      "id": "[구립증산도서관] 어린이열람실 12월 북큐레이션 [책을 읽으면 직업이 궁금해져!]",
-      "title": "[구립증산도서관] 어린이열람실 12월 북큐레이션 [책을 읽으면 직업이 궁금해져!]",
-      "category": "기타",
-      "place": "구립증산도서관 3층 어린이열람실",
-      "guName": "은평구",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238735&manageCd=MB&searchTarget=&searchStatus=OPEN",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=8cd36e06ce8a4b50891606ac2aa37c06&thumb=Y",
       "organizer": "은평구청",
       "thema": ""
     },
@@ -872,93 +917,33 @@
       "thema": ""
     },
     {
-      "id": "[구립증산도서관] 2026년 12월 자녀교육 특성화 온라인 북큐레이션 [부모의 한 장이 아이의 한 걸음으로] 배려하는 마음은 어떻게 자랄까",
-      "title": "[구립증산도서관] 2026년 12월 자녀교육 특성화 온라인 북큐레이션 [부모의 한 장이 아이의 한 걸음으로] 배려하는 마음은 어떻게 자랄까",
-      "category": "교육/체험",
-      "place": "구립증산도서관 홈페이지",
-      "guName": "은평구",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.eplib.or.kr/jslib/menu/10486/program/30113/curationDetail.do?currentPageNo=1&curationIdx=238563&manageCd=MB",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b6f9f62a0d0e4a6d945b138bbf801a91&thumb=Y",
-      "organizer": "은평구청",
-      "thema": ""
-    },
-    {
-      "id": "[구립증산도서관] 2026년 12월 북인사이트 : 겨울",
-      "title": "[구립증산도서관] 2026년 12월 북인사이트 : 겨울",
+      "id": "[구립증산도서관] 가족열람실 12월 북큐레이션 [같이 놀자, 겨울]",
+      "title": "[구립증산도서관] 가족열람실 12월 북큐레이션 [같이 놀자, 겨울]",
       "category": "기타",
-      "place": "구립증산도서관 2층 종합자료실 앞",
+      "place": "구립증산도서관 3층 가족열람실",
       "guName": "은평구",
       "startDate": "2026-12-01",
       "endDate": "2026-12-31",
       "dateRange": "",
       "isFree": true,
-      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238573&manageCd=MB&searchTarget=&searchStatus=OPEN",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=3cdaa3621f0f4ac49da6f83667d4165b&thumb=Y",
+      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238737&manageCd=MB&searchTarget=&searchStatus=OPEN",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=ffdebeb866c247bfbf3bd0a8f44e7d4f&thumb=Y",
       "organizer": "은평구청",
       "thema": ""
     },
     {
-      "id": "[마포구립서강도서관] 12월 문화프로그램",
-      "title": "[마포구립서강도서관] 12월 문화프로그램",
-      "category": "교육/체험",
-      "place": "마포구립서강도서관",
-      "guName": "마포구",
+      "id": "[구립증산도서관] 어린이열람실 12월 북큐레이션 [책을 읽으면 직업이 궁금해져!]",
+      "title": "[구립증산도서관] 어린이열람실 12월 북큐레이션 [책을 읽으면 직업이 궁금해져!]",
+      "category": "기타",
+      "place": "구립증산도서관 3층 어린이열람실",
+      "guName": "은평구",
       "startDate": "2026-12-01",
       "endDate": "2026-12-31",
       "dateRange": "",
       "isFree": true,
-      "link": "https://mplib.mapo.go.kr/sglib/MENU1199/PGM3028/eventDetail.do?currentPageNo=1&eventSn=13730",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1b832f5e7e5942ec966a083fb6f0513d&thumb=Y",
-      "organizer": "마포구청",
-      "thema": ""
-    },
-    {
-      "id": "[중랑문화재단] 12월 한평갤러리 '이달의 작가' 김보람《요구의 계보_세대를 잇는 기대》",
-      "title": "[중랑문화재단] 12월 한평갤러리 '이달의 작가' 김보람《요구의 계보_세대를 잇는 기대》",
-      "category": "전시/미술",
-      "place": "중랑아트센터 한평갤러리",
-      "guName": "중랑구",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/DgRlXV9EsTB/?img_index=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=29d30a5d5b084e3ab32ef3f7663c2777&thumb=Y",
-      "organizer": "중랑문화재단",
-      "thema": ""
-    },
-    {
-      "id": "[송파 청년아티스트센터] 예술가와 함께하는 풍납 탐구 생활 12월 프로그램",
-      "title": "[송파 청년아티스트센터] 예술가와 함께하는 풍납 탐구 생활 12월 프로그램",
-      "category": "교육/체험",
-      "place": "송파 청년아티스트센터 1층",
-      "guName": "송파구",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://litt.ly/artistcenter_songpa",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=74fdc0af0d374704a2ea0dc91ac300e2&thumb=Y",
-      "organizer": "송파구청",
-      "thema": ""
-    },
-    {
-      "id": "서은혜 작가를 포함한 14인의 발달장애 작가들과 함께하는 [아프리카 미술여행]",
-      "title": "서은혜 작가를 포함한 14인의 발달장애 작가들과 함께하는 [아프리카 미술여행]",
-      "category": "전시/미술",
-      "place": "서울시 강남구 가로수길 70-3, 아트강갤러리 1층, 2층",
-      "guName": "강남구",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/DfmIfLNygOu/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=df036d4e6ee34bcabb61889c7b0af7e9&thumb=Y",
-      "organizer": "기타",
+      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238735&manageCd=MB&searchTarget=&searchStatus=OPEN",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=8cd36e06ce8a4b50891606ac2aa37c06&thumb=Y",
+      "organizer": "은평구청",
       "thema": ""
     },
     {
@@ -1007,21 +992,6 @@
       "thema": ""
     },
     {
-      "id": "[세종문화회관] 26 세종시즌 [크리스마스 캐럴]",
-      "title": "[세종문화회관] 26 세종시즌 [크리스마스 캐럴]",
-      "category": "뮤지컬/오페라",
-      "place": "세종M씨어터",
-      "guName": "종로구",
-      "startDate": "2026-12-02",
-      "endDate": "2026-12-27",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=36793&menuNo=200320",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=c514a1421c004895ac86ef8fec21c7dd&thumb=Y",
-      "organizer": "세종문화회관",
-      "thema": ""
-    },
-    {
       "id": "민경숙 초대 개인전",
       "title": "민경숙 초대 개인전",
       "category": "전시/미술",
@@ -1037,18 +1007,18 @@
       "thema": ""
     },
     {
-      "id": "[구립증산도서관] 12월 미니멀 북큐레이션 [달마다, 나를 아끼는 습관] 하루를 담아두는 방법",
-      "title": "[구립증산도서관] 12월 미니멀 북큐레이션 [달마다, 나를 아끼는 습관] 하루를 담아두는 방법",
-      "category": "기타",
-      "place": "2층 종합자료실",
-      "guName": "은평구",
+      "id": "[세종문화회관] 26 세종시즌 [크리스마스 캐럴]",
+      "title": "[세종문화회관] 26 세종시즌 [크리스마스 캐럴]",
+      "category": "뮤지컬/오페라",
+      "place": "세종M씨어터",
+      "guName": "종로구",
       "startDate": "2026-12-02",
-      "endDate": "2026-12-21",
+      "endDate": "2026-12-27",
       "dateRange": "",
-      "isFree": true,
-      "link": "https://www.eplib.or.kr/jslib/menu/10457/program/30028/eventLectureDetail.do?currentPageNo=1&lectureIdx=238948&manageCd=MB&searchTarget=&searchStatus=OPEN",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=a89f526cd21041f2a1c9db0fb057945c&thumb=Y",
-      "organizer": "은평구청",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=36793&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=c514a1421c004895ac86ef8fec21c7dd&thumb=Y",
+      "organizer": "세종문화회관",
       "thema": ""
     },
     {
@@ -1367,21 +1337,6 @@
       "thema": ""
     },
     {
-      "id": "ART, UNBOUND : Into Timeless Korean Aesthetics",
-      "title": "ART, UNBOUND : Into Timeless Korean Aesthetics",
-      "category": "전시/미술",
-      "place": "서울시 종로구 율곡로 6, 트윈트리타워 A동 B1층, 6층",
-      "guName": "종로구",
-      "startDate": "2026-12-09",
-      "endDate": "2026-12-21",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/reel/DgCHAwfpDBS/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=74fd3a8b726c49d4903562d4c58159d0&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "[서울시립 북서울미술관] 국제교류전 《사운드는 언제나 살아있다》",
       "title": "[서울시립 북서울미술관] 국제교류전 《사운드는 언제나 살아있다》",
       "category": "전시/미술",
@@ -1412,21 +1367,6 @@
       "thema": ""
     },
     {
-      "id": "[성동문화재단] 성수아뜰리에 연말기획전시 《겨울, 서로의 온기가 되는 풍경》",
-      "title": "[성동문화재단] 성수아뜰리에 연말기획전시 《겨울, 서로의 온기가 되는 풍경》",
-      "category": "전시/미술",
-      "place": "스탈릿 성수 3층 성수아뜰리에 (성수역 4번 출구 외부 연결통로)",
-      "guName": "성동구",
-      "startDate": "2026-12-10",
-      "endDate": "2026-12-31",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.sdfac.or.kr/kor/sdfac/performance/plan_view.do?p_idx=1718",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=2a89bcedd5c04eeb819c1fa98d8eb2da&thumb=Y",
-      "organizer": "성동문화재단",
-      "thema": ""
-    },
-    {
       "id": "한강 나이트 사우나 (2026 서울윈터페스티벌) ",
       "title": "한강 나이트 사우나 (2026 서울윈터페스티벌)",
       "category": "교육/체험",
@@ -1439,6 +1379,21 @@
       "link": "https://hangang.seoul.go.kr/www/eventMng/detail.do?srchType=list&evntSn=497&mid=538",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=35c4ca1540604d07bd6abd1ad79c85ee&thumb=Y",
       "organizer": "서울시청",
+      "thema": ""
+    },
+    {
+      "id": "[성동문화재단] 성수아뜰리에 연말기획전시 《겨울, 서로의 온기가 되는 풍경》",
+      "title": "[성동문화재단] 성수아뜰리에 연말기획전시 《겨울, 서로의 온기가 되는 풍경》",
+      "category": "전시/미술",
+      "place": "스탈릿 성수 3층 성수아뜰리에 (성수역 4번 출구 외부 연결통로)",
+      "guName": "성동구",
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.sdfac.or.kr/kor/sdfac/performance/plan_view.do?p_idx=1718",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=2a89bcedd5c04eeb819c1fa98d8eb2da&thumb=Y",
+      "organizer": "성동문화재단",
       "thema": ""
     },
     {
@@ -1682,6 +1637,21 @@
       "thema": ""
     },
     {
+      "id": "[세종뮤지엄갤러리] 김명식 기획초대전",
+      "title": "[세종뮤지엄갤러리] 김명식 기획초대전",
+      "category": "전시/미술",
+      "place": "세종뮤지엄갤러리 2관",
+      "guName": "광진구",
+      "startDate": "2026-12-16",
+      "endDate": "2027-01-03",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.instagram.com/p/Dg_etRzI4U7/",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=9a116c56e7bc482fbd1f62812ca0ffd1&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
       "id": "[서울시립미술관 서소문본관] 2026 하반기 SeMA 아카데미 [매끄러움에서 '난잡함'으로: 가치가 이끄는 기술을 향하여]",
       "title": "[서울시립미술관 서소문본관] 2026 하반기 SeMA 아카데미 [매끄러움에서 '난잡함'으로: 가치가 이끄는 기술을 향하여]",
       "category": "교육/체험",
@@ -1723,36 +1693,6 @@
       "isFree": true,
       "link": "http://www.kpicaa.co.kr/event2/notice-e2/?mode=view&board_pid=50",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=154fae42a97b4ad28fa7907d35bbf3a9&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "2026 제11회 서화·공예 명장대전",
-      "title": "2026 제11회 서화·공예 명장대전",
-      "category": "전시/미술",
-      "place": "한국미술관 3층",
-      "guName": "종로구",
-      "startDate": "2026-12-16",
-      "endDate": "2026-12-21",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.kiroart.or.kr/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=0a362205997645d081b9b7f9314dd9ea&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "[미림아트갤러리] 김지현 수채화 개인전 [DAYS IN THE LIGHT]",
-      "title": "[미림아트갤러리] 김지현 수채화 개인전 [DAYS IN THE LIGHT]",
-      "category": "전시/미술",
-      "place": "미림아트갤러리(서울 종로구 인사동길 11-1, 3F)",
-      "guName": "종로구",
-      "startDate": "2026-12-16",
-      "endDate": "2026-12-21",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/DgrEJfDPXSl/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b752175b51474eb1a70ed13b2ad21742&thumb=Y",
       "organizer": "기타",
       "thema": ""
     },
@@ -2162,6 +2102,21 @@
       "thema": ""
     },
     {
+      "id": "[서울시립과학관] (성인 대상 과정) 내 손 안의 과학, 겨울을 담다",
+      "title": "[서울시립과학관] (성인 대상 과정) 내 손 안의 과학, 겨울을 담다",
+      "category": "교육/체험",
+      "place": "서울시립과학관 메이커 스튜디오/1교육실 (프로그램별 상이)",
+      "guName": "노원구",
+      "startDate": "2026-12-22",
+      "endDate": "2027-01-26",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://science.seoul.go.kr/sciEdu/experience/read?menuId=70&progMstId=2501",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=93f619e066934b7081d3fccaa0a83392&thumb=Y",
+      "organizer": "서울시립과학관",
+      "thema": ""
+    },
+    {
       "id": "연극 [가난한 손자 2 : 플리즈, 쇼 미 더 머니]",
       "title": "연극 [가난한 손자 2 : 플리즈, 쇼 미 더 머니]",
       "category": "연극",
@@ -2207,6 +2162,36 @@
       "thema": ""
     },
     {
+      "id": "[윌로우 하우스] 유아레스 오카리나 앙상블 나눔 콘서트",
+      "title": "[윌로우 하우스] 유아레스 오카리나 앙상블 나눔 콘서트",
+      "category": "콘서트",
+      "place": "유한양행 윌로우 하우스 파빌리온",
+      "guName": "동작구",
+      "startDate": "2026-12-22",
+      "endDate": "2026-12-22",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.instagram.com/p/Dgv_4vvTpH1/",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=83d86523c72c426e847548916e7d27de&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
+      "id": "[강남문화재단] 강남합창단 제49회 정기연주회 [Winter wonderland]",
+      "title": "[강남문화재단] 강남합창단 제49회 정기연주회 [Winter wonderland]",
+      "category": "클래식",
+      "place": "광림아트센터 장천홀",
+      "guName": "강남구",
+      "startDate": "2026-12-22",
+      "endDate": "2026-12-22",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.gangnam.go.kr/office/gfac/board/gfac_perform08/31/view.do?mid=gfac_perform0102",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=dc3019398666471e86791417c6c38404&thumb=Y",
+      "organizer": "강남문화재단",
+      "thema": ""
+    },
+    {
       "id": "문학의집.서울 특별 초대 강연 [윤동주의 숭실중학 시절] 강연: 방민호(시인, 문학평론가)",
       "title": "문학의집.서울 특별 초대 강연 [윤동주의 숭실중학 시절] 강연: 방민호(시인, 문학평론가)",
       "category": "교육/체험",
@@ -2234,51 +2219,6 @@
       "link": "https://www.gdfac.or.kr/product/ko/performance/258499",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1ec3a95fcca246ec98af57611ed5a451&thumb=Y",
       "organizer": "강동문화재단",
-      "thema": ""
-    },
-    {
-      "id": "[강남문화재단] 강남합창단 제49회 정기연주회 [Winter wonderland]",
-      "title": "[강남문화재단] 강남합창단 제49회 정기연주회 [Winter wonderland]",
-      "category": "클래식",
-      "place": "광림아트센터 장천홀",
-      "guName": "강남구",
-      "startDate": "2026-12-22",
-      "endDate": "2026-12-22",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.gangnam.go.kr/office/gfac/board/gfac_perform08/31/view.do?mid=gfac_perform0102",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=dc3019398666471e86791417c6c38404&thumb=Y",
-      "organizer": "강남문화재단",
-      "thema": ""
-    },
-    {
-      "id": "[윌로우 하우스] 유아레스 오카리나 앙상블 나눔 콘서트",
-      "title": "[윌로우 하우스] 유아레스 오카리나 앙상블 나눔 콘서트",
-      "category": "콘서트",
-      "place": "유한양행 윌로우 하우스 파빌리온",
-      "guName": "동작구",
-      "startDate": "2026-12-22",
-      "endDate": "2026-12-22",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/Dgv_4vvTpH1/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=83d86523c72c426e847548916e7d27de&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "[서초문화재단] 2026서리풀 어울림 콘서트 [바이올리니스트 김지선의 Dia:logue-graph]",
-      "title": "[서초문화재단] 2026서리풀 어울림 콘서트 [바이올리니스트 김지선의 Dia:logue-graph]",
-      "category": "클래식",
-      "place": "반포심산아트홀",
-      "guName": "서초구",
-      "startDate": "2026-12-22",
-      "endDate": "2026-12-22",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.seochocf.or.kr/site/main/seocho/show/view?show_idx=1020",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=3cebf2bf4be847429ff8faac5d1ecf43&thumb=Y",
-      "organizer": "서초문화재단",
       "thema": ""
     },
     {
@@ -2312,6 +2252,21 @@
       "thema": ""
     },
     {
+      "id": "[서초문화재단] 2026서리풀 어울림 콘서트 [바이올리니스트 김지선의 Dia:logue-graph]",
+      "title": "[서초문화재단] 2026서리풀 어울림 콘서트 [바이올리니스트 김지선의 Dia:logue-graph]",
+      "category": "클래식",
+      "place": "반포심산아트홀",
+      "guName": "서초구",
+      "startDate": "2026-12-22",
+      "endDate": "2026-12-22",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.seochocf.or.kr/site/main/seocho/show/view?show_idx=1020",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=3cebf2bf4be847429ff8faac5d1ecf43&thumb=Y",
+      "organizer": "서초문화재단",
+      "thema": ""
+    },
+    {
       "id": "tour-2630385",
       "title": "2027 코리아그랜드세일",
       "category": "축제",
@@ -2339,6 +2294,21 @@
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/16/4176716_image2_1.jpg",
       "organizer": "",
+      "thema": ""
+    },
+    {
+      "id": "[미림아트갤러리] 2026 한국템플드로잉협회 제2회 협회전",
+      "title": "[미림아트갤러리] 2026 한국템플드로잉협회 제2회 협회전",
+      "category": "전시/미술",
+      "place": "미림아트갤러리(서울 종로구 인사동길 11-1, 3F)",
+      "guName": "종로구",
+      "startDate": "2026-12-23",
+      "endDate": "2027-01-05",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.instagram.com/p/DhMWt-HTY-f/",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=33f1653be85d4a40a229c17196625b6e&thumb=Y",
+      "organizer": "기타",
       "thema": ""
     },
     {
@@ -2372,6 +2342,21 @@
       "thema": ""
     },
     {
+      "id": "동물의 사육제에 초대받은 하피스트",
+      "title": "동물의 사육제에 초대받은 하피스트",
+      "category": "클래식",
+      "place": "영산아트홀(여의도)",
+      "guName": "영등포구",
+      "startDate": "2026-12-23",
+      "endDate": "2026-12-23",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://blog.naver.com/handawoori/224476016853",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=d2cb8d4db921406586d6085639d3e170&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
       "id": "[크리스마스 재즈콘서트] Christmas Jazz in Groove",
       "title": "[크리스마스 재즈콘서트] Christmas Jazz in Groove",
       "category": "콘서트",
@@ -2384,21 +2369,6 @@
       "link": "https://www.groove.kr/groovejazz",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=3ec645db68db487caee2e21cb8dd14a8&thumb=Y",
       "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "[마포문화재단] M 마티네 [2026 MAC 모닝 콘서트 ＃10]",
-      "title": "[마포문화재단] M 마티네 [2026 MAC 모닝 콘서트 ＃10]",
-      "category": "클래식",
-      "place": "마포아트센터 아트홀맥",
-      "guName": "마포구",
-      "startDate": "2026-12-23",
-      "endDate": "2026-12-23",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://www.mfac.or.kr/performance/whole_view.jsp?sc_b_category=17&sc_b_code=BOARD_1207683401&pk_seq=2680&page=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=fc1bcef6a2874fe79813c492599d4c5e&thumb=Y",
-      "organizer": "마포문화재단",
       "thema": ""
     },
     {
@@ -2417,18 +2387,18 @@
       "thema": ""
     },
     {
-      "id": "동물의 사육제에 초대받은 하피스트",
-      "title": "동물의 사육제에 초대받은 하피스트",
+      "id": "[마포문화재단] M 마티네 [2026 MAC 모닝 콘서트 ＃10]",
+      "title": "[마포문화재단] M 마티네 [2026 MAC 모닝 콘서트 ＃10]",
       "category": "클래식",
-      "place": "영산아트홀(여의도)",
-      "guName": "영등포구",
+      "place": "마포아트센터 아트홀맥",
+      "guName": "마포구",
       "startDate": "2026-12-23",
       "endDate": "2026-12-23",
       "dateRange": "",
       "isFree": false,
-      "link": "https://blog.naver.com/handawoori/224476016853",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=d2cb8d4db921406586d6085639d3e170&thumb=Y",
-      "organizer": "기타",
+      "link": "https://www.mfac.or.kr/performance/whole_view.jsp?sc_b_category=17&sc_b_code=BOARD_1207683401&pk_seq=2680&page=1",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=fc1bcef6a2874fe79813c492599d4c5e&thumb=Y",
+      "organizer": "마포문화재단",
       "thema": ""
     },
     {
@@ -2552,6 +2522,21 @@
       "thema": ""
     },
     {
+      "id": "크리스마스 콘서트",
+      "title": "크리스마스 콘서트",
+      "category": "클래식",
+      "place": "세종문화회관 세종체임버홀",
+      "guName": "종로구",
+      "startDate": "2026-12-24",
+      "endDate": "2026-12-24",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37911&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=99ddbb0978b8430e8adadccb2802598e&thumb=Y",
+      "organizer": "세종문화회관",
+      "thema": ""
+    },
+    {
       "id": "연극 [안녕, 피터팬]",
       "title": "연극 [안녕, 피터팬]",
       "category": "연극",
@@ -2563,6 +2548,21 @@
       "isFree": false,
       "link": "https://ticket.yes24.com/perf/61332",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=ed5b05f91a044208884f4ac2585d3452&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
+      "id": "윈터페스타 IN 문래 - 크리스마스의 선물",
+      "title": "윈터페스타 IN 문래 - 크리스마스의 선물",
+      "category": "축제-문화/예술",
+      "place": "문래공원사거리 인근",
+      "guName": "영등포구",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-25",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://blog.naver.com/nonifuni/224501153268",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=27f723e4b07442c887d58cc9be4c4348&thumb=Y",
       "organizer": "기타",
       "thema": ""
     },
@@ -2597,21 +2597,6 @@
       "thema": ""
     },
     {
-      "id": "윈터페스타 IN 문래 - 크리스마스의 선물",
-      "title": "윈터페스타 IN 문래 - 크리스마스의 선물",
-      "category": "축제-문화/예술",
-      "place": "문래공원사거리 인근",
-      "guName": "영등포구",
-      "startDate": "2026-12-25",
-      "endDate": "2026-12-25",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://blog.naver.com/nonifuni/224501153268",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=27f723e4b07442c887d58cc9be4c4348&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "[마포문화재단] 체리필터 연말 콘서트〈COME TO THE CHERRYFILTER〉: 2026 Mapo Winter Edition",
       "title": "[마포문화재단] 체리필터 연말 콘서트〈COME TO THE CHERRYFILTER〉: 2026 Mapo Winter Edition",
       "category": "콘서트",
@@ -2624,6 +2609,21 @@
       "link": "https://www.mfac.or.kr/performance/whole_view.jsp?sc_b_category=17&sc_b_code=BOARD_1207683401&pk_seq=2734&page=1",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=d5fa29fe1d58411f8fa91164e63c9f50&thumb=Y",
       "organizer": "마포문화재단",
+      "thema": ""
+    },
+    {
+      "id": "제6회 금천청소년국악단 정기연주회 - 다문화와 함께하는 [우리소리]",
+      "title": "제6회 금천청소년국악단 정기연주회 - 다문화와 함께하는 [우리소리]",
+      "category": "국악",
+      "place": "서울남산국악당",
+      "guName": "중구",
+      "startDate": "2026-12-26",
+      "endDate": "2026-12-26",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://naver.me/5nhdq3zP?tc=shared_link",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=11025fe2b17442848a382b845d57b959&thumb=Y",
+      "organizer": "기타",
       "thema": ""
     },
     {
@@ -2657,21 +2657,6 @@
       "thema": ""
     },
     {
-      "id": "[윌로우 하우스] 음악이 있는 마을 합창단 캐롤공연 ",
-      "title": "[윌로우 하우스] 음악이 있는 마을 합창단 캐롤공연",
-      "category": "콘서트",
-      "place": "유한양행 윌로우 하우스 파빌리온",
-      "guName": "동작구",
-      "startDate": "2026-12-26",
-      "endDate": "2026-12-26",
-      "dateRange": "",
-      "isFree": true,
-      "link": "https://www.instagram.com/p/Dg_il06hchM/",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=89486efffc5148d69fed719bd917f98c&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "문예북흥 No.76 - 혼자 빛나는 별은 없다. 시베리아에서 배운 자존과 공존. 보드카를 들고 이지상이 외친다. 『스파시바, 시베리아』",
       "title": "문예북흥 No.76 - 혼자 빛나는 별은 없다. 시베리아에서 배운 자존과 공존. 보드카를 들고 이지상이 외친다. 『스파시바, 시베리아』",
       "category": "교육/체험",
@@ -2687,6 +2672,21 @@
       "thema": ""
     },
     {
+      "id": "[윌로우 하우스] 음악이 있는 마을 합창단 캐롤공연 ",
+      "title": "[윌로우 하우스] 음악이 있는 마을 합창단 캐롤공연",
+      "category": "콘서트",
+      "place": "유한양행 윌로우 하우스 파빌리온",
+      "guName": "동작구",
+      "startDate": "2026-12-26",
+      "endDate": "2026-12-26",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://www.instagram.com/p/Dg_il06hchM/",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=89486efffc5148d69fed719bd917f98c&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
       "id": "2026 삼청각 새로운 판을 열다! [K-POP 댄스 페스티벌]",
       "title": "2026 삼청각 새로운 판을 열다! [K-POP 댄스 페스티벌]",
       "category": "축제-기타",
@@ -2698,21 +2698,6 @@
       "isFree": true,
       "link": "https://samcheonggak.or.kr/view/%EB%8C%84%EC%8A%A4%ED%8E%98%EC%8A%A4%ED%8B%B0%EB%B2%8C",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=780cb53bb4c843a3aa1351f94d727c5c&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "유성호 평론가의 [윤동주의 사랑- 아아, 젊음은 오래 거기 남아있거라]",
-      "title": "유성호 평론가의 [윤동주의 사랑- 아아, 젊음은 오래 거기 남아있거라]",
-      "category": "교육/체험",
-      "place": "문학의집·서울 산림문학관 1층 중앙홀",
-      "guName": "중구",
-      "startDate": "2026-12-29",
-      "endDate": "2026-12-29",
-      "dateRange": "",
-      "isFree": true,
-      "link": "http://www.imhs.co.kr/event/sboard_read.html?seq=469&page=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=438d8a115d54480b89bf92628b318b21&thumb=Y",
       "organizer": "기타",
       "thema": ""
     },
@@ -2732,6 +2717,36 @@
       "thema": ""
     },
     {
+      "id": "유성호 평론가의 [윤동주의 사랑- 아아, 젊음은 오래 거기 남아있거라]",
+      "title": "유성호 평론가의 [윤동주의 사랑- 아아, 젊음은 오래 거기 남아있거라]",
+      "category": "교육/체험",
+      "place": "문학의집·서울 산림문학관 1층 중앙홀",
+      "guName": "중구",
+      "startDate": "2026-12-29",
+      "endDate": "2026-12-29",
+      "dateRange": "",
+      "isFree": true,
+      "link": "http://www.imhs.co.kr/event/sboard_read.html?seq=469&page=1",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=438d8a115d54480b89bf92628b318b21&thumb=Y",
+      "organizer": "기타",
+      "thema": ""
+    },
+    {
+      "id": "서울컨템포콰이어 제10회 정기연주회",
+      "title": "서울컨템포콰이어 제10회 정기연주회",
+      "category": "클래식",
+      "place": "세종체임버홀",
+      "guName": "종로구",
+      "startDate": "2026-12-29",
+      "endDate": "2026-12-29",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37892&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=caeeef5b158e4d65a3906447f1477aa0&thumb=Y",
+      "organizer": "세종문화회관",
+      "thema": ""
+    },
+    {
       "id": "[성동문화재단] 다락(樂)옥수 「문화, 곁으로 오다」 LP 싸롱 시즌3-노래와 삶의 역학 : 생명을 살리는 노래들",
       "title": "[성동문화재단] 다락(樂)옥수 「문화, 곁으로 오다」 LP 싸롱 시즌3-노래와 삶의 역학 : 생명을 살리는 노래들",
       "category": "교육/체험",
@@ -2744,6 +2759,21 @@
       "link": "https://www.sdfac.or.kr/kor/sdfac/performance/plan_view.do?p_idx=1720",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=891d3bb80acc47d38f1507dcd0ef145c&thumb=Y",
       "organizer": "성동문화재단",
+      "thema": ""
+    },
+    {
+      "id": "수요문학광장 : 도종환 시인의 [삶과 시]",
+      "title": "수요문학광장 : 도종환 시인의 [삶과 시]",
+      "category": "교육/체험",
+      "place": "문학의집·서울 산림문학관",
+      "guName": "중구",
+      "startDate": "2026-12-30",
+      "endDate": "2026-12-30",
+      "dateRange": "",
+      "isFree": true,
+      "link": "http://www.imhs.co.kr/event/sboard_read.html?seq=470&page=1",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=e9d3a1b2de2843f998a84505985cc5a6&thumb=Y",
+      "organizer": "기타",
       "thema": ""
     },
     {
@@ -2773,21 +2803,6 @@
       "isFree": false,
       "link": "https://onoffmix.com/event/353838",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=dead9026658246aba2ec96182e3661cf&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
-      "id": "수요문학광장 : 도종환 시인의 [삶과 시]",
-      "title": "수요문학광장 : 도종환 시인의 [삶과 시]",
-      "category": "교육/체험",
-      "place": "문학의집·서울 산림문학관",
-      "guName": "중구",
-      "startDate": "2026-12-30",
-      "endDate": "2026-12-30",
-      "dateRange": "",
-      "isFree": true,
-      "link": "http://www.imhs.co.kr/event/sboard_read.html?seq=470&page=1",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=e9d3a1b2de2843f998a84505985cc5a6&thumb=Y",
       "organizer": "기타",
       "thema": ""
     },
@@ -2927,6 +2942,36 @@
       "thema": ""
     },
     {
+      "id": "[송파 청년아티스트센터] 예술가와 함께하는 풍납탐구생활 1월 프로그램",
+      "title": "[송파 청년아티스트센터] 예술가와 함께하는 풍납탐구생활 1월 프로그램",
+      "category": "교육/체험",
+      "place": "송파 청년아티스트센터 1층",
+      "guName": "송파구",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-31",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://litt.ly/artistcenter_songpa",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=ebd431c1f01f4cef8765ae0b30893d8c&thumb=Y",
+      "organizer": "송파구청",
+      "thema": ""
+    },
+    {
+      "id": "[마포구립서강도서관] 1월/어린이메이킹 [해봄아 노올자! 해봄맘껏Time]",
+      "title": "[마포구립서강도서관] 1월/어린이메이킹 [해봄아 노올자! 해봄맘껏Time]",
+      "category": "교육/체험",
+      "place": "마포구립서강도서관 4층 어린이자료실 내 해봄",
+      "guName": "마포구",
+      "startDate": "2027-01-02",
+      "endDate": "2027-01-30",
+      "dateRange": "",
+      "isFree": true,
+      "link": "https://mplib.mapo.go.kr/sglib/MENU1199/PGM3028/eventDetail.do?currentPageNo=1&eventSn=13828",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=04e0c35dc3c04845b6ea546332272aa6&thumb=Y",
+      "organizer": "마포구청",
+      "thema": ""
+    },
+    {
       "id": "2027 라포엠 단독콘서트 [LA POEM SYMPHONY]",
       "title": "2027 라포엠 단독콘서트 [LA POEM SYMPHONY]",
       "category": "콘서트",
@@ -2987,6 +3032,21 @@
       "thema": ""
     },
     {
+      "id": "[세종문화회관] 2027 누구나 클래식 with 경기필하모닉오케스트라",
+      "title": "[세종문화회관] 2027 누구나 클래식 with 경기필하모닉오케스트라",
+      "category": "클래식",
+      "place": "세종문화회관 세종대극장",
+      "guName": "종로구",
+      "startDate": "2027-01-07",
+      "endDate": "2027-01-07",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=38028&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=024c95f3642342abb82dc324f8e90c03&thumb=Y",
+      "organizer": "세종문화회관",
+      "thema": ""
+    },
+    {
       "id": "tour-386053",
       "title": "평창송어축제",
       "category": "축제",
@@ -2999,6 +3059,36 @@
       "link": "",
       "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/08/4234408_image2_1.JPG",
       "organizer": "",
+      "thema": ""
+    },
+    {
+      "id": "tour-3075387",
+      "title": "영양꽁꽁겨울축제",
+      "category": "축제",
+      "place": "경상북도 영양군 영양읍 현리",
+      "guName": "",
+      "startDate": "2027-01-08",
+      "endDate": "2027-01-24",
+      "dateRange": "2027.01.08 ~ 2027.01.24",
+      "isFree": false,
+      "link": "",
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/74/4287974_image2_1.jpeg",
+      "organizer": "",
+      "thema": ""
+    },
+    {
+      "id": "연극 [꽃본듯이]",
+      "title": "연극 [꽃본듯이]",
+      "category": "연극",
+      "place": "세종문화회관 세종S씨어터",
+      "guName": "종로구",
+      "startDate": "2027-01-08",
+      "endDate": "2027-02-07",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37879&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=0b51b09882504f9abad3f75d952451d2&thumb=Y",
+      "organizer": "세종문화회관",
       "thema": ""
     },
     {
@@ -3059,6 +3149,21 @@
       "link": "https://doam.me/Academy_Program_Information/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175399418&t=board",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=63916726906c488cbe08ad40791e8ba8&thumb=Y",
       "organizer": "기타",
+      "thema": ""
+    },
+    {
+      "id": "[서울시립교향악단] 2027 서울시향 신년 음악회",
+      "title": "[서울시립교향악단] 2027 서울시향 신년 음악회",
+      "category": "클래식",
+      "place": "롯데콘서트홀",
+      "guName": "송파구",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-09",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.seoulphil.or.kr/perf/view?perfNo=7675",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=9feb93bf76c44efea31c95be3db9fa19&thumb=Y",
+      "organizer": "서울시립교향악단",
       "thema": ""
     },
     {
@@ -3167,6 +3272,21 @@
       "thema": ""
     },
     {
+      "id": "The Mission: K",
+      "title": "The Mission: K",
+      "category": "뮤지컬/오페라",
+      "place": "세종문화회관 세종대극장",
+      "guName": "종로구",
+      "startDate": "2027-01-13",
+      "endDate": "2027-01-17",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37880&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=1b96497b46f6422ca629b4031265fea3&thumb=Y",
+      "organizer": "세종문화회관",
+      "thema": ""
+    },
+    {
       "id": "[강북문화재단] 2027 강북문화재단 신년음악회 [한빛예술단 x 김덕수패 사물놀이]",
       "title": "[강북문화재단] 2027 강북문화재단 신년음악회 [한빛예술단 x 김덕수패 사물놀이]",
       "category": "국악",
@@ -3212,21 +3332,6 @@
       "thema": ""
     },
     {
-      "id": "An Evening of A Cappella with the Princeton Katzenjammers",
-      "title": "An Evening of A Cappella with the Princeton Katzenjammers",
-      "category": "클래식",
-      "place": "아트센터 림 아트홀 (지하2층)",
-      "guName": "종로구",
-      "startDate": "2027-01-16",
-      "endDate": "2027-01-16",
-      "dateRange": "",
-      "isFree": false,
-      "link": "https://artcenterlim.co.kr/programs/?bmode=view&idx=176929796&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board&utm_source=chatgpt.com",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=01aa41c4e5f64d119a1df1cdc2a29b8a&thumb=Y",
-      "organizer": "기타",
-      "thema": ""
-    },
-    {
       "id": "[성동문화재단] 2027 성동구민과 함께하는 신년음악회",
       "title": "[성동문화재단] 2027 성동구민과 함께하는 신년음악회",
       "category": "클래식",
@@ -3239,6 +3344,21 @@
       "link": "https://www.sdfac.or.kr/kor/sdfac/performance/plan_view.do?p_idx=1719&page=2&p_kind=&s_idx=&s_keyword=&_csrf=969b3e59-0b87-4e07-9289-6e18e23083c5",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=7404599e7d174bbe98f418622329dab3&thumb=Y",
       "organizer": "성동문화재단",
+      "thema": ""
+    },
+    {
+      "id": "[서울남산국악당] 밤쩌(사라져가는 것에 대하여 시리즈 Part. 2)",
+      "title": "[서울남산국악당] 밤쩌(사라져가는 것에 대하여 시리즈 Part. 2)",
+      "category": "국악",
+      "place": "서울남산국악당 크라운해태홀",
+      "guName": "중구",
+      "startDate": "2027-01-17",
+      "endDate": "2027-01-17",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://sgtt.kr/program/detail/7414",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=4f182d3268dd454e9b5ec0ffc1ca4208&thumb=Y",
+      "organizer": "서울남산국악당",
       "thema": ""
     },
     {
@@ -3269,6 +3389,21 @@
       "link": "https://www.gangnam.go.kr/office/gfac/board/gfac_perform05/94/view.do?mid=gfac_perform0101",
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=74cbb2476e474f3590f2613820e23d8d&thumb=Y",
       "organizer": "강남문화재단",
+      "thema": ""
+    },
+    {
+      "id": "뮤지컬 [해밀턴] 내한공연 - 서울 (Musical HAMILTON)",
+      "title": "뮤지컬 [해밀턴] 내한공연 - 서울 (Musical HAMILTON)",
+      "category": "뮤지컬/오페라",
+      "place": "세종문화회관 세종대극장",
+      "guName": "종로구",
+      "startDate": "2027-01-21",
+      "endDate": "2027-03-20",
+      "dateRange": "",
+      "isFree": false,
+      "link": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37873&menuNo=200320",
+      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=25cc5ac7c34a4c45a90168e043c806ef&thumb=Y",
+      "organizer": "세종문화회관",
       "thema": ""
     },
     {
