@@ -2,7 +2,7 @@
 title: "ClusterDeck"
 description: "A macOS desktop tool that discovers frequently recreated VM/Kubernetes environments and ties SSH and kubeconfig access, local VM inventory, and local DNS around stable Profiles"
 github: "https://github.com/dasomel/clusterdeck"
-tags: ["macOS", "Tauri", "Rust", "React", "TypeScript", "SSH", "Kubernetes", "kubeconfig", "ProxyJump", "Local DNS", "Colima", "Vagrant"]
+tags: ["macOS", "SwiftUI", "Swift", "Rust", "UniFFI", "SSH", "Kubernetes", "kubeconfig", "ProxyJump", "Local DNS", "Colima", "Vagrant"]
 order: 5
 type: "own"
 featured: true
@@ -12,7 +12,7 @@ solution: "Keep a stable Profile identity while automating host discovery → SS
 
 ## Overview
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-22
 
 **ClusterDeck** is a macOS-first desktop tool for keeping local access to frequently recreated VM and Kubernetes environments stable.
 
@@ -38,19 +38,19 @@ Kubernetes Connectivity Check
 
 ## Design
 
-- **Tauri 2 + Rust** for filesystem, process execution, SSH orchestration, and kubeconfig handling. External commands run as argv through `CommandRunner`, and discovery commands are bounded by timeouts and output caps.
-- **React + TypeScript** for a five-screen UI: Overview, Infrastructure, Clusters, Kubeconfig, Settings.
+- **Rust core** (`clusterdeck-core`), separate from the UI, for filesystem, process execution, SSH orchestration, and kubeconfig handling. External commands run as argv through `CommandRunner`, and discovery commands are bounded by timeouts and output caps.
+- **SwiftUI shell** with five screens (Overview, Infrastructure, Clusters, Kubeconfig, Settings) and a menu bar extra. It handles presentation only and calls the core through UniFFI. Up to v0.9.2 the UI was Tauri 2 + React ([ADR-0016](https://github.com/dasomel/clusterdeck/blob/main/docs/adr/0016-rust-core-swiftui-native-shell.md)).
 - **Native OpenSSH first** instead of reimplementing SSH. Bastions are reached through an explicit `ProxyCommand` in generated configs, and API servers behind a bastion through an app-managed SSH tunnel.
 - **Profile-oriented identity** so users think in environments rather than changing IP addresses.
 - **ClusterDeck-owned configuration** under `~/.clusterdeck/` without overwriting the user's `~/.ssh/config` or `~/.kube/config`.
 
-## Features (v0.9.2)
+## Features (v0.10.0)
 
 - **Connection**: per-host key/password auth, optional key bootstrap, bastions, kubeconfig fetch and normalization, `kubectl` verification, and a merge into `~/.kube/config` only on request (after a backup)
 - **Local VM inventory**: observes Colima, VirtualBox, VMware Fusion, and Vagrant, with resource totals, evidence-based Kubernetes detection, one-click Set up cluster, Colima/Lima Start/Stop/Restart and shells, two-step confirmed deletes, and a Demo mode
 - **Name resolution**: an `/etc/hosts` marker block, or local DNS via `/etc/resolver` and a loopback responder that also works for Safari
 - **Endpoints**: APISIX, Ingress, Istio, Gateway API, and Service discovery, private CA trust, and revealing initial logins for Argo CD, Grafana, Harbor, Gitea, Superset, and Keycloak (within the user's own RBAC)
-- **App**: launch update check (installation stays manual), browser and terminal choice
+- **App**: each cluster's last verified status in the menu bar, launch update check (installation stays manual), browser and terminal choice
 
 ## Security boundary
 
@@ -68,7 +68,7 @@ The only outbound call ClusterDeck makes on its own is an unauthenticated update
 
 ## Download
 
-The latest release, [v0.9.2](https://github.com/dasomel/clusterdeck/releases/tag/v0.9.2) (2026-11-25), ships as macOS Apple Silicon (`aarch64`) and Intel (`x64`) `.dmg` files. Both builds are produced on an Apple Silicon CI runner; per the CHANGELOG's known limitations, the Intel build has not been launched on Intel hardware. Builds are unsigned ad-hoc builds, so macOS shows an "unidentified developer" warning on first launch — right-click the app and choose Open, or clear the quarantine attribute.
+The latest release, [v0.10.0](https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0) (2026-12-22), ships as macOS Apple Silicon (`aarch64`) and Intel (`x64`) `.dmg` files. It requires **macOS 14 or later**. Both builds are produced on an Apple Silicon CI runner; the Intel build has not been launched on Intel hardware. Builds are unsigned ad-hoc builds, so macOS blocks the first launch. On macOS 15 or later, try to open the app once, then click **Open Anyway** in System Settings → Privacy & Security; on macOS 14, right-click the app and choose **Open**. See the [release announcement](/en/posts/clusterdeck-0-10-0-release) for details.
 
 Main changes since v0.5.0:
 
@@ -83,18 +83,17 @@ Main changes since v0.5.0:
 | v0.8.3 | 2026-11-22 | Browser/terminal Settings, SSH endpoint refresh after a Colima/Lima restart |
 | v0.9.0 | 2026-11-23 | Delete local runtimes, inventory machines, and environment groups |
 | v0.9.1–0.9.2 | 2026-11-25 | Test connection no longer overwrites verification; no auto-filled Vagrant loopback address |
+| v0.10.0 | 2026-12-22 | UI moved from Tauri + React to SwiftUI, macOS 14 or later required, menu bar extra, new app icon |
 
 ## Development
 
 ```bash
-pnpm install
-pnpm tauri dev
-pnpm build
-cargo check --manifest-path src-tauri/Cargo.toml
-make verify
+make dev        # build ClusterDeck.app and launch it
+make release    # .app and .dmg in dist-app/
+make verify     # cargo fmt/clippy/test, swift test, app build
 ```
 
-Running from source remains the recommended path; the `.dmg` is a secondary distribution channel, not a replacement for it.
+Building from source requires macOS 14 or later, Xcode (Swift 6), and a Rust toolchain.
 
 ## Documentation
 

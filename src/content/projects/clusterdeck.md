@@ -2,7 +2,7 @@
 title: "ClusterDeck"
 description: "변하는 VM·Kubernetes 환경을 Profile 중심으로 발견하고 SSH·kubeconfig 연결, 로컬 VM 인벤토리, 로컬 DNS까지 묶는 macOS 데스크톱 도구"
 github: "https://github.com/dasomel/clusterdeck"
-tags: ["macOS", "Tauri", "Rust", "React", "TypeScript", "SSH", "Kubernetes", "kubeconfig", "ProxyJump", "Local DNS", "Colima", "Vagrant"]
+tags: ["macOS", "SwiftUI", "Swift", "Rust", "UniFFI", "SSH", "Kubernetes", "kubeconfig", "ProxyJump", "Local DNS", "Colima", "Vagrant"]
 order: 5
 type: "own"
 featured: true
@@ -12,7 +12,7 @@ solution: "사용자가 IP 대신 안정적인 Profile 이름을 유지하도록
 
 ## 프로젝트 소개
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-22 확인
 
 **ClusterDeck**은 자주 재생성되는 VM 및 Kubernetes 환경에 대한 로컬 접속 경로를 안정적으로 유지하기 위한 macOS 중심 데스크톱 도구입니다.
 
@@ -38,19 +38,19 @@ Kubernetes Connectivity Check
 
 ## 핵심 설계
 
-- **Tauri 2 + Rust**: SSH orchestration, filesystem, process execution, kubeconfig 처리 등 로컬 시스템 작업의 보안 경계를 backend에 둡니다. 외부 명령은 `CommandRunner`로 argv 실행하고, 탐색 명령은 timeout과 출력 상한을 둡니다.
-- **React + TypeScript**: Overview, Infrastructure, Clusters, Kubeconfig, Settings 다섯 화면의 데스크톱 UI를 제공합니다.
+- **Rust 코어**: SSH orchestration, filesystem, process execution, kubeconfig 처리 등 로컬 시스템 작업의 보안 경계를 UI와 분리된 `clusterdeck-core`에 둡니다. 외부 명령은 `CommandRunner`로 argv 실행하고, 탐색 명령은 timeout과 출력 상한을 둡니다.
+- **SwiftUI 셸**: Overview, Infrastructure, Clusters, Kubeconfig, Settings 다섯 화면과 메뉴 막대를 제공합니다. 화면 표시만 맡고, 코어는 UniFFI로 호출합니다. v0.9.2까지는 Tauri 2 + React였습니다([ADR-0016](https://github.com/dasomel/clusterdeck/blob/main/docs/adr/0016-rust-core-swiftui-native-shell.md)).
 - **Native OpenSSH 우선**: 자체 SSH stack을 다시 구현하지 않습니다. bastion은 생성 config에서 명시적 `ProxyCommand`로 연결하고, bastion 뒤 API server는 앱 관리 SSH 터널로 닿습니다.
 - **Profile 중심 모델**: IP 주소보다 사람에게 안정적인 environment identity를 유지합니다.
 - **ClusterDeck-owned config**: 사용자 전체 `~/.ssh/config`나 `~/.kube/config`를 덮어쓰지 않고 `~/.clusterdeck/` 아래의 생성 파일만 소유합니다.
 
-## 주요 기능 (v0.9.2)
+## 주요 기능 (v0.10.0)
 
 - **연결**: host별 key/password 인증, 선택적 key bootstrap, bastion, kubeconfig fetch·normalize, `kubectl` 검증, 원할 때만 `~/.kube/config` 병합(백업 후)
 - **로컬 VM 인벤토리**: Colima·VirtualBox·VMware Fusion·Vagrant 관찰, 리소스 합계, 증거 기반 Kubernetes 감지, 원클릭 Set up cluster, Colima/Lima Start/Stop/Restart·shell, 두 단계 확인 삭제, Demo 모드
 - **이름 해석**: `/etc/hosts` 마커 블록, 또는 `/etc/resolver` + loopback 응답기로 Safari까지 동작하는 로컬 DNS
 - **엔드포인트**: APISIX·Ingress·Istio·Gateway API·Service 발견, 사설 CA 신뢰, Argo CD·Grafana·Harbor·Gitea·Superset·Keycloak 초기 로그인 Reveal(사용자 RBAC 범위)
-- **앱**: 실행 시 업데이트 확인(설치는 수동), 브라우저·터미널 선택
+- **앱**: 메뉴 막대에서 클러스터별 마지막 확인 상태 보기, 실행 시 업데이트 확인(설치는 수동), 브라우저·터미널 선택
 
 ## 보안 경계
 
@@ -68,7 +68,7 @@ ClusterDeck이 `~/.clusterdeck/` 바깥에서 건드리는 것은 다음뿐이�
 
 ## 다운로드
 
-최신 릴리스 [v0.9.2](https://github.com/dasomel/clusterdeck/releases/tag/v0.9.2)(2026-11-25)이 macOS Apple Silicon(`aarch64`)과 Intel(`x64`) `.dmg`로 배포됩니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며, CHANGELOG의 알려진 제약에 따르면 Intel 빌드는 Intel 하드웨어에서 실행 검증되지 않았습니다. 서명되지 않은 ad-hoc 빌드여서 최초 실행 시 "확인되지 않은 개발자" 경고가 뜨므로, 앱을 우클릭 후 열기로 실행하거나 quarantine 속성을 지워야 합니다.
+최신 릴리스 [v0.10.0](https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0)(2026-12-22)이 macOS Apple Silicon(`aarch64`)과 Intel(`x64`) `.dmg`로 배포됩니다. **macOS 14 이상**이 필요합니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며, Intel 빌드는 Intel 하드웨어에서 실행 검증되지 않았습니다. 서명되지 않은 ad-hoc 빌드여서 최초 실행이 차단됩니다. macOS 15 이상에서는 한 번 실행을 시도한 뒤 시스템 설정 → 개인정보 보호 및 보안에서 **그래도 열기**를 누르고, macOS 14에서는 앱을 우클릭해 **열기**를 선택합니다. 자세한 내용은 [릴리스 공지](/ko/posts/clusterdeck-0-10-0-release)에 있습니다.
 
 v0.5.0 이후 주요 변화:
 
@@ -83,19 +83,17 @@ v0.5.0 이후 주요 변화:
 | v0.8.3 | 2026-11-22 | 브라우저·터미널 선택 Settings, Colima/Lima 재시작 후 SSH 엔드포인트 갱신 |
 | v0.9.0 | 2026-11-23 | 로컬 런타임·인벤토리 머신·환경 그룹 삭제 |
 | v0.9.1–0.9.2 | 2026-11-25 | Test connection이 검증 결과를 덮어쓰지 않음, Vagrant 루프백 주소 자동 입력 방지 |
+| v0.10.0 | 2026-12-22 | UI를 Tauri + React에서 SwiftUI로 교체, macOS 14 이상 필요, 메뉴 막대, 새 앱 아이콘 |
 
 ## 개발
 
 ```bash
-pnpm install
-pnpm tauri dev
-
-pnpm build
-cargo check --manifest-path src-tauri/Cargo.toml
-make verify
+make dev        # ClusterDeck.app 빌드 후 실행
+make release    # dist-app/에 .app과 .dmg 생성
+make verify     # cargo fmt/clippy/test, swift test, 앱 빌드
 ```
 
-소스 실행이 여전히 권장 경로이며, `.dmg` 배포는 개발용 실행을 대체하지 않는 보조 경로입니다.
+소스에서 빌드하려면 macOS 14 이상, Xcode(Swift 6), Rust 툴체인이 필요합니다.
 
 ## 상세 문서
 
