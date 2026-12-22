@@ -9,7 +9,7 @@ Next.js 16 + next-intl 정적 사이트. `output: export` → GitHub Pages, 커�
 > 새 경고가 붙으면 그건 새로 생긴 것이니 확인할 것.
 > CI(`ci.yml`)와 `deploy.yml`은 `bun test` → `bun run lint` → `bun run build`를 돌린다(패키지 매니저는 bun).
 
-**독자는 둘이다.** 세션 오케스트레이터(Opus 5.5 / Sonnet 5.5)와, `agyp`가 이 파일 전문을 주입해 받는 agy 워커다.
+**독자는 둘이다.** 세션 오케스트레이터(Opus 5.6 / Sonnet 5.6)와, `agyp`가 이 파일 전문을 주입해 받는 agy 워커다.
 그래서 절차 설명이 아니라 **불변식과 함정**만 적고, 워커가 그대로 따를 수 있게 명령형으로 쓴다.
 
 ## 위임 기준 (이 저장소 한정)
@@ -21,7 +21,7 @@ Next.js 16 + next-intl 정적 사이트. `output: export` → GitHub Pages, 커�
 |---|---|
 | 워크플로 YAML, `package.json`/lock, `CLAUDE.md` | 직접 (컨텍스트가 곧 판단 근거) |
 | `gh workflow run`·PR 머지·`git push`·배포 판단 | 직접 (되돌리기 어렵다) |
-| 스크립트/컴포넌트 수정, 콘텐츠 md 다건 생성·번역 | **`agyp`** (Flash High) |
+| 스크립트/컴포넌트 수정, 콘텐츠 md 다건 생성·번역 | **`agyp`** (`--model gemini-4-carbon-high` — Flash는 agy 1.6.2에서 제거됨) |
 | 발행 상태 점검, `gh run`/`gh api` 로그 파헤치기, 대량 grep | **`agyp`** 읽기 전용 레인 |
 | 배포 파이프라인 변경 | 직접 + 실제 런으로 실증 (아래 참조) |
 
