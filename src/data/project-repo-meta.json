@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 117,
+    "openIssues": 119,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-22T22:46:52Z",
+    "pushedAt": "2026-12-23T18:17:08Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1285,
+    "commitCount": 1314,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1797724800,
-        "total": 68
+        "total": 97
       }
     ],
     "latestRelease": {
@@ -242,13 +242,13 @@
     "description": "A macOS desktop app for managing SSH access, kubeconfig, local CA trust, and connectivity across Kubernetes clusters.",
     "stars": 0,
     "forks": 0,
-    "openIssues": 7,
+    "openIssues": 6,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-22T22:42:58Z",
+    "pushedAt": "2026-12-22T23:46:30Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 425,
+    "commitCount": 426,
     "releaseCount": 18,
     "contributorCount": 3,
     "activity": [
@@ -458,7 +458,7 @@
       },
       {
         "week": 1797724800,
-        "total": 4
+        "total": 5
       }
     ],
     "latestRelease": {
@@ -1189,13 +1189,13 @@
     "description": "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Box",
     "stars": 1,
     "forks": 0,
-    "openIssues": 21,
+    "openIssues": 20,
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-22T22:43:03Z",
+    "pushedAt": "2026-12-22T23:55:17Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 426,
+    "commitCount": 427,
     "releaseCount": 16,
     "contributorCount": 3,
     "activity": [
@@ -1405,7 +1405,7 @@
       },
       {
         "week": 1797724800,
-        "total": 4
+        "total": 5
       }
     ],
     "latestRelease": {
@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 27,
+    "openIssues": 25,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-22T22:43:17Z",
+    "pushedAt": "2026-12-23T00:20:29Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 673,
+    "commitCount": 675,
     "releaseCount": 11,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1797724800,
-        "total": 16
+        "total": 18
       }
     ],
     "latestRelease": {
@@ -1667,9 +1667,9 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-22T22:45:58Z",
+    "pushedAt": "2026-12-23T15:28:12Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
-    "commitCount": 548,
+    "commitCount": 559,
     "releaseCount": 8,
     "contributorCount": 3,
     "activity": [
@@ -1879,7 +1879,7 @@
       },
       {
         "week": 1797724800,
-        "total": 1
+        "total": 12
       }
     ],
     "latestRelease": {
@@ -1900,13 +1900,13 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 169,
+    "openIssues": 173,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-22T22:44:17Z",
+    "pushedAt": "2026-12-23T22:37:42Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1729,
+    "commitCount": 1738,
     "releaseCount": 53,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1797724800,
-        "total": 32
+        "total": 41
       }
     ],
     "latestRelease": {
@@ -2137,14 +2137,14 @@
     "description": "NFS Quota Agent for Kubernetes - Enforce storage quotas on NFS PVs",
     "stars": 5,
     "forks": 0,
-    "openIssues": 7,
+    "openIssues": 2,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-22T22:43:00Z",
+    "pushedAt": "2026-12-23T15:18:09Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 871,
-    "releaseCount": 21,
+    "commitCount": 904,
+    "releaseCount": 23,
     "contributorCount": 4,
     "activity": [
       {
@@ -2353,19 +2353,19 @@
       },
       {
         "week": 1797724800,
-        "total": 23
+        "total": 47
       }
     ],
     "latestRelease": {
-      "tag": "v0.6.0",
-      "name": "v0.6.0",
-      "publishedAt": "2026-11-13T18:42:21Z",
-      "url": "https://github.com/dasomel/nfs-quota-agent/releases/tag/v0.6.0"
+      "tag": "v0.7.0",
+      "name": "v0.7.0",
+      "publishedAt": "2026-12-23T15:15:51Z",
+      "url": "https://github.com/dasomel/nfs-quota-agent/releases/tag/v0.7.0"
     },
     "latestTag": {
-      "name": "v0.6.0",
-      "commitSha": "0b136533a460bbac5b212de353ed46f1750135ba",
-      "url": "https://api.github.com/repos/dasomel/nfs-quota-agent/commits/0b136533a460bbac5b212de353ed46f1750135ba"
+      "name": "v0.7.0",
+      "commitSha": "38c8188a197c64af827c3beff4c003aaaf139afb",
+      "url": "https://api.github.com/repos/dasomel/nfs-quota-agent/commits/38c8188a197c64af827c3beff4c003aaaf139afb"
     }
   },
   "dasomel/oh-my-cursor": {
@@ -2604,9 +2604,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-22T22:48:03Z",
+    "pushedAt": "2026-12-22T23:53:51Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
-    "commitCount": 367,
+    "commitCount": 369,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -2816,7 +2816,7 @@
       },
       {
         "week": 1797724800,
-        "total": 13
+        "total": 15
       }
     ]
   },
