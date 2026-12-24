@@ -5,13 +5,13 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 119,
+    "openIssues": 120,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-23T18:17:08Z",
+    "pushedAt": "2026-12-24T02:07:59Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1314,
+    "commitCount": 1318,
     "releaseCount": 2,
     "contributorCount": 3,
     "activity": [
@@ -221,7 +221,7 @@
       },
       {
         "week": 1797724800,
-        "total": 97
+        "total": 101
       }
     ],
     "latestRelease": {
@@ -246,9 +246,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-22T23:46:30Z",
+    "pushedAt": "2026-12-24T20:56:58Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 426,
+    "commitCount": 456,
     "releaseCount": 18,
     "contributorCount": 3,
     "activity": [
@@ -458,7 +458,7 @@
       },
       {
         "week": 1797724800,
-        "total": 5
+        "total": 20
       }
     ],
     "latestRelease": {
@@ -724,7 +724,7 @@
     "firstCommitAt": "2016-02-01T11:59:10Z",
     "commitCount": 13215,
     "releaseCount": 5,
-    "contributorCount": 347,
+    "contributorCount": 346,
     "activity": [
       {
         "week": 1766880000,
@@ -1189,11 +1189,11 @@
     "description": "Kubernetes-ready Ubuntu 24.04/26.04 LTS Vagrant Box",
     "stars": 1,
     "forks": 0,
-    "openIssues": 20,
+    "openIssues": 22,
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-22T23:55:17Z",
+    "pushedAt": "2026-12-24T03:23:21Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
     "commitCount": 427,
     "releaseCount": 16,
@@ -1426,11 +1426,11 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 25,
+    "openIssues": 32,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-23T00:20:29Z",
+    "pushedAt": "2026-12-24T16:13:59Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
     "commitCount": 675,
     "releaseCount": 11,
@@ -1663,13 +1663,13 @@
     "description": "ldapium — OpenLDAP 2.6 compiled from upstream source: server image, management UI, and Helm chart. No sample data, no default admin password.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 7,
+    "openIssues": 5,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-23T15:28:12Z",
+    "pushedAt": "2026-12-24T02:18:12Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
-    "commitCount": 559,
+    "commitCount": 561,
     "releaseCount": 8,
     "contributorCount": 3,
     "activity": [
@@ -1879,7 +1879,7 @@
       },
       {
         "week": 1797724800,
-        "total": 12
+        "total": 14
       }
     ],
     "latestRelease": {
@@ -1900,13 +1900,13 @@
     "description": "Reproducible Kubernetes IDP for cloud, on-prem and air-gapped environments",
     "stars": 4,
     "forks": 4,
-    "openIssues": 173,
+    "openIssues": 171,
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-23T22:37:42Z",
+    "pushedAt": "2026-12-24T18:44:46Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1738,
+    "commitCount": 1752,
     "releaseCount": 53,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1797724800,
-        "total": 41
+        "total": 55
       }
     ],
     "latestRelease": {
@@ -2137,13 +2137,13 @@
     "description": "NFS Quota Agent for Kubernetes - Enforce storage quotas on NFS PVs",
     "stars": 5,
     "forks": 0,
-    "openIssues": 2,
+    "openIssues": 7,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-23T15:18:09Z",
+    "pushedAt": "2026-12-24T22:06:57Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 904,
+    "commitCount": 964,
     "releaseCount": 23,
     "contributorCount": 4,
     "activity": [
@@ -2353,7 +2353,7 @@
       },
       {
         "week": 1797724800,
-        "total": 47
+        "total": 88
       }
     ],
     "latestRelease": {
