@@ -12,7 +12,7 @@ solution: "A node-local agent that watches NFS PVs and applies filesystem Projec
 
 ## Project Overview
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-28
+> Based on nfs-quota-agent v0.7.1 (released 2026-12-27) · checked 2026-12-28
 
 **NFS Quota Agent** closes the gap between Kubernetes storage objects and the filesystem that actually stores NFS data.
 
@@ -86,6 +86,7 @@ The project includes optional operational capabilities around the core enforceme
 - usage history
 - a check that the filesystem actually enforces limits (not Ready otherwise)
 - orphan cleanup with dry-run support
+- a read-only `doctor` check command and JSON output for `status` / `top` / `audit`
 - namespace quota policy (advisory) plus a `QuotaPolicy` CRD for declarative enforcement
 - optional web UI (optional Bearer token authentication)
 - optional NetworkPolicy template
@@ -107,6 +108,7 @@ When policy support is enabled, the Web UI shows Kubernetes-native quota default
 | `config.provisionerName` | `nfs.csi.k8s.io` | Provisioner to filter |
 | `config.processAllNFS` | `false` | Process all NFS PVs regardless of provisioner |
 | `config.syncInterval` | `30s` | Quota sync interval |
+| `config.metricsAddr` | `:9090` | Metrics address; empty turns off the endpoint, probes and usage sampling (v0.7.1) |
 | `kubeAPI.qps` / `kubeAPI.burst` | unset | Kubernetes API client limits; unset uses the binary defaults of 50/100 |
 | `webUI.enabled` | `false` | Enable the web UI dashboard |
 | `webUI.auth.existingSecret` | `""` | Existing Secret holding the dashboard API token; empty means no authentication |
@@ -150,15 +152,16 @@ nfs-quota-agent run --nfs-base-path=/export --provisioner-name=nfs.csi.k8s.io   
 nfs-quota-agent status --path=/data                                             # quota/usage status
 nfs-quota-agent top --path=/data -n 10 --watch                                  # top directories by usage
 nfs-quota-agent report --path=/data --format=json|yaml|csv                      # generate a report
-nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" [--dry-run=false] [--force]
+nfs-quota-agent cleanup --path=/export --nfs-server-path=/data --provisioner-name=nfs.csi.k8s.io [--dry-run=false] [--force]
 nfs-quota-agent ui --path=/data --addr=:8080                                    # web UI
 nfs-quota-agent audit --action=CREATE --fails-only                              # query the audit log
+nfs-quota-agent doctor --nfs-base-path=/data --nfs-server-path=/data          # read-only host checks
 source <(nfs-quota-agent completion bash)                                       # shell completion
 ```
 
 ### Prometheus Metrics
 
-`:9090/metrics` exposes `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, per-directory `nfs_quota_used_bytes` / `nfs_quota_limit_bytes` / `nfs_quota_used_percent`, and summary counters `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`. For the agent itself it also exposes reconcile throughput, errors, retries and queue depth, read-back verification failures, HA active state, the last full-sync time, and the per-phase timing histogram added in v0.6.0 (`nfs_quota_agent_reconcile_phase_duration_seconds{phase}`).
+`:9090/metrics` exposes `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, per-directory `nfs_quota_used_bytes` / `nfs_quota_limit_bytes` / `nfs_quota_used_percent` (with `pv`, `pvc` and `namespace` labels since v0.7.1), and summary counters `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`. v0.7.1 adds PV status (`nfs_quota_agent_pv_status`), limit enforcement and unread limits (`nfs_quota_report_available`), and collects usage in the background every sync interval. For the agent itself it also exposes reconcile throughput, errors, retries and queue depth, read-back verification failures, HA active state, the last full-sync time, and the per-phase timing histogram added in v0.6.0 (`nfs_quota_agent_reconcile_phase_duration_seconds{phase}`).
 
 ## Safety Boundaries
 
@@ -190,22 +193,16 @@ Every tagged release also publishes `nfs-quota-agent-<version>-offline.tar.gz` f
 
 ## Current Status
 
-The latest release is **v0.7.0** (2026-12-23), and the project is at **Beta**. Core quota enforcement for XFS, ext4, and Btrfs is complete and exercised against real kernels in CI, and releases are signed and reproducible — but the `QuotaPolicy` CRD is still `v1alpha1` and may change incompatibly before v1.0, so production use should pin a chart version.
+The latest release is **v0.7.1** (2026-12-27), and the project is at **Beta**. Core quota enforcement for XFS, ext4, and Btrfs is complete and exercised against real kernels in CI, and releases are signed and reproducible — but the `QuotaPolicy` CRD is still `v1alpha1` and may change incompatibly before v1.0, so production use should pin a chart version.
 
+- **v0.7.1**: fixes the out-of-memory kills with usage history on ([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)); refuses PV paths that leave the export or overlap another volume (`UnsafePath`, `PathOverlap`); shows unread limits as `unknown`; adds PV status metrics, seven alerts, deletion records in the audit log, a read-only `doctor` and Helm value validation; `cleanup` now lifts limits from the agent's mapping files. It changes behavior, so read the [upgrade checks](/oss/en/nfs-quota-agent/operations).
 - **v0.7.0**: accurate enforcement state and data safety — not Ready when limits are not enforced (`LimitsNotEnforced`), orphan cleanup that protects the data of live PVs, quotas for a new PV reusing a deleted volume's path, `nfs.io/quota-status-reason`, an optional dashboard token and refusal of cross-origin writes, and the Go 1.27.5 builder.
 - **v0.6.0**: performance and observability for clusters with many PVs — cached parsing of `/etc/projects` / `/etc/projid` (disable with `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`), XFS post-apply read-back narrowed to a single project, new `--kube-api-qps` / `--kube-api-burst` flags with defaults raised to 50/100, a per-phase reconcile timing histogram, and the Go 1.27.4 builder.
 - **v0.5.1** (2026-11-08): `golang.org/x/net` and Go stdlib security updates plus CI/E2E stabilization (no functional changes).
 - **v0.5.0** (2026-09-22): Grafana dashboard ConfigMap and a metric-name lint, `events.k8s.io/v1` Events plus retry metrics (`events.enabled`), an opt-in NetworkPolicy template, fixes to ext4 repquota project-selector resolution and validation, a real-kernel ext4/btrfs quota-enforcement E2E matrix, an OpenSSF Scorecard workflow, and Trivy image scanning.
 - **v0.4.0–v0.4.3**: focused on stabilizing release signing — v0.4.0 shipped as a partial release because cosign failed to log in to GHCR when signing the Helm chart OCI artifact (the container image, binaries, and SBOMs published fine, but signatures, `release-manifest.json`, and the offline bundle did not), and v0.4.1–v0.4.3 fixed the login and stabilized egress-block mode into a complete release.
 
-**Known issue:** with usage history (`history.enabled`) on v0.6.0 or v0.7.0, the agent can be OOM-killed repeatedly at the chart's default `128Mi` memory limit ([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)). Set `resources.limits.memory` to at least `512Mi`. The fix is on main and not released yet.
-
-Since v0.7.0, main has accumulated the following unreleased work.
-
-- a read-only `doctor` command, JSON output for `status`, `top` and `audit`, and JSON schema validation of Helm values
-- PV, PVC and namespace labels on usage series, metrics and alerts for PV status, enforcement and unknown limits, and near-limit/exceeded Events when `events.enabled` is set
-- dashboard pagination and sorting, keyboard, screen reader and phone support, and safer orphan deletion
-- PV paths that overlap another volume or leave the export are refused, and cleanup stops on an incomplete PV list
+**Still open:** some partial quota reports can read as "no quota" ([#340](https://github.com/dasomel/nfs-quota-agent/issues/340)), and `cleanup` follow-ups remain ([#316](https://github.com/dasomel/nfs-quota-agent/issues/316)). HA or multi-node clusters and production soak were not verified for this release. If you keep running v0.6.0 or v0.7.0 with usage history (`history.enabled`), set `resources.limits.memory` to at least `512Mi` (#355, fixed in v0.7.1).
 
 ## Documentation Index
 

@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # 워크플로·자동화 레퍼런스
 
-> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
+> 기준 버전: OpenForge main b5141b2 (2026-12-27) · 2026-12-28 확인
 
 이 페이지는 `.github/workflows/`와 `.github/actions/`에 있는 자동화를 정리합니다. 하위 저장소가 복사해서 쓰는 워크플로 템플릿(`templates/workflows/`, `templates/github/`)은 [템플릿 카탈로그](/oss/openforge/templates)에 있습니다. 이 저장소의 워크플로는 외부 action을 commit SHA로 고정합니다. 대부분 최상위 권한이 `contents: read`이고, 릴리스·감사 갱신처럼 쓰기가 필요한 워크플로만 해당 권한을 선언합니다.
 
@@ -40,7 +40,7 @@ lastModified: 2026-12-28
 | `revision`, `evidence_workflow_url` | 아니오 | 검증한 revision(기본 호출 워크플로 SHA), 검증 실행 URL |
 | `security_evidence`, `runtime_evidence` | 아니오 | 이 revision에서 새로 검증한 경우만 `pass`/`fail`/`partial`/`not-run`/`not-applicable` |
 
-시크릿 `OPENFORGE_STATUS_TOKEN`(OpenForge에 브랜치를 push하고 PR을 열 수 있는 좁은 범위 토큰)이 필요합니다. 이 토큰은 third-party 빌드 코드와 분리됩니다. `cargo`를 실행하는 `build` job에는 토큰이 없고 patch와 상태 보고서만 1일 보관 아티팩트로 넘기며, `publish` job은 게시 대상 경로(portfolio JSON 2개, 생성 `docs/portfolio-*.md` 3개, `wiki/` 페이지)의 patch만 받아 워크플로 자체 commit(`job.workflow_sha`)의 게시 스크립트를 실행하고 마지막 step에만 토큰을 전달합니다. PR 본문은 멘션·이슈 참조를 무력화하고 60000바이트를 넘으면 실패합니다. 아티팩트 내용은 권한 없는 코드가 만든 것이므로 병합 전에 PR을 검토해야 하며, 이전 SHA를 고정한 호출자는 고정 값을 올릴 때까지 노출 상태와 기존 동작(실행마다 새 PR)이 유지됩니다.
+시크릿 `OPENFORGE_STATUS_TOKEN`(OpenForge에 브랜치를 push하고 PR을 열 수 있는 좁은 범위 토큰)이 필요합니다. 이 토큰은 third-party 빌드 코드와 분리됩니다. 토큰이 없는 `resolve` job이 먼저 OpenForge commit과 아티팩트 이름을 정합니다. `cargo`를 실행하는 `build` job에는 토큰도 Actions 캐시 접근 권한도 없고(`cache-mode: none`) patch와 상태 보고서만 1일 보관 아티팩트로 넘기며, `publish` job은 checkout 전에 아티팩트를 내려받고 게시 대상 경로(portfolio JSON 2개, 생성 `docs/portfolio-*.md` 3개, `wiki/` 페이지)의 patch만 받아 워크플로 자체 commit(`job.workflow_sha`)의 게시 스크립트를 실행하고 마지막 step에만 토큰을 전달합니다. PR 본문은 멘션·이슈 참조를 무력화하고 60000바이트를 넘으면 실패합니다. 아티팩트 내용은 권한 없는 코드가 만든 것이므로 병합 전에 PR을 검토해야 하며, 이전 SHA를 고정한 호출자는 고정 값을 올릴 때까지 노출 상태와 기존 동작(실행마다 새 PR)이 유지됩니다.
 
 ### `.github/actions/agent-eval` (composite action)
 

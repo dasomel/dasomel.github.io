@@ -9,9 +9,9 @@ lastModified: 2026-12-28
 
 # Helm 값 레퍼런스
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-28 확인
+> 기준 버전: nfs-quota-agent v0.7.1 (2026-12-27 릴리스) · 2026-12-28 확인
 
-chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 템플릿을 기준으로, 각 값의 기본값과 실제로 렌더링되는 결과를 정리합니다. 설치 절차는 [설치 및 설정](/oss/nfs-quota-agent/getting-started), 바이너리 플래그 자체는 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
+chart `charts/nfs-quota-agent`(version·appVersion 0.7.1)의 `values.yaml`, `values.schema.json`과 템플릿을 기준으로, 각 값의 기본값과 실제로 렌더링되는 결과를 정리합니다. 설치 절차는 [설치 및 설정](/oss/nfs-quota-agent/getting-started), 바이너리 플래그 자체는 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
 
 ## 렌더링되는 리소스
 
@@ -27,6 +27,12 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 �
 | Grafana 대시보드 ConfigMap | `dashboard.enabled: true` |
 | `QuotaPolicy` CRD | chart의 `crds/`로 최초 설치 시 한 번 (upgrade·uninstall 때는 건드리지 않음) |
 
+`helm upgrade`는 CRD를 갱신하지 않습니다. v0.6.0에서 올라오면 업그레이드 전에 적용합니다(v0.7.0에서는 필드 설명만 바뀜).
+
+```bash
+helm show crds oci://ghcr.io/dasomel/charts/nfs-quota-agent --version 0.7.1 | kubectl apply -f -
+```
+
 ## 렌더 단계에서 거부되는 설정
 
 다음 값은 `helm install`/`template`이 템플릿 `fail`로 바로 실패합니다.
@@ -36,13 +42,35 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 �
 | `nodeSelector`가 비어 있음 | privileged·hostPath DaemonSet이 모든 노드에 뜨는 것을 막기 위함 |
 | `updateStrategy.rollingUpdate.maxSurge` 설정 | 교체 중 같은 노드에서 두 에이전트가 `/etc/projects`·`/etc/projid`를 동시에 쓰는 것을 막기 위함 |
 | `image.digest`가 `^sha256:[a-f0-9]{64}$`에 맞지 않음 | 잘못된 이미지 참조 방지 |
+| `metrics.serviceMonitor.enabled` 또는 `metrics.prometheusRule.enabled`인데 `config.metricsAddr`가 비어 있음 | scrape할 엔드포인트가 없음 |
+| `metrics.prometheusRule.enabled`인데 `syncStaleSeconds`가 양의 정수가 아니거나, `config.syncInterval`에서 임계값을 유도할 수 없음 | 동기화 지연 알림의 임계값이 필요 |
+
+### values.schema.json 검증 (v0.7.1)
+
+`install`·`upgrade`·`lint`·`template` 때 `values.schema.json`이 값을 검사합니다. 알 수 없는(오타) 키는 거부하지 않습니다. 기능에 딸린 키는 그 기능이 켜져 있을 때만 검사합니다. 업그레이드 전에 `--dry-run`을 먼저 실행해 지목된 키를 고칩니다.
+
+| 대상 | 규칙 |
+|---|---|
+| on/off 키 | `"false"`, `"0"`, `"no"`, `"off"` 같은 문자열은 거부 (이전에는 켜진 것으로 처리) |
+| `image.repository` / `image.tag` / `image.pullPolicy` | 비어 있지 않은 문자열 / digest가 없으면 문자열(`--set image.tag=306`은 거부, `--set-string` 사용) / `Always`·`Never`·`IfNotPresent` |
+| `config.nfsBasePath`, `state.path` | 비어 있지 않은 문자열. `-`로 시작하는 상대 경로는 에이전트가 거부 |
+| `config.syncInterval`, `cleanup.interval`, `history.interval` | 양수 Go duration(`30s`, `1h30m`, `d` 단위 없음) |
+| `cleanup.gracePeriod`, `history.retention` | Go duration. 음수 허용 |
+| `config.metricsAddr` | `host:port` 또는 `:port`(1~65535), 또는 빈 값·`false`·`0`·`null` |
+| `kubeAPI.qps` / `kubeAPI.burst` | 0보다 큰 수 / 1 이상의 정수 |
+| `webUI.addr`(켰을 때), `service.port`·`service.uiPort`(서비스를 켰을 때) | 유효한 포트 |
+| `audit.hostPath`, `state.hostPath`, `nfsExport.hostPath` | 절대 경로 |
+| `audit.logPath`, `history.path` | 문자열이면 비어 있지 않아야 함 |
+| `service.type`, `updateStrategy.type` | 허용된 enum |
+| `probes.*`(probe가 렌더링될 때) | 0 이상의 정수 |
+| `metrics.serviceMonitor.honorLabels` | boolean |
 
 ## 이미지와 공통
 
 | Key | 기본값 | 설명 |
 |---|---|---|
 | `image.repository` | `ghcr.io/dasomel/nfs-quota-agent` | 이미지 저장소 |
-| `image.tag` | `""` | 비우면 chart `appVersion`(0.7.0) |
+| `image.tag` | `""` | 비우면 chart `appVersion`(0.7.1). 문자열 |
 | `image.digest` | `""` | 설정하면 `repository@sha256:...` 형식으로 렌더링되고 `tag`는 무시 |
 | `image.pullPolicy` | `IfNotPresent` | |
 | `imagePullSecrets` | `[]` | |
@@ -58,13 +86,15 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 �
 | `config.nfsServerPath` | `/data` | `--nfs-server-path` |
 | `config.provisionerName` | `nfs.csi.k8s.io` | `--provisioner-name` |
 | `config.processAllNFS` | `false` | `true`면 `--process-all-nfs` |
-| `config.syncInterval` | `30s` | `--sync-interval` |
-| `config.metricsAddr` | `":9090"` | `--metrics-addr`. 빈 값이면 인자·`metrics` 포트·probe가 모두 빠짐 |
+| `config.syncInterval` | `30s` | `--sync-interval`(양수). 알림 임계값도 이 값에서 유도 |
+| `config.metricsAddr` | `":9090"` | `--metrics-addr`(항상 렌더링). 빈 값이면 엔드포인트·`/ready`·`metrics` 포트·probe·사용량 샘플링·사용량 Event가 모두 꺼짐 |
 | `kubeAPI.qps` / `kubeAPI.burst` | `null` | 값이 있을 때만 `--kube-api-qps`/`--kube-api-burst` (미설정 시 바이너리 기본 50/100) |
 | `nfsExport.hostPath` | `/data` | export hostPath 볼륨(`type: Directory`, 미리 존재해야 함) |
 | `state.hostPath` | `/var/lib/nfs-quota-agent` | 상태 디렉터리 hostPath(`DirectoryOrCreate`), 항상 마운트 |
 | `state.path` | `/var/lib/nfs-quota-agent` | 컨테이너 안 마운트 경로이자 `--state-dir` 값 |
 | `ha.activeFile` | `""` | 값이 있으면 `--ha-active-file`. 컨테이너 안 경로(`state.path` 아래)여야 함 |
+
+v0.7.0까지는 빈 값이어도 에이전트가 `:9090`을 열었습니다. 계속 scrape하려면 `config.metricsAddr=:9090`을 둡니다. 비우면 probe가 없어 멈춘 에이전트가 재시작되지 않고 Ready로 보입니다.
 
 `metrics` 컨테이너 포트 번호는 `config.metricsAddr`의 `:` 뒤 숫자에서, `http` 포트는 `webUI.addr`에서 가져옵니다. 숫자를 얻지 못하면 각각 9090, 8080을 씁니다.
 
@@ -81,13 +111,17 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 �
 | `cleanup.enabled` | `false` | `--enable-auto-cleanup` 외 아래 세 인자 |
 | `cleanup.interval` / `cleanup.gracePeriod` | `1h` / `24h` | `--cleanup-interval`, `--orphan-grace-period` |
 | `cleanup.dryRun` | `true` | `--cleanup-dry-run=true` 또는 `--cleanup-dry-run=false` |
-| `history.enabled` | `false` | `--enable-history` 외 아래 세 인자. v0.7.0에서 켜면 `resources.limits.memory`를 `512Mi` 이상으로(#355) |
+| `history.enabled` | `false` | `--enable-history` 외 아래 세 인자. 아래 메모리 안내 참고 |
 | `history.path` | `/var/lib/nfs-quota-agent/history.json` | `--history-path` (state 볼륨 안) |
-| `history.interval` / `history.retention` | `5m` / `720h` | `--history-interval`, `--history-retention` |
+| `history.interval` / `history.retention` | `5m` / `720h` | `--history-interval`, `--history-retention`. 25시간 동안 모든 샘플, 8일까지 1시간당 하나, 30일까지 6시간당 하나를 보관(최대 400,000 샘플) |
 | `policy.enabled` | `false` | `--enable-policy` |
 | `quotaPolicy.enabled` | `false` | `--enable-quota-policy`, RBAC 규칙 추가 |
 | `quotaPolicy.singleWriter` | `false` | `quotaPolicy.enabled`일 때만 `--quota-policy-single-writer` |
 | `events.enabled` | `false` | `--enable-events`, RBAC 규칙 추가 |
+
+이력 메모리(#355)는 v0.7.1에서 해결됐습니다. 오래된 샘플을 솎고 파일을 하나씩 읽어 기본 `128Mi`에서 업그레이드 첫 시작도 통과합니다. v0.6.0이나 v0.7.0을 `history.enabled=true`로 계속 쓰는 동안에는 `resources.limits.memory`를 `512Mi` 이상으로 둡니다. 릴리스 노트는 amd64에서의 메모리 사용량과 Web UI·감사 로그를 켠 상태의 메모리 사용량은 검증하지 않았다고 밝힙니다.
+
+`history.json`은 v0.7.1에서 새 형식으로 다시 쓰입니다. v0.7.0은 이를 읽지 못하고 빈 이력으로 시작하므로, 롤백할 수 있으면 업그레이드 전에 백업합니다.
 
 `audit.hostPath`는 항상 컨테이너의 `/var/log/nfs-quota-agent`에 마운트됩니다. `audit.logPath`를 다른 디렉터리로 바꾸면 로그가 hostPath 밖에 쓰여 재시작 시 사라지므로, 디렉터리는 그대로 두고 파일 이름만 바꾸는 편이 안전합니다.
 
@@ -138,12 +172,33 @@ v0.7.0부터 startup probe는 `/health`를 씁니다. limit이 강제되지 않�
 |---|---|---|
 | `metrics.serviceMonitor.enabled` | `false` | `metrics` 포트 `/metrics` scrape |
 | `metrics.serviceMonitor.interval` / `.scrapeTimeout` / `.labels` | 미설정 | 지정 시에만 렌더링 |
-| `metrics.prometheusRule.enabled` | `false` | 기본 알림 3종 |
+| `metrics.serviceMonitor.honorLabels` | `true` | claim이 있는 볼륨의 사용량 시리즈에서 `namespace`를 claim의 네임스페이스로 유지. `false`면 `exported_namespace`가 되고 네임스페이스별 recording rule이 claim 단위로 합산되지 않음 |
+| `metrics.prometheusRule.enabled` | `false` | 알림 10종과 recording rule 2개(v0.7.0은 알림 3종) |
+| `metrics.prometheusRule.syncStaleSeconds` | 미설정 | 동기화·사용량 샘플 지연 임계값(초, 양의 정수). 미설정 시 `syncInterval`의 10배(30s면 300). `1.5m`, `500ms`처럼 h/m/s 정수로 안 쓴 값이면 필수 |
 | `metrics.prometheusRule.labels` | 미설정 | Prometheus의 rule selector용 라벨 |
 | `dashboard.enabled` | `false` | `<fullname>-dashboard` ConfigMap, `grafana_dashboard: "1"` 라벨 |
 | `dashboard.labels` / `.annotations` | `{}` | 추가 라벨·annotation |
 
 ServiceMonitor는 항상 Pod의 노드 이름(`__meta_kubernetes_pod_node_name`)을 `node` 라벨로 붙입니다. 대시보드의 노드별 에이전트 상태 패널이 이 라벨을 사용합니다. 알림 규칙과 대시보드 패널 구성은 [운영 및 모니터링](/oss/nfs-quota-agent/operations)을 참고하세요.
+
+### 알림 규칙
+
+`Critical`은 `NFSQuotaUsageExceeded`, `NFSQuotaAgentDown`, `NFSQuotaLimitsNotEnforced`이고 나머지는 `warning`입니다. "2주기"는 `syncInterval`의 2배(최소 300초)입니다.
+
+| 알림 | 조건 | `for` |
+|---|---|---|
+| `NFSQuotaUsageHigh` | 사용률 > 90% | 5m |
+| `NFSQuotaUsageExceeded` | 사용률 >= 100% | 5m |
+| `NFSQuotaAgentDown` | `nfs_quota_agent_info` 없음 | 1m |
+| `NFSQuotaPVFailed` (새) | `failed` PV가 있음(reason별) | 2주기 |
+| `NFSQuotaLimitsNotEnforced` (새) | limit 강제 안 됨 | 5m |
+| `NFSQuotaEnforcementUnknown` (새) | 강제 여부를 판정하지 못함(active) | 2주기 |
+| `NFSQuotaSyncStale` (새) | full sync 성공이 임계값보다 오래됨 | 5m |
+| `NFSQuotaUsageSampleStale` (새) | 사용량 샘플 지연 | 5m |
+| `NFSQuotaVerificationFailing` (새) | 15분간 read-back 검증 실패 증가 | 1m |
+| `NFSQuotaLimitsUnknown` (새) | limit을 읽지 못함(active) | 15m |
+
+recording rule은 `namespace:nfs_quota_used_bytes:sum`, `namespace:nfs_quota_limit_bytes:sum`입니다. 업그레이드하면 사용량 시리즈에 `pv`, `pvc`, `namespace` 라벨이 생겨 시리즈가 새로 시작되고 `for:` 타이머가 초기화되므로, 쿼리·대시보드·Alertmanager route를 확인합니다. 릴리스 노트는 새 알림 대부분이 실제 클러스터에서 발화하는지는 검증하지 않았다고 밝힙니다.
 
 ## PodDisruptionBudget
 
@@ -208,4 +263,4 @@ StorageClass 읽기 권한은 어떤 설정에서도 렌더링되지 않습니�
 - 첫 성공 검증 절차(rollout 확인 → 테스트 PVC → PV annotation → 서버 측 quota 리포트 → 한도 초과 쓰기)
 - offline 번들 검증 명령
 - Pod이 안 보일 때 DaemonSet의 `FailedCreate` 이벤트를 보라는 안내
-- `helm upgrade`일 때 Deployment에서 DaemonSet으로 바뀐다는 안내
+- Pod이 Ready가 아닐 때 `/ready` 확인 방법(`config.metricsAddr`가 비었으면 그 영향 안내)과 PV 상태·실패 사유 조회 명령

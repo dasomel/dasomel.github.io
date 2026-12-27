@@ -4,12 +4,12 @@ description: QuotaPolicy CRD 사양과 우선순위, PV annotation, Kubernetes E
 project: NFS Quota Agent
 path: nfs-quota-agent/feature-guide
 order: 1302
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 기능 및 CRD 가이드
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
+> 기준 버전: nfs-quota-agent v0.7.1 (2026-12-27 릴리스) · 2026-12-28 확인
 
 에이전트의 기본 동작은 **PV capacity를 그대로 파일시스템 hard limit으로 적용**하는 것입니다. 이 문서는 그 위에 얹히는 선언적 정책(`QuotaPolicy`), 결과를 확인하는 수단(PV annotation, Events, 메트릭)을 정리합니다.
 
@@ -95,7 +95,7 @@ Web UI의 **Quota Policies** 탭과 `/api/quota-policies`는 CRD를 읽기만 �
 |---|---|---|
 | `nfs.io/project-name` | 사용자(선택) | project 이름 지정. `Project`, `#` 또는 `-`로 시작하는 값은 `repquota -P` 출력과 충돌하므로 거부 |
 | `nfs.io/quota-status` | 에이전트 | `applied`(limit을 설정·read-back했고 마지막 확인 때 강제됨), `failed`. 없으면 미처리 |
-| `nfs.io/quota-status-reason` | 에이전트 | `failed`일 때만 설정되는 원인 값(v0.7.0, 아래 표) |
+| `nfs.io/quota-status-reason` | 에이전트 | `failed`일 때만 설정되는 원인 값(v0.7.0, 아래 표. `UnsafePath`·`PathOverlap`은 v0.7.1) |
 | `nfs.io/enforced-limit-bytes` | 에이전트 | 파일시스템에 실제 적용된 hard limit(바이트). KiB 내림이나 정책 적용으로 PV capacity와 다를 수 있음 |
 | `nfs.io/policy-decision` | 에이전트 | 적용된 QuotaPolicy 결정. 정책이 없으면 제거 |
 
@@ -111,6 +111,8 @@ kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.an
 | `UnsafeShrinkRejected` | 새 limit이 사용량보다 작거나 사용량을 읽지 못함 | 이전 limit(있었다면) |
 | `EnforcementFailed` | 설정 또는 read-back 실패 | 알 수 없음 |
 | `FilesystemUnavailable` | 볼륨 디렉터리가 사라짐 | 없음 |
+| `UnsafePath` | PV 경로에 `..`·심볼릭 링크가 있거나 export 전체·바깥, 디렉터리가 아님 | 이 거부로는 설정하지 않음(이전 limit은 유지) |
+| `PathOverlap` | 디렉터리가 다른 Bound PV의 디렉터리를 포함하거나, basename 매핑이 다른 PV의 디렉터리나 그 상위에 떨어짐 | 이 거부로는 설정하지 않음(이전 limit은 유지, 거부 중에는 크기 변경 불가) |
 | `PolicyUnavailable` | 정책·PVC 라벨을 읽지 못해 요청할 크기가 걸린 limit과 다르거나, limit을 읽지 못함 | 기존 값 유지(읽지 못하면 알 수 없음) |
 | `ProjectIDExhausted` | 빈 project ID가 없음 | 이전 limit(있었다면) |
 | `StorageClassBindingPathFallbackRejected` | StorageClass 조건 정책이 걸리는데 PV 경로가 `--nfs-server-path` 밖 | 이전 limit(있었다면) |
@@ -121,13 +123,16 @@ kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.an
 
 | Reason | 상황 |
 |---|---|
-| `QuotaApplied` / `QuotaApplyFailed` | quota 적용 성공 / 실패(limit이 강제되지 않는 경우 포함) |
+| `QuotaApplied` / `QuotaApplyFailed` | quota 적용 성공 / 실패(limit이 강제되지 않거나 경로를 거부한 경우 포함) |
 | `QuotaVerificationFailed` | 적용 후 read-back 불일치 |
 | `PolicyClamped` / `PolicyRejected` | QuotaPolicy가 `maxQuota`로 크기를 줄임 / StorageClass 바인딩 경로에서 적용 거부 |
 | `QuotaShrinkRejected` | 현재 사용량보다 작은 limit으로의 축소 거부(전환 시 한 번) |
 | `QuotaDrifted` | 디스크의 limit이 에이전트가 적용한 값과 달라짐(`QuotaPolicy`가 적용된 PV만 검사) |
+| `QuotaNearLimit` | 표본 사용량이 limit의 90% 초과 100% 미만(v0.7.1) |
+| `QuotaExceeded` | 표본 사용량이 limit 이상(v0.7.1) |
+| `UsageAboveLimit` | 적용한 limit보다 많은 데이터가 이미 있음. 적용할 때만 판정(v0.7.1) |
 
-`QuotaNearLimit`, `QuotaExceeded` reason도 코드에 정의되어 있지만 v0.7.0에서는 발행되지 않습니다. 사용량 임계 알림은 메트릭 기반 PrometheusRule로 받습니다.
+`QuotaNearLimit`·`QuotaExceeded`는 v0.7.0까지는 발행되지 않았고 v0.7.1에서 발행됩니다. 백그라운드 사용량 표본을 쓰므로 메트릭 endpoint가 켜져 있어야 합니다. 같은 볼륨은 하루에 한 번까지만 다시 알리고(사용률이 85% 아래로 내려가면 초기화), 표본 하나당 최대 50개입니다. 상태는 메모리에만 있어 재시작·failover 후 다시 한 번 알립니다.
 
 Helm에서 켜면 ClusterRole에 `events.k8s.io` create/patch 권한이 추가됩니다. PV는 클러스터 범위 객체라서 Event는 에이전트를 설치한 곳과 무관하게 `default` 네임스페이스에 만들어집니다. `default` 네임스페이스나 클러스터 전체의 events를 읽을 수 있는 사용자는 모든 PV의 quota Event를 볼 수 있습니다. 멀티테넌트 클러스터에서는 이 점을 검토한 뒤 켭니다.
 
@@ -138,10 +143,17 @@ Helm에서 켜면 ClusterRole에 `events.k8s.io` create/patch 권한이 추가�
 | 분류 | 메트릭 |
 |---|---|
 | 디스크 | `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, `nfs_disk_used_percent` (label `path`) |
-| 디렉터리별 | `nfs_quota_used_bytes`, `nfs_quota_limit_bytes`, `nfs_quota_used_percent` (label `directory`) |
+| 디렉터리별 | `nfs_quota_used_bytes`, `nfs_quota_limit_bytes`, `nfs_quota_used_percent` (label `directory`, `pv`, `pvc`, `namespace`(v0.7.1)) |
 | 요약 | `nfs_quota_directories_total`, `nfs_quota_warning_count`(90% 이상 100% 미만), `nfs_quota_exceeded_count`(100% 이상), `nfs_quota_applied_total` |
+| 상태·강제(v0.7.1) | `nfs_quota_agent_pv_status{status,reason}`, `nfs_quota_agent_limits_enforced`, `nfs_quota_agent_limits_enforcement_checked`, `nfs_quota_report_available`, `nfs_quota_usage_sample_timestamp_seconds`, `nfs_quota_agent_usage_above_limit_total` |
 | 에이전트 | `nfs_quota_agent_info{version}`, `nfs_quota_agent_ha_active`, `nfs_quota_agent_last_full_sync_timestamp_seconds` |
 | reconcile | `nfs_quota_agent_reconcile_total`, `_errors_total`, `_queue_depth`, `_duration_seconds_sum`, `_retries_total{reason}`, `_backoff_seconds`(히스토그램), `_phase_duration_seconds{phase}`(v0.6.0, 히스토그램) |
 | 검증·가드 | `nfs_quota_agent_verification_failures_total`, `nfs_quota_agent_shrink_guard_primed`, `nfs_quota_agent_shrink_guard_prime_failures_total`, `nfs_quota_agent_storage_class_binding_rejections_total` |
 
-`_phase_duration_seconds`의 `phase`는 `lock_wait`, `apply`, `verify`, `status_update`, `other`입니다. 이 히스토그램은 scrape마다 새로 계산되고, 나머지 사용량 메트릭은 30초 캐시를 씁니다. 알림 규칙과 대시보드는 [운영 및 모니터링](/oss/nfs-quota-agent/operations)을 참고하세요.
+`_phase_duration_seconds`의 `phase`는 `lock_wait`, `apply`, `verify`, `status_update`, `other`입니다. 이 히스토그램은 scrape마다 새로 계산되고, 에이전트 상태 메트릭은 30초 캐시를 씁니다. 디스크·사용량 메트릭은 v0.7.1부터 `--sync-interval`마다 백그라운드에서 수집한 마지막 표본이며 첫 표본 전에는 없습니다.
+
+- limit을 읽지 못한 볼륨은 `limit_bytes`·`used_percent` 표본이 없고 `warning_count`·`exceeded_count`도 내지 않습니다. "0"이 아니라 알 수 없음입니다(`nfs_quota_report_available 0`).
+- `namespace`를 claim의 것으로 유지하려면 `honor_labels: true`(chart ServiceMonitor의 `honorLabels` 기본값)로 scrape합니다.
+- PV가 없고 basename이 같은 디렉터리들은 시리즈 하나(limit이 있는 것, 그다음 사용률이 높은 것)로만 나옵니다.
+
+알림 규칙과 대시보드는 [운영 및 모니터링](/oss/nfs-quota-agent/operations)을 참고하세요.

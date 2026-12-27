@@ -12,7 +12,7 @@ solution: "NFS 서버 노드에서 PV를 감시하고 파일시스템 Project Qu
 
 ## 프로젝트 소개
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-28 확인
+> 기준 버전: nfs-quota-agent v0.7.1 (2026-12-27 릴리스) · 2026-12-28 확인
 
 **NFS Quota Agent**는 Kubernetes의 NFS PersistentVolume에 정의된 저장공간 용량을 실제 NFS 서버 파일시스템에서도 강제하기 위한 경량 Kubernetes 에이전트입니다.
 
@@ -86,6 +86,7 @@ PV annotation을 통해 quota가 `applied`인지 `failed`인지(`failed`면 `nfs
 - Usage history
 - 파일시스템의 limit 강제 여부 확인(강제되지 않으면 Ready 아님)
 - Orphan cleanup과 dry-run
+- 읽기 전용 `doctor` 점검 명령과 `status`·`top`·`audit`의 JSON 출력
 - Namespace quota policy (advisory) + `QuotaPolicy` CRD 기반 선언적 enforcement
 - Optional Web UI (선택적 Bearer 토큰 인증)
 - 선택적 NetworkPolicy 템플릿
@@ -105,6 +106,7 @@ Namespace 정책 뷰는 LimitRange, Namespace annotation(`nfs.io/default-quota`,
 | `config.provisionerName` | `nfs.csi.k8s.io` | 필터링할 provisioner |
 | `config.processAllNFS` | `false` | provisioner 무관하게 모든 NFS PV 처리 |
 | `config.syncInterval` | `30s` | quota 동기화 주기 |
+| `config.metricsAddr` | `:9090` | 메트릭 주소, 비우면 endpoint·probe·사용량 수집이 꺼짐(v0.7.1) |
 | `kubeAPI.qps` / `kubeAPI.burst` | 미설정 | Kubernetes API 클라이언트 한도, 미설정 시 바이너리 기본값 50/100 |
 | `webUI.enabled` | `false` | Web UI 대시보드 |
 | `webUI.auth.existingSecret` | `""` | 대시보드 API 토큰이 든 기존 Secret, 비우면 인증 없음 |
@@ -148,15 +150,16 @@ nfs-quota-agent run --nfs-base-path=/export --provisioner-name=nfs.csi.k8s.io   
 nfs-quota-agent status --path=/data                                             # quota/사용량 조회
 nfs-quota-agent top --path=/data -n 10 --watch                                  # 사용량 상위 디렉터리
 nfs-quota-agent report --path=/data --format=json|yaml|csv                      # 리포트 생성
-nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" [--dry-run=false] [--force]
+nfs-quota-agent cleanup --path=/export --nfs-server-path=/data --provisioner-name=nfs.csi.k8s.io [--dry-run=false] [--force]
 nfs-quota-agent ui --path=/data --addr=:8080                                    # Web UI
 nfs-quota-agent audit --action=CREATE --fails-only                              # 감사 로그 조회
+nfs-quota-agent doctor --nfs-base-path=/data --nfs-server-path=/data          # 호스트 읽기 전용 점검
 source <(nfs-quota-agent completion bash)                                       # 셸 자동완성
 ```
 
 ### Prometheus 메트릭
 
-`:9090/metrics`에서 `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, 디렉터리별 `nfs_quota_used_bytes`/`nfs_quota_limit_bytes`/`nfs_quota_used_percent`, 요약 지표 `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`를 노출합니다. 에이전트 상태용으로 reconcile 처리량·오류·재시도·큐 깊이, read-back 검증 실패, HA active 여부, 마지막 full sync 시각, 그리고 v0.6.0에서 추가된 단계별 소요 시간 히스토그램(`nfs_quota_agent_reconcile_phase_duration_seconds{phase}`)도 함께 노출합니다.
+`:9090/metrics`에서 `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, 디렉터리별 `nfs_quota_used_bytes`/`nfs_quota_limit_bytes`/`nfs_quota_used_percent`(v0.7.1부터 `pv`·`pvc`·`namespace` 라벨 포함), 요약 지표 `nfs_quota_directories_total`, `nfs_quota_warning_count`, `nfs_quota_exceeded_count`를 노출합니다. v0.7.1은 PV 상태(`nfs_quota_agent_pv_status`), limit 강제 여부, 읽지 못한 limit(`nfs_quota_report_available`) 지표를 추가하고 사용량을 sync 주기마다 백그라운드에서 수집합니다. 에이전트 상태용으로 reconcile 처리량·오류·재시도·큐 깊이, read-back 검증 실패, HA active 여부, 마지막 full sync 시각, 그리고 v0.6.0에서 추가된 단계별 소요 시간 히스토그램(`nfs_quota_agent_reconcile_phase_duration_seconds{phase}`)도 함께 노출합니다.
 
 ## 보안과 운영상의 핵심 경계
 
@@ -190,22 +193,16 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 
 ## 현재 상태
 
-최신 릴리스는 **v0.7.0**(2026-12-23)이며, 프로젝트는 **Beta** 상태입니다. XFS/ext4/Btrfs quota enforcement 핵심 기능은 완성되어 실제 커널 위에서 CI로 검증되고 릴리스는 서명·재현 가능하지만, `QuotaPolicy` CRD는 아직 `v1alpha1`이라 v1.0 이전에 호환성 없이 바뀔 수 있습니다 — 운영 환경에서는 차트 버전을 고정하세요.
+최신 릴리스는 **v0.7.1**(2026-12-27)이며, 프로젝트는 **Beta** 상태입니다. XFS/ext4/Btrfs quota enforcement 핵심 기능은 완성되어 실제 커널 위에서 CI로 검증되고 릴리스는 서명·재현 가능하지만, `QuotaPolicy` CRD는 아직 `v1alpha1`이라 v1.0 이전에 호환성 없이 바뀔 수 있습니다 — 운영 환경에서는 차트 버전을 고정하세요.
 
+- **v0.7.1**: 사용량 이력을 켰을 때의 메모리 부족 종료([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)) 해결, export를 벗어나거나 겹치는 PV 경로 거부(`UnsafePath`, `PathOverlap`), 읽지 못한 limit의 `unknown` 표시, PV 상태 메트릭과 알림 7개, 감사 로그의 삭제 기록, 읽기 전용 `doctor`, Helm 값 검증. `cleanup`은 이제 에이전트의 매핑 파일을 읽어 limit을 해제합니다. 동작이 바뀌므로 [업그레이드 확인 사항](/oss/nfs-quota-agent/operations)을 먼저 읽으세요.
 - **v0.7.0**: 강제 상태 정확성과 데이터 안전 — limit이 강제되지 않으면 Ready 아님(`LimitsNotEnforced`), 사용 중인 PV 데이터를 지키는 orphan 정리, 삭제된 볼륨 경로를 다시 쓰는 PV에 quota 적용, `nfs.io/quota-status-reason`, 선택적 대시보드 토큰과 교차 출처 쓰기 거부, Go 1.27.5 빌더.
 - **v0.6.0**: PV가 많은 환경을 위한 성능·관측성 개선 — `/etc/projects`·`/etc/projid` 파싱 결과 캐시(`NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 비활성화), XFS 적용 후 read-back을 단일 project로 축소, `--kube-api-qps`/`--kube-api-burst` 추가와 기본값 50/100 상향, reconcile 단계별 소요 시간 히스토그램 추가, Go 1.27.4 빌더.
 - **v0.5.1**(2026-11-08): `golang.org/x/net`·Go stdlib 보안 업데이트와 CI·E2E 안정화(기능 변경 없음).
 - **v0.5.0**(2026-09-22): Grafana 대시보드 ConfigMap과 메트릭 이름 lint, `events.k8s.io/v1` Events + retry metrics(`events.enabled`), 선택적 NetworkPolicy 템플릿, ext4 repquota 프로젝트 선택자 읽기/검증 수정과 ext4·btrfs 실커널 quota enforcement E2E 매트릭스, OpenSSF Scorecard 워크플로 및 이미지 Trivy 스캔 추가.
 - **v0.4.0~v0.4.3**: 릴리스 서명 파이프라인 안정화에 집중 — v0.4.0은 Helm chart OCI 서명 단계에서 cosign이 GHCR에 로그인하지 못해 partial release로 남았고(컨테이너 이미지·바이너리·SBOM은 정상 배포, 서명·release-manifest.json·offline bundle은 누락), v0.4.1~v0.4.3에서 로그인 수정과 egress-block 모드를 안정화해 완전한 릴리스로 마무리했습니다.
 
-**알려진 문제:** v0.6.0·v0.7.0에서 사용량 이력(`history.enabled`)을 켜면 chart 기본 메모리 한도 `128Mi`에서 에이전트가 반복 종료될 수 있습니다([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)). `resources.limits.memory`를 `512Mi` 이상으로 올리세요. 수정은 main에 있고 아직 릴리스되지 않았습니다.
-
-v0.7.0 이후 main에는 다음 미릴리스 작업이 쌓여 있습니다.
-
-- 읽기 전용 `doctor` 점검 명령, `status`·`top`·`audit`의 JSON 출력, Helm values JSON schema 검증
-- 사용량 시계열의 PV·PVC·namespace 라벨, PV 상태·강제 여부·알 수 없는 limit에 대한 메트릭과 알림, `events.enabled`일 때의 한도 근접·초과 Event
-- 대시보드의 페이지네이션·정렬, 키보드·스크린 리더·모바일 지원, 더 안전한 orphan 삭제
-- 다른 볼륨과 겹치거나 export를 벗어나는 PV 경로 거부, PV 목록이 불완전하면 cleanup 중단
+**남은 열린 문제:** 일부 부분 quota 보고서가 "quota 없음"으로 읽힐 수 있고([#340](https://github.com/dasomel/nfs-quota-agent/issues/340)), `cleanup` 후속 과제가 남아 있습니다([#316](https://github.com/dasomel/nfs-quota-agent/issues/316)). 이 릴리스는 HA·멀티 노드 클러스터와 운영 환경 장기 부하를 검증하지 않았습니다. 사용량 이력(`history.enabled`)을 켠 채 v0.6.0·v0.7.0을 계속 쓰는 동안에는 `resources.limits.memory`를 `512Mi` 이상으로 올리세요(#355, v0.7.1에서 해결).
 
 ## 상세 기술 문서
 
