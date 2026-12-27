@@ -4,12 +4,12 @@ description: Discovering cluster endpoints, trusting private CAs in the login ke
 project: ClusterDeck
 path: clusterdeck/endpoints
 order: 1455
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck Endpoints, CA Trust, and Service Login
 
-> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
+> Based on ClusterDeck v1.0.1 (released 2026-12-27) · checked 2026-12-27
 
 These features cut down the routine repeated on every cluster rebuild: find the address, click through certificate warnings, dig out the initial password. They live on the Endpoints and Trust tabs of the Clusters screen. ClusterDeck only reads what already exists; it never creates or edits cluster resources.
 

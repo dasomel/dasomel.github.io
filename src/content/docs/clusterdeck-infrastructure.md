@@ -1,15 +1,15 @@
 ---
 title: ClusterDeck 인프라와 로컬 VM
-description: Colima·VirtualBox·VMware Fusion·Vagrant VM 인벤토리 관찰, Set up cluster, Colima/Lima 수명주기와 삭제.
+description: Colima·VirtualBox·VMware Fusion·Vagrant VM 인벤토리 관찰, Set up cluster, Colima/Lima 수명주기, Vagrant VM 시작과 삭제.
 project: ClusterDeck
 path: clusterdeck/infrastructure
 order: 1453
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck 인프라와 로컬 VM
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
 v0.5.0에서 별도 저장소였던 InfraDeck이 ClusterDeck에 흡수되었습니다(ADR-0008). Infrastructure 화면(`⌘2`)은 Mac 위의 로컬 VM을 provider별로 관찰하고, 관찰한 환경에서 바로 Profile을 만들 수 있게 합니다. 독립 `infradeck` CLI는 공개 Rust 라이브러리 API를 넓히지 않으려고 만들지 않았습니다.
 
@@ -35,13 +35,17 @@ v0.5.0에서 별도 저장소였던 InfraDeck이 ClusterDeck에 흡수되었습�
 
 ## Kubernetes 감지
 
-credential을 읽지 않고 증거만으로 판단합니다. 로컬 kubeconfig의 server 호스트와 비교하고, IP가 있는 VM에는 6443 포트로 500 ms TCP probe를 보냅니다. 결과는 `kubeconfig server`, `API server reachable (6443)`, `not detected`, IP가 없으면 `unknown`입니다.
+인벤토리의 감지는 credential을 읽지 않고 증거만으로 판단합니다. 로컬 kubeconfig의 server 호스트와 비교하고, IP가 있는 VM에는 6443 포트로 500 ms TCP probe를 보냅니다. 결과는 `kubeconfig server`, `API server reachable (6443)`, `not detected`, IP가 없으면 `unknown`입니다.
+
+별도로 Profile을 위한 감지(편집기의 **Detect local VM**, Set up cluster)는 v1.0.1부터 key 인증 SSH로 실행 중 guest에 kubeconfig 파일이 있는지만 확인합니다. Lima·Vagrant는 k3s·RKE2·kubeadm·k0s를, Colima는 k3s를 봅니다(Set up cluster의 Colima는 k3s 경로를 그대로 씀). 감지 명령에는 시간 제한이 있습니다.
 
 ## Set up cluster
 
 Vagrant·Colima 환경 그룹에는 **Set up cluster** 버튼이 붙습니다. 누르면 Profile을 즉시 저장하고 선택합니다(편집기 prefill만 하던 ADR-0005 D1을 이 흐름에 한해 대체).
 
 - Profile id는 결정적입니다. Vagrant는 `vagrant-<basename slug>-<프로젝트 경로 sha256 6자리>`, Colima는 `colima-<name slug>`. 이름은 `<name> (<Provider>)` 형식입니다(v0.8.0).
+- Vagrant의 control plane은 kubeconfig 파일이 발견된 머신을 고르고(여럿이면 `master`·`control`·`cp` 같은 이름 우선), 발견되지 않으면 이름 규칙, 그다음 첫 host입니다.
+- Vagrant Profile에는 프로젝트 디렉터리가 `local_runtime`으로 기록되어 Connect 때 SSH endpoint를 다시 확인합니다. 같은 환경에 이미 바인딩된 Profile이 하나 있으면(다른 id여도) 설정을 유지하며 갱신합니다.
 - 같은 id의 Profile이 있으면 `hosts[].address`와 `port`만 갱신하고 빠진 host를 추가합니다. 사용자 설정, 신뢰 CA, kubeconfig 정의는 그대로 둡니다.
 - 다른 id의 Profile이 같은 IP·포트를 이미 쓰고 있으면 덮어쓰지 않고 오류를 냅니다.
 - 예전 감지 흐름으로 만든 `vagrant-<project>` Profile은 host 이름이 정확히 같고 모든 host 키가 그 프로젝트의 `.vagrant/machines/` 안에 있을 때만 제자리에서 갱신합니다.
@@ -56,6 +60,10 @@ Infrastructure 화면의 Local Runtime 패널은 Colima·Lima·Vagrant 인스턴
 - 런타임 정보를 텍스트로 복사
 
 모든 동작 전에 인스턴스 이름을 새 탐색 결과와 다시 대조하므로, UI에서 온 임의의 이름이 CLI argv에 닿지 않습니다. Colima/Lima VM이 재시작으로 SSH 포트가 바뀌면 저장된 host와 `~/.clusterdeck/ssh/<id>.conf`를 함께 갱신하고, VM이 꺼져 있으면 Connect·Test·SSH 세션이 바로 "start it first" 오류로 끝납니다(v0.8.3).
+
+## 중지된 Vagrant VM 시작 (v1.0.1)
+
+Vagrant 프로젝트에 바인딩된 Profile은 Connection Doctor의 **Start VM**으로 확인 후 `vagrant up`(머신 이름 없이, `VAGRANT_CWD=<프로젝트 디렉터리>`)을 실행할 수 있습니다. 프로젝트의 autostart 머신을 모두 시작하고 `Vagrantfile`(provisioner 포함)을 평가하며 몇 분 걸릴 수 있습니다(상한 10분, 초과하면 프로세스를 종료해 일부만 프로비저닝될 수 있음). Local Runtime 패널에는 Vagrant의 Start/Stop/Restart·shell이 없습니다([ADR-0012](https://github.com/dasomel/clusterdeck/blob/v1.0.1/docs/adr/0012-local-runtime-delete.md)).
 
 ## 삭제 (v0.9.0)
 

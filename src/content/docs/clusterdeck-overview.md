@@ -4,14 +4,14 @@ description: 변하는 VM·Kubernetes 환경을 Profile 중심으로 연결하�
 project: ClusterDeck
 path: clusterdeck/overview
 order: 1450
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck 개요
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
-ClusterDeck은 자주 재생성되는 VM과 Kubernetes 환경의 **접속 경로를 안정화**하는 macOS 중심 데스크톱 도구입니다. 저장소 README는 스스로를 아직 **early MVP / source-first** 프로젝트로 소개합니다.
+ClusterDeck은 자주 재생성되는 VM과 Kubernetes 환경의 **접속 경로를 안정화**하는 macOS 중심 데스크톱 도구입니다. v1.0.1(2026-12-27)은 첫 안정 릴리스이며 1.0.0-rc.1의 모든 변경을 포함합니다(별도의 1.0.0 빌드는 없음).
 
 핵심 사용 단위는 IP가 아니라 **Profile**입니다. Profile은 환경의 이름, host 집합, SSH 접근 경로, bastion 여부, remote kubeconfig 위치와 local context, 그리고 이름 해석 방식(`host_mapping`)을 묶습니다.
 
@@ -38,7 +38,7 @@ SSH만 성공하고 Kubernetes API가 실패하면 부분 연결일 뿐 성공�
 
 ## 화면 구성
 
-v0.10.0 UI는 네이티브 SwiftUI 앱이며, 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다. 별도로 macOS 메뉴 막대 항목에서 클러스터별 빠른 동작을 열 수 있습니다.
+v1.0.1 UI는 네이티브 SwiftUI 앱이며, 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다. 별도로 macOS 메뉴 막대 항목에서 클러스터별 상태 확인과 원클릭 Connect를 할 수 있고, `⌘K` 명령 팔레트로 클러스터와 동작을 검색합니다.
 
 | 화면 | 단축키 | 하는 일 |
 |---|---|---|
@@ -48,7 +48,7 @@ v0.10.0 UI는 네이티브 SwiftUI 앱이며, 왼쪽 내비게이션 레일의 �
 | Kubeconfig | `⌘4` | `~/.kube/config` context·백업, ClusterDeck 관리 kubeconfig, Trusted CAs |
 | Settings | `⌘,` | URL을 열 브라우저, SSH 세션·VM shell을 열 터미널 선택 |
 
-## 현재 범위 (v0.10.0)
+## 현재 범위 (v1.0.1)
 
 연결 흐름(초기 MVP 범위):
 
@@ -64,13 +64,16 @@ v0.10.0 UI는 네이티브 SwiftUI 앱이며, 왼쪽 내비게이션 레일의 �
 - **로컬 VM 인벤토리** — 네 provider 관찰, 리소스 합계, 증거 기반 Kubernetes 감지, 원클릭 Set up cluster, Colima/Lima 수명주기(Start/Stop/Restart·shell), 확인 절차를 거친 삭제. → [인프라와 로컬 VM](/oss/clusterdeck/infrastructure)
 - **이름 해석** — `/etc/hosts` 관리 블록, 또는 Safari·URLSession까지 동작하는 내장 로컬 DNS(`host_mapping: local_dns`). → [이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns)
 - **엔드포인트 접근** — APISIX·Ingress·Istio·Gateway API·Service 엔드포인트 발견, 사설 CA를 로그인 키체인에 신뢰, 알려진 서비스의 초기 로그인 정보 Reveal. → [엔드포인트, CA 신뢰, 서비스 로그인](/oss/clusterdeck/endpoints)
-- **앱 편의** — 실행 시 업데이트 확인과 앱 메뉴·메뉴 막대의 **Check for Updates…**(설치는 수동), 클러스터 상태 점과 Connect를 제공하는 메뉴 막대 항목, 브라우저·터미널 선택, 패널 카드 접기/펼치기, 라이트/다크 테마 전환, Overview의 주의 항목과 내비게이션 배지.
+- **연결 진단** — 메뉴 막대·Overview의 원클릭 Connect, 실시간 진행 상황과 Activity 로그, 읽기 전용 Connection Doctor(VM·SSH·kubeconfig·API·DNS 점검), 재생성된 VM·클러스터를 고쳤을 때의 알림.
+- **앱 편의** — 실행 시 업데이트 확인과 앱 메뉴·메뉴 막대의 **Check for Updates…**(설치는 수동), `⌘K` 명령 팔레트, 브라우저·터미널 선택, 패널 카드 접기/펼치기, 라이트/다크 테마 전환, Overview의 주의 항목과 내비게이션 배지, WCAG AA 대비·VoiceOver 라벨·Reduce Motion 지원.
 
 레퍼런스: [Profile 설정 레퍼런스](/oss/clusterdeck/configuration)(`profiles.yaml` 필드·검증 규칙·환경 변수), [화면과 단축키 레퍼런스](/oss/clusterdeck/ui-reference)(단축키·탭별 동작·kubeconfig 백업 규칙).
 
-## v0.10.0의 네이티브 전환
+## v0.10.0의 네이티브 전환과 v1.0.1
 
 v0.10.0에서 셸이 Tauri 2 + React에서 Rust core + SwiftUI로 바뀌었고 macOS 14 이상이 필요합니다. 연결 흐름과 디스크의 Profile/상태 형식은 같으므로 기존 Profile을 그대로 씁니다. 릴리스 노트에 따르면 같은 Apple Silicon Mac에서 각 6회 측정한 A/B 실행의 중앙값이 0.9.2 대비 실행 10초 후 메모리 66 MB(기존 135 MB), 최대 99 MB(기존 228 MB), 유휴 CPU 0.06%(기존 0.34%)였습니다. 측정 방법과 주의점은 저장소의 `docs/benchmarks/2026-12-17-tauri-vs-swiftui/`에 있습니다. 구조는 [아키텍처](/oss/clusterdeck/architecture)를 봅니다.
+
+v1.0.1(1.0.0-rc.1 포함)은 요구 사항이 그대로 macOS 14 이상이며, 원클릭 Connect·Connection Doctor·명령 팔레트와 Vagrant VM 시작이 추가되었습니다. Vagrant Profile을 지원하지 않는 이전 빌드로 내리면 해당 Profile이 숨겨집니다([설정 레퍼런스](/oss/clusterdeck/configuration)).
 
 ## 범위 밖
 

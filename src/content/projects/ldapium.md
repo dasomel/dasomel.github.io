@@ -163,7 +163,7 @@ README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `
 
 **v0.4.0의 미해결 문제**
 
-- 다중 provider 클러스터에서 쓰기 중 노드를 재시작하면 확인된 항목이 조용히 사라지거나([#545](https://github.com/dasomel/ldapium/issues/545)) 삭제한 항목이 되살아날([#536](https://github.com/dasomel/ldapium/issues/536)) 수 있습니다. 재시작 전에 [문제 해결 문서](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#before-you-restart-a-replicated-node)를 확인하세요.
+- 다중 provider 클러스터에서 쓰기 중 노드를 재시작하면 확인된 항목이 조용히 사라지거나([#545](https://github.com/dasomel/ldapium/issues/545)) 삭제한 항목이 되살아날([#536](https://github.com/dasomel/ldapium/issues/536)) 수 있습니다. 재시작 전에 [문제 해결 문서](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#before-you-restart-a-replicated-node)를 확인하세요. main에는 #545의 원인 하나를 막는 패치가 미릴리스 상태로 있지만 완전한 해결은 아닙니다. #536은 다루지 않고, 이미 잃은 항목은 복구하지 않으며, 모든 노드에 적용돼야 합니다([한계](https://github.com/dasomel/ldapium/blob/main/docs/changes/issue-545/CHANGE.md#limits)).
 - 스트레스 시험에서 발견: `LDAP_WRITE_TIMEOUT`보다 오래 멈춘 consumer가 변경을 못 받을 수 있고([#546](https://github.com/dasomel/ldapium/issues/546)), 삭제와 변경이 겹치면 노드가 영영 다를 수 있습니다([#548](https://github.com/dasomel/ldapium/issues/548)).
 - 복제 신원 `admin`·`prepare`에서 큰따옴표(`"`)가 든 관리자·복제 비밀번호는 복제 설정에 잘못 기록됩니다. 0.3.3에도 있습니다.
 

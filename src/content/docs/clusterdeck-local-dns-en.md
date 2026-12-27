@@ -4,12 +4,12 @@ description: The three host_mapping modes, the managed /etc/hosts block, and a b
 project: ClusterDeck
 path: clusterdeck/local-dns
 order: 1454
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck Name Resolution and Local DNS
 
-> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
+> Based on ClusterDeck v1.0.1 (released 2026-12-27) · checked 2026-12-27
 
 How the Mac resolves cluster node and ingress host names is chosen per Profile with `host_mapping`. It replaced the old `manage_hosts_file: bool` in v0.5.0; existing files migrate automatically and a one-time backup is kept at `~/.clusterdeck/profiles.yaml.pre-local-dns.bak`.
 
@@ -57,6 +57,7 @@ The responder answers authoritatively on `127.0.0.1:15353` for approved zones on
 - **Marker ownership**: resolver files without `# managed by ClusterDeck (profile: <id>)` are never modified; a foreign file with the same name only raises a warning.
 - **Make-before-break**: resolver writes and hosts additions run before any removal in a single privileged script, so a failure midway still leaves a working mapping. Each file is written atomically as root.
 - **Ownership gate**: resolver files are written or kept only while the LaunchAgent PID matches the actual loopback listener, because a resolver pointing at a dead responder stalls lookups for about 30 seconds. If the responder is gone or another process holds the port (D-DEAD), ClusterDeck prompts to remove the dangling resolver files.
+- **Unprivileged recovery first (v1.0.1)**: at app start, when there is a `local_dns` Profile and a ClusterDeck resolver file, the app self-tests the binary, installs it with the plist, and reloads the LaunchAgent without privilege before removing any resolver file. The D-DEAD cleanup runs only if the responder still does not own the port; a confirmed other process on the port skips straight to it. Connect makes the same single recovery attempt for a dead agent and never prompts or removes files.
 - **Startup wait**: after login or reboot the app can start before the LaunchAgent, so it waits up to 30 seconds for the responder before treating it as dead (v0.7.0).
 - **Binary self-test**: a responder candidate must pass a side-effect-free `--dns-responder-selftest` (5-second bound) before it replaces the installed binary (v0.6.1; the comparison bug was fixed in v0.7.1).
 - **Scoping**: on save, Sync, and delete, `/etc/resolver` changes are limited to that Profile, and invalid Profiles put ClusterDeck in a protection mode that blocks global cleanup.

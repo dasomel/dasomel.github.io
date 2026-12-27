@@ -4,14 +4,14 @@ description: SwiftUI 셸, Rust core, OpenSSH, kubeconfig, 로컬 DNS·키체인 
 project: ClusterDeck
 path: clusterdeck/architecture
 order: 1451
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck 아키텍처
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
-ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, 파일 쓰기, 네트워크 호출)을 전부 Rust core에 두고, SwiftUI 셸은 Profile과 상태를 표시하는 구조입니다. v0.10.0에서 Tauri 2 + React 셸을 네이티브 SwiftUI 셸로 바꿨습니다([ADR-0016](https://github.com/dasomel/clusterdeck/blob/v0.10.0/docs/adr/0016-rust-core-swiftui-native-shell.md)). WebView와 Node 도구 체인은 더 이상 없고, 연결 흐름·특권 작업·디스크의 Profile/상태 형식은 그대로입니다. macOS 14 이상이 필요합니다.
+ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, 파일 쓰기, 네트워크 호출)을 전부 Rust core에 두고, SwiftUI 셸은 Profile과 상태를 표시하는 구조입니다. v0.10.0에서 Tauri 2 + React 셸을 네이티브 SwiftUI 셸로 바꿨습니다([ADR-0016](https://github.com/dasomel/clusterdeck/blob/v0.10.0/docs/adr/0016-rust-core-swiftui-native-shell.md)). WebView와 Node 도구 체인은 더 이상 없고, 당시 연결 흐름·특권 작업·디스크의 Profile/상태 형식은 그대로였습니다. v1.0.1도 macOS 14 이상이 필요합니다.
 
 | 계층 | 위치 | 역할 |
 |---|---|---|
@@ -21,12 +21,14 @@ ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, �
 
 명령 이름과 인자 키는 문자열이고, Swift의 `ClusterDeckAPI` wrapper가 유일한 타입 계층입니다. 앱 시작 시 `startup()`이 고아 터널 정리·터널 복원·로컬 DNS 점검을 하고, 종료 시 `shutdown()`이 터널을 멈춥니다. command 안의 panic은 앱을 종료시키지 않고 오류로 돌려줍니다.
 
+v1.0.1은 `get_connect_progress`와 `diagnose_profile` 명령을 더했습니다([ADR-0017](https://github.com/dasomel/clusterdeck/blob/v1.0.1/docs/adr/0017-connect-progress-and-doctor.md)). 진행 상황은 push가 아니라 polling으로 읽으며, core는 Profile별 메모리 로그(최대 200건)만 둡니다. Connect·Test·Verify·kubeconfig fetch가 시작할 때마다 로그를 초기화합니다. Doctor는 진단만 하고 `profiles.yaml`·SSH 설정·hosts·resolver·상태를 쓰거나 API 터널을 띄우지 않습니다. 메시지에는 password·key·token·kubeconfig 내용을 담지 않습니다.
+
 <Mermaid chart={`flowchart TB
   UI["SwiftUI shell (Swift 6)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
   UI -->|UniFFI: invoke command, JSON| CORE
   subgraph CORE["Rust application core"]
     PROF["Profile store (lossless YAML)"]
-    CONN["Connection: SSH · bootstrap · bastion"]
+    CONN["Connection: SSH · bootstrap · bastion · progress · doctor"]
     KUBE["Kubeconfig fetch · normalize · merge"]
     TUN["SSH API tunnel"]
     EP["Endpoint discovery · CA trust · service login"]
@@ -46,17 +48,17 @@ ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, �
 | 영역 | 모듈 | 역할 |
 |---|---|---|
 | Profile | `store`, `profile_document`, `config` | `profiles.yaml` 읽기·쓰기, 스키마 마이그레이션 |
-| 연결 | `ssh`, `ssh_config`, `discovery`, `verify` | SSH probe·bootstrap, alias 생성, `kubectl` 검증 |
+| 연결 | `ssh`, `ssh_config`, `discovery`, `verify`, `progress`, `recreate`, `doctor` | SSH probe·bootstrap, alias 생성, `kubectl` 검증, 진행 로그, 재생성 감지, 진단 |
 | kubeconfig | `kubeconfig`, `kube_import` | fetch·normalize, `~/.kube/config` 병합·백업, 기존 context 읽기 |
 | 터널 | `tunnel` | bastion 뒤 API server용 SSH 로컬 포워딩 |
 | 엔드포인트 | `k8s_endpoints`, `endpoint_cache`, `ca_trust`, `service_login` | 엔드포인트 발견, CA 신뢰, 로그인 정보 Reveal |
 | 이름 해석 | `hosts_file`, `resolver_files`, `local_dns` | `/etc/hosts` 블록, `/etc/resolver`, DNS 응답기 |
-| 인프라 | `inventory`, `local_runtime*` | VM 인벤토리, Colima/Lima 수명주기, 삭제 계획 |
+| 인프라 | `inventory`, `local_runtime*` | VM 인벤토리, Colima/Lima 수명주기, Vagrant 프로젝트 시작, 삭제 계획 |
 | 기타 | `update_check`, `app_settings`, `clipboard`, `validate`, `process` | 업데이트 확인, 브라우저·터미널 설정, 입력 검증, 프로세스 실행 |
 
 ## 프로세스 실행 경계
 
-모든 외부 명령은 `CommandRunner`를 거칩니다. shell 문자열을 만들지 않고 argv로 실행합니다. provider CLI 같은 탐색 명령은 `run_bounded`로 묶여 10초 timeout, stdout/stderr 각 2 MiB 상한, `LC_ALL=C`, stdin null, `kill_on_drop`이 적용됩니다. 파일 경로에 들어가는 이름은 `is_safe_path_segment`로 `/`, `..`, 선행 `-`, NUL, 개행을 거릅니다.
+모든 외부 명령은 `CommandRunner`를 거칩니다. shell 문자열을 만들지 않고 argv로 실행합니다. provider CLI 같은 탐색 명령은 `run_bounded`로 묶여 10초 timeout, stdout/stderr 각 2 MiB 상한, `LC_ALL=C`, stdin null, `kill_on_drop`이 적용됩니다. 파일 경로에 들어가는 이름은 `is_safe_path_segment`로 `/`, `..`, 선행 `-`, NUL, 개행을 거릅니다. v1.0.1은 SSH 프로세스에도 상한(key 인증 직접 15초, bastion 경유 30초)과 keepalive(`ServerAliveInterval=5`, `ServerAliveCountMax=2`, `ConnectionAttempts=1`)를 적용해 응답 없는 VM에서 멈추지 않게 합니다.
 
 Finder·Dock에서 실행된 앱은 셸 `PATH`를 물려받지 않으므로, ClusterDeck은 고정 디렉터리와 `$PATH`의 절대 경로를 순서대로 찾아 CLI를 해석합니다.
 
@@ -72,6 +74,10 @@ Finder·Dock에서 실행된 앱은 셸 `PATH`를 물려받지 않으므로, Clu
 - **bastion**: v0.5.0부터 생성 config는 `ProxyJump` 대신 명시적 `ProxyCommand`를 씁니다. Terminal의 `ssh://` 실행 경로에서 OpenSSH 10.3이 암묵적 ProxyJump 명령을 깨뜨리는 문제 때문입니다. bastion hop에도 bastion 전용 키(`-i`, `IdentitiesOnly=yes`)를 실어 보냅니다.
 - **인증 모드**: host별 `key`(기본) 또는 `password`. password 모드는 `sshpass -e`와 `SSHPASS` 환경변수로만 전달하며 argv·config·로그·YAML에 남기지 않고, 30초 timeout이 걸립니다. bastion이 있는 Profile에서는 password 모드를 거부합니다.
 - **known_hosts**: 재생성된 VM의 host key가 바뀌면 `ssh-keygen -R`로 정리하는데, 동시 실행이 서로의 삭제를 덮어쓰지 않도록 프로세스 전역으로 직렬화합니다(v0.6.0).
+
+## Local runtime 재해석
+
+`local_runtime`이 있는 Profile은 SSH 전에 현재 endpoint를 다시 확인합니다. Colima/Lima는 provider 목록을 읽고, Vagrant는 `vagrant ssh-config`(`VAGRANT_CWD`)를 실행합니다. `Vagrantfile`은 Ruby 코드이므로, 절대 경로·`..` 없음·canonical 디렉터리에 `Vagrantfile`과 `.vagrant/machines/`가 모두 있을 때만 실행하고 아니면 저장된 endpoint를 그대로 씁니다. 이 gate는 파일 내용까지 검증하지는 않습니다. Connect가 고친 바뀐 host key·endpoint·cluster CA/API server는 상태의 `recreated`에 host 이름·주소·포트만 기록합니다(CA와 server는 메모리의 해시로만 비교). 알림은 최대 7일 유지됩니다.
 
 ## kubeconfig 경계
 
@@ -105,7 +111,7 @@ control plane이 bastion 뒤 사설 주소에만 있으면 가져온 kubeconfig�
 ```text
 ~/.clusterdeck/
 ├── profiles.yaml      # Profile 저장소 (모르는 키·깨진 Profile도 보존)
-├── state.json         # 검증 결과 캐시, 터널 대상
+├── state.json         # 검증 결과 캐시(재생성 알림 포함), 터널 대상
 ├── settings.json      # 브라우저·터미널 선택 (0600)
 ├── ssh/<id>.conf      # Profile별 SSH 설정
 ├── kubeconfigs/<id>.yaml
@@ -124,4 +130,4 @@ Clusters 화면의 레일은 다섯 단계를 구분해 보여줍니다.
 Discover → Bootstrap → SSH → Kubeconfig → Verify
 ```
 
-Kubernetes 검증은 `kubectl`이 실패하면(예: macOS Local Network Privacy가 Homebrew `kubectl`을 막는 경우) `/usr/bin/curl`로 한 번 더 시도합니다. 이 경로는 `--cacert`로 TLS를 검증하고 `-k`를 쓰지 않으며, `~/.curlrc`를 무시(`-q`)하고 bearer token은 argv가 아닌 소유자 전용 헤더 파일로 넘깁니다. v0.9.1부터 Test connection은 SSH 단계만 갱신하고, 마지막으로 저장된 Kubeconfig/Verify 결과를 덮어쓰지 않습니다.
+Kubernetes 검증은 `kubectl`이 실패하면(예: macOS Local Network Privacy가 Homebrew `kubectl`을 막는 경우) `/usr/bin/curl`로 한 번 더 시도합니다. 이 경로는 `--cacert`로 TLS를 검증하고 `-k`를 쓰지 않으며, `~/.curlrc`를 무시(`-q`)하고 bearer token은 argv가 아닌 소유자 전용 헤더 파일로 넘깁니다. v0.9.1부터 Test connection은 SSH 단계만 갱신하고, 마지막으로 저장된 Kubeconfig/Verify 결과를 덮어쓰지 않습니다. 다만 v1.0.1에서는 VM이 중지·무응답이거나 확인한 모든 host가 닿지 않으면 저장 상태를 down으로 바꿔, 이전의 정상 표시가 남지 않게 합니다.

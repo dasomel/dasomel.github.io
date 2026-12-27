@@ -15,7 +15,7 @@ lastModified: 2026-12-27
 
 ## 복제 노드를 재시작하기 전에
 
-**다중 provider 클러스터에서 다른 노드에 쓰기가 있는 동안 한 노드를 재시작하면, 확인 응답을 받은 항목이 한 노드 또는 전체에서 조용히 사라지거나([#545](https://github.com/dasomel/ldapium/issues/545)) 삭제한 항목이 되살아날 수 있습니다([#536](https://github.com/dasomel/ldapium/issues/536), 되살아난 계정은 그 노드에서 로그인됩니다). v0.4.0에서도 고쳐지지 않았습니다.** `contextCSN`은 결국 같아지고 복제 알림도 울리지 않습니다. 재시작, crash, 업그레이드, drain, eviction 모두 해당하며 단일 노드 설치는 해당하지 않습니다. #545는 0.3.3에서 시험했고, #536이 0.3.3에 있다는 것은 코드에서 추정한 것입니다.
+**다중 provider 클러스터에서 다른 노드에 쓰기가 있는 동안 한 노드를 재시작하면, 확인 응답을 받은 항목이 한 노드 또는 전체에서 조용히 사라지거나([#545](https://github.com/dasomel/ldapium/issues/545)) 삭제한 항목이 되살아날 수 있습니다([#536](https://github.com/dasomel/ldapium/issues/536), 되살아난 계정은 그 노드에서 로그인됩니다). v0.4.0에서도 고쳐지지 않았습니다.** `contextCSN`은 결국 같아지고 복제 알림도 울리지 않습니다. 재시작, crash, 업그레이드, drain, eviction 모두 해당하며 단일 노드 설치는 해당하지 않습니다. #545는 0.3.3에서 시험했고, #536이 0.3.3에 있다는 것은 코드에서 추정한 것입니다. main에는 #545의 원인 하나를 막는 패치가 미릴리스 상태로 있지만 완전한 해결은 아닙니다. #536은 다루지 않고, 이미 잃은 항목은 복구하지 않으며, 모든 노드에 적용돼야 합니다([한계](https://github.com/dasomel/ldapium/blob/main/docs/changes/issue-545/CHANGE.md#limits)).
 
 - 백업을 받아 검증하고 retention이 지우지 못하는 곳에 둡니다(파일에는 비밀번호 해시가 들어 있습니다).
 - **쓰기를 중지합니다.** 애플리케이션, 동기화 작업, UI·API 사용자, password policy 상태를 쓰는 로그인(실패한 bind, `lastBind`)까지입니다. 이것이 유일한 실질 보호입니다.

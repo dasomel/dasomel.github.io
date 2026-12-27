@@ -4,12 +4,12 @@ description: profiles.yaml fields and defaults, validation rules, kubeconfig can
 project: ClusterDeck
 path: clusterdeck/configuration
 order: 1456
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck Profile Configuration Reference
 
-> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
+> Based on ClusterDeck v1.0.1 (released 2026-12-27) · checked 2026-12-27
 
 Profiles are usually created in the Clusters screen editor or with Infrastructure's Set up cluster, but the store itself is one file, `~/.clusterdeck/profiles.yaml`. This page lists that file's fields, the defaults and validation rules the app applies, and the surrounding files a Profile touches, as the code defines them.
 
@@ -66,7 +66,7 @@ The addresses are documentation example ranges.
 | `trusted_cas` | list | `[]` | Records of CAs trusted in the login keychain |
 | `gateway_address` | IP | omitted when unset | IP every discovered endpoint maps to |
 | `sso_username_template` | string | omitted when unset (acts as `{key}`) | Keycloak realm username mapping |
-| `local_runtime` | object | omitted when unset | Origin of a Profile created from Colima/Lima |
+| `local_runtime` | object | omitted when unset | Origin of a Profile created from Colima/Lima/Vagrant |
 
 ### `hosts[]` and `bastion`
 
@@ -107,11 +107,11 @@ Values ClusterDeck records when it adds trust; not meant for hand-editing: `secr
 
 ### `local_runtime`
 
-`provider` (`colima` or `lima`) and `instance` (the instance name). When present, the VM's current SSH address and port are re-resolved before every Connect and Test. Filling a Colima/Lima host with the editor's **Detect local VM** records it on save.
+`provider` (`colima`, `lima`, or `vagrant`) and `instance`. `instance` is the instance name for Colima/Lima and the absolute project directory for Vagrant. When present, the VM's current SSH address and port are re-resolved before every Connect and Test (for Vagrant, `vagrant ssh-config` runs only when `Vagrantfile` and `.vagrant/machines/` exist). Filling a Colima/Lima/Vagrant host with the editor's **Detect local VM**, or creating the Profile with Set up cluster, records it. A Profile mixing hosts from several Vagrant projects is not bound.
 
 ## Editor sections and fields
 
-In v0.10.0 the editor opens as a sheet from the Clusters screen, and each section maps to these fields.
+In v1.0.1 the editor opens as a sheet from the Clusters screen, and each section maps to these fields.
 
 | Section | Inputs | Field |
 |---|---|---|
@@ -135,7 +135,7 @@ These rules apply on save (and when the file is read).
 | Host/bastion `name`, `user`, `address`, `identity_file` | Non-empty, no leading `-`, no newlines |
 | `gateway_address` | Must be an IP; unspecified addresses such as `0.0.0.0` and `::` are rejected |
 | `sso_username_template` | Exactly one `{key}`, everything else letters, digits, `.` `_` `@` `-`, at most 64 bytes |
-| `local_runtime.instance` | Starts with a letter or digit; letters, digits, `.` `_` `-`; at most 64 characters |
+| `local_runtime.instance` | Colima/Lima: starts with a letter or digit; letters, digits, `.` `_` `-`; at most 64 characters. Vagrant: an absolute path with no `..` or control characters that, if it exists, equals its canonical form (no symlinks) |
 | `kubeconfig.remote_path` | Empty is allowed. Otherwise starts with `/` or `~/`, no `'` `\` `!`, control characters, or `..` segments, at most 4096 characters. Rejected only at save time; an older stored value never makes a Profile disappear from the list |
 | Local DNS zone | Lowercase, at least three labels, ends in a private TLD ([Name resolution and local DNS](/oss/en/clusterdeck/local-dns)) |
 
@@ -143,7 +143,7 @@ The editor also requires a name, address, and user for every host, the same thre
 
 ## Generated SSH config
 
-`~/.clusterdeck/ssh/<id>.conf` is rewritten on Connect, when opening an SSH session, and when a Colima/Lima Profile's SSH port is found to have changed.
+`~/.clusterdeck/ssh/<id>.conf` is rewritten on Connect, when opening an SSH session, and when a `local_runtime` Profile's SSH address or port is found to have changed.
 
 | Alias | Target |
 |---|---|
@@ -154,7 +154,7 @@ Every block carries `StrictHostKeyChecking accept-new`, so a terminal can use na
 
 ## Environment variables
 
-ClusterDeck has no environment variables of its own; it reads these standard ones. Note that an app launched from Finder or the Dock does not inherit your shell environment.
+ClusterDeck has no environment variables of its own; it reads these standard ones (for the build script's `CLUSTERDECK_SIGN_IDENTITY`, see [Getting started](/oss/en/clusterdeck/getting-started)). Note that an app launched from Finder or the Dock does not inherit your shell environment.
 
 | Variable | Used by |
 |---|---|
@@ -178,8 +178,9 @@ Contexts already merged into `~/.kube/config` and CAs trusted in the login keych
 
 ## Upgrades and downgrades
 
-Per `docs/COMPATIBILITY.md`, upgrades never wipe `~/.clusterdeck/`, and new fields carry defaults so older files keep loading. The SwiftUI move in v0.10.0 did not change the on-disk profile or state formats.
+Per `docs/COMPATIBILITY.md`, upgrades never wipe `~/.clusterdeck/`, and new fields carry defaults so older files keep loading. The SwiftUI move in v0.10.0 did not change the on-disk profile or state formats, and v1.0.1 adds an optional recreation-notice field to the status (older builds ignore it and drop it on their next save).
 
 - **Going back below 0.5.0**: older versions do not know `host_mapping`. Because ClusterDeck keeps writing `manage_hosts_file`, Hosts-mode Profiles keep working, but Local DNS mode is treated as Off. The `~/.clusterdeck/profiles.yaml.pre-local-dns.bak` kept by the 0.5.0 migration can be restored.
 - **Going back below 0.4.0**: isolated kubeconfigs (`~/.clusterdeck/kubeconfigs/`) are not used, so you may need to press Connect again to fetch the kubeconfig.
 - **Going back below 0.6.0**: node aliases are created as `*.clusterdeck.local` again.
+- **Going back to a build without Vagrant support**: a `provider: vagrant` Profile is treated as invalid and hidden, and its data stays in `profiles.yaml`. While it is there, such a build keeps resolver protection on and refuses to create a Profile from an environment. Upgrade again, or remove that Profile's `local_runtime` block.

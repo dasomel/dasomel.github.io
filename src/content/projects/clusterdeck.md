@@ -12,7 +12,7 @@ solution: "사용자가 IP 대신 안정적인 Profile 이름을 유지하도록
 
 ## 프로젝트 소개
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-27 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
 **ClusterDeck**은 자주 재생성되는 VM 및 Kubernetes 환경에 대한 로컬 접속 경로를 안정적으로 유지하기 위한 macOS 중심 데스크톱 도구입니다.
 
@@ -44,13 +44,14 @@ Kubernetes Connectivity Check
 - **Profile 중심 모델**: IP 주소보다 사람에게 안정적인 environment identity를 유지합니다.
 - **ClusterDeck-owned config**: 사용자 전체 `~/.ssh/config`나 `~/.kube/config`를 덮어쓰지 않고 `~/.clusterdeck/` 아래의 생성 파일만 소유합니다.
 
-## 주요 기능 (v0.10.0)
+## 주요 기능 (v1.0.1)
 
-- **연결**: host별 key/password 인증, 선택적 key bootstrap, bastion, kubeconfig fetch·normalize, `kubectl` 검증, 원할 때만 `~/.kube/config` 병합(백업 후)
-- **로컬 VM 인벤토리**: Colima·VirtualBox·VMware Fusion·Vagrant 관찰, 리소스 합계, 증거 기반 Kubernetes 감지, 원클릭 Set up cluster, Colima/Lima Start/Stop/Restart·shell, 두 단계 확인 삭제, Demo 모드
+- **연결**: host별 key/password 인증, 선택적 key bootstrap, bastion, kubeconfig fetch·normalize, `kubectl` 검증, 원할 때만 `~/.kube/config` 병합(백업 후). 메뉴 막대·Overview의 원클릭 Connect, 중지·무응답 VM에서 빠른 실패
+- **진단과 복구**: Connect 실시간 진행과 Activity 로그, VM·SSH·kubeconfig·API·DNS를 점검하는 읽기 전용 Connection Doctor, 재생성된 VM·클러스터를 고쳤을 때의 알림
+- **로컬 VM 인벤토리**: Colima·VirtualBox·VMware Fusion·Vagrant 관찰, 리소스 합계, 증거 기반 Kubernetes 감지(Profile 감지는 Lima 포함 guest의 kubeconfig 파일 확인), 원클릭 Set up cluster, Colima/Lima Start/Stop/Restart·shell, Profile에 연결된 Vagrant VM 시작과 Connect 때 SSH endpoint 재확인, 두 단계 확인 삭제, Demo 모드
 - **이름 해석**: `/etc/hosts` 마커 블록, 또는 `/etc/resolver` + loopback 응답기로 Safari까지 동작하는 로컬 DNS
 - **엔드포인트**: APISIX·Ingress·Istio·Gateway API·Service 발견, 사설 CA 신뢰, Argo CD·Grafana·Harbor·Gitea·Superset·Keycloak 초기 로그인 Reveal(사용자 RBAC 범위)
-- **앱**: 메뉴 막대에서 클러스터별 마지막 확인 상태 보기, 실행 시 업데이트 확인(설치는 수동), 브라우저·터미널 선택
+- **앱**: `⌘K` 명령 팔레트, 메뉴 막대의 클러스터 상태·빠른 동작과 **Connect all failing**, 실행 시 업데이트 확인(설치는 수동), 브라우저·터미널 선택, WCAG AA 대비·VoiceOver·Reduce Motion
 
 ## 보안 경계
 
@@ -68,7 +69,7 @@ ClusterDeck이 `~/.clusterdeck/` 바깥에서 건드리는 것은 다음뿐이�
 
 ## 다운로드
 
-최신 릴리스 [v0.10.0](https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0)(2026-12-22)이 macOS Apple Silicon(`aarch64`)과 Intel(`x64`) `.dmg`로 배포됩니다. **macOS 14 이상**이 필요합니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며, Intel 빌드는 Intel 하드웨어에서 실행 검증되지 않았습니다. 서명되지 않은 ad-hoc 빌드여서 최초 실행이 차단됩니다. macOS 15 이상에서는 한 번 실행을 시도한 뒤 시스템 설정 → 개인정보 보호 및 보안에서 **그래도 열기**를 누르고, macOS 14에서는 앱을 우클릭해 **열기**를 선택합니다. 자세한 내용은 [릴리스 공지](/ko/posts/clusterdeck-0-10-0-release)에 있습니다.
+최신 릴리스 [v1.0.1](https://github.com/dasomel/clusterdeck/releases/tag/v1.0.1)(2026-12-27)은 첫 안정 릴리스이며 1.0.0-rc.1의 모든 변경을 포함합니다(별도의 1.0.0 빌드는 없음). macOS Apple Silicon용 `ClusterDeck_1.0.1_aarch64.dmg`와 Intel용 `ClusterDeck_1.0.1_x64.dmg`로 배포됩니다. **macOS 14 이상**이 필요합니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며, Intel 빌드는 Intel 하드웨어에서 실행 검증되지 않았습니다. 서명되지 않은 ad-hoc 빌드여서 최초 실행이 차단됩니다. macOS 15 이상에서는 한 번 실행을 시도한 뒤 시스템 설정 → 개인정보 보호 및 보안에서 **그래도 열기**를 누르고, macOS 14에서는 앱을 우클릭해 **열기**를 선택합니다. 자세한 내용은 [첫 실행(Gatekeeper) 안내](https://github.com/dasomel/clusterdeck/blob/v1.0.1/docs/COMPATIBILITY.md#32-first-launch-gatekeeper)에 있습니다. SSH 키가 `~/Documents` 같은 보호 폴더에 있으면 macOS의 Files & Folders 권한 허용이 필요할 수 있습니다. Vagrant를 지원하지 않는 이전 빌드로 내리면 `provider: vagrant` Profile이 숨겨집니다(데이터는 `profiles.yaml`에 남음).
 
 v0.5.0 이후 주요 변화:
 
@@ -84,14 +85,7 @@ v0.5.0 이후 주요 변화:
 | v0.9.0 | 2026-11-23 | 로컬 런타임·인벤토리 머신·환경 그룹 삭제 |
 | v0.9.1–0.9.2 | 2026-11-25 | Test connection이 검증 결과를 덮어쓰지 않음, Vagrant 루프백 주소 자동 입력 방지 |
 | v0.10.0 | 2026-12-22 | UI를 Tauri + React에서 SwiftUI로 교체, macOS 14 이상 필요, 메뉴 막대, 새 앱 아이콘 |
-
-### 프리릴리스 v1.0.0-rc.1
-
-2026-12-25에 1.0.0 릴리스 후보 [v1.0.0-rc.1](https://github.com/dasomel/clusterdeck/releases/tag/v1.0.0-rc.1)이 올라왔습니다. 정식 릴리스가 아닌 **프리릴리스**이며, 최신 정식 버전은 위의 v0.10.0입니다.
-
-- 메뉴 막대·Overview의 원클릭 Connect, 진행 상황과 Activity 로그, 읽기 전용 Connection Doctor, `⌘K` 명령 팔레트
-- 중지된 Vagrant VM을 확인 후 Profile에서 시작, Connect 때 Vagrant SSH 엔드포인트 재확인, 중지·무응답 VM에서 빠른 실패
-- 요구 사항은 v0.10.0과 같은 macOS 14 이상이며 빌드는 여전히 ad-hoc 서명입니다. Vagrant를 지원하지 않는 이전 빌드로 내리면 `provider: vagrant` Profile이 숨겨집니다(데이터는 `profiles.yaml`에 남음).
+| v1.0.1 | 2026-12-27 | 첫 안정 릴리스. 원클릭 Connect, Connection Doctor, `⌘K` 명령 팔레트, Vagrant VM 시작, 접근성 개선, Files & Folders 권한 안내 |
 
 ## 개발
 
@@ -101,7 +95,7 @@ make release    # dist-app/에 .app과 .dmg 생성
 make verify     # cargo fmt/clippy/test, swift test, 앱 빌드
 ```
 
-소스에서 빌드하려면 macOS 14 이상, Xcode(Swift 6), Rust 툴체인이 필요합니다.
+소스에서 빌드하려면 macOS 14 이상, Xcode(Swift 6), Rust 툴체인이 필요합니다. 로컬 재빌드에서 macOS 개인정보 권한을 유지하려면 `CLUSTERDECK_SIGN_IDENTITY`에 고정 서명 identity를 지정합니다.
 
 ## 상세 문서
 
