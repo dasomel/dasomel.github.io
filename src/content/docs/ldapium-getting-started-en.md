@@ -1,6 +1,6 @@
 ---
 title: Installation Guide
-description: make-based Docker Compose local run, installing the OCI Helm chart 0.4.0, and verifying with helm test.
+description: make-based Docker Compose local run, installing the OCI Helm chart 0.4.1, and verifying with helm test.
 project: ldapium
 path: ldapium/getting-started
 order: 1702
@@ -9,9 +9,9 @@ lastModified: 2026-12-28
 
 # Installation Guide
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
-You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.4.0` means the same thing everywhere. If you are upgrading from 0.3.3, read the required steps in [Upgrading](/oss/en/ldapium/upgrading) first; upgrading alone does not change the ACL of existing volumes.
+You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.4.1` means the same thing everywhere. If you are upgrading from 0.3.3 or older, read the required steps in [Upgrading](/oss/en/ldapium/upgrading) first; upgrading alone does not change the ACL of existing volumes.
 
 ## Docker Compose (local)
 
@@ -32,7 +32,7 @@ make local-credentials
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.4.0 \
+  --version 0.4.1 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -48,7 +48,7 @@ To keep the password out of shell history and `helm get values`, create the Secr
 (umask 077; openssl rand -base64 24 | tr -d '\n' > admin.pw)
 kubectl create namespace directory
 kubectl -n directory create secret generic ldapium-admin --from-file=admin-password=admin.pw
-helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.4.0 \
+helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.4.1 \
   --namespace directory --set auth.existingSecret=ldapium-admin
 ```
 

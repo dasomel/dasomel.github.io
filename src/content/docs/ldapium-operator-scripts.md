@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # 운영 스크립트와 make 타깃
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 저장소의 `Makefile`과 `scripts/`에 있는 도구 중 운영자와 사용자를 위한 것을 정리했습니다. CI 전용 헬퍼(예: `e2e-ldaps-probe.sh`)와 테스트 픽스처는 뺐습니다. 모든 스크립트는 비밀번호를 명령줄 인자로 받지 않고 파일이나 환경 변수에서 읽는 것을 원칙으로 합니다.
 
@@ -73,7 +73,7 @@ ldapwhoami -x -D cn=admin,dc=example,dc=org -y <(./scripts/get-credentials.sh --
 
 ## session log 이전 (`scripts/replication-sessionlog.sh`)
 
-0.3.3까지 만든 multi-provider 클러스터의 syncprov session log를 제거하는 명령입니다(#524). `cn=config`만 쓰므로 업그레이드 전 실행 중인 release에 대해, `v0.4.0` checkout에서 실행합니다. Python 3와 `kubectl`, `docker`, OpenLDAP client 도구 중 대상에 맞는 것이 필요합니다. single-replica는 해당하지 않습니다.
+0.3.3까지 만든 multi-provider 클러스터의 syncprov session log를 제거하는 명령입니다(#524). `cn=config`만 쓰므로 업그레이드 전 실행 중인 release에 대해, `v0.4.0` 또는 `v0.4.1` checkout에서 실행합니다. Python 3와 `kubectl`, `docker`, OpenLDAP client 도구 중 대상에 맞는 것이 필요합니다. single-replica는 해당하지 않습니다.
 
 | 하위 명령 | 동작 |
 |---|---|

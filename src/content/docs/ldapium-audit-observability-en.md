@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # Audit and Observability
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 All of ldapium's audit and observability features are off by default. Records add real log volume and disk usage, so a directory that never reads its audit trail does not pay that cost. This page is based on the Audit and Observability sections of `charts/ldapium/README.md`, `docs/audit-event-schema.md` and `docs/incident-evidence.md`.
 
@@ -83,7 +83,7 @@ The UI backend also writes a structured `auth` event line for every login result
 
 ### Enabling
 
-`metrics.enabled=true` adds an exporter sidecar (port 9330) to the server pods. The sidecar reuses the server image and binds as `cn=monitoring,cn=Monitor` over loopback `ldap://`, so it cannot be combined with `ldap.hardening.requireTls`. The 0.4.0 server image carries `openldap_exporter` v2.9.32 (was v2.9.18). With replication, `ldaps://` peers are verified against `tls.caFile` (only that CA when set, only the image public roots when empty). The sidecar gets the CA file alone, never `tls.key`, and peer certificates need a SAN (a CN alone is rejected). Before this, with a private CA it could not connect to peers, so replication metrics and alerts had no data. Restart the pods after a CA change. With the Prometheus Operator you can also turn on:
+`metrics.enabled=true` adds an exporter sidecar (port 9330) to the server pods. The sidecar reuses the server image and binds as `cn=monitoring,cn=Monitor` over loopback `ldap://`, so it cannot be combined with `ldap.hardening.requireTls`. Since 0.4.0 the server image carries `openldap_exporter` v2.9.32 (was v2.9.18). With replication, `ldaps://` peers are verified against `tls.caFile` (only that CA when set, only the image public roots when empty). The sidecar gets the CA file alone, never `tls.key`, and peer certificates need a SAN (a CN alone is rejected). Before this, with a private CA it could not connect to peers, so replication metrics and alerts had no data. Restart the pods after a CA change. With the Prometheus Operator you can also turn on:
 
 | Value | Creates |
 |---|---|

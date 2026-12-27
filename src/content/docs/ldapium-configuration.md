@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # 설정 레퍼런스
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 이 문서는 서버 이미지(`image/entrypoint.sh`, `image/README.md`)와 Helm chart(`charts/ldapium/values.yaml`, `charts/ldapium/README.md`)가 받는 설정을 한곳에 모은 것입니다. 관리 UI와 머신 인증 설정은 [관리 UI와 HTTP API](/oss/ldapium/management-ui), [머신 bearer 인증](/oss/ldapium/machine-auth)에, 감사·지표 설정은 [감사 로그와 관측성](/oss/ldapium/audit-observability)에 따로 정리했습니다.
 
@@ -161,14 +161,14 @@ chart에는 mTLS 설정 경로가 없습니다. 프로젝트 문서는 CA가 신
 
 `replication.clusterDomain`(기본 `cluster.local`)은 peer FQDN과 UI의 기본 `LDAP_URL`을 만드는 데 쓰입니다.
 
-0.4.0의 복제 동작에서 설정할 때 알아야 할 것은 다음과 같습니다.
+0.4.1의 복제 동작에서 설정할 때 알아야 할 것은 다음과 같습니다.
 
-- **session log**: 0.3.3까지 만든 클러스터는 `olcSpSessionlog: 100`이라 내려갔던 provider가 변경을 영구히 놓칠 수 있습니다(#524). 새 클러스터는 session log를 만들지 않으며, 기존 multi-provider 클러스터는 **업그레이드 전에** [`replication-sessionlog.sh`](/oss/ldapium/operator-scripts)로 이전해야 합니다. 복제에 별도 bind DN/비밀번호를 `ldap://`로 쓰면 `replication.sessionlog: 0`을 명시해야 새 pod가 기동합니다.
+- **session log**: 0.3.3까지 만든 클러스터는 `olcSpSessionlog: 100`이라 내려갔던 provider가 변경을 영구히 놓칠 수 있습니다(#524). 새 클러스터는 session log를 만들지 않으며, 기존 multi-provider 클러스터는 **업그레이드 전에** [`replication-sessionlog.sh`](/oss/ldapium/operator-scripts)로 이전해야 합니다. 복제에 별도 bind DN/비밀번호를 `ldap://`로 쓰면 `replication.sessionlog: 0`을 명시해야 새 pod가 기동합니다. 세션 로그를 쓰면 따라잡는 중인 노드에서 한 삭제가 peer에 닿지 않을 수 있으므로(#557, 미해결) [제거](/oss/ldapium/upgrading)하십시오.
 - **새 클러스터**: serverID 1은 모든 peer가 비어 있다고 확인될 때만 디렉터리를 만들고, 그 전에는 `WAITING` 상태로 bind를 거부합니다. 마지막 노드가 뜬 뒤에야 쓸 수 있습니다. 데이터가 어디에도 없는 새 클러스터인데 peer가 뜰 수 없을 때만 `touch /var/lib/openldap/run/confirm-new-cluster`로 한 번 확인합니다.
 - **새로 만들거나 다시 만든 노드**: 전체 복사본을 받을 때까지 client와 peer에 닫혀 있고, 나열한 모든 peer가 응답해야 열립니다. `WAITING` 로그의 사유를 읽은 뒤에만 `confirm-first-sync`를 씁니다. 데이터를 오프라인으로 적재했다면 `echo done > .first-sync`로 표시합니다(`restore.sh`는 자동).
 - 모든 `olcSyncrepl`에는 `keepalive=10:3:5`가 고정으로 붙습니다(설정 없음).
 - **비밀번호의 큰따옴표**: 복제 신원이 `admin`(기본)이나 `prepare`일 때 관리자 또는 복제 비밀번호에 `"`가 있으면 복제 설정에 잘못 기록되어 노드가 복사본을 받지 못하거나 기동하지 않습니다(0.3.3도 동일). `dedicated`는 큰따옴표와 백슬래시를 거부합니다.
-- 알려진 미해결 문제: 다른 노드에 쓰는 중에 노드를 재시작하면 항목이 조용히 사라지거나 삭제한 항목이 되살아날 수 있습니다(#545, #536). 재시작·업그레이드 전에 [업그레이드](/oss/ldapium/upgrading) 문서를 확인하십시오.
+- 알려진 미해결 문제: 다른 노드에 쓰는 중에 노드를 재시작하면 항목이 조용히 사라지거나 삭제한 항목이 되살아날 수 있습니다(#545는 원인 하나만 0.4.1에서 수정, #536). 그 밖의 미해결 문제는 [문제 해결](/oss/ldapium/troubleshooting)에 있습니다. 재시작·업그레이드 전에 [업그레이드](/oss/ldapium/upgrading) 문서를 확인하십시오.
 
 ### 감사
 

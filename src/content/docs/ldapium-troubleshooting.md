@@ -9,25 +9,30 @@ lastModified: 2026-12-28
 
 # 문제 해결
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
-저장소의 [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md)를 증상 → 원인 → 조치 순으로 요약했습니다. 원문은 v0.4.0 릴리스 기준입니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`)입니다.
+저장소의 [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/troubleshooting.md)를 증상 → 원인 → 조치 순으로 요약했습니다. 원문은 v0.4.1 릴리스 기준입니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`)입니다.
 
 ## 복제 노드를 재시작하기 전에
 
-**다중 provider 클러스터에서 다른 노드에 쓰기가 있는 동안 한 노드를 재시작하면, 확인 응답을 받은 항목이 한 노드 또는 전체에서 조용히 사라지거나([#545](https://github.com/dasomel/ldapium/issues/545)) 삭제한 항목이 되살아날 수 있습니다([#536](https://github.com/dasomel/ldapium/issues/536), 되살아난 계정은 그 노드에서 로그인됩니다). v0.4.0에서도 고쳐지지 않았습니다.** `contextCSN`은 결국 같아지고 복제 알림도 울리지 않습니다. 재시작, crash, 업그레이드, drain, eviction 모두 해당하며 단일 노드 설치는 해당하지 않습니다. #545는 0.3.3에서 시험했고, #536이 0.3.3에 있다는 것은 코드에서 추정한 것입니다. main에는 #545의 원인 하나를 막는 패치가 미릴리스 상태로 있지만 완전한 해결은 아닙니다. #536은 다루지 않고, 이미 잃은 항목은 복구하지 않으며, 모든 노드에 적용돼야 합니다([한계](https://github.com/dasomel/ldapium/blob/main/docs/changes/issue-545/CHANGE.md#limits)).
+**다중 provider 클러스터에서 다른 노드에 쓰기가 있는 동안 한 노드를 재시작하면, 확인 응답을 받은 항목이 한 노드 또는 전체에서 조용히 사라지거나([#545](https://github.com/dasomel/ldapium/issues/545)) 삭제한 항목이 되살아날 수 있습니다([#536](https://github.com/dasomel/ldapium/issues/536), 되살아난 계정은 그 노드에서 로그인됩니다). 완전한 수정은 없습니다.** `contextCSN`은 결국 같아지고 복제 알림도 울리지 않습니다. 재시작, crash, 업그레이드, drain, eviction 모두 해당하며 단일 노드 설치는 해당하지 않습니다. #545는 0.3.3에서 시험했고, #536이 0.3.3에 있다는 것은 코드에서 추정한 것입니다. 0.4.0을 포함한 이전 릴리스에는 수정이 없고, 0.4.1부터는 #545의 원인 하나를 막는 패치가 들어 있습니다(이슈는 열려 있음). 패치는 모든 노드에 적용돼야 하고, 이미 잃은 항목은 복구하지 않으며, #536은 다루지 않습니다. 더 오래된 볼륨에서 복원한 노드는 여전히 항목을 놓칠 수 있고, 두 가지 경우에는 패치 전에는 돌아오지 않던 삭제 항목이 돌아올 수 있으며, size limit이 있는 consumer는 error 4를 받을 수 있습니다([한계](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/changes/issue-545/CHANGE.md#limits)). 0.4.1로 올리는 중에도 패치되지 않은 노드가 돌기 때문에 재시작 절차는 같습니다.
 
 - 백업을 받아 검증하고 retention이 지우지 못하는 곳에 둡니다(파일에는 비밀번호 해시가 들어 있습니다).
 - **쓰기를 중지합니다.** 애플리케이션, 동기화 작업, UI·API 사용자, password policy 상태를 쓰는 로그인(실패한 bind, `lastBind`)까지입니다. 이것이 유일한 실질 보호입니다.
 - 노드 간 네트워크가 불안정할 때는 재시작하지 않고, 손으로 재시작할 때는 한 번에 하나씩 비교한 뒤 다음으로 넘어갑니다.
-- 비교는 `v0.4.0` checkout의 `scripts/replication-sessionlog.sh check -n <ns> -r <release>`(Docker는 모든 노드에 `--container`)를 씁니다. 모든 노드에서 잃은 항목은 백업과 비교해야만 보입니다. 복구 명령은 [원문](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#repair)에 있습니다.
+- 비교는 `v0.4.0` 이상 checkout의 `scripts/replication-sessionlog.sh check -n <ns> -r <release>`(Docker는 모든 노드에 `--container`)를 씁니다. 모든 노드에서 잃은 항목은 백업과 비교해야만 보입니다. 복구 명령은 [원문](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/troubleshooting.md#repair)에 있습니다.
 
-### v0.4.0의 미해결 문제
+### v0.4.1의 미해결 문제
 
+- [#545](https://github.com/dasomel/ldapium/issues/545): 다중 provider에서 다른 노드에 쓰는 중에 재시작하면 항목을 여전히 잃을 수 있습니다. 0.4.1은 원인 하나만 고쳤습니다. [#536](https://github.com/dasomel/ldapium/issues/536)(삭제 항목 부활)도 그대로입니다.
+- [#557](https://github.com/dasomel/ldapium/issues/557): 세션 로그를 쓰는 경우, 따라잡는 중인 노드에서 한 삭제가 peer에 닿지 않을 수 있습니다. 세션 로그를 [제거](/oss/ldapium/upgrading)합니다.
+- [#541](https://github.com/dasomel/ldapium/issues/541): serverID가 가장 낮은 노드의 시계를 뒤로 돌리면 그 노드의 새 쓰기가 peer에 닿지 않을 수 있고 `contextCSN`은 같게 보입니다. 시계는 slew로 맞추고 뒤로 step하지 않습니다.
+- [#542](https://github.com/dasomel/ldapium/issues/542): 노드가 재시작하는 동안 자식이 많은 부모 항목의 이름을 바꾸면 어떤 노드에서 자식이 빠질 수 있습니다. 피하고, 했다면 노드를 비교합니다.
+- [#554](https://github.com/dasomel/ldapium/issues/554): 기동 중인 slapd를 멈추면 crash할 수 있습니다. 알려진 데이터 유실은 없습니다.
 - [#546](https://github.com/dasomel/ldapium/issues/546): consumer가 `LDAP_WRITE_TIMEOUT`보다 오래 읽지 않으면(멈춤, CPU 고갈) 그 consumer나 provider를 재시작할 때까지 변경을 못 받을 수 있습니다. 스트레스 시험에서 발견되었습니다.
 - [#548](https://github.com/dasomel/ldapium/issues/548): 한 노드에서 항목을 삭제하는 동안 다른 노드가 그 항목을 바꾸면 노드가 영영 다르게 남을 수 있습니다. 스트레스 시험에서 발견되었습니다.
 - **큰따옴표가 든 비밀번호**: 복제 신원이 `admin`(기본)이나 `prepare`인 다중 provider 클러스터에서 관리자·복제 비밀번호에 `"`가 있으면 복제 설정에 잘못 기록되어 노드가 사본을 못 받거나 기동하지 않습니다. `"` 없는 비밀번호를 씁니다. 0.3.3에도 있습니다.
-- **첫 복사를 마친 노드가 닫힌 채 멈춤**([#552](https://github.com/dasomel/ldapium/issues/552), v0.4.0만, 드묾): 새로 만들거나 재구축한 노드가 계속 닫혀 있고 로그에 `first synchronisation complete`와 `starting slapd`가 둘 다 없으면 상태 파일을 읽습니다. main에서는 고쳐졌고 아직 릴리스되지 않았습니다.
+- **첫 복사를 마친 노드가 닫힌 채 멈춤**([#552](https://github.com/dasomel/ldapium/issues/552), v0.4.0만, v0.4.1에서 해결, 드묾): 새로 만들거나 재구축한 노드가 계속 닫혀 있고 로그에 `first synchronisation complete`와 `starting slapd`가 둘 다 없으면 상태 파일을 읽습니다. 아직 0.4.0을 쓴다면 아래로 구분합니다.
 
   ```bash
   kubectl -n <ns> exec <pod> -- cat /var/lib/openldap/data/.first-sync
@@ -37,7 +42,7 @@ lastModified: 2026-12-28
   - `pending`: 아직 복사하거나 비교하는 중이고 로그 없이 오래 걸릴 수 있습니다. 재시작하면 복사를 처음부터 다시 하므로 재시작하지 않습니다.
   - 그 밖(`unknown`, 파일 없음): 이 문제가 아닙니다. 아래 로그별 증상을 봅니다.
 
-v0.4.0에서 고쳐진 것은 세션 로그로 인한 변경 유실(#524, 단 기존 클러스터는 [이전](/oss/ldapium/upgrading)이 필요), 빈 serverID 1이 새 디렉터리를 만들던 문제(#528), 복사 중인 노드가 정상 항목을 지우게 하던 문제(#534), 종료 중 slapd crash(#539), 사라진 provider를 두 시간 동안 알아채지 못하던 문제(#526의 일부)입니다.
+v0.4.0에서 고쳐진 것은 세션 로그로 인한 변경 유실(#524, 단 기존 클러스터는 [이전](/oss/ldapium/upgrading)이 필요), 빈 serverID 1이 새 디렉터리를 만들던 문제(#528), 복사 중인 노드가 정상 항목을 지우게 하던 문제(#534), 종료 중 slapd crash(#539), 사라진 provider를 두 시간 동안 알아채지 못하던 문제(#526의 일부)입니다. v0.4.1에서 고쳐진 것은 따라잡는 중인 노드가 보내지 않은 항목까지 peer가 받았다고 여기게 하던 문제(#545의 원인 하나)와 첫 복사를 마친 노드가 닫힌 채 멈추던 문제(#552)입니다.
 
 ## 먼저 확인할 것
 
@@ -65,7 +70,7 @@ entrypoint는 볼륨을 건드리기 전에 환경 변수를 모두 검증하므
 | `LDAP_SERVER_ID (N) exceeds the number of entries in LDAP_REPLICATION_PEERS (M)` | serverID는 peer 목록에서 자기 위치 | 자신을 포함한 전체 노드를 ordinal 순으로 나열 |
 | `... is non-empty but unmarked` | 수동 복원 중 bootstrap 마커가 지워짐 | chart README 복원 절차대로 마커 재생성 |
 | `the configuration volume (...) is kept but the database directory ... is missing` | data 볼륨만 사라짐(#387) | 그 ordinal의 data·config PVC를 **둘 다** 삭제 후 peer에서 재동기화, 단독이면 복원 |
-| `already holds a database but /etc/openldap/slapd.d is empty` | 단독·serverID 1이 config 볼륨만 잃음(#528). 아무것도 바뀌지 않음 | **data 볼륨을 지우지 말고** 먼저 복사. 다른 노드에 디렉터리가 있으면 건수를 확인한 뒤 이 노드의 두 볼륨을 삭제, 없으면 [원문 복구](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#a-database-without-its-configuration) 절차 |
+| `already holds a database but /etc/openldap/slapd.d is empty` | 단독·serverID 1이 config 볼륨만 잃음(#528). 아무것도 바뀌지 않음 | **data 볼륨을 지우지 말고** 먼저 복사. 다른 노드에 디렉터리가 있으면 건수를 확인한 뒤 이 노드의 두 볼륨을 삭제, 없으면 [원문 복구](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/troubleshooting.md#a-database-without-its-configuration) 절차 |
 | `holds files but no database (data.mdb)` | 데이터베이스(또는 `accesslog`) 디렉터리에 파일은 있고 `data.mdb`가 없음 | 지목된 파일을 볼륨 밖으로 옮김(`lock.mdb`만 있으면 삭제 가능). `.bootstrapping` 파일이 있는 동안에는 파일을 복사해 넣지 않음 |
 
 `ERROR:` 없이 나타나는 경우도 있습니다.
@@ -89,13 +94,13 @@ entrypoint는 볼륨을 건드리기 전에 환경 변수를 모두 검증하므
 - **같은 항목이 provider마다 다른데 알림이 없음.** 같은 항목을 밀리초 차이로 두 provider에 쓰면 OpenLDAP 2.6.15/2.6.16 원본의 syncrepl 결함(ITS#10664)으로 한쪽에 잘못된 항목이 남을 수 있고, `contextCSN`은 같아 보입니다. v0.3.0부터 이미지의 기본 빌드에 이를 고치는 패치가 들어 있습니다(삭제와 변경이 겹치는 #548은 별개이며 미해결). 로그의 `be_modify <dn> (122)`가 단서이며, 더 뒤의 `entryCSN`을 가진 쪽 기준으로 항목을 다시 써야 수렴합니다. 주기 감시는 `replication.check.divergence.enabled`입니다.
 - **다른 노드에서 바꾼 비밀번호나 잠금이 되돌아감.** `ldap.lastBind.enabled`의 `pwdLastSuccess` 기록이 last-write-wins로 이길 수 있습니다. multi-provider에서는 끕니다.
 - **복제 점검 CronJob이 렌더되지 않음.** `replication.identity=dedicated`와 `replication.check.image.repository`(python3 포함 파생 이미지)가 필요합니다. Job 종료 코드 1은 결함, 2는 판정 불가(노드 접근 불가 등)입니다.
-- **재시작한 provider에서 아무것도 안 받고 오류도 없음.** 연결이 half-open인 상태입니다(#526). v0.4.0은 `olcSyncrepl`에 `keepalive=10:3:5`를 넣어 약 25초 뒤 다시 연결합니다. 이전 릴리스는 약 2시간을 기다리므로, 네트워크가 안정된 때 consumer를 재시작하고 DN 목록을 비교한 뒤 업그레이드합니다. 커널은 응답하는 멈춘 provider는 감지하지 못합니다.
+- **재시작한 provider에서 아무것도 안 받고 오류도 없음.** 연결이 half-open인 상태입니다(#526). v0.4.0부터 `olcSyncrepl`에 `keepalive=10:3:5`를 넣어 약 25초 뒤 다시 연결합니다. 이전 릴리스는 약 2시간을 기다리므로, 네트워크가 안정된 때 consumer를 재시작하고 DN 목록을 비교한 뒤 업그레이드합니다. 커널은 응답하는 멈춘 provider는 감지하지 못합니다.
 - **`LDAPiumReplicationPeerMissing`.** 이 provider에는 쓰기가 있는데 특정 peer가 그것을 받은 적이 없습니다(또는 peer가 불통일 때 exporter가 재시작). `contextCSN`, peer의 syncrepl 오류, `metrics` 컨테이너의 `dial failed`를 봅니다. TLS에서는 SAN 없는 peer 인증서도 원인입니다.
 - **`LDAPiumReplicationPeerUnreachable`.** exporter가 계속 접속·bind에 실패합니다(분할, peer 다운, 신뢰하지 않는 인증서, 비밀번호 거부). delta는 마지막 값에 멈추므로 지연 알림은 조용할 수 있습니다. 복구 후 양쪽에 쓰기가 있었다면 `contextCSN`만 믿지 말고 노드를 비교합니다.
 - **`contextCSN`은 같은데 재시작했던 provider에 변경이 없음.** 0.3.3 이하가 만든 세션 로그 때문입니다(#524). `scripts/replication-sessionlog.sh status`와 `check`로 확인하고 [이전 절차](/oss/ldapium/upgrading)를 따릅니다. 한 노드에서만 속성을 지우지 마십시오.
-- **새 노드가 `session log: cannot tell what these peers use` 또는 `session log: not asking ...`로 종료.** peer와 다를 수 있는 설정을 추측하지 않습니다. `helm upgrade`나 rolling restart를 하지 말고 [원문 절차](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#a-node-that-refuses-to-start)를 따릅니다.
+- **새 노드가 `session log: cannot tell what these peers use` 또는 `session log: not asking ...`로 종료.** peer와 다를 수 있는 설정을 추측하지 않습니다. `helm upgrade`나 rolling restart를 하지 말고 [원문 절차](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md#a-node-that-refuses-to-start)를 따릅니다.
 - **pod 0은 Ready인데 모든 bind가 `49`, 로그가 `WAITING: not creating a new directory`.** serverID 1이 빈 볼륨이고 모든 peer가 비어 있다고 확인되지 않았습니다(#528). 로그에 나온 peer를 띄우거나(새 설치에서는 모든 pod가 뜰 때까지 정상) 비밀번호·`ldaps://`·peer 목록을 고칩니다. 데이터를 가진 노드가 없는 새 클러스터에 한해 컨테이너 안에서 `touch /var/lib/openldap/run/confirm-new-cluster`를 한 번 실행합니다.
-- **노드가 아무것도 서비스하지 않고 `first synchronisation` 또는 `WAITING: ... closed`.** 첫 복사 중입니다(#534). 그동안 사용자 bind는 `49`, 쓰기는 `53`이며 peer 로그에도 거부가 남습니다. `these peers did not answer`면 peer를 띄우고, `the copy does not match its peers`면 DN 목록을 비교해 부족한 노드를 다시 만듭니다. peer를 영영 잃은 경우에만 `confirm-first-sync`를 쓰며, 그 peer만 가진 변경은 잃습니다. 닫힌 pod가 rolling update를 막으면 `helm upgrade`(또는 `helm rollback`) 후 그 pod를 삭제합니다([원문](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#an-unfinished-first-synchronisation)).
+- **노드가 아무것도 서비스하지 않고 `first synchronisation` 또는 `WAITING: ... closed`.** 첫 복사 중입니다(#534). 그동안 사용자 bind는 `49`, 쓰기는 `53`이며 peer 로그에도 거부가 남습니다. 0.4.0에서 사본을 다 받고도 닫혀 있다면 위의 #552를 확인합니다. `these peers did not answer`면 peer를 띄우고, `the copy does not match its peers`면 DN 목록을 비교해 부족한 노드를 다시 만듭니다. peer를 영영 잃은 경우에만 `confirm-first-sync`를 쓰며, 그 peer만 가진 변경은 잃습니다. 닫힌 pod가 rolling update를 막으면 `helm upgrade`(또는 `helm rollback`) 후 그 pod를 삭제합니다([원문](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/troubleshooting.md#an-unfinished-first-synchronisation)).
 - **옛 이미지가 섞인 상태에서 빈 노드 추가.** 데이터를 가진 노드를 먼저 올리고 빈 노드는 하나씩 추가하면서 항목 수를 비교합니다.
 
 ## 백업과 복원

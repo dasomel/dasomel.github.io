@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # Directory Architecture
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 In ldapium the LDAP directory is always the system of record. The management UI and the backup and test jobs use normal LDAP interfaces rather than maintaining a second identity database.
 
@@ -35,7 +35,7 @@ In ldapium the LDAP directory is always the system of record. The management UI 
 
 ## Server image
 
-- **OpenLDAP 2.6.16** is built from the upstream tarball (version and sha256 pinned), with the syncrepl `retry_diff` patch from `image/patches/` applied with `patch --fuzz=0`, so a version bump that no longer matches fails the build. Since v0.3.3 the build argument `APPLY_RETRY_DIFF_PATCH` (default `true`) controls whether it is applied; `false` is only for reviewed stock-release validation. v0.4.0 adds a second patch, `openldap-2.6.16-its-pool-join.patch` (#539), for a slapd crash (exit 139) while stopping.
+- **OpenLDAP 2.6.16** is built from the upstream tarball (version and sha256 pinned), with the syncrepl `retry_diff` patch from `image/patches/` applied with `patch --fuzz=0`, so a version bump that no longer matches fails the build. Since v0.3.3 the build argument `APPLY_RETRY_DIFF_PATCH` (default `true`) controls whether it is applied; `false` is only for reviewed stock-release validation. v0.4.0 adds a second patch, `openldap-2.6.16-its-pool-join.patch` (#539), for a slapd crash (exit 139) while stopping. v0.4.1 adds a third patch, `openldap-2.6.16-catch-up-claim.patch`. It stops a provider that is still catching up from making a peer believe it has entries that were never sent (one cause of #545; only `syncprov.c` changes) and is controlled by the build argument `APPLY_CATCH_UP_CLAIM_PATCH` (default `true`). It has to be on every node and changes nothing on disk or on the wire. v0.4.1 also re-pins the Debian `trixie-slim` base of both images to `faa19aa`, which brings the fixes for glibc (CVE-2026-136270), zstd (CVE-2026-124851) and shadow (CVE-2026-150246), none known to be reachable from ldapium (#515).
 - The backend is `back-mdb`; configuration lives entirely in `cn=config`.
 - Overlays enabled by default: `memberof`, `refint`, `ppolicy`, `unique` (default `uid,mail`), `deref`, `constraint`. `syncprov` is configured when replication is on.
 - `accesslog`/`auditlog` are switched on through the chart's `audit.*` values; `dynlist`, `sssvlv`, `nestgroup` and `otp` ship as modules but are opt-in.
@@ -62,7 +62,7 @@ In ldapium the LDAP directory is always the system of record. The management UI 
 - A node that does not create the directory (new or rebuilt) stays closed until it holds a complete copy: it accepts no client and replicates to nobody (#534).
 - A database on the data volume is not removed when the config volume is lost; standalone and server ID 1 refuse such a start (#528).
 - New clusters keep no syncprov session log, so a returning provider does a full refresh. Clusters created by 0.3.3 or earlier need a [migration](/oss/en/ldapium/upgrading) (#524). `olcSyncrepl` carries `keepalive=10:3:5`.
-- Not fixed: entry loss or resurrection when restarting under writes (#545, #536) and others are listed in [Troubleshooting](/oss/en/ldapium/troubleshooting).
+- Not fixed: entry loss or resurrection when restarting under writes (#545, of which 0.4.1 fixes only one cause, and #536) and others are listed in [Troubleshooting](/oss/en/ldapium/troubleshooting).
 - The PodDisruptionBudget and topologySpreadConstraints are rendered only when `replicaCount > 1`.
 - Unsupported topologies (HA profile decisions D11, D13): Active-Standby, Mirror mode, provider/consumer single-writer, and cross-site (WAN) replication. Cross-site DR is backup shipping followed by an offline restore.
 

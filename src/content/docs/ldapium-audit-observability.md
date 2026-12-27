@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # 감사 로그와 관측성
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 ldapium의 감사·관측 기능은 모두 기본으로 꺼져 있습니다. 기록이 쌓이면 로그와 디스크 사용량이 실제로 늘어나므로, 감사를 읽지 않는 디렉터리가 그 비용을 치르지 않게 하려는 선택입니다. 이 문서는 `charts/ldapium/README.md`의 Audit·Observability 절과 `docs/audit-event-schema.md`, `docs/incident-evidence.md`를 바탕으로 합니다.
 
@@ -83,7 +83,7 @@ UI backend도 로그인 결과마다 구조화된 `auth` 이벤트 줄과, 머�
 
 ### 활성화
 
-`metrics.enabled=true`는 서버 pod에 exporter sidecar(포트 9330)를 추가합니다. sidecar는 서버 이미지를 그대로 쓰며 `cn=monitoring,cn=Monitor`로 loopback `ldap://`에 bind하므로 `ldap.hardening.requireTls`와 함께 쓸 수 없습니다. 0.4.0의 서버 이미지는 `openldap_exporter` v2.9.32(이전 v2.9.18)를 담고 있습니다. replication에서 `ldaps://` peer는 `tls.caFile`로 검증합니다(설정하면 그 CA만, 비우면 이미지의 공개 root만 신뢰). sidecar는 CA 파일만 받고 `tls.key`는 받지 않으며, peer 인증서에는 SAN이 있어야 합니다(CN만으로는 거부). 이전에는 사설 CA면 peer에 접속하지 못해 replication 지표와 알림에 데이터가 없었습니다. CA를 바꾸면 pod를 재시작합니다. Prometheus Operator가 있으면 다음을 켤 수 있습니다.
+`metrics.enabled=true`는 서버 pod에 exporter sidecar(포트 9330)를 추가합니다. sidecar는 서버 이미지를 그대로 쓰며 `cn=monitoring,cn=Monitor`로 loopback `ldap://`에 bind하므로 `ldap.hardening.requireTls`와 함께 쓸 수 없습니다. 0.4.0부터 서버 이미지는 `openldap_exporter` v2.9.32(이전 v2.9.18)를 담고 있습니다. replication에서 `ldaps://` peer는 `tls.caFile`로 검증합니다(설정하면 그 CA만, 비우면 이미지의 공개 root만 신뢰). sidecar는 CA 파일만 받고 `tls.key`는 받지 않으며, peer 인증서에는 SAN이 있어야 합니다(CN만으로는 거부). 이전에는 사설 CA면 peer에 접속하지 못해 replication 지표와 알림에 데이터가 없었습니다. CA를 바꾸면 pod를 재시작합니다. Prometheus Operator가 있으면 다음을 켤 수 있습니다.
 
 | 값 | 생성물 |
 |---|---|

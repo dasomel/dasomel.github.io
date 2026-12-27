@@ -9,14 +9,14 @@ lastModified: 2026-12-28
 
 # Air-Gap Deployment
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 Everything ldapium needs at runtime can travel as one directory. Build the bundle with `scripts/offline-bundle.sh` on a connected machine, then verify and install it with `scripts/offline-install.sh` inside the disconnected network. There is no script that pushes to an internal registry; the image archives are loaded onto the nodes directly.
 
 ## 1. Build the bundle (connected machine)
 
 ```bash
-scripts/offline-bundle.sh 0.4.0 ./bundle
+scripts/offline-bundle.sh 0.4.1 ./bundle
 ```
 
 It requires `docker`, `docker buildx`, `helm`, `jq` and `sha256sum`. The result looks like this:
@@ -78,7 +78,7 @@ helm rollback directory --namespace directory
 
 Take a backup before upgrading. The images of the revision you roll back to are already on the node from the earlier bundle, so rollback needs no network either.
 
-Going from 0.3.3 to 0.4.0 needs the [Upgrading](/oss/en/ldapium/upgrading) steps. On a multi-provider cluster, migrate the session log **before** the upgrade with `scripts/replication-sessionlog.sh` from a `v0.4.0` checkout; the bundle layout has no `scripts/`, so carry the checkout in as well. Replace the ACL rule on every existing volume, standalone included, separately. On multi-provider, keep writes stopped for the whole rollout and compare the nodes before and after.
+Going from 0.3.3 or older to 0.4.1 needs the [Upgrading](/oss/en/ldapium/upgrading) steps. On a multi-provider cluster, migrate the session log **before** the upgrade with `scripts/replication-sessionlog.sh` from a `v0.4.0` or `v0.4.1` checkout; the bundle layout has no `scripts/`, so carry the checkout in as well. Replace the ACL rule on every existing volume, standalone included, separately. On multi-provider, keep writes stopped for the whole rollout and compare the nodes before and after. A multi-provider cluster coming from 0.4.0 also keeps writes stopped until every node runs 0.4.1, and compares before and after.
 
 ## 5. Vulnerability data
 

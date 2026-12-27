@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # Operator Scripts and Make Targets
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page lists the operator- and user-facing tools in the repository's `Makefile` and `scripts/`. CI-only helpers (for example `e2e-ldaps-probe.sh`) and test fixtures are left out. As a rule, no script takes a password as a command-line argument; they read it from a file or an environment variable.
 
@@ -73,7 +73,7 @@ From 0.4.0, `backup.sh` and `export-incident-evidence.sh` create their output wi
 
 ## Session log migration (`scripts/replication-sessionlog.sh`)
 
-Removes the syncprov session log from multi-provider clusters created up to 0.3.3 (#524). It only uses `cn=config`, so run it from a `v0.4.0` checkout against the running release before upgrading. It needs Python 3 and whichever of `kubectl`, `docker` or the OpenLDAP client tools matches the target. Single-replica installs are not affected.
+Removes the syncprov session log from multi-provider clusters created up to 0.3.3 (#524). It only uses `cn=config`, so run it from a `v0.4.0` or `v0.4.1` checkout against the running release before upgrading. It needs Python 3 and whichever of `kubectl`, `docker` or the OpenLDAP client tools matches the target. Single-replica installs are not affected.
 
 | Subcommand | Effect |
 |---|---|

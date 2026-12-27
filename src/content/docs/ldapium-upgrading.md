@@ -9,19 +9,19 @@ lastModified: 2026-12-28
 
 # 업그레이드
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
-저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.4.0 릴리스 기준입니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
+저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.4.1 릴리스 기준입니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
 
 ## 버전 번호 읽는 법
 
 - **git 태그 `vX.Y.Z` 하나가 chart와 이미지 두 개를 같은 번호로 냅니다.** `image.tag`와 `ui.image.tag`는 비워 두면 chart 버전을 따르므로 chart를 올리면 두 이미지도 함께 올라갑니다.
-- **`appVersion`은 서버 이미지에 컴파일된 OpenLDAP 버전입니다**(chart 0.4.0에서 `2.6.16`). 이미지 태그로 쓰이지 않습니다.
+- **`appVersion`은 서버 이미지에 컴파일된 OpenLDAP 버전입니다**(chart 0.4.1에서 `2.6.16`). 이미지 태그로 쓰이지 않습니다.
 - 0.x 동안은 minor 릴리스에서도 호환이 깨질 수 있고, 그럴 때는 CHANGELOG가 밝힙니다.
 
 ## 업그레이드 전 점검
 
-> **다중 provider 클러스터: 쓰기 중의 rolling restart나 업그레이드는 `contextCSN`이 같고 알림도 없이 항목을 조용히 잃거나 삭제한 항목을 되살릴 수 있습니다**(#545, #536, 미해결). 쓰기를 중지하고 모든 노드를 비교하십시오([문제 해결](/oss/ldapium/troubleshooting)). `helm upgrade`는 비교 없이 pod를 차례로 바꾸므로 롤아웃 내내 쓰기를 중지합니다.
+> **다중 provider 클러스터: 쓰기 중의 rolling restart나 업그레이드는 `contextCSN`이 같고 알림도 없이 항목을 조용히 잃거나 삭제한 항목을 되살릴 수 있습니다**(#545, #536, 완전한 수정 없음). 쓰기를 중지하고 모든 노드를 비교하십시오([문제 해결](/oss/ldapium/troubleshooting)). `helm upgrade`는 비교 없이 pod를 차례로 바꾸므로 롤아웃 내내 쓰기를 중지합니다.
 
 `.github/workflows/upgrade-e2e.yml`이 관문으로 돌리는 순서 그대로입니다.
 
@@ -104,6 +104,7 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 | 0.3.1 → 0.3.2 | 없음 | OpenLDAP 2.6.15 → 2.6.16 |
 | 0.3.2 → 0.3.3 | 없음 | 보안·유지보수 릴리스, `appVersion` `2.6.16` 그대로 |
 | 0.3.3 → 0.4.0 | **있음** | 보안·데이터 안전 릴리스. 아래 7단계 |
+| 0.4.0 → 0.4.1 | 다중 provider만 **있음** | 데이터 안전·보안 패치, 새 설정 없음. 아래 참고 |
 
 ### 0.1.x → 0.2.0
 
@@ -138,7 +139,9 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 
 ### 0.3.3 → 0.4.0
 
-**조치가 필요합니다.** `appVersion`은 `2.6.16` 그대로입니다. 아래 7단계는 [릴리스 노트](https://github.com/dasomel/ldapium/releases/tag/v0.4.0)의 순서 그대로이며, 순서를 바꾸지 마십시오. 상세 절차는 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#033--040)에 있습니다. `scripts/`의 명령은 `v0.4.0`을 checkout한 저장소에서 실행합니다(`python3` 필요).
+**조치가 필요합니다.** `appVersion`은 `2.6.16` 그대로입니다. 아래 7단계는 [릴리스 노트](https://github.com/dasomel/ldapium/releases/tag/v0.4.0)의 순서 그대로이며, 순서를 바꾸지 마십시오. 상세 절차는 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md#033--040)에 있습니다. `scripts/`의 명령은 `v0.4.0` 또는 `v0.4.1`을 checkout한 저장소에서 실행합니다(`python3` 필요).
+
+0.3.3 이하에서 올 때는 대상 버전을 0.4.1로 하고 아래 7단계를 모두 수행합니다(단독 설치도 ACL 규칙 교체가 필요합니다).
 
 1. **백업을 받고 검증합니다.** 명령은 위의 "업그레이드 전 점검" 1번과 같습니다.
 
@@ -168,7 +171,7 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
    scripts/replication-sessionlog.sh disable -n <ns> -r <release>
    ```
 
-   `disable`은 모든 멤버가 올라와 있고 동일할 때만 진행해 serverID 1부터 속성을 제거하고, 시험 항목 하나를 만들었다 지운 뒤 다시 비교합니다. 중간에 멈추면 아무것도 재시작하지 말고 모든 노드를 올린 뒤 `check` → 복구 → `disable`을 다시 합니다. 일부만 바뀐 혼합 클러스터는 모든 노드의 정상 데이터를 지울 수 있습니다. 기동을 거부하는 노드가 있으면 `helm upgrade`를 쓰지 말고 [원문 절차](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#a-node-that-refuses-to-start)를 따릅니다. Kubernetes가 아니면 `-n`/`-r` 대신 Docker는 노드마다 `--container <name>`, 그 밖에는 `--admin-password-file`과 함께 노드마다 `--uri ldaps://...`를 씁니다.
+   `disable`은 모든 멤버가 올라와 있고 동일할 때만 진행해 serverID 1부터 속성을 제거하고, 시험 항목 하나를 만들었다 지운 뒤 다시 비교합니다. 중간에 멈추면 아무것도 재시작하지 말고 모든 노드를 올린 뒤 `check` → 복구 → `disable`을 다시 합니다. 일부만 바뀐 혼합 클러스터는 모든 노드의 정상 데이터를 지울 수 있습니다. 기동을 거부하는 노드가 있으면 `helm upgrade`를 쓰지 말고 [원문 절차](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md#a-node-that-refuses-to-start)를 따릅니다. Kubernetes가 아니면 `-n`/`-r` 대신 Docker는 노드마다 `--container <name>`, 그 밖에는 `--admin-password-file`과 함께 노드마다 `--uri ldaps://...`를 씁니다.
 
 4. **복제 신원이 `prepare` 또는 `dedicated`인 경우: 지금 6단계(ACL 규칙 교체)를 먼저 하고, 예상 밖의 `authzTo`/`authzFrom` 값을 삭제합니다. 둘 다 노드가 재시작하기 전에 해야 합니다.** 값이 하나라도 남으면 그 노드는 다음 기동에서 거부합니다. 규칙을 먼저 바꾸지 않으면 사용자가 다시 써 넣을 수 있습니다. 아래로 찾고, 직접 설정하지 않은 값은 관리자로 `delete: authzTo`(또는 `delete: authzFrom`) modify 합니다.
 
@@ -180,7 +183,7 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 5. **업그레이드한 뒤 노드를 다시 비교합니다.** `helm upgrade`는 비교 없이 pod를 차례로 바꾸고 chart로는 멈출 수 없으므로, 롤아웃 내내 쓰기를 중지합니다.
 
    ```bash
-   helm upgrade <release> oci://ghcr.io/dasomel/charts/ldapium --version 0.4.0 \
+   helm upgrade <release> oci://ghcr.io/dasomel/charts/ldapium --version 0.4.1 \
      -n <ns> -f values.yaml
    kubectl -n <ns> rollout status statefulset/<fullname>
    helm test <release> -n <ns> --logs
@@ -243,3 +246,19 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 - **config 볼륨을 잃어도 데이터베이스는 지워지지 않습니다**(#528). 단독과 serverID 1은 데이터베이스는 있는데 config 볼륨이 빈 경우 기동을 거부하고, 파일은 있는데 `data.mdb`가 없는 데이터베이스 디렉터리도 거부합니다([문제 해결](/oss/ldapium/troubleshooting)).
 - **`olcSyncrepl`에 `keepalive=10:3:5`가 추가됩니다**(#526). 별도 조치는 없으며, 업그레이드 전에 만든 `scripts/detect-config-drift.sh` 기준선은 한 번 차이를 보고하니 새로 만듭니다.
 - **새 클러스터는 세션 로그를 만들지 않습니다.** `replication.sessionlog`를 0보다 크게 두지 말고, 복제가 별도 bind DN/비밀번호를 `ldap://`로 쓰면 `replication.sessionlog: 0`을 명시합니다. 이전 후 옛 `cn=config` dump를 한 노드에만 복원하지 말고, 옛 `cn=config`를 복원했다면 `disable`을 다시 실행합니다.
+
+### 0.4.0 → 0.4.1
+
+`appVersion`은 `2.6.16` 그대로이고 바뀌는 설정은 없습니다. 0.4.1은 데이터 안전·보안 패치입니다.
+
+**0.3.3 이하에서 오는 경우:** 먼저 위의 "0.3.3 → 0.4.0" 7단계를 대상 버전 0.4.1로 모두 수행합니다. 단독 설치도 포함됩니다(ACL 규칙). 세션 로그 스크립트는 `v0.4.0` 또는 `v0.4.1` checkout에서 업그레이드 전에 실행합니다.
+
+**0.4.0 단독:** 위의 "업그레이드 전 점검" 외에 할 일은 없습니다.
+
+**0.4.0 다중 provider:** 0.4.1은 항목이 조용히 사라지는 원인 하나(#545)를 없애지만, 0.4.1을 실행하는 노드 사이에서만 그렇습니다. 따라서 롤아웃 자체는 보호되지 않습니다.
+
+1. 백업을 받아 backup retention이 지우지 못하는 곳에 보관하고, 쓰기(password policy 상태를 기록하는 로그인 포함)를 중지하고, 모든 노드 사이의 네트워크가 정상인지 확인합니다. 노드를 비교하고 차이가 있으면 **먼저 복구**합니다([문제 해결](/oss/ldapium/troubleshooting)). 새 이미지는 잃은 항목을 되돌리지 않습니다.
+2. 업그레이드하고, 모든 노드가 0.4.1이 될 때까지 쓰기를 중지한 상태로 둡니다.
+3. 노드를 다시 비교한 뒤 쓰기를 허용합니다.
+
+0.4.0에서 노드가 닫힌 채 있으면 #552일 수 있습니다([구분법](/oss/ldapium/troubleshooting)). size limit이 있는 consumer는 이제 error 4(`sizeLimitExceeded`)를 받을 수 있으며, 이미지의 복제 신원에는 limit이 없습니다.

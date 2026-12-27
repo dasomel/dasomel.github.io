@@ -9,22 +9,22 @@ lastModified: 2026-12-28
 
 # ldapium 개요
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 **ldapium**은 Kubernetes에서 쓸 수 있는 OpenLDAP 기반 디렉터리 스택입니다. 업스트림 OpenLDAP 소스를 직접 빌드한 서버 이미지, 선택형 관리 UI, Helm chart를 하나의 저장소와 하나의 버전으로 제공합니다. 새 LDAP 구현이 아니라 upstream OpenLDAP을 재현 가능하게 빌드·배포·운영하기 위한 packaging 경계라는 점이 핵심입니다.
 
 ## 현재 상태
 
 - 프로젝트 README가 밝힌 상태는 **prototype**입니다. README의 내용은 실제 실행 환경에서 확인했지만 작성자 외에는 아직 실행해 본 사람이 없다고 명시되어 있으므로, 설치 후 `helm test`로 직접 확인하는 것을 전제로 합니다.
-- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3`, `0.4.0`에 대해 존재합니다.
+- GitHub Release와 GHCR package(서버/UI 이미지, OCI chart)는 `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3`, `0.4.0`, `0.4.1`에 대해 존재합니다.
 - 하나의 git tag `vX.Y.Z`가 chart와 두 이미지를 같은 버전으로 발행합니다. chart의 `appVersion`은 이미지에 들어간 OpenLDAP 버전(`2.6.16`)을 뜻합니다.
-- 다중 provider에는 미해결 데이터 정합성 문제(#545, #536, #546, #548)가 있으니 재시작 전에 [문제 해결](/oss/ldapium/troubleshooting)을 읽으십시오. 0.3.3에서 올릴 때는 [업그레이드 7단계](/oss/ldapium/upgrading)가 필요합니다.
+- 다중 provider에는 미해결 데이터 정합성 문제(#545는 원인 하나만 0.4.1에서 수정, #536, #541, #542, #546, #548, #557)가 있으니 재시작 전에 [문제 해결](/oss/ldapium/troubleshooting)을 읽으십시오. 0.3.3 이하에서 올릴 때는 [업그레이드 7단계](/oss/ldapium/upgrading)가, 0.4.0 다중 provider에서 올릴 때는 [0.4.0 → 0.4.1 절차](/oss/ldapium/upgrading)가 필요합니다.
 
 ## 해결하려는 문제
 
 기존 OpenLDAP 컨테이너와 chart는 최신 OpenLDAP 버전, ARM64 지원, 지속적인 유지보수, 관리 UI, 재현 가능한 Helm 배포를 한 번에 제공하기 어려웠습니다. ldapium은 다음 구성으로 이를 해결합니다.
 
-- 업스트림 OpenLDAP 2.6.16 소스 직접 빌드(버전과 sha256 고정)와 패치 2건(syncrepl 수정 #432, 종료 시 crash 수정 #539)
+- 업스트림 OpenLDAP 2.6.16 소스 직접 빌드(버전과 sha256 고정)와 패치 3건(syncrepl 수정 #432, 종료 시 crash 수정 #539, 복제 따라잡기 수정 #545)
 - `linux/amd64`, `linux/arm64`를 각각 네이티브 runner에서 빌드(OpenLDAP `configure`의 런타임 probe가 에뮬레이션에서는 신뢰할 수 없기 때문)
 - 기본 샘플 데이터 없음, 기본 관리자 비밀번호 없음
 - Kubernetes용 Helm chart와 단독 Docker Compose 실행
@@ -51,9 +51,9 @@ lastModified: 2026-12-28
 
 ## 이미지
 
-- `ghcr.io/dasomel/ldapium:0.4.0` — OpenLDAP 서버
-- `ghcr.io/dasomel/ldapium-ui:0.4.0` — 관리 UI(Go backend + React frontend)
-- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.4.0` — Helm chart
+- `ghcr.io/dasomel/ldapium:0.4.1` — OpenLDAP 서버
+- `ghcr.io/dasomel/ldapium-ui:0.4.1` — 관리 UI(Go backend + React frontend)
+- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.4.1` — Helm chart
 
 ## 범위 밖으로 명시한 것
 
