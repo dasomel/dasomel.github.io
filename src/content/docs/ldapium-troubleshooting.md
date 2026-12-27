@@ -27,6 +27,15 @@ lastModified: 2026-12-27
 - [#546](https://github.com/dasomel/ldapium/issues/546): consumer가 `LDAP_WRITE_TIMEOUT`보다 오래 읽지 않으면(멈춤, CPU 고갈) 그 consumer나 provider를 재시작할 때까지 변경을 못 받을 수 있습니다. 스트레스 시험에서 발견되었습니다.
 - [#548](https://github.com/dasomel/ldapium/issues/548): 한 노드에서 항목을 삭제하는 동안 다른 노드가 그 항목을 바꾸면 노드가 영영 다르게 남을 수 있습니다. 스트레스 시험에서 발견되었습니다.
 - **큰따옴표가 든 비밀번호**: 복제 신원이 `admin`(기본)이나 `prepare`인 다중 provider 클러스터에서 관리자·복제 비밀번호에 `"`가 있으면 복제 설정에 잘못 기록되어 노드가 사본을 못 받거나 기동하지 않습니다. `"` 없는 비밀번호를 씁니다. 0.3.3에도 있습니다.
+- **첫 복사를 마친 노드가 닫힌 채 멈춤**([#552](https://github.com/dasomel/ldapium/issues/552), v0.4.0만, 드묾): 새로 만들거나 재구축한 노드가 계속 닫혀 있고 로그에 `first synchronisation complete`와 `starting slapd`가 둘 다 없으면 상태 파일을 읽습니다. main에서는 고쳐졌고 아직 릴리스되지 않았습니다.
+
+  ```bash
+  kubectl -n <ns> exec <pod> -- cat /var/lib/openldap/data/.first-sync
+  ```
+
+  - `done`이고 1분 뒤에도 닫혀 있음: 이 문제입니다. 컨테이너를 재시작하거나 pod를 삭제합니다. PVC는 지우지 않으며, 받은 사본은 유지됩니다.
+  - `pending`: 아직 복사하거나 비교하는 중이고 로그 없이 오래 걸릴 수 있습니다. 재시작하면 복사를 처음부터 다시 하므로 재시작하지 않습니다.
+  - 그 밖(`unknown`, 파일 없음): 이 문제가 아닙니다. 아래 로그별 증상을 봅니다.
 
 v0.4.0에서 고쳐진 것은 세션 로그로 인한 변경 유실(#524, 단 기존 클러스터는 [이전](/oss/ldapium/upgrading)이 필요), 빈 serverID 1이 새 디렉터리를 만들던 문제(#528), 복사 중인 노드가 정상 항목을 지우게 하던 문제(#534), 종료 중 slapd crash(#539), 사라진 provider를 두 시간 동안 알아채지 못하던 문제(#526의 일부)입니다.
 
