@@ -150,7 +150,7 @@ nfs-quota-agent run --nfs-base-path=/export --provisioner-name=nfs.csi.k8s.io   
 nfs-quota-agent status --path=/data                                             # quota/usage status
 nfs-quota-agent top --path=/data -n 10 --watch                                  # top directories by usage
 nfs-quota-agent report --path=/data --format=json|yaml|csv                      # generate a report
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config [--dry-run=false] [--force]
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" [--dry-run=false] [--force]
 nfs-quota-agent ui --path=/data --addr=:8080                                    # web UI
 nfs-quota-agent audit --action=CREATE --fails-only                              # query the audit log
 source <(nfs-quota-agent completion bash)                                       # shell completion

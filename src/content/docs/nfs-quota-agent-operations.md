@@ -64,7 +64,7 @@ groups:
 
 | 행 | 패널 |
 |---|---|
-| Overview & Health | 노드별 에이전트 상태, 초과 quota 수, 80% 초과 quota 수, 전체 quota 디렉터리 수 |
+| Overview & Health | 노드별 에이전트 상태, 초과 quota 수, 80% 초과 quota 수, 전체 디렉터리 수 |
 | PV Quota Usage | PV별 사용량 대 limit, PV별 사용률, 사용량·limit·사용률 표 |
 | Reconcile & Controller Health | 평균 reconcile 시간, reconcile 에러·검증 실패 비율, 큐 깊이, 재시도(사유별)와 평균 backoff |
 | Policy & Host Storage | 사유별 StorageClass 바인딩 거부, NFS 서버 디스크 사용량 |

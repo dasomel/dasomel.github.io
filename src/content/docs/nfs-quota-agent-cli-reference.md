@@ -40,7 +40,7 @@ NFS 서버 노드에서 PV를 감시해 quota를 적용하는 데몬입니다. H
 | `--nfs-base-path` | `/export` | 에이전트가 보는 export의 로컬 마운트 경로 |
 | `--nfs-server-path` | `/data` | NFS 서버가 export하는 경로(PV에 기록된 경로의 접두사) |
 | `--provisioner-name` | `cluster.local/nfs-subdir-external-provisioner` | 처리할 PV의 provisioner. Helm 기본값은 `nfs.csi.k8s.io` |
-| `--process-all-nfs` | `false` | provisioner와 무관하게 모든 NFS PV 처리 |
+| `--process-all-nfs` | `false` | provisioner와 무관하게 모든 NFS PV 처리(CSI PV는 driver가 `--provisioner-name`과 같아야 함) |
 | `--sync-interval` | `30s` | 주기 full sync 간격 |
 | `--metrics-addr` | `:9090` | 메트릭·헬스 서버 주소. 빈 값이면 서버를 띄우지 않음 |
 | `--state-dir` | `/var/lib/nfs-quota-agent` | `/etc/projects`·`/etc/projid` 재작성 전 백업을 두는 호스트 디렉터리. 빈 값이면 백업 비활성 |
@@ -91,7 +91,7 @@ nfs-quota-agent status --path=/data [--all]
 | `--path` | `/data` | 확인할 export 경로 |
 | `--all` | `false` | 모든 디렉터리 표시(기본은 사용량 상위 20개) |
 
-파일시스템 종류, 디스크 전체·사용·가용량을 출력한 뒤 `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` 표를 사용량 내림차순으로 보여줍니다. quota 매핑은 `/etc/projects`·`/etc/projid`에서 읽습니다. project quota가 하나도 없으면 `No project quotas configured.`를 출력합니다. 마지막 Summary에는 디렉터리 수, 총 사용량, 총 quota가 나오고, 경고·초과가 있으면 `Warnings (>90% used)`, `Exceeded (>100% used)` 개수가 붙습니다.
+파일시스템 종류, 디스크 전체·사용·가용량을 출력한 뒤 `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` 표를 사용량 내림차순으로 보여줍니다. quota 매핑은 `/etc/projects`·`/etc/projid`에서 읽습니다. quota가 없는 디렉터리도 `no quota`로 표에 포함되며, 디렉터리를 하나도 찾지 못하면 `No project quotas configured.`를 출력합니다. 마지막 Summary에는 디렉터리 수, 총 사용량, 총 quota가 나오고, 경고·초과가 있으면 `Warnings (>90% used)`, `Exceeded (>100% used)` 개수가 붙습니다.
 
 행 상태 값은 `OK`, `WARNING`(90% 이상), `EXCEEDED`(100% 이상, v0.7.0부터 표시), `no quota`이며, 디렉터리 이름은 40자를 넘으면 잘립니다.
 
@@ -135,7 +135,7 @@ JSON의 `quotas[]` 항목은 `directory`, `path`, `used_bytes`, `used`, `quota_b
 ## cleanup
 
 ```bash
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config [--dry-run=false] [--force]
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" [--dry-run=false] [--force]
 ```
 
 | 플래그 | 기본값 | 설명 |
@@ -177,7 +177,7 @@ nfs-quota-agent audit --action=CREATE --fails-only --format=json --limit=50
 | 플래그 | 기본값 | 설명 |
 |---|---|---|
 | `--file` | `/var/log/nfs-quota-agent/audit.log` | 감사 로그 파일 |
-| `--action` | `""` | action 일치 필터 (`CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, `binding_rejected`, `decision_updated`) |
+| `--action` | `""` | action 일치 필터 (`CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, `binding_rejected`, `decision_updated`). `DELETE`는 정의만 있고 v0.7.0에서는 기록되지 않음 |
 | `--pv` | `""` | PV 이름 일치 |
 | `--namespace` | `""` | 네임스페이스 일치 |
 | `--start` / `--end` | `""` | RFC3339 시각 범위. 형식이 틀리면 종료 코드 1 |
@@ -189,7 +189,7 @@ nfs-quota-agent audit --action=CREATE --fails-only --format=json --limit=50
 - `json`: 항목마다 JSON 한 줄
 - 텍스트(`text` 등): `[시각] ACTION: PV -> 경로 (success=true|false)`
 
-JSON으로 해석되지 않는 줄은 건너뜁니다. 일치하는 항목이 없으면 `No audit entries found matching the filter.`를 출력합니다.
+필드 타입만 맞지 않는 줄은 건너뛰지만, v0.7.0은 JSON 문법이 깨진 줄(예: 기록 중 끊긴 줄)을 만나면 조회가 끝나지 않습니다. 이때는 그 줄을 지운 사본을 `--file`로 지정합니다. 일치하는 항목이 없으면 `No audit entries found matching the filter.`를 출력합니다.
 
 ## completion
 

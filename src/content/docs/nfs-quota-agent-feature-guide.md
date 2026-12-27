@@ -125,11 +125,11 @@ kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.an
 | `QuotaVerificationFailed` | 적용 후 read-back 불일치 |
 | `PolicyClamped` / `PolicyRejected` | QuotaPolicy가 `maxQuota`로 크기를 줄임 / StorageClass 바인딩 경로에서 적용 거부 |
 | `QuotaShrinkRejected` | 현재 사용량보다 작은 limit으로의 축소 거부(전환 시 한 번) |
-| `QuotaDrifted` | 디스크의 limit이 에이전트가 적용한 값과 달라짐 |
+| `QuotaDrifted` | 디스크의 limit이 에이전트가 적용한 값과 달라짐(`QuotaPolicy`가 적용된 PV만 검사) |
 
 `QuotaNearLimit`, `QuotaExceeded` reason도 코드에 정의되어 있지만 v0.7.0에서는 발행되지 않습니다. 사용량 임계 알림은 메트릭 기반 PrometheusRule로 받습니다.
 
-Helm에서 켜면 ClusterRole에 `events.k8s.io` create/patch 권한이 추가됩니다. PV는 클러스터 범위 객체라서, 어느 네임스페이스에서든 events를 읽을 수 있는 사용자는 모든 PV의 quota Event를 볼 수 있습니다. 멀티테넌트 클러스터에서는 이 점을 검토한 뒤 켭니다.
+Helm에서 켜면 ClusterRole에 `events.k8s.io` create/patch 권한이 추가됩니다. PV는 클러스터 범위 객체라서 Event는 에이전트를 설치한 곳과 무관하게 `default` 네임스페이스에 만들어집니다. `default` 네임스페이스나 클러스터 전체의 events를 읽을 수 있는 사용자는 모든 PV의 quota Event를 볼 수 있습니다. 멀티테넌트 클러스터에서는 이 점을 검토한 뒤 켭니다.
 
 ## Prometheus 메트릭
 

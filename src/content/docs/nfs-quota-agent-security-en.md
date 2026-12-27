@@ -157,4 +157,4 @@ Targets in a repository checkout related to building, deploying and verifying (`
 | `release-manifest-local` | build a schemaVersion 4 manifest from the local tree to check its shape (unsigned) |
 | `verify` | `fmt-check` + `vet` + `test` + `ci-selftest` |
 
-`release-bundle` writes the tar with a fixed member order and zeroed mtime and ownership, so the same inputs and `SOURCE_DATE_EPOCH` produce a byte-identical bundle.
+`release-bundle` writes the tar with a fixed member order, `SOURCE_DATE_EPOCH` (default: the last commit time) as mtime and zeroed ownership, so the same inputs and `SOURCE_DATE_EPOCH` produce a byte-identical bundle.

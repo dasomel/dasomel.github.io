@@ -143,7 +143,7 @@ Needs attention 규칙(`Support/Attention.swift`):
 
 ## Settings
 
-브라우저와 SSH용 터미널을 고르는 두 칸이 있고, 각 칸 첫 항목은 시스템 기본값입니다. 설치 여부는 번들 id로 Spotlight(`mdfind`)를 먼저 조회하고, 찾지 못하면 `/Applications`, `/System/Applications/Utilities`, `~/Applications` 등 고정 위치를 확인해 판단합니다. 앱을 새로 설치했다면 **Rescan installed applications**로 다시 찾습니다. 지원 앱 목록은 [시작하기](/oss/clusterdeck/getting-started)를 봅니다.
+브라우저와 SSH용 터미널을 고르는 두 칸이 있고, 각 칸 첫 항목은 브라우저가 **System default**, 터미널이 **Terminal (default)**입니다. 설치 여부는 번들 id로 Spotlight(`mdfind`)를 먼저 조회하고, 찾지 못하면 `/Applications`, `/System/Applications/Utilities`, `~/Applications` 등 고정 위치를 확인해 판단합니다. 앱을 새로 설치했다면 **Rescan installed applications**로 다시 찾습니다. 지원 앱 목록은 [시작하기](/oss/clusterdeck/getting-started)를 봅니다.
 
 ## 접근성
 

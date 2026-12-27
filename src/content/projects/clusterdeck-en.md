@@ -107,3 +107,15 @@ Building from source requires macOS 14 or later, Xcode (Swift 6), and a Rust too
 | Infrastructure | [Infrastructure and local VMs](/oss/en/clusterdeck/infrastructure) |
 | Local DNS | [Name resolution and local DNS](/oss/en/clusterdeck/local-dns) |
 | Endpoints | [Endpoints, CA trust, and service login](/oss/en/clusterdeck/endpoints) |
+
+## Project relationships
+
+```text
+Local VM / Kubernetes labs
+        ↓
+    ClusterDeck
+        ↓
+SSH / Bastion / kubeconfig access
+        ↓
+Narwhal · Beluga · test clusters
+```

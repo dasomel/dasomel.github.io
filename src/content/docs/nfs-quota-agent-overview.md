@@ -68,7 +68,7 @@ v0.7.0(2026-12-23)은 quota 강제 상태의 정확성과 데이터 안전에 �
 - PV annotation `nfs.io/quota-status-reason`, 선택적 대시보드 API 토큰(`webUI.auth.existingSecret`), 교차 출처 쓰기 요청 거부
 - Go 빌더 1.27.5, `golang.org/x/net` 0.64.0, `k8s.io` 0.37.4
 
-직전 v0.6.0(2026-11-14)은 매핑 캐시, API 한도 플래그(기본 50/100), reconcile 단계별 히스토그램 등 성능·관측성 개선 릴리스였습니다.
+직전 v0.6.0(2026-11-13)은 매핑 캐시, API 한도 플래그(기본 50/100), reconcile 단계별 히스토그램 등 성능·관측성 개선 릴리스였습니다.
 
 ## 문서 구성
 

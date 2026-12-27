@@ -125,11 +125,11 @@ With `--enable-events` (Helm `events.enabled=true`) the agent emits `events.k8s.
 | `QuotaVerificationFailed` | Read-back after apply did not match |
 | `PolicyClamped` / `PolicyRejected` | A QuotaPolicy clamped the size to `maxQuota` / rejected on the StorageClass binding path |
 | `QuotaShrinkRejected` | A shrink below current usage was refused (once per transition) |
-| `QuotaDrifted` | The on-disk limit no longer matches what the agent applied |
+| `QuotaDrifted` | The on-disk limit no longer matches what the agent applied (checked only for PVs governed by a `QuotaPolicy`) |
 
 `QuotaNearLimit` and `QuotaExceeded` reasons are also defined in code but are not emitted in v0.7.0. Use the metric-based PrometheusRule for usage threshold alerts.
 
-Enabling this in Helm adds an `events.k8s.io` create/patch rule to the ClusterRole. Because PVs are cluster-scoped, anyone who can read events in any namespace can see quota Events for every PV. Review this before enabling it on a multi-tenant cluster.
+Enabling this in Helm adds an `events.k8s.io` create/patch rule to the ClusterRole. Because PVs are cluster-scoped, these Events are created in the `default` namespace wherever the agent is installed. Anyone who can read events in `default`, or cluster-wide, can see quota Events for every PV. Review this before enabling it on a multi-tenant cluster.
 
 ## Prometheus Metrics
 

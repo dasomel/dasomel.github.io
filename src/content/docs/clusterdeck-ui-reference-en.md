@@ -143,7 +143,7 @@ Backup files are named `config.<YYYYMMDD_HHMMSS>` (local time), with nanoseconds
 
 ## Settings
 
-Two fields choose the browser and the terminal for SSH, each starting with the system default. Installed apps are found by bundle id through Spotlight (`mdfind`) first, then fixed locations such as `/Applications`, `/System/Applications/Utilities`, and `~/Applications`. After installing an app, use **Rescan installed applications** to find it. For the supported app list see [Getting started](/oss/en/clusterdeck/getting-started).
+Two fields choose the browser and the terminal for SSH, starting with **System default** for the browser and **Terminal (default)** for the terminal. Installed apps are found by bundle id through Spotlight (`mdfind`) first, then fixed locations such as `/Applications`, `/System/Applications/Utilities`, and `~/Applications`. After installing an app, use **Rescan installed applications** to find it. For the supported app list see [Getting started](/oss/en/clusterdeck/getting-started).
 
 ## Accessibility
 
