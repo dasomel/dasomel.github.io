@@ -151,6 +151,7 @@ Beluga는 개인/학습 스케일의 reference implementation입니다.
 - 같은 미릴리스 범위에는 Manager Data Catalog의 선언된 거버넌스(owner·steward·classification·freshness 목표)와 마지막 dbt 테스트 결과 표시도 있습니다.
 - 핵심 서비스·Kafka 브로커 중단과 PostgreSQL(CNPG) 백업 경보, 데이터 계약의 분류 하향을 CI에서 거부하는 검사, PR의 컬럼 lineage 영향 보고도 아직 릴리스되지 않았습니다.
 - Kafka가 확인 응답 전에 매 기록을 디스크에 쓰도록 바꾼 수정(모든 VM의 전원이 끊긴 뒤 최신 CDC 레코드가 사라진 사례 대응, 실제 전원 차단으로는 미시험)과 감사 로그 90일 중앙 보관(VictoriaLogs·Fluent Bit, 라이브 미검증)도 미릴리스입니다.
+- 새 클러스터는 Kubernetes API 상태를 SQLite 대신 내장 etcd에 저장하도록 바뀌었습니다(미릴리스). 업스트림 시험에서 SQLite는 전원 차단 4회 모두 마지막 0.7~1.6초의 API 쓰기를 잃었고 etcd는 잃지 않았습니다. 기존 SQLite 클러스터에서는 `configs/cluster.env`에 `K3S_DATASTORE=sqlite`를 두기 전까지 `make up`이 멈춥니다.
 - Operations Agent는 read-only 진단 프로파일만 실행 가능하며, data mutation/외부 egress/privileged 작업 실행은 계약상 비활성화된 상태입니다.
 
 ## Beluga Manager (`manager/`)

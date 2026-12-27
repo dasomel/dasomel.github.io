@@ -30,8 +30,10 @@ Velero stores backups in the SeaweedFS S3 `velero` bucket and runs in the `stora
 ```bash
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage"
 vagrant ssh master-1 -c "kubectl exec -n storage deployment/velero -- \
-  velero restore create --from-backup <backup-name>"
+  /velero restore create --from-backup <backup-name>"
 ```
+
+The binary in the Velero image is not in the PATH, so call it as `/velero`. The runbooks in the v1.6.0 repository say `velero`, which fails as written (fixed on main, [PR #1209](https://github.com/dasomel/narwhal/pull/1209)).
 
 **In v1.6.0 `daily-databases` backs up 0 items even when it ends as `Completed`.** It looks for the CNPG label in `iam` and `devtools`, but `narwhal-db` runs in the `database` namespace. PostgreSQL is protected by the CNPG barman backup (base + WAL) in the table above, so use that for database recovery and do not rely on `daily-databases`. main has removed this schedule ([PR #1208](https://github.com/dasomel/narwhal/pull/1208), not released). Check that your other backups do not hold 0 items either.
 
