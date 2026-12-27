@@ -4,12 +4,12 @@ description: "Guide to NFS Quota Agent's usage status rules, orphan cleanup, usa
 project: "NFS Quota Agent"
 path: nfs-quota-agent/features
 order: 1305
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Optional Features Guide
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-28
 
 Separate from quota enforcement itself, these are optional features used in day-to-day operations. All are off by default and enabled with a flag (or Helm value). For their Web UI screens, see [Web UI](/oss/en/nfs-quota-agent/web-ui).
 
@@ -68,6 +68,8 @@ nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" --dry-run
 ## Usage History (Trends)
 
 With `--enable-history`, the agent writes a directory usage snapshot every `--history-interval` (default 5m) to `--history-path` (default `/var/lib/nfs-quota-agent/history.json`) and drops data older than `--history-retention` (default 720h, 30 days). The Web UI Trends tab shows 24-hour, 7-day and 30-day changes with a direction marker (↑, →, ↓).
+
+> **With history enabled on v0.6.0 or v0.7.0, raise `resources.limits.memory` to at least `512Mi`.** These releases keep up to 100,000 raw samples and rewrite the whole file at every interval, so the agent can be OOM-killed repeatedly at the chart default of `128Mi` ([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)). 19 volumes at the default interval reach that cap in about 18 days. The fix is on main and not released yet.
 
 - Each snapshot entry holds the time, path, directory name, usage, quota and usage ratio.
 - Independent of retention, the store keeps at most 100,000 entries and drops the oldest beyond that, so with many directories the effective history can be shorter.

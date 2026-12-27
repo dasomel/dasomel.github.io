@@ -4,12 +4,12 @@ description: "NFS Quota Agent의 사용량 상태 판정, orphan 정리, 사용�
 project: "NFS Quota Agent"
 path: nfs-quota-agent/features
 order: 1305
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 부가 기능 가이드
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-28 확인
 
 quota 적용 자체와 별개로, 운영에 쓰는 선택 기능들입니다. 모두 기본 비활성이며 플래그(또는 Helm 값)로 켭니다. Web UI에서의 화면은 [웹 UI](/oss/nfs-quota-agent/web-ui) 문서를 참고하세요.
 
@@ -68,6 +68,8 @@ nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" --dry-run
 ## 사용량 이력 (Trends)
 
 `--enable-history`를 켜면 `--history-interval`(기본 5m)마다 디렉터리 사용량 스냅샷을 `--history-path`(기본 `/var/lib/nfs-quota-agent/history.json`)에 기록하고, `--history-retention`(기본 720h, 30일)이 지난 데이터는 버립니다. Web UI Trends 탭에서 24시간·7일·30일 변화량과 증감 방향(↑, →, ↓)을 보여줍니다.
+
+> **v0.6.0·v0.7.0에서 이력을 켜면 `resources.limits.memory`를 `512Mi` 이상으로 올립니다.** 이 두 버전은 원시 샘플을 최대 10만 개까지 쌓고 간격마다 파일 전체를 다시 쓰므로, chart 기본값 `128Mi`에서는 메모리 부족으로 에이전트가 반복 종료될 수 있습니다([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)). 볼륨 19개·기본 간격이면 약 18일 만에 이 한도에 이릅니다. 수정은 main에 있고 아직 릴리스되지 않았습니다.
 
 - 각 스냅샷 항목은 시각, 경로, 디렉터리 이름, 사용량, quota, 사용률을 담습니다.
 - 보존 기간과 별개로 전체 항목 수는 최대 100,000개로 제한되며, 넘으면 오래된 항목부터 버립니다. 디렉터리가 많을수록 실제로 남는 기간이 짧아질 수 있습니다.
