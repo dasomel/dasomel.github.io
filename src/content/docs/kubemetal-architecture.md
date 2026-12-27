@@ -4,12 +4,12 @@ description: Tauri v2 Rust 백엔드가 Colima K3s 제어면과 macOS 호스트 
 project: KubeMetal
 path: kubemetal/architecture
 order: 1801
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 시스템 아키텍처
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
 KubeMetal의 아키텍처는 데스크톱 UI, macOS 호스트 연산, Colima 위의 K3s 제어면을 하나의 앱으로 묶습니다. 핵심은 **Kubernetes는 플랫폼 서비스와 수명주기를, macOS 호스트는 Apple Silicon 연산을 맡는다**는 역할 분리입니다.
 
@@ -30,6 +30,12 @@ KubeMetal의 아키텍처는 데스크톱 UI, macOS 호스트 연산, Colima 위
 | Rust 백엔드 | Tauri v2 명령(IPC) | `colima`, `kubectl`, `helm`을 외부 명령으로 실행하고 결과를 실측으로 확인 |
 | K3s 제어면 | MLflow, SeaweedFS(S3 + Filer), Prefect 서버, `mac-gpu-service` | 매니페스트 목록의 단일 출처는 `scripts/k8s/kustomization.yaml` |
 | macOS 호스트 | MLX 학습(`mlx_lm`, `mlx_vlm.train`), 서빙(`mlx_lm.server`, oMLX), Prefect 플로우 러너, RAG 인덱싱 | 모든 GPU 작업은 VM 밖에서 실행 |
+
+v0.3.9에서 호스트 실행 경로에 다음 규칙이 더해졌습니다.
+
+- mlx-lm으로 어댑터를 서빙할 때는 `scripts/mlx/serve_mlx_lm.py`를 거치며, 어댑터 적용을 확인할 수 없으면 서빙을 거부합니다.
+- 평가는 앱이 시작한 mlx-lm 서버의 모델·어댑터·PID를 넘기고, 러너가 평가 전후로 같은 서버인지 확인합니다. 확인할 수 없으면 실패하고 MLflow에 기록하지 않습니다. oMLX, mlx-vlm, 앱 밖에서 띄운 서버는 이 방식으로 평가할 수 없습니다.
+- 파인튜닝 실행은 프로세스 그룹이 모두 사라져야 종료로 판정합니다.
 
 클러스터 VM 크기는 감지된 호스트 RAM으로 정합니다. 앱 권장값은 64GB 이상 → 12GB/6CPU, 32GB 이상 → 8GB/4CPU, 그 미만 → 4GB/2CPU이고, 백엔드는 호스트 RAM 구간별 상한(4/8/12GB)과 호스트 코어 수로 다시 제한합니다.
 
@@ -79,6 +85,7 @@ K3s 안의 워크로드가 호스트 모델을 부를 때는 `mac-gpu-service`(E
 | `~/.kubemetal/adapter-staging/<attempt_id>/out/` | 파인튜닝 출력 스테이징 |
 | `~/.kubemetal/adapters/<name>` | 검증 후 승격된 어댑터 |
 | `~/.kubemetal/datasets` | 학습 데이터셋 (샘플은 `datasets/smoke`) |
+| `~/.kubemetal/serving-config-history.json` | 서빙 시작 이력 (최대 20건, 되돌리기에 사용) |
 
 ## 보안 경계
 

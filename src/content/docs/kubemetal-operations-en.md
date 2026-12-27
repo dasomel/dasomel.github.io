@@ -4,14 +4,29 @@ description: Memory-pressure, battery and thermal guardrails with pre-start reso
 project: KubeMetal
 path: kubemetal/operations
 order: 1804
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Performance & Operations
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 The K8s VM and host MLX work share Apple Silicon unified memory, so operating KubeMetal centers on guardrails: "don't start new work when resources are already in a bad state, and pause training that is already running".
+
+## After Updating to v0.3.9
+
+If you are coming from v0.3.8 or earlier, check the following.
+
+1. **Rebuild air-gap bundles** — a bundle made with an earlier version is refused before anything is changed. Download the packages again on the internet-connected machine. That machine needs `kubectl` (and syft for the SBOMs).
+2. **Re-test fine-tuned adapters** — in earlier versions, serving an adapter with mlx-lm could answer with the base model while showing the adapter as served. Test again anything you judged from adapter answers.
+3. **Re-run evaluations** — earlier evaluations could measure a different model from the one being served. Re-run them before relying on recorded numbers.
+4. **End a Prefect runner started before the update, then start it again** — the app shows it as not running and cannot stop it, but the process may still be alive. End the `host_runner.py` process in Terminal, then start the runner again from the app.
+   ```bash
+   pkill -f 'scripts/prefect/host_runner\.py'
+   ```
+5. **Check a cluster installed from an old bundle** — earlier installs also applied files that are not part of the stack. In the cluster you installed into (context `colima-kubemetal`, or `colima` if you installed with 0.2.x or earlier):
+   - Remove the Deployment `e2e-broken-nginx` in namespace `default` if present.
+   - For the Agent `security-agent` in namespace `kagent`: if you had enabled it in the app, turn it off and on again to restore the app's definition. Otherwise remove it with `kubectl --context <context> delete agent.kagent.dev security-agent -n kagent`.
 
 ## Recommended Model Size by Memory
 
@@ -36,7 +51,9 @@ A watch loop is attached to the training process and pauses it (SIGSTOP) automat
 | Thermal | `NSProcessInfo.thermalState` | Opt-in — pause at `serious` or above (`fair` is common under load and excluded) |
 | Sleep prevention | `caffeinate -dims -w <PID>` | Held while the training process lives |
 
-GPU utilization comes from a sudo-free `ioreg -c IOAccelerator` parse instead of `powermetrics`. An unreadable GPU value is shown as unavailable, not as 0. The guardrail card's recent history shows pause, resume and wake events with correlation IDs and keeps only the latest 50 in app-process memory.
+GPU utilization comes from a sudo-free `ioreg -c IOAccelerator` parse instead of `powermetrics`. An unreadable GPU value is shown as unavailable, not as 0. The guardrail card's recent history shows pause, resume and wake events with correlation IDs and keeps only the latest 50 in app-process memory. From v0.3.9 it also records the startup scan for leftover MLX processes, orphaned-process termination, MLflow run cleanup and unexpected training exits. After the Mac wakes from sleep, the training and serving tabs say when a process has not been confirmed yet.
+
+A fine-tuning run counts as finished only when **all** of its processes have exited. Until then it shows as stopping, and a new run, an environment rebuild and the GPU benchmark are refused. If a leftover process cannot be identified, the app shows the error and waits until it exits or you end it outside the app.
 
 ## Pre-Start Resource Gates
 
@@ -51,21 +68,25 @@ The Metal wired limit is read only. When runtime logs show a limit conflict the 
 
 - **Health panel (Dashboard)**: shows the status of each component and marks values as stale when a refresh fails. Unmeasured or not-ready components are not reported as healthy. The rules are in "Health Summary Verdict" below.
 - **Support bundle**: generated from the health panel, with secrets redacted, a file manifest and a capture of host capabilities. The bundle just created, or another bundle by path, can be verified right in the panel; verify offline with `make verify-support-bundle BUNDLE=<dir>`. See "Support Bundle Contents" below.
-- **Leftover MLX processes**: training or serving processes left after the app exits are listed and can be terminated one at a time after re-verification. MLflow runs of stopped trainings are marked as killed.
-- **GPU benchmark**: measures matrix-multiply throughput and refuses to run while training or serving uses the GPU. Results can be copied or exported as JSON.
+- **Leftover MLX processes**: training or serving processes left after the app exits are listed and can be terminated one at a time after re-verification. MLflow runs of stopped trainings are marked as killed. At startup the app also looks for processes left from an earlier session and records the result in the guardrail history without stopping them.
+- **Serving response watch**: MLX Studio tells you when a running mlx-lm or mlx-vlm server stops answering. It only notifies; the app does not stop or restart the server. A server that has not answered a test request within about 3 minutes of starting, and oMLX servers, are not watched.
+- **GPU benchmark**: measures matrix-multiply throughput and refuses to run while training or serving uses the GPU. The result shows the machine it was measured on (chip, GPU cores, macOS and MLX versions, device) and can be copied or exported as JSON.
 - **Storage I/O measurement**: `make -s storage-benchmark STORAGE_BENCH_ARGS='--directory /tmp --size-mib 1'` — a standalone, stdlib-only CLI.
 
 ### Health Summary Verdict
 
-The health summary queries cluster status, guardrail status and kagent diagnostics concurrently and combines them. A failure in one does not hide the others, and the failed part keeps its error message. There are only three overall verdicts.
+The health summary queries cluster status, guardrail status and kagent diagnostics and combines them, and also judges a saved external deploy target if there is one. A failure in one does not hide the others, and the failed part keeps its error message. From v0.3.9 each component shows one of six states with its cause.
 
-| Verdict | Condition |
+| State | Main causes |
 |---|---|
-| `unknown` | all three lookups failed |
-| `degraded` | any lookup failed, or — the cluster is running but Kubernetes, MLflow or SeaweedFS is not ready, memory pressure is `critical` or unmeasurable, the thermal state could not be read, stack pods have issues, or an installed kagent is not ready |
-| `healthy` | none of the above |
+| `ready` | nothing wrong |
+| `pending` | MLOps stack or kagent pods are starting |
+| `warning` | memory pressure `warn` or unmeasurable, thermal state `serious`/`critical` or unavailable, MLflow artifact store not wired |
+| `failed` | probe failed, Kubernetes inactive, stack not ready, memory pressure `critical`, pod issues, kagent not ready, kagent not installed on an L1 target |
+| `stopped` | Colima stopped, stack not provisioned, kagent not installed (opt-in) |
+| `unknown` | nothing was observed |
 
-kagent not being installed is not treated as a problem (it is an opt-in install). Every summary carries a correlation ID and an observation time, and the panel can copy the correlation ID. The same ID is kept in the support bundle, so bundle verification also shows which health summary it links to (linked / not linked / mismatch / invalid link).
+The overall state follows the worst component (`failed` > `warning` > `pending` > `unknown` > `stopped` > `ready`). It is `unknown` when nothing could be observed. A missing opt-in kagent does not count against the overall verdict. Values kept from before a failed refresh are marked as stale. Every summary carries a correlation ID and an observation time, and the panel can copy the correlation ID. The same ID is kept in the support bundle, so bundle verification also shows which health summary it links to (linked / not linked / mismatch / invalid link).
 
 ### Support Bundle Contents
 
@@ -105,7 +126,7 @@ What to know about stored data:
 `make help` is the entry point. The completion gates are:
 
 ```bash
-make verify              # test + lint (rustfmt, clippy, tsc, DESIGN token lint, IPC type check) + license-check + web build
+make verify              # test + lint (rustfmt, clippy, tsc, DESIGN token lint, IPC type check, manifest reference check) + license-check + web build
 make verify-airgap       # offline boot probe (imagePullPolicy: Never)
 make verify-airgap-sbom  # verify sha256 and digest locks of the air-gap bundle SBOMs (offline)
 make vuln-check          # HIGH/CRITICAL vulnerability scan of bundled dependencies

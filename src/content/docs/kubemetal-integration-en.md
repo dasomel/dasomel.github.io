@@ -4,12 +4,12 @@ description: "The three levels for attaching KubeMetal to an existing Kubernetes
 project: "KubeMetal"
 path: kubemetal/integration
 order: 1806
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # External Cluster Integration
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 ## Integration Levels — Agent-Only by Default
 
@@ -56,6 +56,8 @@ The kagent Ops tab has four sub-tabs.
 | Specialized model architecture | kagent model-connection status, plus design references for the four roles that consume kagent (they point to source docs, not runtime state) |
 | Agent management | Toggle the security / promql / observability / rca agents |
 | MLOps E2E loop | A procedural description of synthetic data → fine-tune → evaluate → diagnose → patch (matching `make test-e2e`) |
+
+A saved external deploy target is also reflected in the dashboard health summary. An L1 target is healthy only when kagent is installed and ready, and its MLOps stack pods are not checked.
 
 `rca-agent` is built to propose root-cause hypotheses only from cited cluster evidence and otherwise answer "insufficient evidence". The kagent UI opens on 8090 via `make forward`.
 
@@ -163,6 +165,8 @@ make app SIGNING_IDENTITY="Developer ID Application: …"
 In the **Air-Gap** tab, download an offline bundle (images, charts, binaries) ahead of time, bring it into the air-gapped network, and perform offline installation and asset version verification.
 
 - The bundle is collected in `~/.kubemetal/airgap` (scripts can change it with `AIRGAP_DIR`). It holds the K3s binary (arm64), the Kubescape CLI, the kagent CRD and main charts, the images declared by the `scripts/k8s` manifests, and the images no manifest declares (`scripts/airgap/images-helm.txt` — kagent controller, app, UI and tools, kmcp controller, postgres, trivy).
+- From v0.3.9 the manifests are not copies of the raw yaml but a single `manifests/kubemetal-stack.yaml` rendered by `render.sh`, and install applies only that file. The (internet-connected) machine that builds the bundle needs `kubectl`.
+- An old-format bundle without this file is refused before any image load or Helm install, so nothing changes. It is also refused if the file is not listed in `manifest.sha256` or is a symbolic link. Rebuild old bundles, and check a cluster already installed from one as described in the update notes in [Performance & Operations](/oss/en/kubemetal/operations).
 - Files are downloaded under a temporary name and moved to the final name only on success, and files that are too small (an error response body, for example) do not count as present. If anything fails, the list is printed and the run ends as failed.
 - Bundle images are locked to their registry digests, and every bundled image must have an SBOM (SPDX), which is why syft is needed to build a bundle.
 - Before any image is loaded, the offline install checks the whole bundle against `manifest.sha256`, and it continues only after `digests.lock` and SBOM verification pass. A hash mismatch is treated as damage or tampering and aborts the install.
@@ -176,6 +180,8 @@ make verify-airgap        # offline boot probe
 ```
 
 ## Troubleshooting
+
+When kagent diagnostics hit a login error, the app shows guidance together with `kubectl`'s own error sentence (the rest of stderr is left out because it may contain secrets). In v0.3.8 and earlier a refused connection could be reported as an expired login.
 
 ```bash
 kubectl --context <context> get pods -n kubemetal

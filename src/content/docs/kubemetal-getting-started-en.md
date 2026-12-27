@@ -4,14 +4,14 @@ description: Installing the release .dmg or building from source, prerequisites,
 project: KubeMetal
 path: kubemetal/getting-started
 order: 1803
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # App Setup & Installation
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
-The steps to install KubeMetal, run it for the first time and confirm that the local MLOps path works.
+The steps to install KubeMetal, run it for the first time and confirm that the local MLOps path works. If you are updating from an earlier version, see "After Updating to v0.3.9" in [Performance & Operations](/oss/en/kubemetal/operations).
 
 ## Requirements
 
@@ -20,16 +20,16 @@ The steps to install KubeMetal, run it for the first time and confirm that the l
 - colima, kubectl — `brew install colima kubectl`
 - Python 3.11 or later for the MLX environment (without one, MLX setup stops and reports what it found and how to install one, e.g. `brew install python@3.13`)
   - The scan runs every `python3` and `python3.<N>` on the CLI search path, measures the real version and picks the newest stable release at 3.11 or later (pre-releases are skipped). To use a specific interpreter, set `KUBEMETAL_PYTHON=<absolute path>`. Its version is still checked, and if it does not qualify setup fails instead of falling back to another Python.
-- syft — only needed to build air-gap bundles (for the required SBOMs)
-- For source builds: Node 22+, pnpm, Rust (rustup)
+- syft — only needed to build air-gap bundles (for the required SBOMs). The machine that builds a bundle also needs `kubectl`.
+- For source builds: Node 22+, pnpm, Rust (rustup — `rust-toolchain.toml` pins 1.100.1; Homebrew Rust has no rustup proxy and ignores the file). The desktop framework is the Tauri 2.13 line.
 
 `krunkit` is not required for the default path (`vz` + host MLX). Dependencies of experimental backends are checked per backend.
 
 ## Option 1 — Install the Release .dmg
 
-Download `KubeMetal-<version>-aarch64.dmg` from GitHub Releases, open it and drag KubeMetal to Applications.
+Download `KubeMetal-v<version>-aarch64.dmg` (for example `KubeMetal-v0.3.9-aarch64.dmg`) from GitHub Releases, open it and drag KubeMetal to Applications.
 
-- Release builds are ad-hoc signed as a whole bundle and are **not notarized**. The first launch shows the unidentified-developer prompt, so open it with right-click → Open in Finder.
+- Release builds are ad-hoc signed as a whole bundle and are **not notarized**. The first launch shows the unidentified-developer prompt, so open it with right-click → Open in Finder, or first run `xattr -cr /Applications/KubeMetal.app` in Terminal.
 - The same release ships LICENSE, NOTICE and THIRD-PARTY-NOTICES.md, the SBOMs (CycloneDX, SPDX) and `release-manifest.json` (sha256 of every asset) as separate assets.
 - At launch the app makes one unauthenticated request to GitHub to check for a newer stable release; "Check for Updates…" in the app menu does the same. When one exists it only opens the release page in your browser — nothing is downloaded or installed automatically.
 

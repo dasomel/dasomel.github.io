@@ -12,7 +12,7 @@ solution: "Run the MLOps control plane on K3s/Colima while executing GPU-bound M
 
 ## Project Overview
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 **KubeMetal** is a hybrid desktop application that turns an Apple Silicon Mac into a local MLOps workstation.
 
@@ -74,6 +74,7 @@ KubeMetal includes air-gapped environments as something to manage from the deskt
 - Helm charts
 - binaries
 - a required SBOM (SPDX) for every bundled image; bundles without a manifest are refused at install
+- install applies only the rendered KubeMetal stack and refuses old-format bundles (the machine that builds a bundle needs `kubectl`)
 - asset version verification
 
 Releases likewise ship license notices, SBOMs (CycloneDX, SPDX) and a `release-manifest.json` with the sha256 of every asset alongside the `.dmg`, gated on license policy and HIGH/CRITICAL vulnerabilities. The aim is a control surface that extends to an **edge / disconnected MLOps workstation**, not just a "local ML launcher".
@@ -104,7 +105,7 @@ Requirements are macOS 14+ on Apple Silicon, Homebrew, Colima, kubectl, Node 22+
 
 ## Development Status
 
-The latest release is **v0.3.8** (2026-12-07, Apple Silicon `aarch64` `.dmg`). After v0.1.0 (2026-07-30) → v0.2.0 (2026-08-09) → v0.3.0 (2026-11-27), v0.3.x patches continue.
+The latest release is **v0.3.9** (2026-12-28, `KubeMetal-v0.3.9-aarch64.dmg`, Apple Silicon). After v0.1.0 (2026-07-30) → v0.2.0 (2026-08-09) → v0.3.0 (2026-11-27), v0.3.x patches continue.
 
 Per the README, Phases 1–3 are complete.
 
@@ -124,12 +125,14 @@ Main additions in v0.3.x:
 
 Compute-backend research (CuMetal, K3s scheduling of krunkit GPU containers, policy-aware routing) is ongoing, and Kubernetes DRA/Kueue integration is deferred until a real schedulable accelerator resource has been demonstrated.
 
-Since v0.3.8, main has accumulated the following unreleased changes.
+v0.3.9 released the following.
 
-- serving an MLX adapter no longer lets the base model answer silently, and evaluation runs exactly the served model and adapter or fails
-- serving configuration history with revert, a notify-only serving stall watchdog, and six-state component health with cause codes
-- better Korean RAG retrieval, including token splits at Hangul boundaries and Unicode normalization
-- air-gap install applies only the rendered stack and refuses old bundles
+- fixed mlx-lm adapter serving answering with the base model; evaluation from the app runs exactly the served model and adapter or fails
+- a history of the last 20 server starts with revert, a notify-only serving response watch, and six-state health with causes
+- better Korean RAG retrieval (lexical and hybrid), such as identifiers followed by particles, decomposed Hangul and full-width letters
+- air-gap install applies only the rendered stack and refuses old-format bundles
+
+If you are updating from an earlier version, rebuild air-gap bundles, re-test adapters, re-run evaluations and restart the Prefect runner. See [Performance & Operations](/oss/en/kubemetal/operations) for the steps.
 
 ## Documentation Index
 

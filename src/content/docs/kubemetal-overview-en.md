@@ -4,12 +4,12 @@ description: An Apple Silicon-only hybrid MLOps desktop app — how it separates
 project: KubeMetal
 path: kubemetal/overview
 order: 1800
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # KubeMetal Overview
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 **KubeMetal** is a hybrid MLOps desktop application for Apple Silicon Macs only. It brings a standard Kubernetes control plane and native MLX compute on the macOS host together in a single Tauri v2 (Rust) + React/TypeScript app.
 
@@ -48,6 +48,15 @@ The app has eight tabs — Dashboard, kagent Ops, Pipeline, Model Hub, MLX Studi
 - **Operational visibility**: a dashboard health panel, support bundles with secrets redacted, detection of leftover MLX processes, and a GPU benchmark.
 - **Security and supply chain**: cluster pods run as non-root with a read-only root filesystem and a default-deny NetworkPolicy (only Prefect's volume-permission init container runs as root); releases and air-gap bundles carry SBOMs and digest locks.
 - **Distribution**: release assets are a single `.dmg` plus license notices, SBOMs and `release-manifest.json`. The app is ad-hoc signed and not notarized.
+
+## What Changed in v0.3.9 (Summary)
+
+- **Accurate serving and evaluation**: serving fails if a fine-tuned adapter cannot be shown to be applied, and evaluation from the app runs only against exactly the model and adapter served by the mlx-lm server the app started.
+- **Serving operations**: a history of the last 20 server starts with confirmed revert (oMLX included), a notice when a server stops answering, and request timeouts in the playground.
+- **Status display**: the dashboard health summary shows six states per component, with causes.
+- **Air-gap**: install applies only the rendered KubeMetal stack and refuses bundles from earlier versions.
+
+If you are updating from an earlier version, first read "After Updating to v0.3.9" in [Performance & Operations](/oss/en/kubemetal/operations).
 
 ## Relationship to External Clusters
 

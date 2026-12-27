@@ -12,7 +12,7 @@ solution: "K3s/Colima는 MLOps control plane으로 사용하고 실제 GPU-bound
 
 ## 프로젝트 소개
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
 **KubeMetal**은 Apple Silicon Mac을 하나의 로컬 MLOps workstation으로 사용하는 하이브리드 데스크톱 애플리케이션입니다.
 
@@ -74,6 +74,7 @@ KubeMetal은 air-gapped 환경도 데스크톱 UI에서 관리 대상으로 포�
 - Helm charts
 - binaries
 - 번들 이미지마다 필수 SBOM(SPDX), manifest 없는 번들은 설치 거부
+- 설치는 렌더된 KubeMetal 스택만 적용, 이전 형식 번들은 거부 (번들을 만드는 장비에는 `kubectl` 필요)
 - asset version verification
 
 릴리스도 `.dmg`와 함께 라이선스 고지, SBOM(CycloneDX·SPDX), 모든 자산의 sha256을 담은 `release-manifest.json`을 내며, 라이선스 정책과 HIGH/CRITICAL 취약점이 릴리스 게이트입니다. 즉 단순한 “로컬 ML launcher”가 아니라 **edge / disconnected MLOps workstation**까지 확장 가능한 제어면을 지향합니다.
@@ -104,7 +105,7 @@ pnpm tauri dev
 
 ## 단계별 개발 상태
 
-최신 릴리스는 **v0.3.8**(2026-12-07, Apple Silicon `aarch64` `.dmg`)입니다. v0.1.0(2026-07-30) → v0.2.0(2026-08-09) → v0.3.0(2026-11-27) 이후 v0.3.x 패치가 이어지고 있습니다.
+최신 릴리스는 **v0.3.9**(2026-12-28, `KubeMetal-v0.3.9-aarch64.dmg`, Apple Silicon)입니다. v0.1.0(2026-07-30) → v0.2.0(2026-08-09) → v0.3.0(2026-11-27) 이후 v0.3.x 패치가 이어지고 있습니다.
 
 README 기준 Phase 1~3는 완료 상태입니다.
 
@@ -124,12 +125,14 @@ v0.3.x에서 더해진 주요 범위:
 
 연산 백엔드 연구(CuMetal, krunkit GPU 컨테이너의 K3s 스케줄링, policy-aware routing)는 진행 중이며, Kubernetes DRA/Kueue 연동은 실제로 스케줄 가능한 가속기 리소스가 입증된 뒤로 미뤄 두었습니다.
 
-v0.3.8 이후 main에는 다음 미릴리스 변경이 쌓여 있습니다.
+v0.3.9에서는 다음이 릴리스됐습니다.
 
-- MLX 어댑터를 서빙할 때 기본 모델이 조용히 대신 응답하던 문제를 고치고, 평가는 서빙 중인 모델·어댑터 그대로 수행하거나 실패
-- 서빙 구성 이력과 되돌리기, 알림만 하는 서빙 정지(stall) 감시, 원인 코드를 붙인 6단계 구성 요소 health
-- 한글·영문 경계 토큰 분리, Unicode 정규화 등 한국어 RAG 검색 보강
+- mlx-lm 어댑터 서빙에서 기본 모델이 대신 응답하던 문제 수정, 앱에서의 평가는 서빙 중인 모델·어댑터 그대로 수행하거나 실패
+- 최근 20회 서빙 이력과 되돌리기, 알림만 하는 서빙 응답 감시, 원인을 붙인 여섯 상태 health
+- 식별자에 조사가 붙은 질의, 분해된 한글·전각 문자 등 한국어 RAG 검색(lexical·hybrid) 보강
 - air-gap 설치는 렌더된 스택만 적용하고 이전 형식의 번들은 거부
+
+이전 버전에서 업데이트한다면 air-gap 번들 재생성, 어댑터 재확인, 평가 재실행, Prefect 러너 재시작이 필요합니다. 절차는 [운영 가이드](/oss/kubemetal/operations)를 참고하세요.
 
 ## 상세 기술 문서
 

@@ -4,12 +4,12 @@ description: "기존 Kubernetes 클러스터에 KubeMetal을 붙이는 세 단�
 project: "KubeMetal"
 path: kubemetal/integration
 order: 1806
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 외부 클러스터 연동
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
 ## 통합 수준 — 기본은 에이전트 온리
 
@@ -56,6 +56,8 @@ kagent 운영 탭은 네 개의 서브탭으로 나뉩니다.
 | 특화 모델 아키텍처 | kagent 모델 연결 상태와, kagent를 쓰는 4개 역할의 설계 참조(가동 상태가 아니라 근거 문서) |
 | 에이전트 관리 | security / promql / observability / rca 에이전트 켜고 끄기 |
 | MLOps E2E 루프 | 합성 데이터 → 파인튜닝 → 평가 → 진단 → 패치 절차 설명 (`make test-e2e`와 대응) |
+
+저장된 외부 배포 대상은 대시보드 헬스 요약에도 반영됩니다. L1 대상에서는 kagent가 설치·준비돼 있어야 정상이고 MLOps 스택 파드는 보지 않습니다.
 
 `rca-agent`는 인용한 클러스터 증거로만 근본 원인 가설을 내고, 근거가 없으면 "insufficient evidence"로 답하도록 만들어져 있습니다. kagent UI는 `make forward`로 8090에 열립니다.
 
@@ -163,6 +165,8 @@ make app SIGNING_IDENTITY="Developer ID Application: …"
 **Air-Gap 관리** 탭에서 오프라인 번들(이미지·차트·바이너리)을 미리 내려받아 폐쇄망에 반입하고, 오프라인 설치와 자산 버전 확인을 수행합니다.
 
 - 번들은 `~/.kubemetal/airgap`에 모입니다(스크립트는 `AIRGAP_DIR`로 바꿀 수 있음). 내용은 K3s 바이너리(arm64), Kubescape CLI, kagent CRD·본 차트, `scripts/k8s` 매니페스트가 선언한 이미지, 그리고 매니페스트에 없는 이미지 목록(`scripts/airgap/images-helm.txt` — kagent controller·app·UI·tools, kmcp controller, postgres, trivy)입니다.
+- v0.3.9부터 매니페스트는 원본 yaml 복사가 아니라 `render.sh`로 렌더한 `manifests/kubemetal-stack.yaml` 한 파일이며, 설치는 이 파일만 적용합니다. 번들을 만드는(인터넷 연결) 장비에 `kubectl`이 필요합니다.
+- 이 파일이 없는 이전 형식의 번들은 이미지 로드·Helm 설치 전에 거부되어 아무것도 바뀌지 않습니다. 파일이 `manifest.sha256`에 없거나 심볼릭 링크여도 거부합니다. 이전 번들은 다시 만드세요. 이전 번들로 이미 설치한 클러스터는 [성능 최적화 & 운영](/oss/kubemetal/operations)의 업데이트 안내에 따라 점검합니다.
 - 받는 파일은 임시 이름으로 받아 성공했을 때만 최종 이름으로 옮기고, 너무 작은 파일(실패 응답 본문 등)은 보유한 것으로 치지 않습니다. 하나라도 실패하면 목록을 출력하고 실패로 끝납니다.
 - 번들 이미지는 레지스트리 digest로 잠그고, 번들에 든 모든 이미지에 SBOM(SPDX)이 있어야 합니다. 그래서 번들 생성에는 syft가 필요합니다.
 - 오프라인 설치는 어떤 이미지도 로드하기 전에 `manifest.sha256`으로 번들 전체를 대조하고, `digests.lock`과 SBOM 검증을 통과해야 진행합니다. 해시가 다르면 손상·변조로 보고 중단합니다.
@@ -176,6 +180,8 @@ make verify-airgap        # 오프라인 기동 프로브
 ```
 
 ## 트러블슈팅
+
+kagent 진단에서 로그인 오류가 나면 안내 문구와 함께 `kubectl`의 원본 오류 문장이 표시됩니다(다른 stderr 출력은 비밀값이 섞일 수 있어 생략). v0.3.8 이하에서는 연결 거부가 만료된 로그인으로 잘못 표시될 수 있었습니다.
 
 ```bash
 kubectl --context <컨텍스트> get pods -n kubemetal
