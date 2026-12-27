@@ -4,12 +4,12 @@ description: Kubernetes·주요 컴포넌트 pin과 선언된 호환 범위, 행
 project: Narwhal
 path: narwhal/upgrade-compatibility
 order: 1112
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 호환성 행렬 & 업그레이드
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 기준 문서는 저장소의 [`compatibility-matrix.md`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/compatibility-matrix.md)·[`.json`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/compatibility-matrix.json)과 [`upgrade-orchestration.md`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/upgrade-orchestration.md)·[`upgrade-waves.json`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/upgrade-waves.json)입니다. v1.6.0에는 플랫폼 전체를 자동으로 올려 주는 업그레이드 오케스트레이터가 없습니다. 있는 것은 Kubernetes만 올리는 게이트 스크립트(`upgrade-k8s.sh`), 의존 순서 모델, 그 모델과 버전 pin이 어긋나지 않게 막는 정적 검사, cert-manager에 대한 정적 파일럿, 컴포넌트별 런북입니다.
 
@@ -56,7 +56,7 @@ JSON의 `pinned` 블록은 현재 조합(`kubernetes 1.38.0`, `cilium 1.20.5`, `
 
 | 검사 | ID | 잡아내는 것 |
 |---|---|---|
-| `scripts/ci/check-version-consistency.sh` | - | `VERSIONS.md`와 Kubernetes(kubeadm·kubelet·kubectl 포함)·Cilium·Argo CD·Keycloak·APISIX chart pin의 불일치. 값을 못 찾아도 실패 |
+| `scripts/ci/check-version-consistency.sh` (회귀 스위트가 아니라 PR의 `version-check.yml` CI에서 실행) | - | `VERSIONS.md`와 Kubernetes(kubeadm·kubelet·kubectl 포함)·Cilium·Argo CD·Keycloak·APISIX chart pin의 불일치. 값을 못 찾아도 실패 |
 | `scripts/test/lib/check-compatibility-pins.py` | R229 | 인벤토리 표의 버전이 그 행이 인용한 소스 파일에 실제로 있는지 |
 | `scripts/test/lib/check-compatibility-matrix.py` | R238 | JSON·Markdown 표 일치, JSON `pinned`와 실제 pin 일치, 현재 pin이 해당 행 범위 안인지 |
 | `scripts/test/lib/check-upgrade-waves.py` | R241 | 웨이브 그래프의 순환·역전, 모르는 의존성, 빠진 health gate, 없는 rollback 참조, 모델링 안 된 새 Argo CD Application |

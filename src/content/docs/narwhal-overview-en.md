@@ -4,19 +4,19 @@ description: Narwhal IDP design principles, three-tier model, HA/single topologi
 project: Narwhal
 path: narwhal/overview
 order: 1100
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Platform Overview
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 **Narwhal** is an open-source **Internal Developer Platform (IDP)** that integrates GitOps, IAM/SSO, Service Mesh, Observability, Registry, Storage, Backup, Policy, API Gateway, and a Management Portal on Kubernetes v1.38.0, delivering **one reproducible platform from install through verification and day-2 operations**. It is not a Kubernetes installer: it is the integration layer that makes independently developed projects work together on DNS, certificates, identity, networking, startup order, and version compatibility.
 
 ## Core Engineering Philosophy
 
 1. **Integration is the product**: Narwhal scripts and CI-verifies the seams between components (the OIDC `aud` claim the API server accepts, SSO cookies the mesh can break, chart repositories that vanish in an air gap, policies that will reject a pod) rather than the components themselves.
-2. **Incident → Lesson → Discriminator → Regression Test**: integration failures are recorded with a discriminator in `docs/common/lessons-log.md` (704 dated rows at v1.6.0). Those records feed the checks in `regression-check-kakao.sh --static` (more than 590 static checks numbered R1–R499), which the CI lint workflow runs on every push.
+2. **Incident → Lesson → Discriminator → Regression Test**: integration failures are recorded with a discriminator in `docs/common/lessons-log.md` (704 dated rows at v1.6.0). Those records feed the checks in `regression-check-kakao.sh --static` (more than 590 static checks numbered R1–R499), which the CI lint workflow runs on every push to main and every pull request.
 3. **Deployment-target agnostic**: the same platform layer runs on Vagrant (Apple Silicon arm64), Kakao Cloud (AMD64), and fully air-gapped networks. The air-gap bundle carries container images, Helm charts, binaries, remote manifests, and OS packages, and `AIRGAP=1 scripts/up.sh` installs with the default route removed.
 
 ## Three-Tier Architecture Model

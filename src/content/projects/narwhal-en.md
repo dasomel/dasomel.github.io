@@ -10,7 +10,7 @@ problem: "Integrating dozens of cloud-native components creates recurring DNS, T
 solution: "Integrate 62 GitOps-managed ArgoCD applications into one reproducible IDP and connect a dated incident log (704 rows) to 590+ static regression checks plus live cluster verification"
 ---
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-27
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 ## Project Overview
 

@@ -4,22 +4,22 @@ description: Methods, required roles, main parameters and response rules for the
 project: Narwhal Portal
 path: narwhal-portal/api-reference
 order: 1205
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # API Reference
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 All portal data goes through the Next.js server routes under `portal/src/app/api/`. At v1.2.2 there are 89 route files. This page lists each route's methods and the role the server checks, taken directly from the code. It is an internal API called with the browser session cookie and has no version prefix (such as `/v1`).
 
 ## Common rules
 
-- **Authentication**: without a NextAuth session (Keycloak OIDC) a route returns 401. The exceptions are the health probes (`/api/health/live`, `/api/health/ready`) and `/api/events/ingest`, which authenticates with the `X-Ingest-Secret` header.
+- **Authentication**: without a NextAuth session (Keycloak OIDC) a route returns 401. The exceptions are the health probes (`/api/health/live`, `/api/health/ready`), `/api/auth/*`, and `/api/events/ingest`, which authenticates with the `X-Ingest-Secret` header.
 - **Role gates**: `requireRole(...)` returns 403 when the caller's role is not allowed. Gates that do not include `guest` check the effective scope first, so a non-admin with neither a team mapping nor a namespace ownership label gets a 403 `{ "error": "Forbidden", "code": "ACCESS_NOT_GRANTED" }` (see "Access Control & Multi-Cluster").
 - **Scope filtering**: "scope" in the tables marks routes protected by `requireEffectiveScope`/`requireSessionAccess` instead of a role. They filter results to the namespaces and ArgoCD projects the caller may see, and answer 404 for an out-of-scope app name so its existence is not revealed (`/api/catalog/[name]` and others).
 - **Multi-cluster**: routes that take `?cluster_id=` use the default (primary) cluster when it is absent. A malformed or unregistered id is 400; a cluster without configured credentials is 503.
-- **Failure reporting**: when an upstream (ArgoCD, Prometheus, Loki, Keycloak and others) cannot be read, routes return 503 with `{ error, reason }` or an `unavailable`/`partial`/`null` state rather than an empty list, zero or sample values (partial responses are not cached). Credential file problems are also 503 `{ error, reason }`, and when the namespace list cannot be read, namespace-filtered APIs return 503 `namespaces_unread` to restricted users who can still get in (`/api/hero`, `/api/my-apps` and `/api/status` answer and mark what was not read).
+- **Failure reporting**: when an upstream (ArgoCD, Prometheus, Loki, Keycloak and others) cannot be read, routes return 503 with `{ error, reason }` or an `unavailable`/`partial`/`null` state rather than an empty list, zero or sample values (partial responses are not cached). Exceptions: `/api/traces` returns 200 with an empty array when Tempo answers with an error status, and `/api/governance/dora` returns 200 with zero counts when the aggregation throws. Credential file problems are also 503 `{ error, reason }`, and when the namespace list cannot be read, namespace-filtered APIs return 503 `namespaces_unread` to restricted users who can still get in (`/api/hero`, `/api/my-apps` and `/api/status` answer and mark what was not read).
 - **Change records**: mutations such as Sync, Rollback and namespace requests emit operation events (started/completed/failed) that appear in the live feed.
 
 ## Platform status and health
@@ -33,7 +33,7 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/health/summary` | GET | every signed-in role (including guest) | Summary for the header status indicator |
 | `/api/status` | GET | scope | Platform component status and impact (the `/status` screen). `nodes: null` when nodes cannot be read |
 | `/api/hero` | GET | scope | Dashboard top summary. Unread sources are listed in `unavailable`; node and pod counts can be `null` |
-| `/api/cluster` | GET | cluster-admin, developer, viewer | Node, control-plane and namespace inventory. `cluster_id`. Unread counts are `null` and listed in `unavailable` |
+| `/api/cluster` | GET | cluster-admin, developer, viewer | Node, control-plane and namespace inventory. `cluster_id`. Unread counts are `null` and listed in `unavailable`. Without full scope, `nodes` and `controlPlane` are empty and namespaces are filtered to the scope |
 | `/api/metrics` | GET | cluster-admin, developer, viewer | Cluster- and node-level CPU/memory aggregates. `nodeMetrics: null` and `role: null` when unread |
 | `/api/metrics/range` | GET | cluster-admin, developer, viewer | Time series. `metric` (default `cpu`, allowlist only), `minutes` (default 60, max 1440), `node`. 503 when the source cannot be read |
 | `/api/tools` | GET | scope | Platform tool list based on role and group attributes |
@@ -49,7 +49,7 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/catalog/[name]` | GET | scope | Service detail. 503 when ArgoCD is down, 404 when out of scope; includes `alertsState` |
 | `/api/catalog/[name]/sync` | POST | cluster-admin, developer | Syncs a service. A developer needs an allowed project and an owned namespace |
 | `/api/catalog/[name]/rollback` | POST | cluster-admin | Rolls back to a previous revision and re-checks the result; returns `outcome: "rejected"`, `code: "auto_sync_enabled"` for automated-sync apps |
-| `/api/my-apps` | GET | signed in | Apps in my team's scope and the resolved `scope.namespaces`. Unread sources are listed in `unavailable` |
+| `/api/my-apps` | GET | scope | Apps in my team's scope and the resolved `scope.namespaces`. Unread sources are listed in `unavailable` |
 | `/api/domain/services` | GET | scope | Service/Application domain objects (shared envelope) |
 | `/api/templates` | GET | scope | Scaffolding templates (`nextjs-web`, `api-service`, `cronjob`) |
 | `/api/templates` | POST | cluster-admin, developer | Validates a provisioning request. Only `mode: "preview"` is supported; it returns a preview of the Gitea repository, ArgoCD app and namespace that would be created |
@@ -70,7 +70,7 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/service-graph` | GET | cluster-admin, developer, viewer | Service graph. `window` (default `7d`), `namespace`, `minRate` |
 | `/api/service-graph/[svc]` | GET | cluster-admin, developer, viewer | Single service detail. `window` |
 | `/api/service-graph/stream` | GET (SSE) | cluster-admin | Live stream of Hubble Relay flows aggregated into 2-second buckets. The connection is bounded by the access-token lifetime (5 minutes when unknown) |
-| `/api/traces` | GET | scope | Tempo TraceQL query. `service` accepts DNS label characters only |
+| `/api/traces` | GET | scope | Tempo TraceQL query. `service` is up to 128 characters starting with a letter or digit (letters, digits, `.`, `_`, `-`) |
 | `/api/events` | GET | scope | Deploy and alert timeline. `since` (ISO 8601). Sends `X-Alertmanager-State` when Alertmanager is unreadable; 503 if ArgoCD is unreadable too |
 | `/api/events/stream` | GET (SSE) | scope | Live event stream. Resumes with `Last-Event-ID`, `cluster_id` filter |
 | `/api/events/ingest` | POST | `X-Ingest-Secret` | Event intake from external producers (see below) |
@@ -152,16 +152,17 @@ All portal data goes through the Next.js server routes under `portal/src/app/api
 | `/api/domain/clusters` | GET | scope | Cluster/Fleet domain object (health, capabilities, freshness). `cluster_id` |
 | `/api/onboarding/kubeconfig` | GET | scope | Downloads a kubeconfig YAML that uses the `kubectl oidc-login` exec plugin |
 | `/api/auth/[...nextauth]` | GET, POST | none | NextAuth sign-in and callback |
-| `/api/auth/federated-logout` | POST | signed in | Federated logout that also ends the Keycloak session. GET is rejected |
+| `/api/auth/federated-logout` | POST | none (same-origin check) | Federated logout that also ends the Keycloak session. Cross-site or cross-origin requests are 403, GET is 405 |
 
-The `/api/domain/*` routes are a domain API pilot that can return a fixed sample response with `?fixture=`. The shapes of the existing `/api/catalog`, `/api/cluster` and `/api/settings/policies` are unchanged.
+The `/api/domain/*` routes are a domain API pilot that can return a fixed sample response with `?fixture=true`. The shapes of the existing `/api/catalog`, `/api/cluster` and `/api/settings/policies` are unchanged.
 
 ## Event intake API (`POST /api/events/ingest`)
 
 External producers such as Alertmanager and ArgoCD push events into the live feed through this route.
 
 - **Authentication**: the `X-Ingest-Secret` header is compared in constant time. The producer comes from the `X-Producer-Id` (or `X-Ingest-Producer`) header or the body's source. Per-producer secrets (`LIVE_INGEST_SECRET_<PRODUCER>`) and the global secret (`LIVE_INGEST_SECRET`) are supported, each with an `_OLD` variable that keeps the previous value valid during rotation. Each variable takes comma-separated values.
-- **Size limits**: body 64 KB, title 256 characters, 10 links.
+- **Required fields**: `type`, `severity`, `title`, `source` (`alertmanager`, `argocd`, `kubernetes`, `manual`) and, for deduplication, either `idempotency_key` or `source_event_id`. Missing ones are 400; an already-seen key returns `duplicate: true` with the original id. A header/body producer mismatch is 403.
+- **Size limits**: body 64 KB (413 above), title 256 characters, description 4096 characters, 10 links (2048 bytes in total).
 - **Link host allowlist**: event links may only point at hosts in `LIVE_INGEST_LINK_HOSTS` (comma-separated). When empty, a default list such as `argocd.narwhal.local` and `alertmanager.narwhal.local` applies.
 - **Rate limit**: a token bucket per producer and client IP (capacity `LIVE_INGEST_BURST_LIMIT`, default 30; refill `LIVE_INGEST_RATE_LIMIT` per second, default 10). Over the limit the route returns 429 with `Retry-After` and `X-RateLimit-Limit`.
 - **Response**: `{ ok, id, producer, credential_scope }`.

@@ -4,14 +4,14 @@ description: Argo CD + Gitea 3단계 App-of-Apps 구조, 실제 sync-wave 순서
 project: Narwhal
 path: narwhal/gitops
 order: 1102
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # GitOps 워크플로
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
-Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.6.7**이 클러스터 안의 **Gitea 28.4.0** 저장소(`gitea-admin/narwhal-gitops`)를 바라보며 선언적으로 동기화합니다. 저장소 `gitops/` 디렉터리의 내용이 곧 이 Gitea 저장소의 루트입니다. 루트와 자식 Application은 `automated` 동기화에 `prune`과 `selfHeal`이 켜져 있습니다(`argocd-projects`만 `prune` 없이 `selfHeal`).
+Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.6.7**이 클러스터 안의 **Gitea 28.4.0** 저장소(`gitea-admin/narwhal-gitops`)를 바라보며 선언적으로 동기화합니다. 저장소 `gitops/` 디렉터리의 내용이 곧 이 Gitea 저장소의 루트입니다. 루트와 자식 Application은 `automated` 동기화에 `prune`과 `selfHeal`이 켜져 있습니다(`argocd-projects`·`velero-crds`·`cis-benchmark`는 `prune` 없이 `selfHeal`).
 
 ## 3단계 App-of-Apps 구조
 
@@ -40,7 +40,7 @@ Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.6.7**이 클러스터 안
 
 ## `narwhal-apps` 차트 values
 
-루트 Application이 렌더링하는 `charts/narwhal-apps/values.yaml`의 키는 다음과 같습니다. `narwhal-platform` 차트는 `baseDomain` 하나만 받습니다.
+루트 Application이 렌더링하는 `charts/narwhal-apps/values.yaml`의 키는 다음과 같습니다. `narwhal-platform` 차트는 `baseDomain`과 `provider`를 받습니다.
 
 | 키 | 기본값 | 의미 |
 |---|---|---|
@@ -76,7 +76,7 @@ kubectl -n devtools get applications
 kubectl -n devtools get application narwhal-platform -o jsonpath='{.status.sync.status}{"\n"}'
 ```
 
-`push-to-gitea.sh`는 경로 없이 실행하면 `gitops/` 전체를 미러링하고, 디렉터리를 주면 그 디렉터리를 정확히 복제해 로컬에서 지운 파일도 Gitea에서 지웁니다. `resources`와 `resources/tenants`는 Portal이 관리하는 테넌트 파일이 Gitea에만 있으므로 디렉터리 단위 반영을 거부합니다. 반영 후에는 `ARGOCD_APP`(기본 `narwhal-portal`)과 루트 `idp-apps`에 hard refresh를 요청합니다.
+`push-to-gitea.sh`는 경로 없이 실행하면 `gitops/` 전체를 덮어써 반영하되 삭제는 전파하지 않고, 디렉터리를 주면 그 디렉터리를 정확히 복제해 로컬에서 지운 파일도 Gitea에서 지웁니다. `resources`와 `resources/tenants`는 Portal이 관리하는 테넌트 파일이 Gitea에만 있으므로 디렉터리 단위 반영을 거부합니다. 반영 후에는 `ARGOCD_APP`(기본 `narwhal-portal`)과 루트 `idp-apps`에 hard refresh를 요청합니다.
 
 ```bash
 # 방금 반영한 커밋에 바뀌지 않는 릴리스 태그를 붙임

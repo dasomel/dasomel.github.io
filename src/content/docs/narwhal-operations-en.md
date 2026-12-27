@@ -4,12 +4,12 @@ description: Velero, CNPG, and OpenBao backup schedules, restore commands, topol
 project: Narwhal
 path: narwhal/operations
 order: 1107
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Day-2 Operations & DR
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 The authoritative procedures are the repository's `docs/vagrant/operations.md`, `docs/vagrant/disaster-recovery.md`, and `docs/runbooks/`. This page summarizes the essentials as of v1.6.0.
 
@@ -54,6 +54,9 @@ The `openbao-snapshot` CronJob encrypts the raft snapshot to an operator recipie
 ./scripts/airgap/03-save-helm-charts.sh
 ./scripts/airgap/07-save-binaries.sh
 ./scripts/airgap/07-save-apt-packages.sh
+# Before AIRGAP=1, start and fill the mirror registry the guests reach (Vagrantfile default 192.168.56.1:5001)
+./scripts/airgap/04-bootstrap-registry.sh --addr 192.168.56.1:5001 --data "$HOME/narwhal-airgap-registry"
+./scripts/airgap/05-load-images.sh --registry 192.168.56.1:5001
 AIRGAP=1 scripts/up.sh
 scripts/test/verify-isolation.sh local
 ```

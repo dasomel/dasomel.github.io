@@ -4,12 +4,12 @@ description: Cilium kube-proxy 대체 CNI, MetalLB L2 로드밸런싱, APISIX AP
 project: Narwhal
 path: narwhal/networking
 order: 1103
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 네트워크 및 Ingress
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 Narwhal은 kube-proxy 없이 Cilium eBPF 데이터플레인으로 서비스 로드밸런싱을 처리하고, 외부 트래픽은 MetalLB와 APISIX API Gateway를 거쳐 들어옵니다. 아래 내용은 Vagrant 기준이며, Kakao Cloud에서 달라지는 점은 마지막 절에 정리했습니다.
 
@@ -30,11 +30,11 @@ Narwhal은 kube-proxy 없이 Cilium eBPF 데이터플레인으로 서비스 로�
 <Mermaid chart={`flowchart TB
   CLIENT["Client browser\nhttps://argocd.local.narwhal.internal"] -->|"dnsmasq 192.168.56.10 → 192.168.56.200"| LB["MetalLB L2\n192.168.56.200"]
   LB -->|"HTTPS :443"| APISIX["Apache APISIX Gateway\nTLS termination · ApisixRoute routing"]
-  APISIX -->|"openid-connect plugin"| KEYCLOAK["Keycloak IdP\nrealm narwhal"]
-  APISIX -->|"authenticated upstream route"| ARGO["argocd-server\n(devtools)"]
-  KEYCLOAK -.->|"identity result"| APISIX`} />
+  APISIX -->|"route · no auth plugin"| ARGO["argocd-server\n(devtools)"]
+  ARGO -->|"native OIDC"| KEYCLOAK["Keycloak IdP\nrealm narwhal"]
+  KEYCLOAK -.->|"identity result"| ARGO`} />
 
-이 흐름에서 **MetalLB는 외부 진입점**, **APISIX는 TLS·인증·라우팅 경계**, **Keycloak은 신원 검증**, **Argo CD는 업스트림 서비스** 역할을 맡습니다. APISIX 플러그인은 신원만 증명하며 그룹 제한을 두지 않으므로, 실제 권한은 각 애플리케이션과 Kubernetes RBAC이 적용합니다.
+이 흐름에서 **MetalLB는 외부 진입점**, **APISIX는 TLS·라우팅 경계**, **Keycloak은 신원 검증**, **Argo CD는 업스트림 서비스** 역할을 맡습니다. Argo CD 라우트에는 `openid-connect` 플러그인이 없고 Argo CD가 자체 OIDC로 Keycloak 로그인을 처리합니다. 플러그인을 쓰는 라우트에서 플러그인은 신원만 증명하므로, 그룹 제한은 라우트에 별도로 더한 검사([보안 및 인증 체계](/oss/narwhal/security))나 각 애플리케이션과 Kubernetes RBAC이 적용합니다.
 
 ## Kakao Cloud에서 달라지는 점
 

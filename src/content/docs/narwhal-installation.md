@@ -4,12 +4,12 @@ description: 로컬 Vagrant 설치 요구 사항, up.sh 동작, 환경 변수, P
 project: Narwhal
 path: narwhal/installation
 order: 1109
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 설치 & 구성
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 이 페이지는 로컬(Vagrant) 클러스터를 설치하고 접속하는 데 필요한 명령과 설정 키를 정리합니다. Kakao Cloud 설치는 [Kakao Cloud 배포](/oss/narwhal/kakao-cloud)를, 폐쇄망 번들은 [Day-2 운영 & 재해복구](/oss/narwhal/operations)를 참고하세요.
 

@@ -4,12 +4,12 @@ description: Environment variables, file-backed credentials, config/ JSON files 
 project: Narwhal Portal
 path: narwhal-portal/configuration
 order: 1206
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Configuration Reference
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 The portal receives runtime configuration from deployment resources (environment variables, mounted files, `config/` JSON), not from the UI bundle. Defaults in the tables below are the values in `portal/src/`; a "dev default" applies only when `NODE_ENV` is not `production`. In production, a dependency URL that has a dev default and is left empty makes `getDependencyUrl` throw at call time.
 
@@ -21,7 +21,7 @@ The portal receives runtime configuration from deployment resources (environment
 - **https enforced**: in production `KEYCLOAK_ISSUER`, `GITEA_URL`, `OPENBAO_ADDR` and `AUTH_URL` must be `https://`. The check is skipped during `next build` (`NEXT_PHASE=phase-production-build`).
 - **Recommended (reported as `missingOptional`)**: `VALKEY_URL`, `ARGOCD_URL`, `PROMETHEUS_URL`, `ALERTMANAGER_URL`, `GITEA_URL`, `OPENBAO_ADDR`, `LOKI_URL`, `KEYCLOAK_INTERNAL_URL`, `SLO_CHAIN_START`.
 - **Valkey**: in production the client is created only when `VALKEY_TLS=true`, a `rediss://` `VALKEY_URL`, `VALKEY_USERNAME` and `VALKEY_PASSWORD` are all present; a set `VALKEY_INSECURE_PRODUCTION` is rejected as an error. Applying node tuning needs Valkey even in development, because of the approval ledger.
-- **Cost prices**: in production, if any of the seven `COST_*` variables below is missing or malformed, the cost API returns a configuration error instead of substituting development placeholder prices.
+- **Cost prices**: in production, if any of the eight `COST_*` variables below is missing or malformed, the cost API returns a configuration error instead of substituting development placeholder prices.
 
 ## Authentication and session
 
@@ -111,15 +111,16 @@ The Keycloak admin, ArgoCD, APISIX and Gitea credentials above all support `<VAR
 |---|---|---|
 | `CLUSTER_NAME` | `narwhal` | Display name at the top of the dashboard |
 | `CLUSTER_BASE_DOMAIN` (`NEXT_PUBLIC_CLUSTER_BASE_DOMAIN`) | `local.narwhal.internal` | Domain for tool links on the Tools screen |
-| `APP_VERSION`, `APP_COMMIT` | none | Version and commit shown in the UI |
+| `APP_VERSION`, `APP_COMMIT` | at build time: the `package.json` version and `GIT_SHA` (`dev` if unset) | Version and commit shown in the UI; `next.config.ts` fixes the values at build time |
 | `ALERT_SILENCE_MAX_HOURS` | `24` | Maximum silence duration (hours) |
-| `SERVICE_GRAPH_SOURCE` | `istio` | Service graph source: `istio`, `hubble`, `both` |
+| `SERVICE_GRAPH_SOURCE` | `istio` | Service graph source: `istio` (L7 and L4 merged), `istio-tcp`, `hubble`, `both` |
 | `SCORECARD_CONFIGMAP_NAME`, `SCORECARD_CONFIGMAP_NAMESPACE` | `narwhal-scorecard-rules`, `devtools` | Scorecard rules ConfigMap |
 | `KEYCLOAK_K8S_CLIENT_ID` | `kubernetes` | `oidc-login` client ID in the kubeconfig |
 | `KEYCLOAK_K8S_ISSUER` | `https://keycloak.local.narwhal.internal/realms/narwhal` | Issuer in the kubeconfig |
 | `TUNING_JOB_IMAGE` | none | Privileged node-tuning Job image. An `@sha256:` digest is required |
 | `TUNING_JOB_NAMESPACE`, `TUNING_JOB_SERVICE_ACCOUNT` | `devtools`, `narwhal-tuning-job` | Where the tuning Job runs and its SA |
 | `TRIVY_DB_REGISTRY` | `harbor.devtools.svc.cluster.local/trivy-db/aquasecurity/trivy-db` | Registry path shown on the Trivy DB status card (display only) |
+| `HARBOR_URL` | `http://harbor-core.devtools.svc.cluster.local` | Harbor address the Trivy DB status card reads the `trivy-db` project from anonymously |
 | `VULN_DB_LAST_SYNC` | none | Fallback for the Trivy DB last-sync time when the cluster does not provide it |
 | `OSS_UPDATES_UPSTREAM` | off | When `true`, the OSS updates tab looks up public upstream releases (off is the air-gap default) |
 | `OSS_UPDATES_ISSUE_REPO` | `dasomel/narwhal` | Repository for upgrade-request issues (`owner/repo` form only) |

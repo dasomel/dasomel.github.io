@@ -4,12 +4,12 @@ description: Multi-stage production container build, health probes, and the Kube
 project: Narwhal Portal
 path: narwhal-portal/operations
 order: 1203
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Deployment & Operations
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 Production deployment and operating guidelines for Narwhal Portal. The deployment manifest lives in the narwhal repository at `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml` and is synced by ArgoCD.
 

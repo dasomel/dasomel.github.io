@@ -4,12 +4,12 @@ description: Cilium CNI with kube-proxy replacement, MetalLB L2 load balancing, 
 project: Narwhal
 path: narwhal/networking
 order: 1103
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Networking & Ingress
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 Narwhal handles service load balancing in the Cilium eBPF dataplane without kube-proxy, and external traffic enters through MetalLB and the APISIX API Gateway. This page describes Vagrant; the last section lists what changes on Kakao Cloud.
 
@@ -30,12 +30,12 @@ Narwhal handles service load balancing in the Cilium eBPF dataplane without kube
 <Mermaid chart={`flowchart TB
   CLIENT["Client browser\nhttps://argocd.local.narwhal.internal"] -->|"dnsmasq 192.168.56.10 → 192.168.56.200"| LB["MetalLB L2\n192.168.56.200"]
   LB -->|"HTTPS :443"| APISIX["Apache APISIX Gateway\nTLS termination · ApisixRoute routing"]
-  APISIX -->|"openid-connect plugin"| KEYCLOAK["Keycloak IdP\nrealm narwhal"]
-  APISIX -->|"authenticated upstream route"| ARGO["argocd-server\n(devtools)"]
-  KEYCLOAK -.->|"identity result"| APISIX`} />
+  APISIX -->|"route · no auth plugin"| ARGO["argocd-server\n(devtools)"]
+  ARGO -->|"native OIDC"| KEYCLOAK["Keycloak IdP\nrealm narwhal"]
+  KEYCLOAK -.->|"identity result"| ARGO`} />
 
-In this flow **MetalLB is the external entry point**, **APISIX is the TLS, authentication, and routing boundary**, **Keycloak verifies identity**, and **Argo CD is the upstream service**. The APISIX plugin proves identity only and does not restrict by group, so actual permissions are enforced by each application and by Kubernetes RBAC.
+In this flow **MetalLB is the external entry point**, **APISIX is the TLS and routing boundary**, **Keycloak verifies identity**, and **Argo CD is the upstream service**. The Argo CD route has no `openid-connect` plugin; Argo CD handles the Keycloak login with its own OIDC. On routes that do use the plugin it proves identity only, so group restrictions come from an extra check added to the route ([Security & SSO](/oss/en/narwhal/security)) or from each application and Kubernetes RBAC.
 
 ## What Changes on Kakao Cloud
 
-Kakao Cloud has no MetalLB: the master load balancer (the default; the worker LB with `INGRESS_LB=worker`) sends traffic to the APISIX NodePorts 31080/31443, and a CoreDNS wildcard hairpin zone replaces dnsmasq for in-cluster name resolution. Service domains are `*.kakao.narwhal.internal`. Infrastructure and provisioning are covered in [Kakao Cloud Deployment](/oss/narwhal/kakao-cloud).
+Kakao Cloud has no MetalLB: the master load balancer (the default; the worker LB with `INGRESS_LB=worker`) sends traffic to the APISIX NodePorts 31080/31443, and a CoreDNS wildcard hairpin zone replaces dnsmasq for in-cluster name resolution. Service domains are `*.kakao.narwhal.internal`. Infrastructure and provisioning are covered in [Kakao Cloud Deployment](/oss/en/narwhal/kakao-cloud).

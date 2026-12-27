@@ -4,12 +4,12 @@ description: Prometheus·Alertmanager, Grafana 대시보드, Loki + Alloy, Tempo
 project: Narwhal
 path: narwhal/observability
 order: 1105
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 모니터링 & 로깅
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 Narwhal은 메트릭, 로그, 트레이스, 네트워크 흐름을 각각 Prometheus, Loki, Tempo, Hubble로 수집하고 Grafana와 Portal에서 조회합니다. 모두 ArgoCD가 관리하는 GitOps 애플리케이션입니다.
 
@@ -23,7 +23,8 @@ Narwhal은 메트릭, 로그, 트레이스, 네트워크 흐름을 각각 Promet
   FALCO -->|"Critical"| AM["Alertmanager"]
   PROM --> AM
   AM --> PORTAL["Portal 알림 채널"]
-  GRAFANA["Grafana"] -->|"OTLP 4317"| TEMPO["Tempo"]
+  GRAFANA["Grafana"] -->|"OTLP 4317"| ALLOY["Alloy\nalloy-logs"]
+  ALLOY --> TEMPO["Tempo"]
   LOKI --> S3["SeaweedFS S3"]
   TEMPO --> S3
   PROM --> GRAFANA
@@ -36,8 +37,8 @@ Narwhal은 메트릭, 로그, 트레이스, 네트워크 흐름을 각각 Promet
 |---|---|---|
 | 메트릭 | kube-prometheus-stack (operator v0.95.2, Prometheus v3.17.0, Alertmanager v0.35.1, 차트 96.4.0) | Prometheus 보존 7일, Alertmanager 5Gi `nfs-csi` |
 | 대시보드 | Grafana 13.4.0 (distroless) | Keycloak SSO, `cluster-admin` 그룹은 Grafana 서버 관리자 |
-| 로그 | Loki v3.7.11 (차트 22.2.0) + Grafana Alloy v1.23.0 | Alloy는 로그 전용(`podLogsViaLoki`), Loki 저장소는 SeaweedFS `loki` 버킷, 보존 30일(감사 로그 90일) |
-| 트레이스 | Tempo 3.1.2 (차트 3.2.2) | 저장소는 SeaweedFS `tempo` 버킷과 10Gi `nfs-csi` PVC, Grafana가 자체 트레이스를 OTLP로 전송 |
+| 로그 | Loki v3.7.11 (차트 22.2.0) + Grafana Alloy v1.23.0 | Alloy는 파드 로그(`podLogsViaLoki`)를 보내고 OTLP 트레이스(4317/4318)를 받아 Tempo로 전달, Loki 저장소는 SeaweedFS `loki` 버킷, 보존 30일(감사 로그 90일) |
+| 트레이스 | Tempo 3.1.2 (차트 3.2.2) | 저장소는 SeaweedFS `tempo` 버킷과 10Gi `nfs-csi` PVC, Grafana가 자체 트레이스를 Alloy를 거쳐 OTLP로 전송 |
 | 네트워크 | Hubble v1.20.5 | `https://hubble.local.narwhal.internal` |
 | 런타임 보안 | Falco 0.45.2 + falcosidekick 2.35.1 | 이벤트를 Loki(JSON)와 Alertmanager(`/api/v2/alerts`)로 전송 |
 

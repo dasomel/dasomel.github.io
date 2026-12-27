@@ -10,7 +10,7 @@ problem: "수십 개 Cloud Native 프로젝트를 개별적으로 설치하면 D
 solution: "62개 GitOps-managed ArgoCD application을 하나의 reproducible IDP로 통합하고, 날짜별 incident 기록(704행)을 590여 개의 static regression checks와 live verification suite로 연결"
 ---
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-27 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 ## 프로젝트 소개
 

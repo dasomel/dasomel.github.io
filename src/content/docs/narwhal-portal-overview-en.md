@@ -4,12 +4,12 @@ description: Narwhal Portal design principles, feature scope, and its place in t
 project: Narwhal Portal
 path: narwhal-portal/overview
 order: 1200
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Portal Overview
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 **Narwhal Portal** is the management portal operators and developers use to see the cluster, delivery, security, cost and observability data of a Narwhal Kubernetes IDP through one domain-oriented UI. It is served in-cluster at `https://portal.local.narwhal.internal` through the APISIX gateway.
 
@@ -26,7 +26,7 @@ Since 2026-10-15 the portal code no longer lives in a separate repository but in
 
 - **Dashboard**: cluster health, Argo CD application status, alert summary
 - **Status / Live**: platform component status and outage impact, and an SSE live event feed (guests included)
-- **Alerts**: firing alerts and cluster-admin notification channel settings
+- **Alerts**: firing alerts and a test alert (cluster-admin; notification channel settings are a Settings tab)
 - **Onboarding**: kubeconfig issuance and getting-started guide
 - **Catalog / My Apps**: deployed service catalog and per-user application view
 - **Nodes / Cost**: node inventory and status, namespace cost visibility

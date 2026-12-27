@@ -4,12 +4,12 @@ description: Narwhal HA (3M+3W) and single topologies, kube-vip/etcd control pla
 project: Narwhal
 path: narwhal/architecture
 order: 1101
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Cluster Architecture
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 Narwhal's local (Vagrant) cluster comes in two topologies. The default is **HA**, with three control-plane nodes and three workers; v1.5.0 adds a **single** development profile that does not provide HA. The topology is chosen with `NARWHAL_TOPOLOGY` (`ha` or `single`) and recorded for the created cluster, so switching requires destroying all existing VMs first.
 

@@ -4,12 +4,12 @@ description: Static regression checks drawn from the incident log, live cluster,
 project: Narwhal
 path: narwhal/testing
 order: 1108
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Regression & Chaos Testing
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 Narwhal records integration failures by date in `docs/common/lessons-log.md` and turns their discriminators into regression checks. In the v1.6.0 source the lessons log holds 704 dated rows.
 

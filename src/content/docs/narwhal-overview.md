@@ -4,19 +4,19 @@ description: Narwhal IDP의 설계 원칙, 3계층 모델, HA/single 토폴로�
 project: Narwhal
 path: narwhal/overview
 order: 1100
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 플랫폼 개요
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 **Narwhal**은 Kubernetes v1.38.0 위에 GitOps, IAM/SSO, Service Mesh, Observability, Registry, Storage, Backup, Policy, API Gateway, 관리 포털을 통합해 **설치부터 검증·운영까지 하나의 재현 가능한 플랫폼**으로 제공하는 오픈소스 **Internal Developer Platform (IDP)**입니다. Kubernetes 설치 도구가 아니라, 독립적으로 개발된 프로젝트들이 DNS·인증서·아이덴티티·네트워크·기동 순서·버전 호환성에서 함께 동작하도록 만드는 통합 계층입니다.
 
 ## 핵심 엔지니어링 철학
 
 1. **통합이 산출물이다**: 컴포넌트 자체가 아니라 컴포넌트 사이의 이음매(API 서버가 받는 OIDC `aud` 클레임, 메시가 손상시키는 SSO 쿠키, 폐쇄망에서 끊기는 차트 저장소, 파드를 거부하게 될 정책)를 스크립트화하고 CI에서 검증합니다.
-2. **사건 → 교훈 → 판별자 → 회귀 테스트**: 통합 실패는 `docs/common/lessons-log.md`에 판별자와 함께 기록됩니다(v1.6.0 기준 날짜별 행 704개). 이 기록은 `regression-check-kakao.sh --static`의 검사 항목(R1~R499 번호의 정적 검사 590여 개)으로 이어지며, CI의 lint 워크플로가 푸시마다 실행합니다.
+2. **사건 → 교훈 → 판별자 → 회귀 테스트**: 통합 실패는 `docs/common/lessons-log.md`에 판별자와 함께 기록됩니다(v1.6.0 기준 날짜별 행 704개). 이 기록은 `regression-check-kakao.sh --static`의 검사 항목(R1~R499 번호의 정적 검사 590여 개)으로 이어지며, CI의 lint 워크플로가 main 푸시와 PR마다 실행합니다.
 3. **배포 대상 무관**: Vagrant(Apple Silicon arm64), Kakao Cloud(AMD64), 완전 폐쇄망에서 같은 플랫폼 계층을 사용합니다. 폐쇄망 번들에는 컨테이너 이미지, Helm 차트, 바이너리, 원격 매니페스트, OS 패키지가 들어 있고, `AIRGAP=1 scripts/up.sh`는 기본 라우트를 제거한 상태로 설치합니다.
 
 ## 3계층 아키텍처 모델

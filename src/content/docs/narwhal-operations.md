@@ -4,12 +4,12 @@ description: Velero·CNPG·OpenBao 백업 스케줄, 복원 명령, 토폴로지
 project: Narwhal
 path: narwhal/operations
 order: 1107
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Day-2 운영 & 재해복구
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 운영 절차의 기준 문서는 저장소의 `docs/vagrant/operations.md`, `docs/vagrant/disaster-recovery.md`, `docs/runbooks/`입니다. 이 페이지는 v1.6.0 기준 핵심만 요약합니다.
 
@@ -54,6 +54,9 @@ vagrant ssh master-1 -c "kubectl exec -n storage deployment/velero -- \
 ./scripts/airgap/03-save-helm-charts.sh
 ./scripts/airgap/07-save-binaries.sh
 ./scripts/airgap/07-save-apt-packages.sh
+# AIRGAP=1 설치 전에 게스트가 닿는 미러 레지스트리(Vagrantfile 기본 192.168.56.1:5001)를 띄우고 채움
+./scripts/airgap/04-bootstrap-registry.sh --addr 192.168.56.1:5001 --data "$HOME/narwhal-airgap-registry"
+./scripts/airgap/05-load-images.sh --registry 192.168.56.1:5001
 AIRGAP=1 scripts/up.sh
 scripts/test/verify-isolation.sh local
 ```

@@ -4,22 +4,22 @@ description: Narwhal Portal 서버 라우트(src/app/api) 89개의 메서드, �
 project: Narwhal Portal
 path: narwhal-portal/api-reference
 order: 1205
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # API 레퍼런스
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 포털의 모든 데이터는 `portal/src/app/api/` 아래 Next.js 서버 라우트를 거칩니다. v1.2.2 기준 라우트 파일은 89개입니다. 이 문서는 라우트별 메서드와 서버가 검사하는 역할을 코드에서 그대로 옮긴 것입니다. 브라우저 세션 쿠키로 호출하는 내부 API이며, 별도 버전 접두사(`/v1` 등)는 없습니다.
 
 ## 공통 규칙
 
-- **인증**: NextAuth 세션(Keycloak OIDC)이 없으면 401입니다. 예외는 health 프로브(`/api/health/live`, `/api/health/ready`)와 `X-Ingest-Secret` 헤더로 인증하는 `/api/events/ingest`입니다.
+- **인증**: NextAuth 세션(Keycloak OIDC)이 없으면 401입니다. 예외는 health 프로브(`/api/health/live`, `/api/health/ready`), `/api/auth/*`, `X-Ingest-Secret` 헤더로 인증하는 `/api/events/ingest`입니다.
 - **역할 게이트**: `requireRole(...)`이 허용 역할이 아니면 403을 반환합니다. `guest`를 포함하지 않는 게이트는 먼저 유효 범위(effective scope)를 확인하므로, 팀 매핑도 네임스페이스 소유 라벨도 없는 비관리자는 `{ "error": "Forbidden", "code": "ACCESS_NOT_GRANTED" }` 403을 받습니다(자세한 규칙은 "접근 제어와 멀티 클러스터" 문서).
 - **범위 필터**: 표의 "범위"는 역할 대신 `requireEffectiveScope`/`requireSessionAccess`로 보호되는 라우트입니다. 이 라우트는 호출자가 볼 수 있는 네임스페이스·ArgoCD 프로젝트로 결과를 거른 뒤 돌려주고, 범위 밖 앱 이름은 존재 여부를 드러내지 않도록 404로 답합니다(`/api/catalog/[name]` 등).
 - **멀티 클러스터**: `?cluster_id=`를 받는 라우트는 값이 없으면 기본(primary) 클러스터를 씁니다. 형식이 틀리거나 등록되지 않은 id는 400, 자격 증명이 설정되지 않은 클러스터는 503입니다.
-- **장애 표현**: 상위 시스템(ArgoCD, Prometheus, Loki, Keycloak 등)을 읽지 못하면 빈 목록·0건·샘플 값 대신 503 `{ error, reason }` 또는 `unavailable`/`partial`/`null` 상태를 돌려줍니다(부분 응답은 캐시하지 않음). 자격 증명 파일 문제도 503 `{ error, reason }`이며, 네임스페이스 목록을 읽지 못하면 진입이 가능한 제한된 사용자에게 네임스페이스 필터 API가 503 `namespaces_unread`를 반환합니다(`/api/hero`, `/api/my-apps`, `/api/status`는 읽지 못한 항목을 표시해 응답).
+- **장애 표현**: 상위 시스템(ArgoCD, Prometheus, Loki, Keycloak 등)을 읽지 못하면 빈 목록·0건·샘플 값 대신 503 `{ error, reason }` 또는 `unavailable`/`partial`/`null` 상태를 돌려줍니다(부분 응답은 캐시하지 않음). 예외로 `/api/traces`는 Tempo가 오류 상태를 응답하면 200 빈 배열을, `/api/governance/dora`는 집계 중 예외가 나면 200과 0건 값을 돌려줍니다. 자격 증명 파일 문제도 503 `{ error, reason }`이며, 네임스페이스 목록을 읽지 못하면 진입이 가능한 제한된 사용자에게 네임스페이스 필터 API가 503 `namespaces_unread`를 반환합니다(`/api/hero`, `/api/my-apps`, `/api/status`는 읽지 못한 항목을 표시해 응답).
 - **변경 작업 기록**: Sync, Rollback, 네임스페이스 요청 같은 변경은 operation 이벤트(started/completed/failed)를 발행해 라이브 피드에 남깁니다.
 
 ## 플랫폼 상태와 헬스
@@ -33,7 +33,7 @@ lastModified: 2026-12-27
 | `/api/health/summary` | GET | 로그인한 모든 역할(guest 포함) | 헤더 상태 표시용 요약 |
 | `/api/status` | GET | 범위 | 플랫폼 컴포넌트 상태와 영향(`/status` 화면). 노드를 읽지 못하면 `nodes: null` |
 | `/api/hero` | GET | 범위 | 대시보드 상단 요약. 읽지 못한 원천은 `unavailable`, 노드·파드 개수는 `null` 가능 |
-| `/api/cluster` | GET | cluster-admin, developer, viewer | 노드·컨트롤 플레인·네임스페이스 인벤토리. `cluster_id`. 읽지 못한 개수는 `null`과 `unavailable` |
+| `/api/cluster` | GET | cluster-admin, developer, viewer | 노드·컨트롤 플레인·네임스페이스 인벤토리. `cluster_id`. 읽지 못한 개수는 `null`과 `unavailable`. 전체 범위가 아니면 `nodes`·`controlPlane`은 빈 배열이고 네임스페이스는 범위로 필터 |
 | `/api/metrics` | GET | cluster-admin, developer, viewer | 클러스터·노드 수준 CPU/메모리 집계. 읽지 못하면 `nodeMetrics: null`, `role: null` |
 | `/api/metrics/range` | GET | cluster-admin, developer, viewer | 시계열. `metric`(기본 `cpu`, 허용 목록만), `minutes`(기본 60, 최대 1440), `node`. 원천을 읽지 못하면 503 |
 | `/api/tools` | GET | 범위 | 역할·그룹 속성 기반 플랫폼 도구 목록 |
@@ -49,7 +49,7 @@ lastModified: 2026-12-27
 | `/api/catalog/[name]` | GET | 범위 | 서비스 상세. ArgoCD 장애는 503, 범위 밖은 404. `alertsState` 포함 |
 | `/api/catalog/[name]/sync` | POST | cluster-admin, developer | 서비스 Sync. developer는 허용 프로젝트이면서 소유 네임스페이스여야 함 |
 | `/api/catalog/[name]/rollback` | POST | cluster-admin | 이전 리비전으로 Rollback 후 결과 재확인. 자동 Sync 앱은 `outcome: "rejected"`, `code: "auto_sync_enabled"` |
-| `/api/my-apps` | GET | 로그인 | 내 팀 범위의 앱과 해석된 `scope.namespaces`. 읽지 못한 원천은 `unavailable` |
+| `/api/my-apps` | GET | 범위 | 내 팀 범위의 앱과 해석된 `scope.namespaces`. 읽지 못한 원천은 `unavailable` |
 | `/api/domain/services` | GET | 범위 | Service/Application 도메인 객체(공통 envelope) |
 | `/api/templates` | GET | 범위 | 스캐폴딩 템플릿 목록(`nextjs-web`, `api-service`, `cronjob`) |
 | `/api/templates` | POST | cluster-admin, developer | 프로비저닝 요청 검증. `mode: "preview"`만 지원하며 생성될 Gitea 저장소·ArgoCD 앱·네임스페이스 미리보기만 반환 |
@@ -70,7 +70,7 @@ lastModified: 2026-12-27
 | `/api/service-graph` | GET | cluster-admin, developer, viewer | 서비스 그래프. `window`(기본 `7d`), `namespace`, `minRate` |
 | `/api/service-graph/[svc]` | GET | cluster-admin, developer, viewer | 단일 서비스 상세. `window` |
 | `/api/service-graph/stream` | GET (SSE) | cluster-admin | Hubble Relay 흐름을 2초 버킷으로 집계한 실시간 스트림. 연결은 액세스 토큰 수명(모르면 5분)으로 제한 |
-| `/api/traces` | GET | 범위 | Tempo TraceQL 조회. `service`는 DNS 라벨 문자만 허용 |
+| `/api/traces` | GET | 범위 | Tempo TraceQL 조회. `service`는 영숫자로 시작하는 128자 이내(영숫자, `.`, `_`, `-`) |
 | `/api/events` | GET | 범위 | 배포·알림 타임라인. `since`(ISO 8601). Alertmanager를 읽지 못하면 `X-Alertmanager-State` 헤더, ArgoCD까지 실패하면 503 |
 | `/api/events/stream` | GET (SSE) | 범위 | 라이브 이벤트 스트림. `Last-Event-ID` 재개, `cluster_id` 필터 |
 | `/api/events/ingest` | POST | `X-Ingest-Secret` | 외부 생산자 이벤트 수신(아래 별도 절) |
@@ -152,16 +152,17 @@ lastModified: 2026-12-27
 | `/api/domain/clusters` | GET | 범위 | Cluster/Fleet 도메인 객체(health, capabilities, freshness). `cluster_id` |
 | `/api/onboarding/kubeconfig` | GET | 범위 | `kubectl oidc-login` exec 기반 kubeconfig YAML 다운로드 |
 | `/api/auth/[...nextauth]` | GET, POST | 없음 | NextAuth 로그인·콜백 |
-| `/api/auth/federated-logout` | POST | 로그인 | Keycloak 세션까지 종료하는 연동 로그아웃. GET은 거부 |
+| `/api/auth/federated-logout` | POST | 없음(동일 출처 확인) | Keycloak 세션까지 종료하는 연동 로그아웃. cross-site·다른 origin은 403, GET은 405 |
 
-`/api/domain/*` 라우트는 `?fixture=`로 고정 예시 응답을 받을 수 있는 도메인 API 파일럿입니다. 기존 `/api/catalog`, `/api/cluster`, `/api/settings/policies`의 형식은 그대로 둡니다.
+`/api/domain/*` 라우트는 `?fixture=true`로 고정 예시 응답을 받을 수 있는 도메인 API 파일럿입니다. 기존 `/api/catalog`, `/api/cluster`, `/api/settings/policies`의 형식은 그대로 둡니다.
 
 ## 이벤트 수신 API (`POST /api/events/ingest`)
 
 Alertmanager, ArgoCD 같은 외부 생산자가 라이브 피드에 이벤트를 넣는 경로입니다.
 
 - **인증**: `X-Ingest-Secret` 헤더를 상수 시간 비교로 확인합니다. 생산자는 `X-Producer-Id`(또는 `X-Ingest-Producer`) 헤더나 본문의 source로 지정합니다. 생산자별 비밀(`LIVE_INGEST_SECRET_<PRODUCER>`)과 전역 비밀(`LIVE_INGEST_SECRET`)을 쓰고, 각각 `_OLD` 변수로 회전 중 이전 값을 함께 허용합니다. 쉼표로 여러 값을 줄 수 있습니다.
-- **크기 제한**: 본문 64 KB, 제목 256자, 링크 10개.
+- **필수 필드**: `type`, `severity`, `title`, `source`(`alertmanager`, `argocd`, `kubernetes`, `manual`)와, 중복 제거용 `idempotency_key` 또는 `source_event_id` 중 하나. 빠지면 400이고, 이미 받은 키는 `duplicate: true`와 기존 id를 돌려줍니다. 헤더와 본문의 생산자가 다르면 403입니다.
+- **크기 제한**: 본문 64 KB(초과 413), 제목 256자, 설명 4096자, 링크 10개(합계 2048바이트).
 - **링크 호스트 허용 목록**: 이벤트 링크는 `LIVE_INGEST_LINK_HOSTS`(쉼표 구분)에 있는 호스트만 허용합니다. 비어 있으면 `argocd.narwhal.local`, `alertmanager.narwhal.local` 등 기본 목록을 씁니다.
 - **속도 제한**: 생산자+클라이언트 IP별 토큰 버킷(용량 `LIVE_INGEST_BURST_LIMIT` 기본 30, 초당 충전 `LIVE_INGEST_RATE_LIMIT` 기본 10). 초과 시 429와 `Retry-After`, `X-RateLimit-Limit` 헤더를 보냅니다.
 - **응답**: `{ ok, id, producer, credential_scope }`.

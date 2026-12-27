@@ -4,12 +4,12 @@ description: Narwhal Portal v1.2.2의 메뉴 구성과 화면별 기능(라이�
 project: Narwhal Portal
 path: narwhal-portal/features
 order: 1208
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 화면별 기능 가이드
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 화면은 `portal/src/app/(dashboard)/` 아래에 있고, 메뉴 구성은 `src/components/shell/navigation.ts`가 정합니다. 각 화면이 호출하는 API의 역할 게이트는 "API 레퍼런스" 문서에 정리했습니다.
 
@@ -52,13 +52,13 @@ lastModified: 2026-12-27
 - 기본 기간은 60분, 최대는 `ALERT_SILENCE_MAX_HOURS`(기본 24시간)입니다.
 - `cluster-admin`은 네임스페이스 매처 없이 전역 Silence를 만들 수 있습니다. 그 외 역할은 자신의 범위 안 네임스페이스에 대한 정확 일치·긍정 `namespace` 매처만 쓸 수 있으며, 정규식·부정 매처나 네임스페이스 없는 Silence는 403입니다.
 - 모든 값과 일치하는 정규식 매처(catch-all)는 역할과 관계없이 생성이 거부됩니다.
-- 같은 사용자가 같은 매처·기간·코멘트로 반복 요청하면 하나로 합칩니다.
+- `Idempotency-Key` 헤더를 보낸 API 요청은 같은 키의 재시도를 하나로 합칩니다. 화면의 Silence 버튼은 이 헤더를 보내지 않습니다.
 
 ## 딜리버리
 
 - **내 앱 (`/my-apps`)**: 내 팀 범위의 ArgoCD 애플리케이션과 해석된 네임스페이스 목록을 보여 줍니다.
 - **서비스 카탈로그 (`/catalog`, `/catalog/[name]`)**: 호출자 범위로 거른 서비스 목록과 상세 화면입니다. 상세 화면 탭은 개요, 품질(스코어카드), 의존성, 비용, 로그(파드 로그 뷰어)입니다. Sync는 cluster-admin과 허용 프로젝트·소유 네임스페이스를 가진 developer가, Rollback은 cluster-admin이 실행합니다. 두 작업 모두 ArgoCD가 요청을 받은 것과 실제 조정 완료를 구분하기 위해 앱을 다시 읽어 `operationState.phase`를 확인한 뒤 결과를 표시합니다. 자동 Sync(`spec.syncPolicy.automated` 활성화) 앱은 롤백 선택기와 버튼을 비활성화하고 Git 되돌리기 안내를 표시하며, 멀티 소스 앱은 `revisions` 목록을 표시합니다.
-- **아키텍처 (`/architecture`)**: 워크로드 준비 상태, 인프라 뷰, 서비스 맵입니다. 서비스 그래프 소스는 `SERVICE_GRAPH_SOURCE`(`istio` 기본, `hubble`, `both`)로 고르며, cluster-admin은 Hubble Relay 흐름을 2초 단위로 집계한 실시간 스트림을 볼 수 있습니다. Prometheus가 응답하지 않으면 빈 그래프와 안내를 돌려줍니다.
+- **아키텍처 (`/architecture`)**: 워크로드 준비 상태, 인프라 뷰, 서비스 맵입니다. 서비스 그래프 소스는 `SERVICE_GRAPH_SOURCE`(`istio` 기본, `istio-tcp`, `hubble`, `both`)로 고르며, cluster-admin은 Hubble Relay 흐름을 2초 단위로 집계한 실시간 스트림을 볼 수 있습니다. Prometheus가 응답하지 않으면 빈 그래프와 안내를 돌려줍니다.
 - **도구 (`/tools`)**: 역할과 Keycloak 그룹 속성에 따라 플랫폼 도구 카드를 보여 주고, 각 도구 엔드포인트의 응답 여부를 확인합니다.
 - **템플릿 (`/templates`)**: `nextjs-web`(Next.js Web App), `api-service`(REST API Service, `go`/`node`, 선택 PostgreSQL), `cronjob`(CronJob Worker) 세 가지 템플릿 양식입니다. v1.2.2의 생성 요청은 `mode: "preview"`만 받아, 만들어질 Gitea 저장소·ArgoCD 앱·네임스페이스 목록을 미리보기로만 돌려줍니다.
 
@@ -74,9 +74,9 @@ lastModified: 2026-12-27
   - **리소스**: 관리자는 노드 용량 대비, 그 외 역할은 볼 수 있는 네임스페이스의 requests 합 대비 사용률이며 화면 라벨도 다르게 붙습니다. 측정하지 못한 파드 수와 비율은 대시로 표시합니다.
   - **분산**(cluster-admin): 노드별 파드 쏠림과 권고. 정적 파드와 DaemonSet은 판정에서 뺍니다.
   - **RBAC**(cluster-admin): 바인딩 위험 분류.
-  - **감사**(cluster-admin): Kubernetes Events 운영 신호와, Loki에 적재된 kube-apiserver 감사 로그(`/api/governance/audit-evidence`)는 서로 다른 증거로 구분합니다.
+  - **감사(Events)**(cluster-admin): Kubernetes Events 운영 신호를 보여 줍니다. Loki에 적재된 kube-apiserver 감사 로그(`/api/governance/audit-evidence`)는 다른 종류의 증거로 구분한 별도 API이며 이 탭에는 나오지 않습니다.
   - **트레이스**: Tempo TraceQL 조회. 비관리자에게는 매칭된 span 정보만 보여 주고 루트 span·전체 트레이스 정보는 읽지 않습니다.
-- **비용 (`/cost`)**: 클러스터·네임스페이스·서비스 단위 비용과 7일 추세, 서비스별 상위 5개 파드. 단가는 `COST_*` 환경 변수에서 읽으며 화면 값은 추정치(showback)입니다.
+- **비용 (`/cost`)**: 클러스터·네임스페이스·서비스 단위 비용과 클러스터 30일 추세. 카탈로그 상세의 비용 탭은 서비스의 7일 추세와 상위 5개 파드를 보여 줍니다. 단가는 `COST_*` 환경 변수에서 읽으며 화면 값은 추정치(showback)입니다.
 
 ## 보안과 컴플라이언스 (cluster-admin)
 

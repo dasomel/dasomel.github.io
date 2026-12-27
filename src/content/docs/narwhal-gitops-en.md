@@ -4,14 +4,14 @@ description: Argo CD + Gitea three-level App-of-Apps, the actual sync-wave order
 project: Narwhal
 path: narwhal/gitops
 order: 1102
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # GitOps Workflow
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
-Narwhal's platform applications are synchronized declaratively by **Argo CD 3.6.7**, which watches an in-cluster **Gitea 28.4.0** repository (`gitea-admin/narwhal-gitops`). The contents of the repo's `gitops/` directory are that Gitea repository's root. The root and child Applications use `automated` sync with `prune` and `selfHeal` enabled (only `argocd-projects` has `selfHeal` without `prune`).
+Narwhal's platform applications are synchronized declaratively by **Argo CD 3.6.7**, which watches an in-cluster **Gitea 28.4.0** repository (`gitea-admin/narwhal-gitops`). The contents of the repo's `gitops/` directory are that Gitea repository's root. The root and child Applications use `automated` sync with `prune` and `selfHeal` enabled (`argocd-projects`, `velero-crds`, and `cis-benchmark` have `selfHeal` without `prune`).
 
 ## Three-Level App-of-Apps
 
@@ -40,7 +40,7 @@ Child Applications carry the `argocd.argoproj.io/sync-wave` annotation. The main
 
 ## `narwhal-apps` Chart Values
 
-These are the keys in `charts/narwhal-apps/values.yaml`, which the root Application renders. The `narwhal-platform` chart takes only `baseDomain`.
+These are the keys in `charts/narwhal-apps/values.yaml`, which the root Application renders. The `narwhal-platform` chart takes `baseDomain` and `provider`.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -54,7 +54,7 @@ These are the keys in `charts/narwhal-apps/values.yaml`, which the root Applicat
 
 On the single topology, `scripts/gitops/apply-topology.sh` applies the reduced replicas to the copy pushed to Gitea, so selfHeal does not restore the HA replicas.
 
-Some directories are not written by hand. `resources/tenants/` changes only through PRs the Portal opens, and the `tenants` Application syncs it ([Security & SSO](/oss/narwhal/security)).
+Some directories are not written by hand. `resources/tenants/` changes only through PRs the Portal opens, and the `tenants` Application syncs it ([Security & SSO](/oss/en/narwhal/security)).
 
 ## What Is Installed Outside GitOps
 
@@ -76,7 +76,7 @@ kubectl -n devtools get applications
 kubectl -n devtools get application narwhal-platform -o jsonpath='{.status.sync.status}{"\n"}'
 ```
 
-Run without paths, `push-to-gitea.sh` mirrors all of `gitops/`; given a directory, it mirrors that directory exactly, so files deleted locally are deleted in Gitea too. It refuses `resources` and `resources/tenants` as directories, because the Portal-managed tenant files exist only in Gitea. After publishing it requests a hard refresh of `ARGOCD_APP` (default `narwhal-portal`) and the root `idp-apps`.
+Run without paths, `push-to-gitea.sh` copies all of `gitops/` without propagating deletions; given a directory, it mirrors that directory exactly, so files deleted locally are deleted in Gitea too. It refuses `resources` and `resources/tenants` as directories, because the Portal-managed tenant files exist only in Gitea. After publishing it requests a hard refresh of `ARGOCD_APP` (default `narwhal-portal`) and the root `idp-apps`.
 
 ```bash
 # Put an immutable release tag on the commit just published
