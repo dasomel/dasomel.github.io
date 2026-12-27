@@ -17,7 +17,7 @@ The authoritative procedures are the repository's `docs/vagrant/operations.md`, 
 
 | Target | Method | Schedule | Retention |
 |---|---|---|---|
-| CNPG-labelled resources in `iam` and `devtools` | Velero `daily-databases` | Daily 01:00 | 14 days |
+| **Nothing in practice** (see below) | Velero `daily-databases` | Daily 01:00 | 14 days |
 | Whole cluster (except `kube-system`, `storage`, `monitoring`) | Velero `daily-full` (Kopia fs-backup) | Daily 02:00 | 7 days |
 | PostgreSQL `narwhal-db` | CNPG barman (base + WAL) | Daily 02:00 UTC | 7 days |
 | Gitea (`devtools`) | Velero `daily-gitea` | Daily 03:00 | 14 days |
@@ -31,6 +31,13 @@ Velero stores backups in the SeaweedFS S3 `velero` bucket and runs in the `stora
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage"
 vagrant ssh master-1 -c "kubectl exec -n storage deployment/velero -- \
   velero restore create --from-backup <backup-name>"
+```
+
+**In v1.6.0 `daily-databases` backs up 0 items even when it ends as `Completed`.** It looks for the CNPG label in `iam` and `devtools`, but `narwhal-db` runs in the `database` namespace. PostgreSQL is protected by the CNPG barman backup (base + WAL) in the table above, so use that for database recovery and do not rely on `daily-databases`. main has removed this schedule ([PR #1208](https://github.com/dasomel/narwhal/pull/1208), not released). Check that your other backups do not hold 0 items either.
+
+```bash
+vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage \
+  -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,ITEMS:.status.progress.itemsBackedUp"
 ```
 
 `Completed` means the backup job finished, not that a restore will work. Before deleting a namespace, check whether it holds data Velero does not protect.
