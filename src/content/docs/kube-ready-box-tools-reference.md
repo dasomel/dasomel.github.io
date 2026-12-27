@@ -4,12 +4,12 @@ description: Makefile 타깃, packer/build.sh 옵션과 Packer 변수, 릴리스
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # 빌드·릴리스 도구 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
 저장소에 있는 사용자·운영자용 명령을 한곳에 모았습니다. 빌드와 릴리스 흐름 자체는 [Packer 빌드 & 릴리스](/oss/kube-ready-box/operations), 노드 쪽 검증기는 [Readiness 모듈 & Evidence 계약](/oss/kube-ready-box/readiness-modules)에 있습니다.
 
@@ -83,9 +83,10 @@ lastModified: 2026-12-23
 | 명령 | 옵션 | 비고 |
 |---|---|---|
 | `build-arm64.sh` | `--ubuntu-version X.Y.Z`, `--rocky-version X.Y.Z`, `--only '<os> <os-version> <fs>'`, `--dry-run` | 직렬 빌드, 대상마다 1회 재시도, `packer/dist`에 이미 있으면 건너뜀. 로그 `packer/logs/release-*-try<N>.out`. 종료 코드는 실패한 대상 수(사용법 오류 64) |
-| `verify-candidate.sh <box>` | `--stage scan\|boot\|all`, `--evidence-dir DIR`, `--dry-run` | 파일 이름은 `<short>-<provider>-<arch>-<version>.box`. `all`에서 scan이 PASS가 아니면 boot를 건너뜀. boot는 `vmware_desktop`/arm64만 로컬 실행. 종료 0 통과, 1 FAIL, 2 UNKNOWN·사용법, 3 실행된 단계 없음 |
+| `verify-candidate.sh <box>` | `--stage scan\|boot\|all`, `--evidence-dir DIR`, `--dry-run` | 파일 이름은 `<short>-<provider>-<arch>-<version>.box`. `all`에서 scan이 PASS가 아니면 boot를 건너뜀. boot는 `vmware_desktop`/arm64만 로컬 실행. 종료 0 통과, 1 FAIL, 2 UNKNOWN·사용법, 3 실행된 단계 없음. v0.3.10 태그 이후 main에서는 다른 VMware VM이 떠 있거나 게스트 MAC이 새 VM과 다르면 boot를 거부 |
 | `setup-scan-vm.sh` | `--dry-run`, `SCAN_LIMA`(기본 `krbscan`) | macOS에서 스캔용 Lima VM(vz, 2 CPU, 4 GiB, 40 GiB) 생성. Trivy는 `box-cve-scan.yml`에 고정한 버전·SHA-256과 일치할 때만 설치 |
-| `evidence.py` | `--release`, `--source-commit`, `--trigger`(필수), `--dist`, `--evidence-dir`, `--out-dir`, `--ci-run SHORT=RUN_ID`, `--expect-version FAMILY=VER`, `--extra-image JSON`, `--observed-at` | `BOX-SHA256SUMS`와 evidence JSON 생성 |
+| `evidence.py` | `--release`, `--source-commit`, `--trigger`(필수), `--dist`, `--evidence-dir`, `--out-dir`, `--ci-run SHORT=RUN_ID`, `--expect-version FAMILY=VER`, `--extra-image JSON`, `--observed-at`, `--boot-not-run SHORT=REASON`(v0.3.10 태그 이후) | `BOX-SHA256SUMS`와 evidence JSON 생성. `--boot-not-run`으로 지정한 arm64 박스는 boot `UNKNOWN` |
+| `wait-dhcp-lease.py` | `--leases`, `--mac`, `--packer-log`, `--max-wait`(기본 2100초), `--grace`, `--check` | 이전 빌드 VM의 VMware DHCP 임대 만료를 기다림(`build-arm64.sh`의 Ubuntu 26.04 시도 전에 실행). 종료 0 통과, 1 max-wait 초과, 3 `--check`에서 활성 임대, 64 사용법 오류 |
 
 ## 카탈로그와 CVE 스캔 도구
 
@@ -97,7 +98,7 @@ lastModified: 2026-12-23
 | `sudo tools/box-pkgdb-extract.sh <disk-image> <out-dir>` | vmdk/qcow2/raw 디스크를 읽기 전용으로 마운트해 os-release, dpkg status, rpmdb, 박스 manifest와 허용 목록 단독 바이너리만 꺼냄. 비어 있지 않은 출력 디렉터리는 거부, 호스트당 한 번에 하나(lock) |
 | `tools/box-cve-report.py <summaries-dir> <expected-count> <run-url>` | 박스별 `summary.json`으로 이슈 본문 생성. 종료 0 전부 PASS, 1 FAIL/UNKNOWN/누락, 2 사용법, 3 내부 오류 |
 
-수용된 예외는 `tools/box-cve-scan.trivyignore.yaml`에만 둘 수 있고 환경변수로 바꿀 수 없습니다. 항목은 바이너리 경로로 범위를 좁히고 `expired_at`이 지나면 억제가 풀립니다. v0.3.9 시점 예외 목록은 비어 있습니다.
+수용된 예외는 `tools/box-cve-scan.trivyignore.yaml`에만 둘 수 있고 환경변수로 바꿀 수 없습니다. 항목은 바이너리 경로로 범위를 좁히고 `expired_at`이 지나면 억제가 풀립니다. v0.3.10 시점 예외 목록은 비어 있습니다.
 
 ## release-promote 상태 기계
 

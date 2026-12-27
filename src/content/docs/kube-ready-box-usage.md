@@ -3,12 +3,12 @@ title: "사용법"
 description: "Kube-Ready-Box를 활용한 Vagrantfile 작성, Provider 설정 및 K8s 설치 가이드"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # 사용법
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
 ## Vagrantfile 설정 및 활용
 

@@ -4,12 +4,12 @@ description: Scope and design principles of the Vagrant base boxes (Ubuntu 24.04
 project: Kube-Ready-Box
 path: kube-ready-box/overview
 order: 1400
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Box Overview
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
 **Kube-Ready-Box** is a set of Vagrant base boxes with the OS-level preparation for Kubernetes already baked into the image, so a local VM can go straight to cluster bootstrap. The core line is Ubuntu 24.04 LTS (default) and 26.04 LTS; a Rocky Linux 9 box and a declarative NixOS box that follow the same readiness contract are published from the same catalog.
 
@@ -17,20 +17,20 @@ lastModified: 2026-12-23
 
 1. **No repeated preparation**: package installs, kernel modules, sysctl and limits are not redone for every VM, so a container runtime and an installer such as `kubeadm` can go on right away.
 2. **Separate artifacts per filesystem**: ext4 and XFS are separate boxes. The XFS boxes mount the root filesystem with `prjquota`, which enables Kubernetes ephemeral storage quotas (`--local-storage-capacity-isolation`).
-3. **Multi-Arch & Multi-Provider**: the templates define AMD64/ARM64 and VirtualBox/VMware. Only the combinations that passed a boot test are published (table below).
+3. **Multi-Arch & Multi-Provider**: the templates define AMD64/ARM64 and VirtualBox/VMware. The published combinations are in the table below. The arm64 boot checks were not run for v0.3.10, however (`UNKNOWN`).
 4. **Verification shipped with the box**: each release records CVE scan and boot results as release evidence (JSON), and each box carries an SBOM and a preflight baseline.
 
-## Published Boxes (v0.3.9)
+## Published Boxes (v0.3.10)
 
 | Box | Version | Provider (arch) |
 |---|---|---|
-| `dasomel/ubuntu-24.04-ext4`, `dasomel/ubuntu-24.04-xfs` | 0.3.9 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
-| `dasomel/ubuntu-26.04-ext4`, `dasomel/ubuntu-26.04-xfs` | 0.3.9 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
-| `dasomel/rocky-9-ext4`, `dasomel/rocky-9-xfs` | 0.1.7 | `vmware_desktop` (arm64) |
+| `dasomel/ubuntu-24.04-ext4`, `dasomel/ubuntu-24.04-xfs` | 0.3.10 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
+| `dasomel/ubuntu-26.04-ext4`, `dasomel/ubuntu-26.04-xfs` | 0.3.10 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
+| `dasomel/rocky-9-ext4`, `dasomel/rocky-9-xfs` | 0.1.8 | `vmware_desktop` (arm64) |
 | `dasomel/nixos-kube-ready` | 0.2.5 | `libvirt` (arm64; `vagrant-qemu` on macOS) |
 
 - There are no VMware amd64, VirtualBox arm64, or Rocky/NixOS amd64 boxes. The templates exist, but GitHub's x86 runners cannot run VMware and VirtualBox SSH cannot be verified on the arm64 build host.
-- The virtual disk is 1,000,000 MB (about 1 TB), thin-provisioned. The root LV is 16 GiB in the image and grows to the whole disk on first boot. The `.box` downloads are 1.44–1.99 GiB in v0.3.9 (NixOS 0.2.5 is a v0.3.8 asset at 0.97 GiB).
+- The virtual disk is 1,000,000 MB (about 1 TB), thin-provisioned. The root LV is 16 GiB in the image and grows to the whole disk on first boot. The `.box` downloads are 1.53–1.98 GiB in v0.3.10 (NixOS 0.2.5 is a v0.3.8 asset at 0.97 GiB).
 
 ## What Is Not Included
 

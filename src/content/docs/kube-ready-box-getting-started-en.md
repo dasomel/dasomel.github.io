@@ -4,12 +4,12 @@ description: Catalog URLs, provider selection per host, and multi-node Vagrantfi
 project: Kube-Ready-Box
 path: kube-ready-box/getting-started
 order: 1402
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Vagrantfile Guide
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
 How to load Kube-Ready-Box in a Vagrantfile for single-node and multi-node clusters.
 
@@ -19,10 +19,12 @@ Vagrant Cloud is gone, so the boxes are GitHub Release assets with a catalog on 
 
 | Box name | Latest version | Provider to use |
 |---|---|---|
-| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/ubuntu-26.04-ext4` / `-xfs` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.7 | Apple Silicon: `vmware_desktop` |
+| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.10 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/ubuntu-26.04-ext4` / `-xfs` | 0.3.10 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.8 | Apple Silicon: `vmware_desktop` |
 | `dasomel/nixos-kube-ready` | 0.2.5 | macOS: `qemu` (vagrant-qemu), Linux: `libvirt` |
+
+The arm64 (`vmware_desktop`) boxes of Ubuntu 0.3.10 and Rocky 0.1.8 were published without running the boot checks (evidence `boot.status` = `UNKNOWN`, [Release & Distribution](/oss/en/kube-ready-box/release)).
 
 Each catalog version holds the arm64 `vmware_desktop` and amd64 `virtualbox` boxes together, and Vagrant picks the one that matches the host. `vagrant box outdated` and `vagrant box update` work through the catalog.
 
@@ -34,7 +36,7 @@ Each catalog version holds the arm64 `vmware_desktop` and amd64 `virtualbox` box
 Vagrant.configure("2") do |config|
   config.vm.box = "dasomel/ubuntu-26.04-xfs"
   config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-26.04-xfs.json"
-  config.vm.box_version = ">= 0.3.9"
+  config.vm.box_version = ">= 0.3.10"
   # vmware_desktop (arm64) on Apple Silicon, virtualbox (amd64) on Intel/AMD
 
   # VMware Desktop Provider

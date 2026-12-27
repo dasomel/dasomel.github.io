@@ -4,14 +4,14 @@ description: Ubuntu·Rocky 박스에 빌드 시점에 들어가는 sysctl, 리�
 project: Kube-Ready-Box
 path: kube-ready-box/os-tuning
 order: 1405
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # OS 튜닝 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
-Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설정을 파일 단위로 정리했습니다. 실행 순서는 [시스템 구조](/oss/kube-ready-box/architecture)를 참고하세요. 값은 모두 v0.3.9 스크립트 기준입니다.
+Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설정을 파일 단위로 정리했습니다. 실행 순서는 [시스템 구조](/oss/kube-ready-box/architecture)를 참고하세요. 값은 모두 v0.3.10 스크립트 기준입니다.
 
 ## 커널 파라미터 (sysctl)
 

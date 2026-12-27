@@ -3,29 +3,31 @@ title: "릴리스 & 배포"
 description: "GitHub Release + GitHub Pages 카탈로그 배포, v0.3.x 릴리스 이력, 일일 CVE 스캔 및 배포 체크리스트"
 project: "Kube-Ready-Box"
 order: 303
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # 릴리스 & 배포
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
 ## 배포 전략
 
 Kube-Ready-Box는 `.box` 파일을 **GitHub Release asset**으로, Vagrant catalog JSON을 **GitHub Pages**(`https://dasomel.github.io/kube-ready-box/boxes/` 아래 박스 이름별 JSON)로 배포합니다. Vagrant는 HTTP URL이 `application/json`을 돌려줄 때만 카탈로그로 취급하기 때문에 카탈로그는 Pages에 두고 Release asset을 가리키게 합니다. 파일시스템(ext4, xfs)별로 Box를 분리하며 카탈로그 이름은 `ubuntu-24.04-ext4`, `ubuntu-24.04-xfs`, `ubuntu-26.04-ext4`, `ubuntu-26.04-xfs`, `rocky-9-ext4`, `rocky-9-xfs`, `nixos-kube-ready`입니다. 자세한 내용은 [box-distribution.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/box-distribution.md)를 참고하세요.
 
-최신 릴리스는 [v0.3.9](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.9)(2026-12-18)입니다. Ubuntu 0.3.9와 Rocky 0.1.7 박스 10개가 이 릴리스의 asset이고, `nixos-kube-ready` 0.2.5는 v0.3.8 asset이 그대로 최신입니다. `ubuntu-26.04-xfs` arm64 0.3.9는 설치기 정체([#142](https://github.com/dasomel/kube-ready-box/issues/142)) 때문에 처음 게시 때 빠졌다가 2026-12-21에 추가됐습니다.
+최신 릴리스는 [v0.3.10](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.10)(2026-12-27)입니다. Ubuntu 0.3.10과 Rocky 0.1.8 박스 10개가 이 릴리스의 asset이고, `nixos-kube-ready` 0.2.5는 v0.3.8 asset이 그대로 최신입니다.
+
+**이 릴리스의 arm64 박스는 부팅 검사를 실행하지 않았습니다**(evidence `boot.status` = `UNKNOWN`). amd64 박스의 부팅 증거는 `build-amd64.yml` run [52030609245](https://github.com/dasomel/kube-ready-box/actions/runs/52030609245)(24.04)와 [51736360819](https://github.com/dasomel/kube-ready-box/actions/runs/51736360819)(26.04)입니다. 당시 같은 vmnet을 쓰는 다른 VM(narwhal `master-1`)이 떠 있어 `vagrant up`이 새 VM 대신 그 VM에 접속했습니다([mistakes-log #36](https://github.com/dasomel/kube-ready-box/blob/main/docs/mistakes-log.md)).
 
 | Box | 버전 | Provider | Arch | Kernel | 크기 |
 |---|---|---|---|---|---|
-| `ubuntu-24.04-ext4` / `-xfs` | 0.3.9 | vmware_desktop | arm64 | 6.8.0-155-generic | 1.44 / 1.57 GiB |
-| `ubuntu-24.04-ext4` / `-xfs` | 0.3.9 | virtualbox | amd64 | 6.8.0-155-generic | 1.58 / 1.64 GiB |
-| `ubuntu-26.04-ext4` / `-xfs` | 0.3.9 | vmware_desktop | arm64 | 7.0.0-48-generic | 1.76 / 1.99 GiB |
-| `ubuntu-26.04-ext4` / `-xfs` | 0.3.9 | virtualbox | amd64 | 7.0.0-48-generic | 1.70 / 1.87 GiB |
-| `rocky-9-ext4` / `-xfs` | 0.1.7 | vmware_desktop | arm64 | 5.14.0-741.37.1.el9_9 | 1.82 / 1.98 GiB |
+| `ubuntu-24.04-ext4` / `-xfs` | 0.3.10 | vmware_desktop | arm64 | 6.8.0-163-generic | 1.53 / 1.56 GiB |
+| `ubuntu-24.04-ext4` / `-xfs` | 0.3.10 | virtualbox | amd64 | 6.8.0-163-generic | 1.58 / 1.65 GiB |
+| `ubuntu-26.04-ext4` / `-xfs` | 0.3.10 | vmware_desktop | arm64 | 7.0.0-56-generic | 1.74 / 1.98 GiB |
+| `ubuntu-26.04-ext4` / `-xfs` | 0.3.10 | virtualbox | amd64 | 7.0.0-56-generic | 1.70 / 1.90 GiB |
+| `rocky-9-ext4` / `-xfs` | 0.1.8 | vmware_desktop | arm64 | 5.14.0-741.38.1.el9_9 | 1.82 / 1.98 GiB |
 | `nixos-kube-ready` | 0.2.5 | libvirt | arm64 | 6.18.66 | 0.97 GiB |
 
-Release에는 `.box`와 함께 `BOX-SHA256SUMS`와 구조화된 `v0.3.9-evidence.json`이 올라갑니다. 이전 버전은 각자의 릴리스 asset으로 남고, 카탈로그에는 Ubuntu 0.3.0–0.3.8, Rocky 0.1.1–0.1.6 등 이전 버전도 계속 나열됩니다. VMware amd64, VirtualBox arm64, Rocky/NixOS amd64 박스는 없습니다.
+Release에는 `.box`와 함께 `BOX-SHA256SUMS`와 구조화된 `v0.3.10-evidence.json`이 올라갑니다. 이전 버전은 각자의 릴리스 asset으로 남고, 카탈로그에는 Ubuntu 0.3.0–0.3.9, Rocky 0.1.1–0.1.7 등 이전 버전도 계속 나열됩니다. VMware amd64, VirtualBox arm64, Rocky/NixOS amd64 박스는 없습니다.
 
 ## v0.3.x 릴리스 이력
 
@@ -43,8 +45,9 @@ v0.3.1 이후 릴리스는 대부분 일일 CVE 스캔이 트리거한 보안 �
 | v0.3.7 | 2026-11-28 | Rocky 0.1.5, Ubuntu 26.04 0.3.7 | Rocky 커널 HIGH·openssh, 26.04 `binutils` MEDIUM |
 | v0.3.8 | 2026-12-08 | Ubuntu 0.3.8, Rocky 0.1.6, NixOS 0.2.5 | Rocky 커널 CRITICAL/HIGH와 sqlite·git, Ubuntu MEDIUM backlog(rsync, sqlite, openssl 등)와 새 커널, NixOS 커널 6.18.66 |
 | v0.3.9 | 2026-12-19 | Ubuntu 0.3.9, Rocky 0.1.7 | `yq` v4.55.1(CVE-2026-97054), Ubuntu 24.04 shadow CVE-2026-150246, Rocky 커널·glibc·expat·dbus HIGH/CRITICAL. `ubuntu-26.04-xfs` arm64는 12-21 추가 |
+| v0.3.10 | 2026-12-27 | Ubuntu 0.3.10, Rocky 0.1.8 | Ubuntu 커널 6.8.0-163(24.04)·7.0.0-56(26.04), Rocky grub2·samba/ldb/talloc·sqlite·shadow-utils HIGH. arm64 부팅 검사 미실행 |
 
-날짜는 CHANGELOG 기준입니다(v0.3.9의 GitHub 게시 시각은 2026-12-18 UTC). 상세 내용은 [CHANGELOG](https://github.com/dasomel/kube-ready-box/blob/main/CHANGELOG.md)와 [security-response.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/security-response.md)를 참고하세요.
+날짜는 CHANGELOG 기준입니다(v0.3.9의 GitHub 게시 시각은 2026-12-18 UTC, v0.3.10은 두 날짜가 2026-12-27로 같음). 상세 내용은 [CHANGELOG](https://github.com/dasomel/kube-ready-box/blob/main/CHANGELOG.md)와 [security-response.md](https://github.com/dasomel/kube-ready-box/blob/main/docs/security-response.md)를 참고하세요.
 
 ## Vagrant Cloud 종료와 마이그레이션
 
@@ -104,14 +107,14 @@ config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-24.04
 - 결과는 `security` 이슈 하나로 동기화됩니다. FAIL/UNKNOWN이면 이슈를 열거나 갱신하고, 모든 박스가 PASS일 때만 닫습니다.
 - NixOS 박스는 dpkg/rpm DB가 없어 `UNKNOWN`으로 보고됩니다. `UNKNOWN`은 정상으로 취급하지 않습니다.
 
-v0.3.9 evidence에서 Ubuntu·Rocky 후보 10개는 모두 스캔 PASS이고 수정 가능한 CVE 항목이 없습니다. v0.3.8에 남아 있던 `yq`의 Go 표준 라이브러리 CVE-2026-97054(MEDIUM)는 `yq` v4.55.1(Go 1.27.5)로 해소됐고, 스캔 예외 목록은 비어 있습니다.
+v0.3.10은 2026-12-24에 배포판이 공개한 수정 때문에 Box CVE 스캔 [#150](https://github.com/dasomel/kube-ready-box/issues/150)이 실패해 다시 빌드했습니다. v0.3.10 evidence에서 Ubuntu·Rocky 10개는 모두 스캔 PASS(수정 가능한 CRITICAL/HIGH 0건)이고, 부팅 상태는 amd64 4개가 PASS, arm64 6개가 `UNKNOWN`입니다. 게시 뒤 실행한 스캔 [52042260960](https://github.com/dasomel/kube-ready-box/actions/runs/52042260960)도 10개 모두 PASS였습니다. 스캔 예외 목록은 비어 있습니다.
 
 ## 배포 체크리스트
 
 ### 릴리스 전 (Pre-release)
 - [ ] amd64: `build-amd64.yml`을 24.04 / 26.04로 실행해 빌드·부팅 테스트 통과
 - [ ] arm64: `tools/release/build-arm64.sh`로 직렬 빌드
-- [ ] 박스마다 `tools/release/verify-candidate.sh` 통과 (scan PASS, arm64 boot PASS)
+- [ ] 박스마다 `tools/release/verify-candidate.sh` 통과 (scan PASS, arm64 boot PASS. 부팅 전 `vmrun list`로 다른 VM이 없는지 확인하며, 부팅 검사를 못 돌리면 evidence에 `UNKNOWN`으로 남김)
 - [ ] `tools/release/evidence.py`로 `BOX-SHA256SUMS`와 evidence JSON 생성, `docs/releases/`에 커밋
 - [ ] CHANGELOG.md와 `docs/security-response.md`에 새 버전 기록
 - [ ] 박스 버전이 기존에 배포된 버전보다 높은지 확인 (이미 공개된 버전은 덮어쓰지 않음)

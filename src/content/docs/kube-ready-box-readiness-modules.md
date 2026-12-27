@@ -4,12 +4,12 @@ description: network·storage·time·security·observability·sandbox 영역별 
 project: Kube-Ready-Box
 path: kube-ready-box/readiness-modules
 order: 1407
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Readiness 모듈 & Evidence 계약
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
 [노드 검증 체크리스트](/oss/kube-ready-box/verification)의 `k8s-node-preflight`와 `node-readiness-attest.sh` 외에도, 저장소에는 영역별 검증기가 따로 있습니다. 모두 노드 안에서 실행하고 `/proc`, `/sys`, systemd, 패키지 DB만 읽으며, 결과를 versioned JSON 한 줄로 stdout에 냅니다. 이 스크립트들은 박스에 들어 있지 않으므로 저장소를 노드에 복사해서 실행합니다.
 

@@ -4,14 +4,14 @@ description: 선언형 NixOS 박스(dasomel/nixos-kube-ready)의 구성 내용, 
 project: Kube-Ready-Box
 path: kube-ready-box/nixos
 order: 1408
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # NixOS 박스
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
-`dasomel/nixos-kube-ready`(v0.3.9 시점 최신 0.2.5, v0.3.8 asset, libvirt/arm64)는 Ubuntu·Rocky 박스와 같은 readiness contract를 NixOS 선언형 구성(`nixos/configuration.nix`)으로 구현한 박스입니다. 사용 방법은 [Vagrantfile 가이드](/oss/kube-ready-box/getting-started)의 NixOS 절을 참고하세요.
+`dasomel/nixos-kube-ready`(v0.3.10 시점 최신 0.2.5, v0.3.8 asset, libvirt/arm64)는 Ubuntu·Rocky 박스와 같은 readiness contract를 NixOS 선언형 구성(`nixos/configuration.nix`)으로 구현한 박스입니다. 사용 방법은 [Vagrantfile 가이드](/oss/kube-ready-box/getting-started)의 NixOS 절을 참고하세요.
 
 ## 구성 내용
 
