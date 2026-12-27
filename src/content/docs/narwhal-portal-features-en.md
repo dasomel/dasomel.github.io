@@ -4,12 +4,12 @@ description: Menu layout and per-screen features of Narwhal Portal v1.2.2 (live 
 project: Narwhal Portal
 path: narwhal-portal/features
 order: 1208
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Feature Guide by Screen
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 Screens live under `portal/src/app/(dashboard)/`, and `src/components/shell/navigation.ts` defines the menu. The role gates of the APIs each screen calls are listed in "API Reference".
 
@@ -52,13 +52,13 @@ Screens outside the menu are `/templates` (scaffolding templates), `/me/permissi
 - The default duration is 60 minutes; the maximum is `ALERT_SILENCE_MAX_HOURS` (default 24 hours).
 - `cluster-admin` may create a global silence without a namespace matcher. Other roles may only use exact, positive `namespace` matchers for namespaces in their scope; regex or negative matchers and namespace-less silences are 403.
 - A regex matcher that matches every value (catch-all) is rejected on create regardless of role.
-- Repeated requests by the same user with the same matchers, duration and comment are merged into one.
+- API requests that send an `Idempotency-Key` header have retries with the same key merged into one. The Silence buttons in the UI do not send that header.
 
 ## Delivery
 
 - **My apps (`/my-apps`)**: ArgoCD applications in my team's scope and the resolved namespace list.
 - **Service catalog (`/catalog`, `/catalog/[name]`)**: the service list filtered to the caller's scope, and a detail screen with tabs overview, quality (scorecard), dependencies, cost and logs (pod log viewer). Sync is run by cluster-admin and by developers with an allowed project and an owned namespace; Rollback is run by cluster-admin. Both re-read the app and check `operationState.phase` before showing a result, to separate "ArgoCD accepted the request" from "reconciliation finished". For apps with automated sync (`spec.syncPolicy.automated` enabled), the revision selector and Rollback button are disabled with a Git-revert explanation; multi-source apps display their `revisions` list.
-- **Architecture (`/architecture`)**: workload readiness, the infrastructure view and the service map. `SERVICE_GRAPH_SOURCE` picks the graph source (`istio` by default, `hubble`, `both`), and cluster-admins can watch a live stream of Hubble Relay flows aggregated every 2 seconds. When Prometheus does not answer, an empty graph with a notice is returned.
+- **Architecture (`/architecture`)**: workload readiness, the infrastructure view and the service map. `SERVICE_GRAPH_SOURCE` picks the graph source (`istio` by default, `istio-tcp`, `hubble`, `both`), and cluster-admins can watch a live stream of Hubble Relay flows aggregated every 2 seconds. When Prometheus does not answer, an empty graph with a notice is returned.
 - **Tools (`/tools`)**: platform tool cards chosen by role and Keycloak group attributes, with a reachability check for each tool endpoint.
 - **Templates (`/templates`)**: forms for three templates: `nextjs-web` (Next.js Web App), `api-service` (REST API Service, `go`/`node`, optional PostgreSQL) and `cronjob` (CronJob Worker). At v1.2.2 a create request accepts only `mode: "preview"` and returns just a preview of the Gitea repository, ArgoCD app and namespace that would be created.
 
@@ -74,9 +74,9 @@ Screens outside the menu are `/templates` (scaffolding templates), `/me/permissi
   - **Resources**: usage against node capacity for admins and against the sum of requests in visible namespaces for other roles, with different captions on screen. Pod counts and percentages that were not measured show a dash.
   - **Distribution** (cluster-admin): pod concentration per node and recommendations. Static pods and DaemonSets are excluded.
   - **RBAC** (cluster-admin): binding risk classification.
-  - **Audit** (cluster-admin): Kubernetes Events as operational signals and the kube-apiserver audit log stored in Loki (`/api/governance/audit-evidence`) are kept apart as different kinds of evidence.
+  - **Audit (Events)** (cluster-admin): shows Kubernetes Events as operational signals. The kube-apiserver audit log stored in Loki (`/api/governance/audit-evidence`) is kept apart as a different kind of evidence, in a separate API that this tab does not show.
   - **Traces**: Tempo TraceQL queries. Non-admins see only matched span data; root-span and whole-trace fields are not read.
-- **Cost (`/cost`)**: cost by cluster, namespace and service, a 7-day trend, and the top 5 pods per service. Prices come from the `COST_*` environment variables and the values shown are estimates (showback).
+- **Cost (`/cost`)**: cost by cluster, namespace and service, plus a 30-day cluster trend. The cost tab of a catalog service shows its 7-day trend and top 5 pods. Prices come from the `COST_*` environment variables and the values shown are estimates (showback).
 
 ## Security and compliance (cluster-admin)
 

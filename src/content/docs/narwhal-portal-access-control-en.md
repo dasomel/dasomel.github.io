@@ -4,12 +4,12 @@ description: Keycloak group roles, role-filter.json team mappings and narwhal.io
 project: Narwhal Portal
 path: narwhal-portal/access-control
 order: 1207
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Access Control & Multi-Cluster
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 Portal permissions have two axes. The **role** decides which features a user may use; the **effective scope** decides which namespaces and ArgoCD projects that user may see data from. Both are recomputed by the server routes on every request; hiding menu entries is only a convenience.
 

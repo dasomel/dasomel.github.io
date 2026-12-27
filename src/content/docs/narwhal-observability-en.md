@@ -4,12 +4,12 @@ description: Prometheus and Alertmanager, Grafana dashboards, Loki + Alloy, Temp
 project: Narwhal
 path: narwhal/observability
 order: 1105
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Observability Stack
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki, Tempo, and Hubble, and surfaces them in Grafana and the Portal. Every component is a GitOps application managed by ArgoCD.
 
@@ -23,7 +23,8 @@ Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki,
   FALCO -->|"Critical"| AM["Alertmanager"]
   PROM --> AM
   AM --> PORTAL["Portal notification channels"]
-  GRAFANA["Grafana"] -->|"OTLP 4317"| TEMPO["Tempo"]
+  GRAFANA["Grafana"] -->|"OTLP 4317"| ALLOY["Alloy\nalloy-logs"]
+  ALLOY --> TEMPO["Tempo"]
   LOKI --> S3["SeaweedFS S3"]
   TEMPO --> S3
   PROM --> GRAFANA
@@ -36,8 +37,8 @@ Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki,
 |---|---|---|
 | Metrics | kube-prometheus-stack (operator v0.95.2, Prometheus v3.17.0, Alertmanager v0.35.1, chart 96.4.0) | Prometheus retention 7 days, Alertmanager on 5Gi `nfs-csi` |
 | Dashboards | Grafana 13.4.0 (distroless) | Keycloak SSO; the `cluster-admin` group is a Grafana server admin |
-| Logs | Loki v3.7.11 (chart 22.2.0) + Grafana Alloy v1.23.0 | Alloy is logs-only (`podLogsViaLoki`); Loki stores data in the SeaweedFS `loki` bucket and retains it 30 days (audit logs 90) |
-| Traces | Tempo 3.1.2 (chart 3.2.2) | Stored in the SeaweedFS `tempo` bucket plus a 10Gi `nfs-csi` PVC; Grafana sends its own traces over OTLP |
+| Logs | Loki v3.7.11 (chart 22.2.0) + Grafana Alloy v1.23.0 | Alloy ships pod logs (`podLogsViaLoki`) and receives OTLP traces (4317/4318), forwarding them to Tempo; Loki stores data in the SeaweedFS `loki` bucket and retains it 30 days (audit logs 90) |
+| Traces | Tempo 3.1.2 (chart 3.2.2) | Stored in the SeaweedFS `tempo` bucket plus a 10Gi `nfs-csi` PVC; Grafana sends its own traces over OTLP through Alloy |
 | Network | Hubble v1.20.5 | `https://hubble.local.narwhal.internal` |
 | Runtime security | Falco 0.45.2 + falcosidekick 2.35.1 | Events go to Loki (JSON) and Alertmanager (`/api/v2/alerts`) |
 

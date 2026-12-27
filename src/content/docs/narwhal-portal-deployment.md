@@ -3,10 +3,10 @@ title: "포털 배포 & 보안"
 description: "Narwhal IDP 포털의 GHCR 고정 이미지 배포 전략과 클린 설치 시크릿·보안 하드닝 절차"
 project: "Narwhal Portal"
 order: 203
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 ## 배포 전략
 
@@ -78,7 +78,7 @@ bash scripts/bootstrap-secrets.sh
 `portal/docs/security-clean-install.md`와 v1.2.2 코드 기준의 주요 보안 설정입니다.
 
 ### 1. Keycloak OIDC 및 API 인증
-- **OIDC 클라이언트**: 포털 로그인은 realm `narwhal`의 `narwhal-portal` 클라이언트(redirect `/api/auth/callback/keycloak`)를 쓰며, Scopes는 `openid email profile groups`이고 `groups` 클레임에는 `cluster-admin`, `developer`, `viewer`, `guest` 네 역할만 노출합니다.
+- **OIDC 클라이언트**: 포털 로그인은 realm `narwhal`의 `narwhal-portal` 클라이언트(redirect `/api/auth/callback/keycloak`)를 쓰며, Scopes는 `openid email profile groups`입니다. `groups` client scope의 group membership mapper(`11-2-keycloak-config.sh`)가 사용자의 그룹 이름을 `groups` 클레임에 담고, 포털은 `cluster-admin`, `developer`, `viewer`, `guest`만 역할로, 나머지는 팀으로 씁니다.
 - **어드민 API 연동 (Service Account)**: 사용자 목록 조회 등 Keycloak admin API 호출은 Service Account 클라이언트(클러스터 스크립트 기준 `narwhal-portal-admin`)의 `client_credentials`로 수행합니다. ROPC 그랜트는 보안 감사 결과에 따라 사용하지 않습니다.
 - **AUTH_URL**: production에서 `AUTH_URL`이 없거나 `http://`이면 `auth.ts`가 로드 시 오류를 내고 `/api/health/ready`가 503을 반환합니다(v1.1.43부터).
 

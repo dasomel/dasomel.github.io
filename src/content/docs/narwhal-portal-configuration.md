@@ -4,12 +4,12 @@ description: Narwhal Portal이 읽는 환경 변수, 파일 기반 자격 증명
 project: Narwhal Portal
 path: narwhal-portal/configuration
 order: 1206
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 설정 레퍼런스
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 포털은 런타임 설정을 UI 번들이 아니라 배포 리소스(환경 변수, 마운트된 파일, `config/` JSON)로 받습니다. 아래 표의 기본값은 `portal/src/` 코드에 있는 값이며, "dev 기본값"은 `NODE_ENV`가 `production`이 아닐 때만 쓰입니다. production에서 dev 기본값이 있는 의존성 URL이 비어 있으면 `getDependencyUrl`이 호출 시점에 오류를 냅니다.
 
@@ -21,7 +21,7 @@ lastModified: 2026-12-27
 - **https 강제**: production에서 `KEYCLOAK_ISSUER`, `GITEA_URL`, `OPENBAO_ADDR`, `AUTH_URL`은 `https://`여야 합니다. `next build` 단계(`NEXT_PHASE=phase-production-build`)에서는 이 검사를 건너뜁니다.
 - **권장(없으면 `missingOptional`)**: `VALKEY_URL`, `ARGOCD_URL`, `PROMETHEUS_URL`, `ALERTMANAGER_URL`, `GITEA_URL`, `OPENBAO_ADDR`, `LOKI_URL`, `KEYCLOAK_INTERNAL_URL`, `SLO_CHAIN_START`.
 - **Valkey**: production에서는 `VALKEY_TLS=true`, `rediss://` 스킴의 `VALKEY_URL`, `VALKEY_USERNAME`, `VALKEY_PASSWORD`가 모두 있어야 클라이언트를 만들며, `VALKEY_INSECURE_PRODUCTION`이 설정돼 있으면 오류로 거부합니다. 노드 튜닝 적용은 승인 원장 때문에 개발 환경에서도 Valkey가 있어야 합니다.
-- **비용 단가**: production에서 아래 `COST_*` 7개 중 하나라도 없거나 형식이 틀리면 비용 API가 설정 오류를 돌려주며, 개발용 placeholder 단가로 대체하지 않습니다.
+- **비용 단가**: production에서 아래 `COST_*` 8개 중 하나라도 없거나 형식이 틀리면 비용 API가 설정 오류를 돌려주며, 개발용 placeholder 단가로 대체하지 않습니다.
 
 ## 인증과 세션
 
@@ -111,15 +111,16 @@ lastModified: 2026-12-27
 |---|---|---|
 | `CLUSTER_NAME` | `narwhal` | 대시보드 상단 표시 이름 |
 | `CLUSTER_BASE_DOMAIN` (`NEXT_PUBLIC_CLUSTER_BASE_DOMAIN`) | `local.narwhal.internal` | Tools 화면의 도구 링크 도메인 |
-| `APP_VERSION`, `APP_COMMIT` | 없음 | 화면에 표시할 버전·커밋 |
+| `APP_VERSION`, `APP_COMMIT` | 빌드 시 `package.json` 버전, `GIT_SHA`(없으면 `dev`) | 화면에 표시할 버전·커밋. `next.config.ts`가 빌드 시점에 값을 고정 |
 | `ALERT_SILENCE_MAX_HOURS` | `24` | Silence 최대 기간(시간) |
-| `SERVICE_GRAPH_SOURCE` | `istio` | 서비스 그래프 소스: `istio`, `hubble`, `both` |
+| `SERVICE_GRAPH_SOURCE` | `istio` | 서비스 그래프 소스: `istio`(L7+L4 병합), `istio-tcp`, `hubble`, `both` |
 | `SCORECARD_CONFIGMAP_NAME`, `SCORECARD_CONFIGMAP_NAMESPACE` | `narwhal-scorecard-rules`, `devtools` | 스코어카드 규칙 ConfigMap |
 | `KEYCLOAK_K8S_CLIENT_ID` | `kubernetes` | kubeconfig의 `oidc-login` 클라이언트 ID |
 | `KEYCLOAK_K8S_ISSUER` | `https://keycloak.local.narwhal.internal/realms/narwhal` | kubeconfig의 issuer |
 | `TUNING_JOB_IMAGE` | 없음 | 노드 튜닝 특권 Job 이미지. `@sha256:` 다이제스트 필수 |
 | `TUNING_JOB_NAMESPACE`, `TUNING_JOB_SERVICE_ACCOUNT` | `devtools`, `narwhal-tuning-job` | 튜닝 Job 실행 위치와 SA |
 | `TRIVY_DB_REGISTRY` | `harbor.devtools.svc.cluster.local/trivy-db/aquasecurity/trivy-db` | Trivy DB 상태 카드에 표시하는 레지스트리 경로(표시 전용) |
+| `HARBOR_URL` | `http://harbor-core.devtools.svc.cluster.local` | Trivy DB 상태 카드가 `trivy-db` 프로젝트를 익명 조회하는 Harbor 주소 |
 | `VULN_DB_LAST_SYNC` | 없음 | Trivy DB 마지막 동기화 시각을 클러스터에서 얻지 못할 때의 대체값 |
 | `OSS_UPDATES_UPSTREAM` | 꺼짐 | `true`면 OSS 업데이트 탭이 공개 업스트림 릴리스를 조회(에어갭 기본값은 꺼짐) |
 | `OSS_UPDATES_ISSUE_REPO` | `dasomel/narwhal` | 업그레이드 요청 이슈를 올릴 저장소(`owner/repo` 형식만 허용) |

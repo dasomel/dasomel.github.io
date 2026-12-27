@@ -10,7 +10,7 @@ problem: "Kubernetes IDP를 구성하는 GitOps, SSO, 모니터링, 스토리지
 solution: "Narwhal 클러스터의 상태·애플리케이션·노드·카탈로그·보안·비용·거버넌스 정보를 하나의 Next.js 기반 포털로 통합하고, 백엔드 API와 Kubernetes 환경을 통해 day-2 운영 경험을 단순화"
 ---
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 ## 프로젝트 소개
 
@@ -23,7 +23,7 @@ solution: "Narwhal 클러스터의 상태·애플리케이션·노드·카탈로
 | 영역 | 역할 |
 |---|---|
 | Dashboard | 클러스터 건강 상태, Argo CD 앱 상태, Alert 등 플랫폼 전반 요약 |
-| Alerts | 발생 중인 알림과 cluster-admin용 알림 채널 설정 |
+| Alerts | 발생 중인 알림과 cluster-admin용 테스트 알림 |
 | Onboarding | 사용자용 시작 가이드와 kubeconfig 발급 흐름 |
 | Catalog / My Apps | 배포된 서비스 카탈로그와 사용자별 애플리케이션 관점 제공 |
 | Nodes | 노드 목록과 상태, 리소스 현황 확인 |
@@ -32,7 +32,7 @@ solution: "Narwhal 클러스터의 상태·애플리케이션·노드·카탈로
 | Governance | Scorecard, DORA 및 운영 성숙도 관련 정보 |
 | Architecture | 워크로드 준비 상태, 서비스 그래프, 인프라 뷰 |
 | Templates / Tools | 반복적인 플랫폼 작업을 위한 개발자 도구 진입점 |
-| Settings | 사용자, 라우트, 인증서, 정책 등 플랫폼 설정 관리 |
+| Settings | 알림 채널, 사용자, 라우트, 인증서, 정책 등 플랫폼 설정 관리 |
 
 ## 플랫폼 내 위치
 

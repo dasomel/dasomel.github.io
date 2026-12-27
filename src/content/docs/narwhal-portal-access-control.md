@@ -4,12 +4,12 @@ description: Keycloak 그룹 기반 역할, role-filter.json 팀 매핑과 narwh
 project: Narwhal Portal
 path: narwhal-portal/access-control
 order: 1207
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 접근 제어와 멀티 클러스터
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 포털의 권한은 두 축으로 나뉩니다. **역할**은 사용자가 어떤 기능을 쓸 수 있는지, **유효 범위(effective scope)**는 그 기능에서 어떤 네임스페이스·ArgoCD 프로젝트의 데이터를 볼 수 있는지를 정합니다. 둘 다 서버 라우트에서 매 요청 다시 계산하며, 화면 메뉴 숨김은 편의 기능일 뿐입니다.
 

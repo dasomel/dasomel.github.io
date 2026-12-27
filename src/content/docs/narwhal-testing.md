@@ -4,12 +4,12 @@ description: 사건 기록에서 나온 정적 회귀 검사, 라이브 클러�
 project: Narwhal
 path: narwhal/testing
 order: 1108
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 회귀 검증 & 카오스
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 Narwhal은 통합 과정의 장애를 `docs/common/lessons-log.md`에 날짜별로 남기고, 그 판별자를 회귀 검사로 바꿉니다. v1.6.0 소스의 lessons-log에는 날짜 행이 704개 있습니다.
 

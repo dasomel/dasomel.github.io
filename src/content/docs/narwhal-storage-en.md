@@ -4,12 +4,12 @@ description: nfs-csi + nfs-quota-agent, SeaweedFS S3, CloudNativePG, and what th
 project: Narwhal
 path: narwhal/storage
 order: 1106
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Storage & Databases
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 Narwhal's storage tier has three parts, file (NFS), object (SeaweedFS S3), and relational (CloudNativePG), and all of them live inside the same cluster.
 
@@ -41,7 +41,7 @@ Narwhal's storage tier has three parts, file (NFS), object (SeaweedFS S3), and r
 
 - CNPG v1.31.0 and PostgreSQL 18.7 run one consolidated cluster, `narwhal-db` (20Gi on `nfs-csi`), in the `database` namespace.
 - The HA profile runs 2 instances (1 primary + 1 replica) with required hostname anti-affinity. The single-node profile runs 1 instance.
-- It hosts three databases, `keycloak`, `harbor`, and `gitea`, reached through a PgBouncer Pooler in transaction mode.
+- It hosts three application databases, `keycloak`, `harbor`, and `gitea`, and those applications connect directly to the `narwhal-db-rw` service. A PgBouncer Pooler, `narwhal-db-pooler-rw` (transaction mode), is deployed as well.
 - Backups: barman ships base backups and WAL to `s3://cnpg-backup/narwhal-db` with a 7-day `retentionPolicy`; the ScheduledBackup runs daily at 02:00 UTC. Alerts fire when no backup has completed for more than 26 hours or the last failure is newer than the last success.
 - The in-tree `barmanObjectStore` in use is removed in CNPG 1.32, so it must be migrated before the next CNPG upgrade.
 

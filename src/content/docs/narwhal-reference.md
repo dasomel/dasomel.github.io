@@ -4,12 +4,12 @@ description: Make 타깃, 운영·유지보수 스크립트, 키 회전, 단일 
 project: Narwhal
 path: narwhal/reference
 order: 1111
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 운영 도구 레퍼런스
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 설치 스크립트(`scripts/cluster/`의 번호 붙은 단계)와 회귀 스위트 외에, 저장소에는 운영자가 직접 실행하는 도구가 있습니다. 이 페이지는 그 도구들의 용도와 인자를 정리합니다. 설치 순서는 [설치 & 구성](/oss/narwhal/installation), 검증 스위트는 [회귀 검증 & 카오스](/oss/narwhal/testing)를 참고하세요.
 
@@ -40,7 +40,7 @@ lastModified: 2026-12-23
 | `scripts/ops/check-vm-disk.sh [--strict]` | VM 디스크(sparse linked clone)가 게스트 사용량보다 크게 불었거나 호스트 여유가 부족하면 `[WARN]`. 기본은 항상 0으로 끝나고 `--strict`는 경고 시 1. 임계값 `VM_DISK_WARN_GAP_GB`(30), `VM_DISK_WARN_ABS_GB`(120), `VM_DISK_MIN_FREE_GB`(40) |
 | `scripts/test/preflight-host.sh` | macOS 호스트에서 kind 클러스터 실행 여부, 1분 부하(`PREFLIGHT_MAX_LOAD`, 기본 10), 메모리 여유율(`PREFLIGHT_MIN_MEMFREE`, 기본 20%), `kubectl get nodes` 확인. k6·카오스 러너가 먼저 호출 |
 | `scripts/cluster/patch-apiserver-memory.sh` | kube-apiserver static pod에 소프트 한도 `GOMEMLIMIT`(기본 `2GiB`, `GOMEMLIMIT_VALUE`)와 메모리 request(기본 `1Gi`, `MEMORY_REQUEST`)를 넣음. 컨테이너 memory limit은 일부러 걸지 않음. 클러스터 init·control plane join 때 호출되며 이미 있으면 아무것도 하지 않음 |
-| `scripts/cluster/harden-node-files.sh` | CIS 노드 파일 권한(1.1.9 CNI 설정, 1.1.12 etcd 디렉터리, 4.1.1 kubelet 서비스, 4.1.7 CA, 4.1.9 kubelet 설정)을 600 또는 `etcd:etcd`로 조정. 멱등, 항목별 실패는 치명적이지 않음 |
+| `scripts/cluster/harden-node-files.sh` | CIS 노드 파일 권한(1.1.9 CNI 설정, 1.1.12 etcd 디렉터리, 1.1.19~21 PKI 디렉터리·인증서·키, 4.1.1 kubelet 서비스, 4.1.7 CA, 4.1.9 kubelet 설정)을 600, `root:root`, `etcd:etcd`로 조정. 멱등, 항목별 실패는 치명적이지 않음 |
 
 ## 3. 복구·정렬
 
@@ -83,7 +83,7 @@ lastModified: 2026-12-23
 | `scripts/cluster/validate-keycloak-clients.sh [realm]` | 예상 밖의 ROPC(`directAccessGrantsEnabled`) 클라이언트와 와일드카드·상대 `webOrigins` 클라이언트가 0개인지 확인. `--input <json>`으로 오프라인 검사 |
 | `scripts/cluster/preflight-keycloak-oidc-tls.sh [--live]` | Argo CD와 APISIX의 Keycloak OIDC TLS 검증·CA 신뢰 체인 전제를 매니페스트에서 확인 |
 | `scripts/cluster/preflight-cert-manager-upgrade.sh` | cert-manager 업그레이드 전 GitOps 선언(원하는 상태)만 검사. 라이브 상태는 따로 확인해야 함 |
-| `scripts/cluster/capture-cert-manager-upgrade-checkpoint.sh --output <dir>` | cert-manager 차트를 바꾸기 전 GitOps 롤백 입력을 빈 디렉터리에 저장. 자동 롤백은 하지 않음 |
+| `scripts/cluster/capture-cert-manager-upgrade-checkpoint.sh --output <dir>` | cert-manager 차트를 바꾸기 전 GitOps 롤백 입력을 새 디렉터리(이미 있으면 거부)에 저장. 자동 롤백은 하지 않음 |
 | `scripts/ops/gen-velero-rbac.py <snapshot> [-o out] [--check]` | `kubectl api-resources --verbs=list -o wide` 결과에서 Velero 서버 RBAC를 생성. events, leases, token·access review 같은 리소스는 이유와 함께 제외 목록에 있음 |
 | `scripts/gitops/apply-topology.sh` | GitOps 사본(또는 CNPG 부트스트랩 매니페스트)에 single 프로파일의 축소 레플리카를 적용. HA에서는 바이트 단위로 변화 없음 |
 

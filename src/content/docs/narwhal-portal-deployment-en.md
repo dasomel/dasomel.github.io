@@ -3,10 +3,10 @@ title: "Portal Deployment & Security"
 description: "Pinned GHCR image deployment for the Narwhal IDP Portal and clean-install secret and security hardening procedures"
 project: "Narwhal Portal"
 order: 203
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 ## Deployment Strategy
 
@@ -78,7 +78,7 @@ bash scripts/bootstrap-secrets.sh
 Key security settings per `portal/docs/security-clean-install.md` and the v1.2.2 code.
 
 ### 1. Keycloak OIDC and API Authentication
-- **OIDC client**: portal login uses the `narwhal-portal` client in realm `narwhal` (redirect `/api/auth/callback/keycloak`) with scopes `openid email profile groups`, and the `groups` claim exposes only the four roles `cluster-admin`, `developer`, `viewer` and `guest`.
+- **OIDC client**: portal login uses the `narwhal-portal` client in realm `narwhal` (redirect `/api/auth/callback/keycloak`) with scopes `openid email profile groups`. The group membership mapper of the `groups` client scope (`11-2-keycloak-config.sh`) puts the user's group names in the `groups` claim; the portal treats only `cluster-admin`, `developer`, `viewer` and `guest` as roles and the rest as teams.
 - **Admin API integration (Service Account)**: Keycloak admin API calls such as listing users use the `client_credentials` grant of a Service Account client (`narwhal-portal-admin` in the cluster scripts). ROPC grants are not used, per the security audit.
 - **AUTH_URL**: in production a missing or `http://` `AUTH_URL` makes `auth.ts` fail at load and `/api/health/ready` return 503 (since v1.1.43).
 

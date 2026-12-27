@@ -10,7 +10,7 @@ problem: "A Kubernetes IDP can expose dozens of independent dashboards while lea
 solution: "A unified Next.js portal that presents cluster, application, catalog, security, cost, governance, and onboarding workflows as one operational surface"
 ---
 
-> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-28
 
 ## Project Overview
 
@@ -25,7 +25,7 @@ The portal does not try to replace every upstream UI. Kubernetes, Argo CD, Keycl
 | Area | Purpose |
 |---|---|
 | Dashboard | Cluster health, Argo CD applications, alerts, and overall platform status |
-| Alerts | Firing alerts and cluster-admin notification channel settings |
+| Alerts | Firing alerts and a cluster-admin test alert |
 | Onboarding | Getting-started workflow and kubeconfig issuance |
 | Catalog / My Apps | Service catalog and per-user application view |
 | Nodes | Node inventory and status |
@@ -34,7 +34,7 @@ The portal does not try to replace every upstream UI. Kubernetes, Argo CD, Keycl
 | Governance | Scorecards, DORA-related information, and platform maturity signals |
 | Architecture | Workload readiness, service graph and infrastructure view |
 | Templates / Tools | Developer-oriented platform utilities |
-| Settings | Users, routes, certificates, and policy settings |
+| Settings | Notification channels, users, routes, certificates, and policy settings |
 
 ## Position in Narwhal
 

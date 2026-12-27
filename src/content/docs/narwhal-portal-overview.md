@@ -4,12 +4,12 @@ description: Narwhal IDP 통합 관리 포털의 설계 원칙, 기능 범위와
 project: Narwhal Portal
 path: narwhal-portal/overview
 order: 1200
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 포털 개요
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 **Narwhal Portal**은 Narwhal Kubernetes IDP의 클러스터·배포·보안·비용·관측 데이터를 하나의 도메인 중심 UI로 보여 주는 운영자·개발자용 관리 포털입니다. 클러스터 내부에서 APISIX 게이트웨이를 통해 `https://portal.local.narwhal.internal`로 제공됩니다.
 
@@ -26,7 +26,7 @@ lastModified: 2026-12-27
 
 - **Dashboard**: 클러스터 상태, Argo CD 애플리케이션 상태, 알림 요약
 - **Status / Live**: 플랫폼 컴포넌트 상태와 장애 영향, SSE 기반 실시간 이벤트 피드(guest도 접근 가능)
-- **Alerts**: 발생 중인 알림과 cluster-admin용 알림 채널 설정
+- **Alerts**: 발생 중인 알림과 테스트 알림(cluster-admin, 알림 채널 설정은 Settings 탭)
 - **Onboarding**: kubeconfig 발급과 시작 가이드
 - **Catalog / My Apps**: 배포된 서비스 카탈로그와 사용자별 애플리케이션 뷰
 - **Nodes / Cost**: 노드 목록·상태와 네임스페이스 단위 비용 가시화

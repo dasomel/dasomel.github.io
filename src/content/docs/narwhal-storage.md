@@ -4,12 +4,12 @@ description: nfs-csi + nfs-quota-agent, SeaweedFS S3, CloudNativePG와 백업 �
 project: Narwhal
 path: narwhal/storage
 order: 1106
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 스토리지 & 데이터베이스
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 Narwhal의 스토리지 계층은 파일(NFS), 객체(SeaweedFS S3), 관계형 DB(CloudNativePG) 세 가지이며 모두 같은 클러스터 안에 있습니다.
 
@@ -41,7 +41,7 @@ Narwhal의 스토리지 계층은 파일(NFS), 객체(SeaweedFS S3), 관계형 D
 
 - CNPG v1.31.0, PostgreSQL 18.7, `database` 네임스페이스의 통합 클러스터 `narwhal-db`(20Gi, `nfs-csi`)입니다.
 - HA 프로파일은 인스턴스 2개(Primary 1 + Replica 1)이며 호스트명 기준 anti-affinity를 필수로 요구합니다. single-node 프로파일은 인스턴스 1개입니다.
-- 데이터베이스는 `keycloak`, `harbor`, `gitea` 세 개이고 PgBouncer Pooler(transaction 모드)를 거쳐 접속합니다.
+- 애플리케이션 데이터베이스는 `keycloak`, `harbor`, `gitea` 세 개이며 세 애플리케이션은 `narwhal-db-rw` 서비스에 직접 접속합니다. PgBouncer Pooler `narwhal-db-pooler-rw`(transaction 모드)도 함께 배포됩니다.
 - 백업: barman이 `s3://cnpg-backup/narwhal-db`에 base backup과 WAL을 보내며 `retentionPolicy`는 7일, ScheduledBackup은 매일 02:00 UTC입니다. 백업이 26시간 넘게 갱신되지 않거나 마지막 실패가 성공보다 새로우면 경보가 울립니다.
 - 현재 쓰는 in-tree `barmanObjectStore`는 CNPG 1.32에서 제거되므로 다음 CNPG 업그레이드 전에 전환이 필요합니다.
 

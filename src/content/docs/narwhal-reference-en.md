@@ -4,14 +4,14 @@ description: Make targets, operations and maintenance scripts, key rotation, sin
 project: Narwhal
 path: narwhal/reference
 order: 1111
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Operator Tooling Reference
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
-Besides the install scripts (the numbered steps in `scripts/cluster/`) and the regression suite, the repo has tools that operators run by hand. This page lists what they do and the arguments they take. See [Installation & Configuration](/oss/narwhal/installation) for the install order and [Regression & Chaos Testing](/oss/narwhal/testing) for the verification suites.
+Besides the install scripts (the numbered steps in `scripts/cluster/`) and the regression suite, the repo has tools that operators run by hand. This page lists what they do and the arguments they take. See [Installation & Configuration](/oss/en/narwhal/installation) for the install order and [Regression & Chaos Testing](/oss/en/narwhal/testing) for the verification suites.
 
 ## 1. Make Targets
 
@@ -40,7 +40,7 @@ A release is cut by pushing a `v*` tag; the workflow uses the matching CHANGELOG
 | `scripts/ops/check-vm-disk.sh [--strict]` | `[WARN]` when a VM disk (sparse linked clone) has grown far past guest usage or the host is low on space. Always exits 0 by default; `--strict` exits 1 on a warning. Thresholds `VM_DISK_WARN_GAP_GB` (30), `VM_DISK_WARN_ABS_GB` (120), `VM_DISK_MIN_FREE_GB` (40) |
 | `scripts/test/preflight-host.sh` | On a macOS host, checks for a running kind cluster, the 1-minute load (`PREFLIGHT_MAX_LOAD`, default 10), free memory (`PREFLIGHT_MIN_MEMFREE`, default 20%), and `kubectl get nodes`. The k6 and chaos runners call it first |
 | `scripts/cluster/patch-apiserver-memory.sh` | Adds a soft `GOMEMLIMIT` (default `2GiB`, `GOMEMLIMIT_VALUE`) and a memory request (default `1Gi`, `MEMORY_REQUEST`) to the kube-apiserver static pod. It deliberately sets no container memory limit. Called during cluster init and control-plane join, and does nothing if already applied |
-| `scripts/cluster/harden-node-files.sh` | Tightens CIS node file permissions (1.1.9 CNI config, 1.1.12 etcd dir, 4.1.1 kubelet service, 4.1.7 CA, 4.1.9 kubelet config) to 600 or `etcd:etcd`. Idempotent; a failure on one item is not fatal |
+| `scripts/cluster/harden-node-files.sh` | Tightens CIS node file permissions (1.1.9 CNI config, 1.1.12 etcd dir, 1.1.19-21 PKI directory, certificates and keys, 4.1.1 kubelet service, 4.1.7 CA, 4.1.9 kubelet config) to 600, `root:root`, or `etcd:etcd`. Idempotent; a failure on one item is not fatal |
 
 ## 3. Recovery and Alignment
 
@@ -49,7 +49,7 @@ A release is cut by pushing a `v*` tag; the workflow uses the matching CHANGELOG
 | `scripts/cluster/99-recover-mesh.sh` | Idempotent recovery for worker loss, istiod failure, ztunnel and istio-cni DaemonSet problems, stuck Terminating pods, and pods with broken ServiceAccount token auth. `WAIT_TIMEOUT` (180s), `GHOST_GRACE_MINUTES` (10) |
 | `scripts/cluster/nfs-root-squash-align.sh [--apply]` | Run as root on master-1. Re-owns root-owned entries in each nfs-csi PV directory to the workload UID to fit a `root_squash` export. The default is a dry run that prints the plan; `/etc/exports` is never touched. Exit codes: 0 ok, 1 error, 3 PVs skipped, 4 unreadable PV |
 
-The self-healing units that run after a reboot (boot-heal, cluster-heal) are covered in [Day-2 Operations & DR](/oss/narwhal/operations).
+The self-healing units that run after a reboot (boot-heal, cluster-heal) are covered in [Day-2 Operations & DR](/oss/en/narwhal/operations).
 
 ### Upgrade and Hardening (v1.6.0)
 
@@ -83,7 +83,7 @@ These bring an existing cluster in line with what the install scripts produce. M
 | `scripts/cluster/validate-keycloak-clients.sh [realm]` | Checks that no unexpected client has ROPC (`directAccessGrantsEnabled`) or wildcard/relative `webOrigins`. `--input <json>` checks offline |
 | `scripts/cluster/preflight-keycloak-oidc-tls.sh [--live]` | Checks from the manifests the TLS verification and CA trust-chain preconditions for Argo CD and APISIX Keycloak OIDC |
 | `scripts/cluster/preflight-cert-manager-upgrade.sh` | Checks only the GitOps declarations (desired state) before a cert-manager upgrade. Live state must be checked separately |
-| `scripts/cluster/capture-cert-manager-upgrade-checkpoint.sh --output <dir>` | Saves the GitOps rollback inputs to an empty directory before changing the cert-manager chart. It never rolls back automatically |
+| `scripts/cluster/capture-cert-manager-upgrade-checkpoint.sh --output <dir>` | Saves the GitOps rollback inputs to a new directory (refused if it already exists) before changing the cert-manager chart. It never rolls back automatically |
 | `scripts/ops/gen-velero-rbac.py <snapshot> [-o out] [--check]` | Generates the Velero server RBAC from `kubectl api-resources --verbs=list -o wide` output. Resources such as events, leases, and token/access reviews are on a deny list with the reason |
 | `scripts/gitops/apply-topology.sh` | Applies the single profile's reduced replicas to a GitOps copy (or the CNPG bootstrap manifest). On HA it changes nothing byte for byte |
 

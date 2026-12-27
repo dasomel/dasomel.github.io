@@ -4,12 +4,12 @@ description: Kakao Cloud infrastructure built with OpenTofu, the bastion proxy a
 project: Narwhal
 path: narwhal/kakao-cloud
 order: 1110
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Kakao Cloud Deployment
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 A Kakao Cloud (AMD64) deployment uses the same platform scripts as Vagrant, but nodes, load balancers, DNS, and image delivery differ. The OpenTofu configuration in `csp/kakao-cloud/terraform/` builds the infrastructure, and the scripts in `scripts/cloud/` install the cluster through the bastion.
 
@@ -17,8 +17,8 @@ A Kakao Cloud (AMD64) deployment uses the same platform scripts as Vagrant, but 
 
 | Resource | Count | Details |
 |---|---|---|
-| VPC / Subnet | 1 / 1 | `172.16.0.0/16` / `172.16.0.0/24` |
-| Security Group | 1 | K8s, Cilium, NFS, proxy and registry ports |
+| VPC / Subnet | 1 / 2 | `172.16.0.0/16` / node subnet `172.16.0.0/24`, VPC default subnet `172.16.255.0/24` |
+| Security Group | 2 | One for the nodes (K8s, Cilium, NFS, proxy and registry ports) and one for the bastion |
 | Master VM | 3 | `t1i.large` (2 vCPU / 4GB), private IPs `.10` to `.12` |
 | Worker VM | 3 | `t1i.xlarge` (4 vCPU / 8GB), private IPs `.21` to `.23` |
 | Bastion VM | 1 | SSH jump host, squid forward proxy (3128), air-gap registry (5000) |
@@ -42,6 +42,7 @@ Prerequisites are OpenTofu 1.13.0 or later, an Application Credential (ID + Secr
 |---|---|---|
 | `application_credential_id`, `application_credential_secret` | none | Required |
 | `bastion_ssh_allowed_cidrs` | none | Required. At least one entry, and `0.0.0.0/0` is rejected |
+| `key_name` | none | Required. Kakao Cloud keypair name (OpenTofu generates the key and registers it under this name) |
 | `master_count`, `worker_count` | `3`, `3` | Node counts |
 | `master_flavor`, `worker_flavor`, `bastion_flavor` | `t1i.large`, `t1i.xlarge`, `t1i.small` | Instance types |
 | `volume_size` | `200` | Boot volume (GB), 50 to 1000 |
@@ -51,11 +52,11 @@ Prerequisites are OpenTofu 1.13.0 or later, an Application Credential (ID + Secr
 | `vpc_cidr`, `subnet_cidr` | `172.16.0.0/16`, `172.16.0.0/24` | Network |
 | `assign_node_public_ips` | `false` | Direct egress through a public IP per node (exposes the shared SG rules on each node) |
 | `bastion_private_ip` | `null` | Pins the current address when replacing the bastion (nodes use it for DNS, proxy, and mirror) |
-| `ssh_key_path` | `~/.ssh/id_rsa` | Key file path |
+| `ssh_key_path` | `~/.ssh/id_rsa` | File path the generated private key is **written to**. Pointing it at an existing key file can overwrite that key, so set a new, unused path as in the example tfvars |
 
 ```bash
 cd csp/kakao-cloud/terraform
-cp terraform.tfvars.example terraform.tfvars   # fill in credentials and bastion_ssh_allowed_cidrs
+cp terraform.tfvars.example terraform.tfvars   # fill in credentials, key_name, ssh_key_path, bastion_ssh_allowed_cidrs
 tofu init && tofu plan && tofu apply
 tofu output -raw ssh_config >> ~/.ssh/config    # registers narwhal-bastion, narwhal-master-1, ...
 ```
@@ -72,7 +73,7 @@ Per the measurements recorded in the README (2026-07-26), `tofu apply` takes abo
 
 Only Ubuntu 24.04 and 26.04 nodes are supported; every node is checked before the first change, and any other OS aborts the run. The v1.6.0 release verification did not exercise a Kakao deployment.
 
-`provision-kakao.sh` reads every address from OpenTofu state and runs each stage through the bastion. Each stage leaves a marker under `/home/vagrant/.narwhal-stage/` on the node and is skipped on re-run; `FORCE=1` runs it again.
+`provision-kakao.sh` reads every address from OpenTofu state and runs each stage through the bastion. `base`, `init`, `join`, `phase1`, and `phase2` leave a marker under `/home/vagrant/.narwhal-stage/` on the node and are skipped on re-run; `FORCE=1` runs them again. Stages without a marker, such as `proxy`, run every time, and `registry` is skipped when the bastion registry already answers. Even with `AIRGAP=0`, the `registry` stage aborts if the operator host has no air-gap bundle (`narwhal-airgap-bundle-<arch>/oci`).
 
 | Stage | What it does |
 |---|---|

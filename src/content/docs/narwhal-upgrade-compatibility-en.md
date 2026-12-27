@@ -4,12 +4,12 @@ description: Kubernetes and key component pins, declared compatibility ranges, t
 project: Narwhal
 path: narwhal/upgrade-compatibility
 order: 1112
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Compatibility Matrix & Upgrades
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
 The authoritative sources are the repository's [`compatibility-matrix.md`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/compatibility-matrix.md) and [`.json`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/compatibility-matrix.json), plus [`upgrade-orchestration.md`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/upgrade-orchestration.md) and [`upgrade-waves.json`](https://github.com/dasomel/narwhal/blob/v1.6.0/docs/common/upgrade-waves.json). v1.6.0 has no orchestrator that upgrades the whole platform automatically. What it has is a gated script that upgrades Kubernetes only (`upgrade-k8s.sh`), a dependency-order model, static checks that keep that model and the version pins from drifting, a static pilot for cert-manager, and per-component runbooks.
 
@@ -56,7 +56,7 @@ To keep the documents and the real pins in step, the regression suite (`scripts/
 
 | Check | ID | What it catches |
 |---|---|---|
-| `scripts/ci/check-version-consistency.sh` | - | Mismatches between `VERSIONS.md` and the Kubernetes (including kubeadm, kubelet, kubectl), Cilium, Argo CD, Keycloak, and APISIX chart pins. A value it cannot find also fails |
+| `scripts/ci/check-version-consistency.sh` (run by the `version-check.yml` CI on pull requests, not by the regression suite) | - | Mismatches between `VERSIONS.md` and the Kubernetes (including kubeadm, kubelet, kubectl), Cilium, Argo CD, Keycloak, and APISIX chart pins. A value it cannot find also fails |
 | `scripts/test/lib/check-compatibility-pins.py` | R229 | Whether each inventory version actually appears in the source files its row cites |
 | `scripts/test/lib/check-compatibility-matrix.py` | R238 | JSON and Markdown tables agree, JSON `pinned` matches the real pins, and the current pins fall inside their row |
 | `scripts/test/lib/check-upgrade-waves.py` | R241 | Cycles and inversions in the wave graph, unknown dependencies, missing health gates, dangling rollback references, and new Argo CD Applications that are not modelled |

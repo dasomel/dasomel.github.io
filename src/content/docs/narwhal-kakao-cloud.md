@@ -4,12 +4,12 @@ description: OpenTofu로 만드는 Kakao Cloud 인프라, bastion 프록시·레
 project: Narwhal
 path: narwhal/kakao-cloud
 order: 1110
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Kakao Cloud 배포
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 Kakao Cloud(AMD64) 배포는 Vagrant와 같은 플랫폼 스크립트를 쓰지만 노드, 로드밸런서, DNS, 이미지 전달 경로가 다릅니다. 인프라는 `csp/kakao-cloud/terraform/`의 OpenTofu 구성이 만들고, 클러스터는 `scripts/cloud/`의 스크립트가 bastion을 거쳐 설치합니다.
 
@@ -17,8 +17,8 @@ Kakao Cloud(AMD64) 배포는 Vagrant와 같은 플랫폼 스크립트를 쓰지�
 
 | 리소스 | 수 | 내용 |
 |---|---|---|
-| VPC / Subnet | 1 / 1 | `172.16.0.0/16` / `172.16.0.0/24` |
-| Security Group | 1 | K8s, Cilium, NFS, 프록시·레지스트리 포트 |
+| VPC / Subnet | 1 / 2 | `172.16.0.0/16` / 노드 subnet `172.16.0.0/24`, VPC 기본 subnet `172.16.255.0/24` |
+| Security Group | 2 | 노드용(K8s, Cilium, NFS, 프록시·레지스트리 포트)과 bastion용 |
 | Master VM | 3 | `t1i.large`(2 vCPU / 4GB), 사설 IP `.10`~`.12` |
 | Worker VM | 3 | `t1i.xlarge`(4 vCPU / 8GB), 사설 IP `.21`~`.23` |
 | Bastion VM | 1 | SSH 점프 호스트, squid 포워드 프록시(3128), airgap 레지스트리(5000) |
@@ -42,6 +42,7 @@ Kakao Cloud(AMD64) 배포는 Vagrant와 같은 플랫폼 스크립트를 쓰지�
 |---|---|---|
 | `application_credential_id`, `application_credential_secret` | 없음 | 필수 |
 | `bastion_ssh_allowed_cidrs` | 없음 | 필수. 1개 이상이어야 하고 `0.0.0.0/0`은 거부 |
+| `key_name` | 없음 | 필수. Kakao Cloud 키페어 이름 (OpenTofu가 키를 생성해 이 이름으로 등록) |
 | `master_count`, `worker_count` | `3`, `3` | 노드 수 |
 | `master_flavor`, `worker_flavor`, `bastion_flavor` | `t1i.large`, `t1i.xlarge`, `t1i.small` | 인스턴스 타입 |
 | `volume_size` | `200` | 부트 볼륨(GB), 50~1000 |
@@ -51,11 +52,11 @@ Kakao Cloud(AMD64) 배포는 Vagrant와 같은 플랫폼 스크립트를 쓰지�
 | `vpc_cidr`, `subnet_cidr` | `172.16.0.0/16`, `172.16.0.0/24` | 네트워크 |
 | `assign_node_public_ips` | `false` | 노드마다 공인 IP로 직접 egress (공용 SG 규칙이 노드에 그대로 노출됨) |
 | `bastion_private_ip` | `null` | bastion 교체 시 기존 주소 고정용 (노드가 DNS·프록시·미러로 사용) |
-| `ssh_key_path` | `~/.ssh/id_rsa` | 키 파일 경로 |
+| `ssh_key_path` | `~/.ssh/id_rsa` | 생성한 개인 키를 **쓰는** 파일 경로. 이미 있는 키 파일을 지정하면 덮어쓸 수 있으니, 예시 tfvars처럼 쓰지 않는 새 경로를 지정 |
 
 ```bash
 cd csp/kakao-cloud/terraform
-cp terraform.tfvars.example terraform.tfvars   # 자격 증명과 bastion_ssh_allowed_cidrs 입력
+cp terraform.tfvars.example terraform.tfvars   # 자격 증명, key_name, ssh_key_path, bastion_ssh_allowed_cidrs 입력
 tofu init && tofu plan && tofu apply
 tofu output -raw ssh_config >> ~/.ssh/config    # narwhal-bastion, narwhal-master-1.. 등록
 ```
@@ -72,7 +73,7 @@ README에 기록된 측정값(2026-07-26)으로는 `tofu apply`에 약 45분(리
 
 노드 OS는 Ubuntu 24.04와 26.04만 지원하며, 첫 노드 변경 전에 모든 노드의 OS를 확인해 하나라도 다르면 중단합니다. v1.6.0 릴리스 검증에서는 Kakao 배포를 실행하지 않았습니다.
 
-`provision-kakao.sh`는 모든 주소를 OpenTofu state에서 읽고, 각 단계를 bastion 경유로 실행합니다. 단계마다 노드의 `/home/vagrant/.narwhal-stage/`에 완료 표식을 남겨 재실행 시 건너뛰며, `FORCE=1`이면 다시 실행합니다.
+`provision-kakao.sh`는 모든 주소를 OpenTofu state에서 읽고, 각 단계를 bastion 경유로 실행합니다. `base`, `init`, `join`, `phase1`, `phase2`는 노드의 `/home/vagrant/.narwhal-stage/`에 완료 표식을 남겨 재실행 시 건너뛰며, `FORCE=1`이면 다시 실행합니다. `proxy`처럼 표식이 없는 단계는 매번 실행되고, `registry`는 bastion 레지스트리가 이미 응답하면 건너뜁니다. `registry` 단계는 `AIRGAP=0`이어도 운영자 PC에 airgap 번들(`narwhal-airgap-bundle-<arch>/oci`)이 없으면 중단합니다.
 
 | 단계 | 내용 |
 |---|---|

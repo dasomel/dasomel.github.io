@@ -4,12 +4,12 @@ description: Narwhal HA(3M+3W)와 single 토폴로지, kube-vip·etcd 컨트롤 
 project: Narwhal
 path: narwhal/architecture
 order: 1101
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # 클러스터 아키텍처
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-28 확인
 
 Narwhal의 로컬(Vagrant) 클러스터는 두 가지 토폴로지를 제공합니다. 기본값은 컨트롤 플레인 3대와 워커 3대의 **HA**이고, v1.5.0부터 HA를 보장하지 않는 개발용 **single** 프로파일이 추가되었습니다. 토폴로지는 `NARWHAL_TOPOLOGY`(`ha` 또는 `single`)로 고르며, 생성된 클러스터의 토폴로지가 기록되므로 바꾸려면 기존 VM을 모두 파기해야 합니다.
 

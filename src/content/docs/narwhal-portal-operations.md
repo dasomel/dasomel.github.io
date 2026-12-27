@@ -4,12 +4,12 @@ description: Multi-stage 프로덕션 컨테이너 빌드, 헬스 프로브와 G
 project: Narwhal Portal
 path: narwhal-portal/operations
 order: 1203
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 배포 및 운영
 
-> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-28 확인
 
 Narwhal Portal의 프로덕션 배포 및 운영 기준입니다. 배포 매니페스트는 narwhal 저장소의 `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`에 있고 ArgoCD가 동기화합니다.
 
