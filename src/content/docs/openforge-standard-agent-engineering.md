@@ -4,12 +4,12 @@ description: 저장소 지침을 엔지니어링 통제로 다루는 계층형 �
 project: OpenForge
 path: openforge/standards/agent-engineering
 order: 1043
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 에이전트 엔지니어링 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 저장소 지침을 모든 코딩 취향을 쌓아 두는 곳이 아니라 **엔지니어링 통제**로 다룹니다. 관련 결정은 [ADR-0008](https://github.com/dasomel/openforge/blob/main/docs/adr/0008-layer-agent-instructions-and-keep-root-context-small.md)(지침 계층화, 작은 루트 컨텍스트)과 [ADR-0009](https://github.com/dasomel/openforge/blob/main/docs/adr/0009-evidence-first-agent-verification-and-convergence.md)(증거 우선 검증과 수렴)입니다.
 
@@ -87,9 +87,9 @@ formatter / linter / tests / policy-as-code / CI
 `audit-agent-engineering.py`는 저장소의 지침 파일, 정본 명령(verify/build/test/lint), 결정적 통제(포맷·린트·테스트·정적 분석·보안 정책·생성 파일), Agent Skills, 저장소 로컬 CI 게이트를 모아 `openforge-agent-audit/v1` 보고서를 만듭니다. false-green은 두 종류로 잡습니다.
 
 - **소유자 없음**: 지침이 있는데 결정적 통제가 하나도 없거나, 지침이 lint·test를 언급하는데 해당 소유자가 없거나, Agent Skills 감사에 오류가 있거나, 에이전트 계약 변경에 로컬 CI 게이트가 없는 경우입니다.
-- **소유자는 있지만 판정을 버림**: `swallowed_failure_detector.py`가 검증기 종료 코드를 무조건 버리는 패턴을 찾습니다. 대상 패턴은 줄 끝 `|| true`, `|| :`, `|| exit 0`, make 레시피의 `-` 접두사, `continue-on-error: true`, 종료 상태를 읽지 않는 `set +e`, 판정을 출력만 하고 항상 0으로 끝나는 `&& echo ... || echo ...` 분기입니다. 관용구가 아니라 프로그램으로 판정하므로 `grep ... || true`처럼 비영 종료가 데이터인 경우는 보고하지 않고, 모르는 프로그램도 보고하지 않습니다. 오탐은 `# openforge: allow-swallow` 주석으로 제외합니다.
+- **소유자는 있지만 판정을 버림**: `swallowed_failure_detector.py`가 검증기 종료 코드를 무조건 버리는 패턴을 찾습니다. 대상 패턴은 줄 끝 `|| true`, `|| :`, `|| exit 0`, make 레시피의 `-` 접두사, `continue-on-error: true`, 종료 상태를 읽지 않는 `set +e`, `|| echo ...`, `&& echo ... || echo ...`, `if/then/else`의 `echo`처럼 판정을 출력만 하고 항상 0으로 끝나는 분기입니다. 관용구가 아니라 프로그램으로 판정하므로 `grep ... || true`처럼 비영 종료가 데이터인 경우는 보고하지 않고, 모르는 프로그램도 보고하지 않습니다. 오탐은 `# openforge: allow-swallow` 주석으로 제외합니다.
 
-탐지기가 읽는 곳은 `.github/workflows/*.yml`, 루트 `package.json`의 scripts, Makefile·`.mk`, `.sh`·`.bash`, `AGENTS.md`·`CLAUDE.md`·`GEMINI.md`·`CODING_STANDARDS.md`, `.agents/skills/`·`.claude/skills/`의 `SKILL.md`, `.claude/commands/`·`.agents/commands/`의 마크다운입니다. 마크다운은 fenced 코드 블록만 검사해, 이 패턴을 설명하는 문장이 스스로 걸리지 않게 합니다. 고위험 경로, 버그 재현 자동화, 중복·낡은 프롬프트 규칙, 아키텍처 경계 안내는 수동 리뷰 항목(`review-required`)으로 남습니다.
+탐지기가 읽는 곳은 `.github/workflows/`의 `*.yml`·`*.yaml`, 루트 `package.json`의 scripts, Makefile·`.mk`, `.sh`·`.bash`, `AGENTS.md`·`CLAUDE.md`·`GEMINI.md`·`CODING_STANDARDS.md`, `.agents/skills/`·`.claude/skills/`의 `SKILL.md`, `.claude/commands/`·`.agents/commands/`의 마크다운입니다. 마크다운은 fenced 코드 블록만 검사해, 이 패턴을 설명하는 문장이 스스로 걸리지 않게 합니다. 고위험 경로, 버그 재현 자동화, 중복·낡은 프롬프트 규칙, 아키텍처 경계 안내는 수동 리뷰 항목(`review-required`)으로 남습니다.
 
 `generate-agent-audit-matrix.py`는 포트폴리오 저장소별 감사를 Repository, Revision, Instructions, Verify/Build/Test/Lint, Deterministic controls, Local gate, Swallowed, False-green, Manual review 열의 표(`docs/agent-audit-matrix.md`)로 만듭니다. 인자는 [스크립트 레퍼런스](/oss/openforge/reference/scripts)를 참고하세요.
 

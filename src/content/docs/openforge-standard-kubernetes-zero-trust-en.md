@@ -4,12 +4,12 @@ description: A layered Kubernetes security baseline and profiles covering exposu
 project: OpenForge
 path: openforge/standards/kubernetes-zero-trust
 order: 1048
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Kubernetes Zero Trust Security Baseline
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 This is the cross-project security baseline for OSS that builds, operates, or deploys to Kubernetes clusters. **Zero Trust is a layered security outcome, not a single product** ([ADR-0014](https://github.com/dasomel/openforge/blob/main/docs/adr/0014-standardize-kubernetes-zero-trust-security-baseline.md)). Projects apply the controls that match their ownership boundary and deployment model: a cluster installer covers everything from host to egress, while an application-only project may apply only the workload controls.
 

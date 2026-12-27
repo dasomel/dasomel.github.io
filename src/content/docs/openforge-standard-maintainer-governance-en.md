@@ -4,12 +4,12 @@ description: Risk-based review, account security, and succession/recovery for si
 project: OpenForge
 path: openforge/standards/maintainer-governance
 order: 1036
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Maintainer Governance
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge supports both single-maintainer and multi-maintainer projects. Human-count requirements must not become a barrier to small OSS, and **a single maintainer is an accepted project state**. The principle is recorded as [ADR-0003](/oss/en/openforge/adr) (risk-based OSS security governance).
 

@@ -4,12 +4,12 @@ description: Commands, flags, exit codes, input file formats (rules, policy, cal
 project: OpenForge
 path: openforge/reference/cli
 order: 1056
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # CLI Reference
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 This page collects the commands and flags implemented in `src/main.rs`, `src/bin/` and `src/lib.rs` in one reference. For assessment layers and score interpretation see [Maturity Assessment CLI](/oss/en/openforge/assessment); for individual rules see the [Assessment Rule Catalog](/oss/en/openforge/reference/assessment-rules).
 
@@ -44,7 +44,7 @@ CI (`rust.yml`) and the release workflow (`release-rust.yml`) build four targets
 | `--web-cache-url URL` | — | `WEB-008`: one HEAD request to the given image URL |
 | `--web-cache-effectiveness-url URL` | — | `WEB-009`: two HEAD requests to the given image URL |
 
-- Exit codes: 0 success, 2 below `--fail-under`, 1 input or execution error.
+- Exit codes: 0 success, 2 below `--fail-under`, 1 input or execution error. Argument parsing errors such as an unknown flag or an invalid value exit with 2 from the argument parser (clap).
 - File collection skips the `.git`, `target`, `node_modules` and `vendor` directories.
 - Text output shows the overall score, grade and level, whether execution and runtime evidence were enabled, the policy summary (`not-applicable`, `waived`, `expired`, `invalid` counts) and category scores, and lists only `FAIL`, `SKIP`, `WAIVED` and `NOT_APPLICABLE` findings. `FAIL` findings include their remediation text.
 
@@ -113,7 +113,7 @@ Built-in profile scopes:
 }
 ```
 
-Each probe performs only a GET via `kubectl get --raw /api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy<path>`. `expect_contains` is optional; when set, the response body must contain the string. The rule is `PASS` only when every probe succeeds, the score is proportional to the success ratio (weight 10), and a request error or missing expected string counts as a failure of that probe. Without `--runtime`, or with a missing or empty spec, `RT-021` is `SKIP`. An example is in `examples/post-restore-verification.json`.
+Each probe performs only a GET via `kubectl get --raw /api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy<path>`. `expect_contains` is optional; when set, the response body must contain the string. The rule is `PASS` only when every probe succeeds, the score is proportional to the success ratio (weight 10), and a request error or missing expected string counts as a failure of that probe. Without `--runtime`, or with a spec that is missing, empty, unreadable or invalid JSON, `RT-021` is `SKIP`. An example is in `examples/post-restore-verification.json`.
 
 ## `openforge compare BEFORE AFTER`
 

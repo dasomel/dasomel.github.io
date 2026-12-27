@@ -4,12 +4,12 @@ description: 노출 분리, 호스트·노드 방화벽, 워크로드 네트워�
 project: OpenForge
 path: openforge/standards/kubernetes-zero-trust
 order: 1048
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Kubernetes Zero Trust 보안 베이스라인
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 Kubernetes 클러스터를 빌드·운영·배포 대상으로 하는 OSS를 위한 교차 프로젝트 보안 기준입니다. **Zero Trust는 단일 제품이 아니라 계층형 보안 결과**입니다([ADR-0014](https://github.com/dasomel/openforge/blob/main/docs/adr/0014-standardize-kubernetes-zero-trust-security-baseline.md)). 프로젝트는 소유 경계와 배포 모델에 맞는 통제를 적용합니다. 클러스터 설치 도구는 호스트부터 egress까지 다루고, 애플리케이션 전용 프로젝트는 워크로드 통제만 적용할 수 있습니다.
 

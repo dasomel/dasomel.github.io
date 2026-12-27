@@ -4,12 +4,12 @@ description: The OpenForge design system standardizes semantics, not product ide
 project: OpenForge
 path: openforge/standards/design-system
 order: 1047
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # OSS Design System Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 The OpenForge design system is a shared UI/UX contract for projects that need a consistent engineering quality bar without forcing every product to look identical. Per [ADR-0007](https://github.com/dasomel/openforge/blob/main/docs/adr/0007-design-system-standardizes-semantics-not-identity.md), it **standardizes semantics, not product identity**. The source is the [Figma file](https://www.figma.com/design/Y1JpRSOwctAKSwPjDNbe1g), and each project's contract lives in `DESIGN.md` (`templates/DESIGN.md`).
 

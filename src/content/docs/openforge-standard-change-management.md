@@ -4,12 +4,12 @@ description: 변경 등급(Class A~D), 워크플로 전수 영향 분석, 고위
 project: OpenForge
 path: openforge/standards/change-management
 order: 1021
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 변경 관리 및 영향 분석 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 엔지니어링 변경을 소스 코드 변경이 아니라 **시스템 계약(contract)의 변경**으로 취급합니다. 의존성, 런타임, 빌드 명령, 개발 도구 변경은 애플리케이션 코드가 호환되더라도 CI/CD/릴리스 워크플로, 생성 산출물, 운영 절차를 바꿀 수 있습니다.
 

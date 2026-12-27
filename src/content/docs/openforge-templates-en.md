@@ -4,12 +4,12 @@ description: The actual structure of OpenForge's templates/ directory — projec
 project: OpenForge
 path: openforge/templates
 order: 1004
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Template Catalog
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Templates are deliberately **conservative starting points**. Adapt versions, permissions, paths, commands, domains, images, identities, and ecosystem-specific controls rather than treating them as universal drop-in configuration ([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
 

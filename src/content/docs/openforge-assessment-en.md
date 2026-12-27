@@ -4,12 +4,12 @@ description: The openforge Rust CLI that turns standards into deterministic, evi
 project: OpenForge
 path: openforge/assessment
 order: 1040
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Maturity Assessment CLI
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge Maturity Assessment measures OSS and platform engineering maturity using **reproducible rules and observable evidence**. The deterministic assessment does not depend on an AI model, external SaaS, or subjective scoring; with the same input and the same versioned ruleset, the result should be reproducible.
 
@@ -72,7 +72,7 @@ These levels are not certification; they describe the engineering evidence obser
 ## Comparison, Baselines, Calibration
 
 - `compare`: classifies each rule as `IMPROVED`, `REGRESSED`, `ADDED`, `REMOVED`, `UNCHANGED`, or `CHANGED` for any other status change; with `--fail-on-regression` it exits 2 on a regression.
-- `baseline`: stores an assessment JSON as a reviewable baseline and checks against it. Exit codes: 0 (no regression), 2 (regression), 3 (`--require-compatible` and schema, ruleset, or policy identity changed), 1 (input error).
+- `baseline`: stores an assessment JSON as a reviewable baseline and checks against it. Exit codes: 0 (pass), 2 (regression, when `--fail-on-regression` is set), 3 (`--require-compatible` and schema, ruleset, or policy identity changed), 1 (input error).
 - `calibrate`: labels findings as `true_finding`, `false_positive`, `not_applicable`, or `accepted` to measure rule precision; `--require-complete` exits 2 while an active PASS/FAIL rule remains unclassified.
 
 ## AI Analysis Is Optional

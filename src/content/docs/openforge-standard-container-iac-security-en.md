@@ -4,12 +4,12 @@ description: Pinning, verification, and privilege review for container images, H
 project: OpenForge
 path: openforge/standards/container-iac-security
 order: 1029
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Container, Kubernetes & IaC Security
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Cloud-native OSS treats container, Helm, Kubernetes, and IaC inputs as **part of the software supply chain**. Layered network, host, and workload security for the cluster runtime is defined separately in the [Kubernetes Zero Trust Security Baseline](/oss/en/openforge/standards/kubernetes-zero-trust).
 

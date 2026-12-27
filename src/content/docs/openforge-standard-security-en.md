@@ -4,12 +4,12 @@ description: Baseline security rules, Kubernetes runtime security layers, and re
 project: OpenForge
 path: openforge/standards/security
 order: 1023
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Security Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Security is a **default project requirement**, not a release-only activity.
 
@@ -24,7 +24,7 @@ Security is a **default project requirement**, not a release-only activity.
 
 ## Kubernetes and Cluster Runtime
 
-Projects that build, operate, or deploy to Kubernetes adopt the [Kubernetes Zero Trust Security Baseline](/oss/en/openforge/standards/kubernetes-zero-trust) at the profile that fits their ownership boundary and environment. The baseline treats these as separate, complementary control layers:
+Projects that build, operate, or deploy to Kubernetes should adopt the [Kubernetes Zero Trust Security Baseline](/oss/en/openforge/standards/kubernetes-zero-trust) at the profile that fits their ownership boundary and environment. The baseline treats these as separate, complementary control layers:
 
 - External/Public and Internal/Private exposure
 - Native OS firewall and Kubernetes-aware node firewall

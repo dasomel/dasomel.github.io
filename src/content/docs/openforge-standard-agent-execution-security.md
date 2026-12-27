@@ -4,12 +4,12 @@ description: 외부 시스템을 읽거나 바꾸는 에이전트·자동화를 
 project: OpenForge
 path: openforge/standards/agent-execution-security
 order: 1044
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 에이전트 실행 보안 계약
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 이 계약은 AI/LLM 에이전트, MCP 도구, 자동화 워커 등 외부 시스템을 읽거나 바꿀 수 있는 소프트웨어 행위자를 위한 재사용 보안 계약입니다. 특정 에이전트 프레임워크, 정책 엔진, 샌드박스, 증명(attestation) 제품을 지정하지 않고 **인가, 권한 축소(capability attenuation), 승인 결속, 샌드박스 강제, 검증, 재계산 가능한 증거**를 표준화합니다. 핵심 결정은 [ADR-0013](https://github.com/dasomel/openforge/blob/main/docs/adr/0013-bind-agent-authority-to-canonical-resolved-invocations.md)입니다.
 
@@ -43,7 +43,7 @@ request
 
 - **정규 해석 산출물(Resolution Artifact)**: 실행기에 도달할 수 있는 정확한 작업을 정규화된 형태로 표현합니다.
 - **세션 grant와 호출/단계 grant**: 세션 권한 상한 아래에서 호출별로 범위가 제한되고 만료되는 권한을 발급합니다.
-- **사람의 승인**: `approved=true` 플래그가 아니라 1급 인가 객체입니다. 고위험 승인은 에이전트 신원, 세션, 정책 버전, 도구와 계약 버전, 해석된 대상, 정규화된 인자를 포함한 digest로 정확한 호출에 결속하고, 부수 효과 직전에 digest와 만료·폐기 상태를 재검증합니다.
+- **사람의 승인**: `approved=true` 플래그가 아니라 1급 인가 객체입니다. 고위험 승인은 에이전트 신원, 세션, 정책 버전, 도구와 계약 버전, 해석된 대상, 정규화된 인자를 포함한 digest로 정확한 호출에 결속하고(SHOULD), 부수 효과 직전에 digest와 만료·폐기 상태를 재검증합니다(SHOULD).
 - **Grant와 증거의 경계**: 실행 시점에 강제해야 하는 것은 grant나 결속된 해석 산출물에, 설명·검증·상관·감사에만 필요한 것은 증거에 둡니다. 증거가 강제를 대신하지 않습니다.
 
 ## 최소 리스크 등급

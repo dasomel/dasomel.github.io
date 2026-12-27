@@ -4,12 +4,12 @@ description: IDs, titles, weights and verdict criteria of the L1 repository (DOC
 project: OpenForge
 path: openforge/reference/assessment-rules
 order: 1057
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Assessment Rule Catalog
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 This page lists every rule that `openforge assess` evaluates, by layer. L1 rules live in `rules/maturity-v0.1.json`; the rest are in the binary's code (`src/web_*.rs`, `src/execution.rs`, `src/runtime*.rs`). For commands and flags see the [CLI Reference](/oss/en/openforge/reference/cli); for scores and grades see [Maturity Assessment CLI](/oss/en/openforge/assessment).
 
@@ -107,13 +107,13 @@ When `Cargo.toml` exists only the Rust probes are used. Each finding records the
 | `RT-031` | Runtime Rollout Safety | Deployment rollouts are progressing |
 | `RT-032` | Runtime Rollout Safety | Deployments have no unavailable replicas |
 | `RT-033` | Runtime Rollout Safety | Deployments declare explicit rolling update budgets |
-| `RT-034` | Runtime Rollout Safety | Deployments expose an observed rollout revision |
-| `RT-035` | Runtime Rollout Safety | StatefulSet rollouts are converged and ready |
-| `RT-036` | Runtime Rollout Safety | Jobs and CronJobs report healthy execution state |
+| `RT-034` | Runtime Workload Health | Deployments expose an observed rollout revision |
+| `RT-035` | Runtime Workload Health | StatefulSet rollouts are converged and ready |
+| `RT-036` | Runtime Workload Health | Jobs and CronJobs report healthy execution state |
 
-- `--namespace` applies to namespaced checks such as workloads, Pods, PVCs, certificates and backups, not to cluster-scoped checks such as nodes, RBAC, CSI, GitOps and observability.
+- `--namespace` applies to namespaced checks such as workloads, Pods, PVCs, certificates and backups, not to cluster-scoped checks such as nodes, RBAC, CSI, GitOps, observability and restore (`RT-016`).
 - When a CRD (cert-manager, Velero, Prometheus Operator, Argo CD, Flux) or `metrics.k8s.io` is missing, the rule stays `SKIP` instead of lowering the score.
-- Healthy/degraded expectations for each rule are calibrated in CI against recorded responses in `examples/calibration/runtime-*.json` and `examples/runtime-fixtures/` (see [Workflow and Automation Reference](/oss/en/openforge/reference/workflows)).
+- Healthy/degraded expectations for `RT-001`–`RT-030` are calibrated in CI against recorded responses in `examples/calibration/runtime-*.json` and `examples/runtime-fixtures/` (see [Workflow and Automation Reference](/oss/en/openforge/reference/workflows)).
 
 ## Canonical Source
 

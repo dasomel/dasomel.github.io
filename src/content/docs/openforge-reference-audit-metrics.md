@@ -4,12 +4,12 @@ description: audit-portfolio.py가 평가하는 38개 메트릭의 ID, 목표, �
 project: OpenForge
 path: openforge/reference/audit-metrics
 order: 1060
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 포트폴리오 감사 메트릭 카탈로그
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 `templates/scripts/audit-portfolio.py`가 포트폴리오 저장소마다 평가하는 메트릭 목록입니다. 기준 버전 코드에는 `METRIC_DEFINITIONS` 36개에 등록 모듈 `agent_behavior_metric.py`(AGENT-004)와 `agent_operational_metric.py`(AGENT-005)가 더해져 38개가 정의되어 있습니다. `portfolio/projects.json`과 커밋된 scorecard·감사 보고서는 이전 실행 기준인 35개를 표시합니다.
 
@@ -84,7 +84,7 @@ lastModified: 2026-12-27
 | DESIGN-002 | 시맨틱 토큰 매핑 | `DESIGN.md`의 시맨틱 토큰 매핑 | P2 | ADR-0007 | 비 UI 저장소이고 `DESIGN.md` 없음 |
 | I18N-001 | UI i18n(en-US·ko-KR) | UI의 en-US·ko-KR 로케일 리소스 | P2 | ADR-0002 | 비 UI 저장소 |
 
-AGENT-005는 `.agents/evals/`에 `evaluate.py`, `gate.py`, `baseline.eval.json`과 검증 결합 스크립트(`bind-verification.py` 또는 `bind-agent-verification.py`)가 있어야 하며, 타입 있는 증거 접두사는 `ci:`, `test:`, `runtime:`, `artifact:`, `policy:`입니다. 세부 운영 계약은 [에이전트 평가 표준](/oss/openforge/standards/agent-evaluation)을 참고하세요.
+AGENT-005는 `.agents/evals/`에 `evaluate.py`, `gate.py`, `baseline.eval.json`, 검증 결합 스크립트(`bind-verification.py` 또는 `bind-agent-verification.py`)와 `traces/*.json` 하나 이상이 있어야 합니다. 그중 `consistencyMode=strict` trace에 검증 상태·타입 증거·완료 주장·task outcome이 있고, CI가 검증 결합과 회귀 게이트를 연결해야 2점입니다. 타입 있는 증거 접두사는 `ci:`, `test:`, `runtime:`, `artifact:`, `policy:`입니다. 세부 운영 계약은 [에이전트 평가 표준](/oss/openforge/standards/agent-evaluation)을 참고하세요.
 
 ## 메트릭 세트 버전
 

@@ -4,12 +4,12 @@ description: 버전 관리되는 엔지니어링 워크플로로서의 SKILL.md 
 project: OpenForge
 path: openforge/standards/agent-skills
 order: 1045
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 에이전트 스킬, 카탈로그와 배포
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 에이전트 스킬을 범용 프롬프트 모음이 아니라 **버전 관리되는 엔지니어링 워크플로**로 다룹니다. 스킬은 반복적인 탐색을 줄이고, 모델이 안전하게 추론할 수 없는 프로젝트/도메인 절차를 담으며, 필요할 때만 로드할 만큼 작아야 합니다. Agent Skills의 `SKILL.md` 형식을 따릅니다.
 

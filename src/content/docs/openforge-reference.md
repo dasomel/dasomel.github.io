@@ -4,12 +4,12 @@ description: OpenForge 저장소의 디렉터리별 권위 소스와 이 포털�
 project: OpenForge
 path: openforge/reference
 order: 1007
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 참조 자료 및 소스 맵 (Reference)
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 자산을 한곳에 복사해 두지 않고, 성격에 따라 **권위 있는 원본**을 분리해 관리합니다. 이 포털은 원본을 설명하고 링크하며, 원본을 대신하지 않습니다.
 

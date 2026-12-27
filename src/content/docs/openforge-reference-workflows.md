@@ -4,12 +4,12 @@ description: OpenForge 저장소의 GitHub Actions 워크플로, 하위 저장�
 project: OpenForge
 path: openforge/reference/workflows
 order: 1059
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 워크플로·자동화 레퍼런스
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 이 페이지는 `.github/workflows/`와 `.github/actions/`에 있는 자동화를 정리합니다. 하위 저장소가 복사해서 쓰는 워크플로 템플릿(`templates/workflows/`, `templates/github/`)은 [템플릿 카탈로그](/oss/openforge/templates)에 있습니다. 이 저장소의 워크플로는 외부 action을 commit SHA로 고정합니다. 대부분 최상위 권한이 `contents: read`이고, 릴리스·감사 갱신처럼 쓰기가 필요한 워크플로만 해당 권한을 선언합니다.
 
@@ -17,7 +17,7 @@ lastModified: 2026-12-27
 
 ### `agent-contract-gate.yml` (`workflow_call`)
 
-에이전트 지침·스킬 계약을 바꾸는 PR에서 `audit-agent-skills.py`를 실행합니다. 하위 저장소는 `templates/github/agent-contract-gate.yml`을 복사해 `dasomel/openforge/.github/workflows/agent-contract-gate.yml`을 호출합니다.
+에이전트 지침·스킬 계약을 바꾸는 PR과 `main` push(템플릿 트리거 기준)에서 `audit-agent-skills.py`를 실행합니다. 하위 저장소는 `templates/github/agent-contract-gate.yml`을 복사해 `dasomel/openforge/.github/workflows/agent-contract-gate.yml`을 호출합니다.
 
 | 입력 | 기본값 | 설명 |
 |---|---|---|
@@ -53,7 +53,7 @@ lastModified: 2026-12-27
 | `ci.yml` | push, PR | 필수 파일과 한국어 파일명 규칙, ADR 검증, 공급망 계약과 action SHA 고정, Rust fmt·clippy·온톨로지 validate/graph·위키 `export --check`·테스트·릴리스 빌드·`Cargo.lock` 14일 cooling, 감사 엔진 단위 테스트와 fixture 스모크, 에이전트 계약, 포트폴리오 레지스트리·생성물 최신성·증거 경과(경고만)·상태 예시·유지보수·감사 매트릭스·레거시 증거·보안 준비도·외부 기여·스킬 카탈로그(오프라인, 그리고 `main` push와 카탈로그·규칙을 바꾸는 PR에서는 원격 digest·증거) 검증, 버전 매트릭스와 위키 narrative 신선도 검사(둘 다 경고 전용, 전체 git 이력 체크아웃) |
 | `markdown.yml` | push, PR | Markdown 파일명 규칙, 루트 사용자 문서의 언어 쌍 |
 | `rust.yml` | Rust 관련 경로의 PR, main push | `cargo fmt --check`, clippy `-D warnings`, 테스트(`--locked`), 저장소 자체에 대한 정적·L2 자기 평가(`--fail-under 1`), 네 대상 네이티브 빌드 |
-| `release-rust.yml` | 태그 push | 네 대상의 `openforge` 바이너리 tarball과 `.sha256`을 GitHub 릴리스에 게시 |
+| `release-rust.yml` | `v*` 태그 push | 네 대상의 `openforge` 바이너리 tarball과 `.sha256`을 GitHub 릴리스에 게시 |
 | `research-evidence.yml` | `research/`, 연구 스크립트 변경 | 연구 증거 검증 |
 | `agent-005-pilot-portfolio.yml` | 관련 스크립트·`templates/agent-eval/` 변경 PR, 수동 | Narwhal, KubeMetal, nfs-quota-agent를 체크아웃해 AGENT-005를 감사하고, KubeMetal trace로 재사용 게이트를 실행 |
 
@@ -85,7 +85,7 @@ lastModified: 2026-12-27
 
 ### Claude issue worker (`claude-issue-worker.yml`, Class D 초안)
 
-`workflow_dispatch` 전용이고 기본 권한은 비어 있습니다. 입력 `auth_only`(기본 `true`)이면 GitHub OIDC와 Claude WIF 토큰 교환, 읽기 전용 Models API 확인(`scripts/verify-claude-wif.py`)만 하고 모델 생성이나 이슈 쓰기를 하지 않습니다. `false`면 `ai-ready` 라벨이 붙은 열린 이슈 중 가장 오래된 하나를 고르고(이미 `claude/issue-<번호>` 제안이 있으면 건너뜀), 25분 timeout과 `--max-turns 20`, `--max-budget-usd 2`로 좁은 수정·테스트·draft PR 하나를 만들게 합니다. 워크플로·자격증명·인증/RBAC 경계 변경은 금지되고, 병합은 사람에게 남습니다. 변수 `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`가 필요합니다.
+`workflow_dispatch` 전용이고 기본 권한은 비어 있습니다. 입력 `auth_only`(기본 `true`)이면 GitHub OIDC와 Claude WIF 토큰 교환, 읽기 전용 Models API 확인(`scripts/verify-claude-wif.py`)만 하고 모델 생성이나 이슈 쓰기를 하지 않습니다. `false`면 `ai-ready` 라벨이 붙은 열린 이슈 중 가장 오래된 하나를 고르고(그 이슈에 이미 `claude/issue-<번호>` PR이 있으면 다음 이슈로 넘어가지 않고 이번 실행은 작업하지 않음), 25분 timeout과 `--max-turns 20`, `--max-budget-usd 2`로 좁은 수정·테스트·draft PR 하나를 만들게 합니다. 워크플로·자격증명·인증/RBAC 경계 변경은 금지되고, 병합은 사람에게 남습니다. 변수 `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID`가 필요합니다(`auth` 검사는 네 개 중 하나라도 없으면 실패).
 
 ### ORCA issue loop (`scripts/orca-loop/`, Class C 초안)
 

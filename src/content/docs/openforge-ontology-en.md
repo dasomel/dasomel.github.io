@@ -4,12 +4,12 @@ description: The OpenForge ontology that gives the portfolio registry shared mea
 project: OpenForge
 path: openforge/ontology
 order: 1042
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Portfolio Ontology
 
-> Based on OpenForge main a192156 (2026-12-27) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 The ontology gives the portfolio registry **shared meaning**: which concepts exist, which values each field may take and what they mean, and how registry fields map to concepts. The data lives in `ontology/`, the engine in the Rust crate `crates/openforge-ontology`, and CI validates it.
 
@@ -76,7 +76,7 @@ openforge ontology export --check
 
 ## Certification and Baseline
 
-- Every concept and term starts as `proposed`. Only a maintainer moves an entry to `certified`, in a reviewed PR; no AI lane certifies anything. `scripts/ontology/certify_terms.py` fills the certification fields in bulk for a maintainer who has reviewed them; it never commits or opens a PR.
+- Every concept and term starts as `proposed`. Only a maintainer moves an entry to `certified`, in a reviewed PR; no AI lane certifies anything. `scripts/ontology/certify_terms.py` fills the certification fields in bulk for a maintainer who has reviewed them; it never commits or opens a PR. Commit `69c4f59` (2026-12-27) moved the 147 reviewed entries to `certified` (certification date 2026-12-22); the four reserved relationship types remain `proposed` in `relations.json` and the `relationship-type` vocabulary.
 - Each `known-issues.json` entry has an owner, reason, and `review_by`. CI fails on a new violation, a stale entry, or an expired entry; entries within 14 days of `review_by` only warn.
 
 ## Canonical Source

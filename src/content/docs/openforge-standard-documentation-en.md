@@ -4,12 +4,12 @@ description: English-canonical and Korean first-class file rules, the new-user a
 project: OpenForge
 path: openforge/standards/documentation
 order: 1012
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Documentation Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge standardizes **project-owned, user-facing documentation** as separate English and Korean files. Documentation is not complete merely because files exist; it must help a new user move through the adoption path:
 

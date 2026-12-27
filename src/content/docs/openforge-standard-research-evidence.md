@@ -4,12 +4,12 @@ description: 일상 개발 중 재현 가능한 엔지니어링 증거를 보존
 project: OpenForge
 path: openforge/standards/research-evidence
 order: 1054
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 연구 증거 수집
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge 프로젝트는 일상 개발 중에 재현 가능한 엔지니어링 증거를 보존해, 나중의 실증 분석·기술 보고서·논문을 사후 재구성이 아니라 이력 데이터로 만들 수 있게 합니다.
 
@@ -32,7 +32,7 @@ OpenForge 프로젝트는 일상 개발 중에 재현 가능한 엔지니어링 
 1. **신규 증거**: 현재 작업이 만든 측정과 결과를 가능하면 기록합니다.
 2. **발견 시 레거시 증거**: 기존 QA 보고서, 테스트 출력, 벤치마크, CI 결과, lessons log, 호환성 매트릭스 등을 만나면 원본을 보존하고 분석용으로 등록·분류합니다.
 
-포트폴리오 수준 레거시 카탈로그는 `portfolio/legacy-evidence-catalog.json`(스키마 `openforge-legacy-evidence-catalog/v1`)입니다. 기준 시점에 항목 204개가 있고 `pending_repositories`는 비어 있습니다. 각 항목은 `repository`, `path`, `evidence_date`, `evidence_class`, `evidence_strength`, `environment_scope`, `metrics_or_facts`, `limitations`, `future_paper_use`, `privacy_review`, `availability`를 가집니다. 후보 목록은 `templates/scripts/inventory-legacy-evidence.py`로 만들고 `--validate`로 검증합니다. 원본 아티팩트는 옮기거나 다시 쓰지 않으며, 기록되지 않은 값(소요 시간, 자원 사용, 에이전트 개입, 토큰 사용 등)을 채워 넣지 않습니다.
+포트폴리오 수준 레거시 카탈로그는 `portfolio/legacy-evidence-catalog.json`(스키마 `openforge-legacy-evidence-catalog/v1`)입니다. 기준 시점에 항목 331개가 있고 `pending_repositories`는 비어 있습니다. 각 항목은 `repository`, `path`, `evidence_date`, `evidence_class`, `evidence_strength`, `environment_scope`, `metrics_or_facts`, `limitations`, `future_paper_use`, `privacy_review`, `availability`를 가집니다. 후보 목록은 `templates/scripts/inventory-legacy-evidence.py`로 만들고 `--validate`로 검증합니다. 원본 아티팩트는 옮기거나 다시 쓰지 않으며, 기록되지 않은 값(소요 시간, 자원 사용, 에이전트 개입, 토큰 사용 등)을 채워 넣지 않습니다.
 
 ## 기록 규칙
 

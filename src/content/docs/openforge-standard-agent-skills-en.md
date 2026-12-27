@@ -4,12 +4,12 @@ description: SKILL.md as a versioned engineering workflow — scopes, maturity a
 project: OpenForge
 path: openforge/standards/agent-skills
 order: 1045
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Agent Skills, Catalog & Distribution
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge treats agent skills as **versioned engineering workflows**, not a collection of generic prompts. A skill should reduce repeated discovery, encode project/domain procedures that models cannot safely infer, and stay small enough to load only when needed. It follows the Agent Skills `SKILL.md` format.
 

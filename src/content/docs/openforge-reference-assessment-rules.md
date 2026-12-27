@@ -4,12 +4,12 @@ description: openforge assess가 만드는 L1 저장소(DOC·GOV·SEC·CI·REL·
 project: OpenForge
 path: openforge/reference/assessment-rules
 order: 1057
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 평가 규칙 카탈로그
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 `openforge assess`가 판정하는 규칙 전체를 계층별로 정리했습니다. L1 규칙은 `rules/maturity-v0.1.json`에, 나머지는 바이너리 코드(`src/web_*.rs`, `src/execution.rs`, `src/runtime*.rs`)에 있습니다. 명령과 플래그는 [CLI 레퍼런스](/oss/openforge/reference/cli), 점수와 등급 해석은 [성숙도 평가 CLI](/oss/openforge/assessment)를 참고하세요.
 
@@ -107,13 +107,13 @@ lastModified: 2026-12-27
 | `RT-031` | Runtime Rollout Safety | Deployment 롤아웃 진행 중 정체 없음 |
 | `RT-032` | Runtime Rollout Safety | Deployment에 unavailable replica 없음 |
 | `RT-033` | Runtime Rollout Safety | Deployment가 rolling update 예산을 명시 |
-| `RT-034` | Runtime Rollout Safety | Deployment가 관측된 롤아웃 리비전을 노출 |
-| `RT-035` | Runtime Rollout Safety | StatefulSet 롤아웃 수렴·Ready |
-| `RT-036` | Runtime Rollout Safety | Job·CronJob 실행 상태 정상 |
+| `RT-034` | Runtime Workload Health | Deployment가 관측된 롤아웃 리비전을 노출 |
+| `RT-035` | Runtime Workload Health | StatefulSet 롤아웃 수렴·Ready |
+| `RT-036` | Runtime Workload Health | Job·CronJob 실행 상태 정상 |
 
-- `--namespace`는 워크로드·Pod·PVC·인증서·백업 같은 네임스페이스 단위 검사에 적용되고, 노드·RBAC·CSI·GitOps·관측성처럼 클러스터 단위 검사에는 적용되지 않습니다.
+- `--namespace`는 워크로드·Pod·PVC·인증서·백업 같은 네임스페이스 단위 검사에 적용되고, 노드·RBAC·CSI·GitOps·관측성·복구(`RT-016`)처럼 클러스터 단위 검사에는 적용되지 않습니다.
 - CRD(cert-manager, Velero, Prometheus Operator, Argo CD, Flux)나 `metrics.k8s.io`가 없으면 해당 규칙은 점수를 깎지 않고 `SKIP`으로 남습니다.
-- 각 규칙의 healthy/degraded 기대값은 `examples/calibration/runtime-*.json`과 `examples/runtime-fixtures/`의 기록된 응답으로 CI에서 보정합니다([워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows)).
+- `RT-001`~`RT-030`의 healthy/degraded 기대값은 `examples/calibration/runtime-*.json`과 `examples/runtime-fixtures/`의 기록된 응답으로 CI에서 보정합니다([워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows)).
 
 ## 원문 및 권위 소스 (Canonical Source)
 

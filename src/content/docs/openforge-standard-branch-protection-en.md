@@ -4,12 +4,12 @@ description: Required status checks before merging to main, protection models by
 project: OpenForge
 path: openforge/standards/branch-protection
 order: 1050
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Branch Protection & Hygiene
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 CI only guarantees quality when merges to the canonical branch (`main`) are gated on passing status checks. This standard sets the baseline required checks for OpenForge-aligned repositories and balances assurance with maintainer velocity according to the risk-based governance of [ADR-0003](https://github.com/dasomel/openforge/blob/main/docs/adr/0003-risk-based-oss-security-governance.md).
 

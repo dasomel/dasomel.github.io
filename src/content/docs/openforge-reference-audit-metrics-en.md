@@ -4,12 +4,12 @@ description: The 38 metrics audit-portfolio.py evaluates — IDs, targets, prior
 project: OpenForge
 path: openforge/reference/audit-metrics
 order: 1060
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Portfolio Audit Metric Catalog
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 These are the metrics `templates/scripts/audit-portfolio.py` evaluates for each portfolio repository. At the base version the code defines 38: the 36 entries of `METRIC_DEFINITIONS` plus the registration modules `agent_behavior_metric.py` (AGENT-004) and `agent_operational_metric.py` (AGENT-005). `portfolio/projects.json` and the committed scorecard and audit report still show 35, from an earlier run.
 
@@ -84,7 +84,7 @@ A repository entry in the portfolio config can carry values that change applicab
 | DESIGN-002 | Semantic Token Mapping | Semantic token mapping in `DESIGN.md` | P2 | ADR-0007 | non-UI repository without `DESIGN.md` |
 | I18N-001 | UI i18n (en-US & ko-KR) | en-US and ko-KR locale resources for UI | P2 | ADR-0002 | non-UI repository |
 
-AGENT-005 needs `evaluate.py`, `gate.py`, `baseline.eval.json` and a verification binder (`bind-verification.py` or `bind-agent-verification.py`) under `.agents/evals/`; the typed evidence prefixes are `ci:`, `test:`, `runtime:`, `artifact:` and `policy:`. See the [Agent Evaluation standard](/oss/en/openforge/standards/agent-evaluation) for the operational contract.
+AGENT-005 needs `evaluate.py`, `gate.py`, `baseline.eval.json`, a verification binder (`bind-verification.py` or `bind-agent-verification.py`) and at least one `traces/*.json` under `.agents/evals/`; it scores 2 only when a `consistencyMode=strict` trace has verification status, typed evidence, a completion claim and a task outcome, and CI wires the verification binder and regression gate. The typed evidence prefixes are `ci:`, `test:`, `runtime:`, `artifact:` and `policy:`. See the [Agent Evaluation standard](/oss/en/openforge/standards/agent-evaluation) for the operational contract.
 
 ## Metric Set Versions
 

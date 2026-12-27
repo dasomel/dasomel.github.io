@@ -4,12 +4,12 @@ description: Required fields for security and supply-chain exceptions, expiry an
 project: OpenForge
 path: openforge/standards/security-exceptions
 order: 1035
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Security Exception & Waiver Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Exceptions are **controlled risk decisions**, not permanent bypasses.
 

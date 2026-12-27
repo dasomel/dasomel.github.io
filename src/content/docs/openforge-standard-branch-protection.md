@@ -4,12 +4,12 @@ description: main 병합 전 필수 상태 검사, 프로젝트 등급별 보호
 project: OpenForge
 path: openforge/standards/branch-protection
 order: 1050
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 브랜치 보호 및 정리
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 CI는 정식 브랜치(`main`) 병합이 통과한 상태 검사에 묶여 있을 때만 품질을 보장합니다. 이 표준은 OpenForge 정렬 저장소의 기본 필수 상태 검사를 정하고, [ADR-0003](https://github.com/dasomel/openforge/blob/main/docs/adr/0003-risk-based-oss-security-governance.md)의 리스크 기반 거버넌스에 맞춰 보증과 메인테이너 속도의 균형을 잡습니다.
 

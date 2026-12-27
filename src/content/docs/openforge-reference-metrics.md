@@ -4,12 +4,12 @@ description: dasomel OSS 저장소에서 도출한 저장소 성숙도 매트릭
 project: OpenForge
 path: openforge/reference/metrics
 order: 1030
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 레퍼런스 구현 메트릭 (Reference Metrics)
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 이 메트릭은 기존 dasomel OSS 저장소에서 쓰이는 패턴을 바탕으로 만든 가벼운 성숙도 점검표입니다. **필수 보편 기준이 아니라 레퍼런스 목표**이며, 해당되지 않는 항목은 N/A로 표시하고 의도적 이탈은 ADR로 기록합니다.
 

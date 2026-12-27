@@ -4,12 +4,12 @@ description: 의존성 채택 흐름, 불변 입력, 14일 cooling, 빌드 시�
 project: OpenForge
 path: openforge/standards/supply-chain
 order: 1024
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 공급망 보안 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 소프트웨어 공급망 보안을 **포트폴리오 전체의 엔지니어링 통제**로 정의합니다. 호환성은 업그레이드의 필요조건이지만, 호환성만으로 신뢰 결정을 내리지 않습니다.
 
@@ -48,7 +48,7 @@ discover
 
 - `Cargo.lock`을 커밋하고 CI와 릴리스 빌드는 `--locked`를 사용합니다.
 - 업데이트는 14일 `cooldown`이 설정된 Dependabot PR로 들어오며 semver-major 업데이트는 무시합니다.
-- `scripts/check-cargo-cooling.py`가 lock된 crates.io 버전을 14일 기준으로 검사합니다. 위반, crates.io HTTP 오류, 일치하는 패키지가 없는 `--allow`, 버전이 아직 14일 미만인데 만료된 `--allow`는 종료 코드 1, crates.io 응답 자체가 없으면 3입니다. 버전이 이미 14일을 넘긴 만료 예외는 제거하라는 경고만 냅니다. `Cargo.lock`이 바뀐 PR이나 `main` push에서 `rust-quality` job으로 실행됩니다.
+- `scripts/check-cargo-cooling.py`가 lock된 crates.io 버전을 14일 기준으로 검사합니다. 위반, crates.io HTTP 오류, 해석할 수 없는 타임스탬프, 일치하는 패키지가 없는 `--allow`, 버전이 아직 14일 미만인데 만료된 `--allow`는 종료 코드 1, crates.io 응답 자체가 없으면 3입니다. 버전이 이미 14일을 넘긴 만료 예외는 제거하라는 경고만 냅니다. `Cargo.lock`이 바뀐 PR이나 `main` push에서 `rust-quality` job으로 실행됩니다.
 - 예외는 `--allow NAME@VERSION:YYYY-MM-DD`(날짜는 만료일)로 전달하며, `pin-project-lite 0.2.19` 예외는 2026-12-16에 만료되었습니다. 해당 버전은 그날 14일 기준을 넘겨 이후에는 경고만 내며, 이 기준 커밋의 `ci.yml`에는 `--allow` 인자가 아직 남아 있습니다.
 
 ## 의존성 업데이트 리뷰
@@ -102,7 +102,7 @@ source revision
 
 ## 오프라인·에어갭 검증
 
-오프라인 릴리스 프로필은 외부 실시간 해석 없이 승인된 의존성/산출물/캐시 번들로 재현 가능해야 합니다(MUST). 번들에는 정확한 매니페스트/lockfile, 패키지 산출물, 체크섬/서명, 도구 버전, base image나 OCI 참조, SBOM/provenance 증거를 담고, 누락되거나 검증되지 않은 입력은 fail-closed로 처리합니다.
+오프라인 릴리스 프로필은 외부 실시간 해석 없이 승인된 의존성/산출물/캐시 번들로 재현 가능해야 합니다(MUST). 번들에는 정확한 매니페스트/lockfile, 패키지 산출물, 체크섬/서명, 도구 버전, base image나 OCI 참조, SBOM/provenance 증거를 담는 것이 좋고(SHOULD), 누락되거나 검증되지 않은 입력은 fail-closed로 처리하는 것이 좋습니다(SHOULD).
 
 ## 긴급 업데이트
 

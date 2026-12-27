@@ -4,12 +4,12 @@ description: Authoritative sources by directory in the OpenForge repository, the
 project: OpenForge
 path: openforge/reference
 order: 1007
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Reference & Source Map
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge does not copy every asset into one place; it keeps an **authoritative original** for each kind of asset. This portal explains and links to the originals and does not replace them.
 

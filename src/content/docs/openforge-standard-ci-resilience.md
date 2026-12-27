@@ -4,12 +4,12 @@ description: CI 플랫폼·레지스트리·네트워크 장애 시에도 상태
 project: OpenForge
 path: openforge/standards/ci-resilience
 order: 1019
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # CI/CD 복원력 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 CI/CD는 OSS의 운영 의존성입니다. 일시적인 플랫폼, 레지스트리, 네트워크 장애가 상태를 훼손하거나 안전하지 않은 릴리스 동작을 만들면 안 됩니다. 이 원칙은 [ADR-0011](/oss/openforge/adr)(CI 복원력이 보안 우회를 부추기면 안 된다)로 기록되어 있습니다.
 

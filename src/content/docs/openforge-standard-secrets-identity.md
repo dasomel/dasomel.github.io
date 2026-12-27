@@ -4,12 +4,12 @@ description: 단기 자격증명과 OIDC, 최소 범위 자격증명, 개발·CI
 project: OpenForge
 path: openforge/standards/secrets-identity
 order: 1030
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 시크릿 및 머신 신원 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 개발, CI, 릴리스, 배포에 쓰이는 자격증명은 **공급망 자산**입니다.
 

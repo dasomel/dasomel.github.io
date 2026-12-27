@@ -4,12 +4,12 @@ description: Issue 유형, Pull Request 기준, 단명 브랜치와 Conventional
 project: OpenForge
 path: openforge/standards/github
 order: 1013
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # GitHub 운영 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge 프로젝트는 GitHub를 협업과 변경 관리의 기본 시스템으로 사용합니다.
 

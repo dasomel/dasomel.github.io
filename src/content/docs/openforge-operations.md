@@ -4,12 +4,12 @@ description: 헬스 체크와 관측성 계약, 설정·시크릿 분리, 백업
 project: OpenForge
 path: openforge/operations
 order: 1006
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 운영 가이드 (Operations)
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge 기반 프로젝트는 빌드 방법뿐 아니라 배포 이후의 운영도 문서화하고 검증합니다. 이 페이지는 저장소 템플릿과 표준에 있는 운영 계약을 모은 것입니다.
 

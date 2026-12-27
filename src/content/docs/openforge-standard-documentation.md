@@ -4,12 +4,12 @@ description: 영문 기준·한국어 1급 번역 파일 규칙, 신규 사용�
 project: OpenForge
 path: openforge/standards/documentation
 order: 1012
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 문서화 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 **프로젝트가 소유한 사용자 대상 문서**를 영어와 한국어 파일로 분리해 표준화합니다. 파일이 존재한다고 문서가 완성된 것은 아니며, 문서는 새 사용자가 다음 도입 경로를 지나갈 수 있게 도와야 합니다.
 

@@ -4,12 +4,12 @@ description: OpenForge 템플릿을 서비스 배포 경로, Kubernetes 보안 �
 project: OpenForge
 path: openforge/blueprints
 order: 1005
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 아키텍처 블루프린트 (Blueprints)
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge 저장소에는 하나의 정해진 "서비스 아키텍처"가 있는 것이 아니라, 조합해서 쓰는 템플릿과 표준이 있습니다. 이 페이지는 그 조합 방식을 정리합니다. 각 단계의 실제 파일은 [템플릿 카탈로그](/oss/openforge/templates)를 참고하세요.
 
@@ -55,7 +55,7 @@ Backup / restore validation (backup/restore-runbook.md)
 
 ## 3. 오프라인 / 에어갭 번들
 
-`templates/offline/bundle-manifest.yml`은 이미지, 차트, SBOM, provenance, 체크섬을 digest와 함께 나열하고 소스·빌드 리비전을 기록합니다. 번들은 공개 인터넷에 접속하지 않고 독립적으로 검증 가능해야 하며, 누락되거나 검증되지 않은 입력은 fail-closed로 처리합니다([공급망 보안 표준](/oss/openforge/standards/supply-chain)). 에어갭 환경의 플러그인은 `trusted-plugin-catalog.yml`과 [플러그인 공급망 인테이크](/oss/openforge/standards/plugin-supply-chain)를 따릅니다.
+`templates/offline/bundle-manifest.yml`은 이미지, 차트, SBOM, provenance, 체크섬을 digest와 함께 나열하고 소스·빌드 리비전을 기록합니다. 번들은 공개 인터넷에 접속하지 않고 독립적으로 검증 가능해야 하며, 누락되거나 검증되지 않은 입력은 fail-closed로 처리하는 것이 권장(SHOULD)됩니다([공급망 보안 표준](/oss/openforge/standards/supply-chain)). 에어갭 환경의 플러그인은 `trusted-plugin-catalog.yml`과 [플러그인 공급망 인테이크](/oss/openforge/standards/plugin-supply-chain)를 따릅니다.
 
 ## 4. OSS 문서 포털
 

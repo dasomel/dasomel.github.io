@@ -4,12 +4,12 @@ description: Treating documentation freshness as implementation evidence — sta
 project: OpenForge
 path: openforge/standards/documentation-freshness
 order: 1051
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Documentation Freshness Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge treats documentation freshness as **part of implementation evidence**, not a later publishing task.
 

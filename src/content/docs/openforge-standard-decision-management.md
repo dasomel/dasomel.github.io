@@ -4,12 +4,12 @@ description: 장기적인 교차 프로젝트 결정을 ADR로 관리하는 기�
 project: OpenForge
 path: openforge/standards/decision-management
 order: 1049
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 의사결정 관리 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 장기적인 교차 프로젝트 엔지니어링 결정을 1급 프로젝트 산출물로 관리합니다. 규범은 단순합니다. **재사용되는 OpenForge 기본값을 바꾸고 나중에 누군가 이유를 물을 가능성이 높다면, 병합 전에 ADR 필요 여부를 판단합니다.**
 
