@@ -4,12 +4,12 @@ description: The CDC/clickstream → Kafka → Flink → Iceberg → dbt/Trino/S
 project: Beluga
 path: beluga/architecture
 order: 1501
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Pipeline Architecture
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Beluga combines Kafka-based streaming with an Iceberg lakehouse. The table and topic names below were checked against the `beluga-data` chart's Flink SQL (`files/flink-sql/`) and the `dbt/` project.
 

@@ -4,12 +4,12 @@ description: Apple Silicon 전용 하이브리드 MLOps 데스크톱 앱 — Kub
 project: KubeMetal
 path: kubemetal/overview
 order: 1800
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # KubeMetal 개요
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 **KubeMetal**은 Apple Silicon Mac 전용 하이브리드 MLOps 데스크톱 애플리케이션입니다. 표준 Kubernetes 제어면과 macOS 호스트의 네이티브 MLX 연산을 Tauri v2(Rust) + React/TypeScript 앱 하나로 묶습니다.
 
@@ -46,7 +46,7 @@ VM/컨테이너에서 GPU에 접근된다고 해서 K3s가 그 GPU를 리소스�
 - **검증된 학습 산출물**: 파인튜닝 결과는 스테이징 → sha256 매니페스트 검증 → 배타적 승격을 거쳐야 어댑터로 노출되고, mlx-lm 학습은 체크포인트에서 이어서 학습할 수 있습니다.
 - **호스트 자원 게이트**: 메모리 압력·발열 상태를 보고 모델 로드·학습·서빙 시작을 거부할 수 있습니다.
 - **운영 가시성**: 대시보드 헬스 패널, 비밀값을 가린 서포트 번들, 남아 있는 MLX 프로세스 탐지, GPU 벤치마크.
-- **보안·공급망**: 클러스터 파드를 non-root·읽기 전용 루트 파일시스템·기본 거부 NetworkPolicy로 실행하고, 릴리스와 Air-Gap 번들에 SBOM과 digest 잠금을 붙입니다.
+- **보안·공급망**: 클러스터 파드를 non-root·읽기 전용 루트 파일시스템·기본 거부 NetworkPolicy로 실행하고(Prefect의 볼륨 권한 init 컨테이너만 root), 릴리스와 Air-Gap 번들에 SBOM과 digest 잠금을 붙입니다.
 - **배포 형태**: 릴리스 자산은 `.dmg` 하나와 라이선스 고지·SBOM·`release-manifest.json`입니다. 앱은 ad-hoc 서명되며 공증(notarization)은 되어 있지 않습니다.
 
 ## 외부 클러스터와의 관계

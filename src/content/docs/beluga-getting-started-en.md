@@ -4,12 +4,12 @@ description: Bootstrapping four Vagrant VMs → k3s → Cilium/MetalLB → DNS �
 project: Beluga
 path: beluga/getting-started
 order: 1502
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Cluster Setup Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 This is how to bring up Beluga on the Vagrant reference environment (one master + three workers). That path is the reference topology; Colima single-node and Kakao Cloud are covered in the last section.
 
@@ -19,13 +19,13 @@ Beluga runs four VMs and a full data stack, so it is not a lightweight demo.
 
 | Profile | Master | Each of 3 workers | Extras |
 |---|---|---|---|
-| 32 (default) | 2 vCPU / 4GB | 4 vCPU / 8GB | Trino coordinator only, OpenMetadata off |
+| 32 | 2 vCPU / 4GB | 4 vCPU / 8GB | Trino coordinator only, OpenMetadata off |
 | 48 | 2 vCPU / 4GB | 4 vCPU / 10GB | OpenMetadata and Trino worker on |
-| 64 | 2 vCPU / 6GB | 4 vCPU / 12GB | Same as 48 with more memory |
+| 64 (repository default) | 2 vCPU / 6GB | 4 vCPU / 12GB | Same as 48 with more memory |
 
-- At least 32GB of host RAM. `scripts/common/env.sh` picks the profile from host RAM; `BELUGA_PROFILE=32|48|64` sets it explicitly (other values are rejected).
+- In v0.2.0 `configs/cluster.env` hard-codes `BELUGA_PROFILE=64` and the VM memory, and `scripts/common/env.sh` reads that file first. Host RAM auto-detection therefore never runs, and a `BELUGA_PROFILE` environment variable is overwritten. The default allocates 42GB to the VMs in total, so on a smaller host edit `BELUGA_PROFILE`, `MASTER_MEMORY` and `WORKER_MEMORY` in that file together to match the table above (only 32, 48 and 64 are accepted as profiles).
 - Hypervisor: VMware Fusion (arm64, default `vmware_desktop`) or VirtualBox (amd64), selected with `VAGRANT_PROVIDER` in `configs/cluster.env`.
-- Tools: Vagrant, kubectl, helm. The 32GB profile has a tight memory budget, so avoid running other heavy VMs at the same time.
+- Tools: Vagrant, kubectl, helm. Even profile 32 on a 32GB host has a tight memory budget, so avoid running other heavy VMs at the same time.
 
 ## 2. Bring up the cluster
 
@@ -81,8 +81,8 @@ Each host name is followed by `.local.beluga.internal`.
 There are no passwords in the repository. Bootstrap generates values with `openssl rand` into the Secret `beluga-credentials` (`platform-system`), and chart values default to the `SET-AT-BOOTSTRAP` placeholder.
 
 ```bash
-bash scripts/credentials.sh        # URL, account and password summary per service (--raw: key=value only)
 bash scripts/kubeconfig.sh         # creates the repo-local .kube/config (--merge: merges a beluga context into ~/.kube/config)
+bash scripts/credentials.sh        # URL, account and password summary per service (--raw: key=value only)
 make status                        # VM and pod status
 ```
 
@@ -102,7 +102,7 @@ make lint       # shellcheck + helm lint
 make test       # tests/run-all.sh: all live checks 01-31 (needs a cluster)
 ```
 
-`tests/run-all.sh` runs 31 scripts in order, from cluster health (01), Kafka and CDC (02), Flink and Iceberg (03), Trino (04) and Airflow/Superset (05) through authorization regressions, gateway SSO, the Manager audit DB and SSO changes, dbt, Iceberg maintenance, CDC WAL and the alerting pipeline (31). Some skip when a precondition is missing: `tests/27` needs `DBT_RUN_ID`, `tests/28` needs `MAINT_RUN_ID`, `tests/30` needs `MANAGER_LAKEKEEPER_LIVE=1`, and `tests/25` skips the PR creation steps when the GitHub App Secret is absent.
+`tests/run-all.sh` runs 31 scripts in order, from cluster health (01), Kafka and CDC (02), Flink and Iceberg (03), Trino (04) and Airflow/Superset (05) through authorization regressions, gateway SSO, the Manager audit DB and SSO changes, dbt, Iceberg maintenance, CDC WAL and the alerting pipeline (31). Some skip when a precondition is missing: `tests/27` needs `DBT_RUN_ID`, `tests/28` needs `MAINT_RUN_ID`, `tests/30` needs `MANAGER_LAKEKEEPER_LIVE=1`, and `tests/25` creates a PR only with `--create-pr`, so `make test` skips the PR creation steps.
 
 ## 7. Other deployment paths
 

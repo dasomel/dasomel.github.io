@@ -4,12 +4,12 @@ description: beluga-platform·beluga-data 두 Helm 차트의 values 키, 프로�
 project: Beluga
 path: beluga/chart-values
 order: 1509
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 차트 값 레퍼런스
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Beluga 클러스터 상태는 두 Helm 차트(`gitops/charts/beluga-platform`, `gitops/charts/beluga-data`)와 `gitops/values/`의 오버레이로 정해집니다. Argo CD가 이 값을 렌더하므로 값을 바꾸려면 커밋하고 푸시합니다. 아래 표는 v0.2.0 `values.yaml`과 템플릿에서 확인한 내용입니다.
 

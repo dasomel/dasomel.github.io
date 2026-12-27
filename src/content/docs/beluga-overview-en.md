@@ -4,12 +4,12 @@ description: Scope and v0.2.0 state of Beluga, which deploys a Kafka (+CDC) → 
 project: Beluga
 path: beluga/overview
 order: 1500
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Platform Overview
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 **Beluga** is a personal / learning-scale project that builds its own k3s cluster on local VMs and deploys a Kafka (+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow data platform on it as IaC (Vagrantfile + Helm + Argo CD GitOps). Upstream components are not built or vendored; each is pulled from its own registry at deploy time. The exceptions are a few images this repository publishes to GHCR and pins by digest (Beluga Flink with connector JARs built in, the dbt runtime, and Manager).
 

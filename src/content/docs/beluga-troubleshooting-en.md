@@ -4,18 +4,18 @@ description: Causes and responses for disk pressure from CDC replication-slot WA
 project: Beluga
 path: beluga/troubleshooting
 order: 1504
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Troubleshooting Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 These are failures that actually happened and the procedures recorded for them in the repository. The originals are `docs/runbooks/cdc-slot-wal-retention.md`, `docs/colima-single-node.md`, `docs/mistakes-log.md` and `research/incidents/`. By the repository's rules, recovery steps that change the cluster need incident authorization first.
 
 ## 1. A CDC replication slot holds WAL until the disk fills
 
-- **Symptom**: on 2026-11-12 the Debezium slot of a nearly idle `shop` DB retained 22.85GB of WAL, and the full disk evicted pods in every namespace. Debezium Connect logs written to the node filesystem were a second cause.
+- **Symptom**: on 2026-11-12 the Debezium slot of a nearly idle `shop` DB retained 22.85GB of WAL, and disk pressure evicted pods in large numbers. A surge of Debezium Connect logs on the node filesystem was also found, but which filesystem crossed the eviction threshold first is not established.
 - **Prevention in v0.2.0**: a 10 s Debezium heartbeat, CNPG `max_slot_wal_keep_size=1GB` (a lagging slot is then invalidated and needs a re-snapshot), Connect logging to console with bounded ephemeral storage, and CDC WAL alerts such as `ReplicationSlotRetainedWALHigh`.
 - **Check (read-only)**: `bash tests/29-cdc-slot-wal-retention.sh` checks the heartbeat settings, slot state and retained WAL (below 1GiB), Connect log size, node DiskPressure and free space (at least 20%).
 - **Recovery rules**: do not drop or advance the slot, do not reset Connect offsets, do not delete `pg_wal` files. Free unrelated space so Kafka and Connect come back, confirm that `confirmed_flush_lsn` advances and retained bytes drop, and only then have an authorized operator run `CHECKPOINT`. If `wal_status=lost`, stop automatic recovery and re-snapshot under a separately approved plan.

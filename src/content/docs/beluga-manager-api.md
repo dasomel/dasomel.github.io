@@ -4,12 +4,12 @@ description: Beluga Manager Domain API의 엔드포인트, 목록 봉투·페이
 project: Beluga
 path: beluga/manager-api
 order: 1514
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Domain API 레퍼런스
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 `manager/packages/domain-api`는 Hono와 `@hono/zod-openapi`로 만든 읽기 중심 API입니다. 실행 중인 서버는 OpenAPI 3.1 문서를 `/api/v1/openapi.json`, 문서 화면을 `/api/v1/docs`로 제공합니다. 클러스터에서는 `https://manager.<baseDomain>/api/`로, 로컬 개발에서는 `http://127.0.0.1:8787`로 접근합니다.
 

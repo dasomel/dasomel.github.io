@@ -4,12 +4,12 @@ description: Memory-pressure, battery and thermal guardrails with pre-start reso
 project: KubeMetal
 path: kubemetal/operations
 order: 1804
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Performance & Operations
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 The K8s VM and host MLX work share Apple Silicon unified memory, so operating KubeMetal centers on guardrails: "don't start new work when resources are already in a bad state, and pause training that is already running".
 

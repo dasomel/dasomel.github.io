@@ -4,12 +4,12 @@ description: Sign-in to the Manager SPA, what its nine views (Overview, Services
 project: Beluga
 path: beluga/manager-console
 order: 1515
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Manager Web Console Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 The web console (`manager/packages/web`) is a React 19 + Vite SPA. In the cluster it opens at `https://manager.<baseDomain>/` and reads all data from the [Domain API](/oss/en/beluga/manager-api). It does not replace the OSS UIs, and views link out to the original UIs. The only write action is the change request in the SSO view.
 
@@ -28,7 +28,7 @@ The web console (`manager/packages/web`) is a React 19 + Vite SPA. In the cluste
 | Services | OSS service catalog (name, category, status, version, endpoint, namespace and workload) | Search by name, filter by category (streaming, processing, lakehouse, query, bi, orchestration, storage, observability), open the UI. Internal-only services are shown without a link |
 | Pipelines | Correlated topology across CDC ingest → processing → Iceberg → Trino, and a correlation graph | See the method of each cross-service link (declared, inferred from name, ambiguous name inference) with confidence and evidence. Inferred links are marked "not a fact" |
 | Architecture | Two perspectives: data pipeline topology and infrastructure topology | Click a node for details, jump to Services, Pipelines or Operations. The infrastructure view links resources only to their owning namespace and does not draw relations without a backing field |
-| Operations | Event timeline, Kubernetes resources (CPU and memory, PVC capacity and StorageClass), diagnostic decisions and audit history | Filter resources by kind, jump to related services, pipelines and resources. Audit history is shown to `admins` only and marked as not a diagnosis. The Logs tab is "coming soon" (Manager keeps no log store) |
+| Operations | Event timeline, Kubernetes resources (CPU and memory, PVC capacity and StorageClass), diagnostic decisions and audit history | Filter resources by kind, jump to related services, pipelines and resources. Audit history is shown to `admins` only and marked as not a diagnosis. The log column of the resource table offers `View logs` only when a link exists, and live resources in v0.2.0 have none (Manager keeps no log store) |
 | Data Catalog | Lakekeeper catalog → schema → table tree; a table's columns, types, nullability, partitions, format, location and snapshots | Expand the tree, copy the Trino query template, hand the table over to the Query view |
 | Query Workspace | The selected table's `catalog.schema.table` with a read-only starter SQL (`LIMIT 20`), and Trino query history | Copy the SQL. Manager does not run queries, so run it in Trino. Query history is empty when its adapter is off (the cluster default) |
 | Policy | How the declarative YAML compiles to Keycloak, Trino OPA Rego and PostgreSQL GRANTs, role and group summaries, read-only permissions | Review permissions per role (read-only) |

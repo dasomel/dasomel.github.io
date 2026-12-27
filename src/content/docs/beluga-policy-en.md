@@ -4,12 +4,12 @@ description: The YAML schema for groups, roles, resources and catalog grants in 
 project: Beluga
 path: beluga/policy
 order: 1510
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Policy Declarations & Compiler
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Beluga's access rights start from one set of YAML files in `policies/`. `policyctl` in `manager/packages/policy-compiler` compiles them into Trino OPA Rego, PostgreSQL grant DDL and a Keycloak role/group spec, and the outputs are committed as chart files and deployed through GitOps.
 

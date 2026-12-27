@@ -4,12 +4,12 @@ description: Running and verifying the Domain API and web console from manager/ 
 project: Beluga
 path: beluga/manager-development
 order: 1507
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Local Development Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 There is nothing separate to clone. Clone beluga, not the archived `dasomel/beluga-manager`, and run every command from `manager/`. `manager/` is an npm workspace with its own `package.json` and lockfile, and needs Node.js `^22.22.2`, `^24.15.0` or 26 and later.
 

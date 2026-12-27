@@ -4,12 +4,12 @@ description: Tauri v2 Rust 백엔드가 Colima K3s 제어면과 macOS 호스트 
 project: KubeMetal
 path: kubemetal/architecture
 order: 1801
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 시스템 아키텍처
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 KubeMetal의 아키텍처는 데스크톱 UI, macOS 호스트 연산, Colima 위의 K3s 제어면을 하나의 앱으로 묶습니다. 핵심은 **Kubernetes는 플랫폼 서비스와 수명주기를, macOS 호스트는 Apple Silicon 연산을 맡는다**는 역할 분리입니다.
 
@@ -57,11 +57,11 @@ KubeMetal의 아키텍처는 데스크톱 UI, macOS 호스트 연산, Colima 위
 
 ## 파드 → 호스트 경로 (브리지)
 
-K3s 안의 워크로드가 호스트 모델을 부를 때는 `mac-gpu-service`(ExternalName → `host.lima.internal`)를 거칩니다. v0.3.0부터는 앱이 띄우는 TCP 릴레이가 프라이빗 호스트 주소의 브리지 포트를 `127.0.0.1:<런타임 포트>`로 이어 줍니다. 그래서 추론 런타임은 루프백에만 바인딩된 채로 남습니다.
+K3s 안의 워크로드가 호스트 모델을 부를 때는 `mac-gpu-service`(ExternalName → `host.lima.internal`)를 거칩니다. v0.3.0부터는 앱이 띄우는 TCP 릴레이가 루프백(colima) 또는 배포 대상에서 검증된 브리지 주소의 브리지 포트를 `127.0.0.1:<런타임 포트>`로 이어 줍니다. 그래서 추론 런타임은 루프백에만 바인딩된 채로 남습니다.
 
 <Mermaid chart={`flowchart LR
   POD["K3s 워크로드"] --> SVC["mac-gpu-service<br/>ExternalName"]
-  SVC --> RELAY["KubeMetal TCP 릴레이<br/>프라이빗 주소:브리지 포트"]
+  SVC --> RELAY["KubeMetal TCP 릴레이<br/>루프백·검증된 주소:브리지 포트"]
   RELAY --> RT["127.0.0.1:런타임 포트<br/>oMLX / mlx_lm.server"]`} />
 
 - 릴레이는 바이트 단위로 투명해서 HTTP/SSE 스트리밍을 그대로 통과시킵니다.
@@ -82,7 +82,7 @@ K3s 안의 워크로드가 호스트 모델을 부를 때는 `mac-gpu-service`(E
 
 ## 보안 경계
 
-- **클러스터 파드**: MLflow, SeaweedFS, Prefect는 non-root, 읽기 전용 루트 파일시스템, 모든 capability 제거로 실행되고, 기본 거부 NetworkPolicy가 적용됩니다(ADR-0003, OpenForge `standard` 프로필을 K3s 노드 범위로 적용).
+- **클러스터 파드**: MLflow, SeaweedFS, Prefect는 non-root, 읽기 전용 루트 파일시스템, 모든 capability 제거로 실행되고, 기본 거부 NetworkPolicy가 적용됩니다(ADR-0003, OpenForge `standard` 프로필을 K3s 노드 범위로 적용). 예외는 Prefect의 `volume-permissions` init 컨테이너 하나로, 기존 PVC 소유권을 옮기기 위해 root(`CHOWN`·`FOWNER`·`DAC_OVERRIDE`)로 실행됩니다.
 - **호스트 프로세스**: MLX 학습·추론은 파드가 아니므로 Kubernetes RBAC/PSA 대상이 아닙니다. Rust 백엔드의 외부 명령 경로 해석과 실행 제한이 이 경계를 담당합니다.
 - **추론 런타임**: oMLX는 항상 `127.0.0.1`로 띄우고, 앱이 이번 세션에 직접 시작해 PID를 소유한 프로세스만 정지합니다. API 키는 UI 메모리에만 두고 프로세스 인자나 로그에 남기지 않습니다.
 - **클러스터 변경 확인**: 프로비저닝, 클러스터 정지, kagent 설치 전에는 대상 컨텍스트·네임스페이스·위험도를 보여 주고 명시적 확인을 받으며, 진행 중인 클러스터 변경이 있으면 두 번째 요청은 거부합니다.

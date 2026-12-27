@@ -4,12 +4,12 @@ description: Domain API와 웹 콘솔, OIDC 인증, Kubernetes·Flink·Lakekeepe
 project: Beluga
 path: beluga/manager-architecture
 order: 1506
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 컨트롤 플레인 아키텍처
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 <Mermaid chart={`flowchart TB
   USER["브라우저"] --> GW["APISIX · manager 호스트"]
@@ -41,7 +41,7 @@ lastModified: 2026-12-11
 
 | 소스 | 클러스터 기본값 | 내용 |
 |---|---|---|
-| Kubernetes API | 켜짐 | `analytics`·`orchestration`·`lakehouse`·`streaming`·`platform-system`의 워크로드·이벤트 목록(Role `manager-live-reader`, secret·watch·쓰기 없음), Argo CD Application 읽기 |
+| Kubernetes API | 켜짐 | `analytics`·`orchestration`·`lakehouse`·`streaming`의 워크로드·이벤트 목록, `platform-system`은 Grafana·VictoriaMetrics 워크로드 get만(Role `manager-live-reader`, secret·watch·쓰기 없음), Argo CD Application 읽기 |
 | Flink REST | 켜짐 | 잡을 Pipeline으로 매핑, 서비스 헬스 |
 | Lakekeeper(Iceberg REST) | 켜짐 | 전용 클라이언트 `manager-catalog-reader`로 이름만 조회(ADR-0010) |
 | GitHub | 켜짐 | `gitops/values/sso.yaml` 읽기, GitHub App으로 PR 생성 |

@@ -4,12 +4,12 @@ description: Manager's cluster deployment in v0.2.0 — the beluga-platform char
 project: Beluga
 path: beluga/manager-operations
 order: 1508
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Deployment & Operations
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Up to v0.1.0 Manager had no cluster deployment chart. In v0.2.0 there is still no separate chart: the `beluga-platform` chart (`manager.yaml`, `manager-db.yaml`, `manager-live-reader.yaml`) deploys Manager into the `platform-system` namespace, and Argo CD syncs it with the rest of the platform.
 
@@ -21,7 +21,7 @@ Up to v0.1.0 Manager had no cluster deployment chart. In v0.2.0 there is still n
 | Deployment `manager-web` | Unprivileged nginx with a read-only root. ConfigMap `manager-web-config` carries the OIDC issuer and the client `beluga-manager`. CSP `connect-src` allows only its own origin and the `sso` host |
 | APISIX route `manager` | On `manager.<baseDomain>`, `/api/*` goes to domain-api and the rest to web. Both paths use `limit-req` (API 20 rps, burst 40; web 50 rps, burst 100) |
 | CNPG `manager-db` | One instance, PostgreSQL 17.6, TLS. A hook Job applies `files/manager-db/migrations/` as the owner role, and Manager connects only as the writer role |
-| RBAC | Role `manager-live-reader` (list only) in the four data namespaces and `platform-system`; `manager-argocd-app-reader` in `argocd` (get on the `beluga-platform`/`beluga-data` Applications only) |
+| RBAC | Role `manager-live-reader` (list, plus `get` on named objects) in the four data namespaces; a Role of the same name in `platform-system` (`get` on `grafana` and `victoria-metrics` only); `manager-argocd-app-reader` in `argocd` (get on the `beluga-platform`/`beluga-data` Applications only) |
 
 `VERSIONS.md` is the single source of truth for the image digests. v0.2.0 uses images built from main `492b7ef`.
 
@@ -57,7 +57,7 @@ No gateway OIDC is attached (`manager` is `app-oidc` in `sso.yaml`). The SPA log
 |---|---|
 | `tests/23-manager-audit-db.sh` | Audit DB and role permissions |
 | `tests/24-manager-sso-change.sh` | SSO change preview and submit |
-| `tests/25-manager-sso-github.sh` | GitHub PR creation, replay and cancel (steps skipped without the Secret) |
+| `tests/25-manager-sso-github.sh` | GitHub PR creation, replay and cancel (only with `--create-pr` and the Secret; otherwise those steps are skipped) |
 | `tests/30-manager-lakekeeper-assets.sh` | Lakekeeper data assets (needs `MANAGER_LAKEKEEPER_LIVE=1`) |
 
 Static contracts are checked by `scripts/ci/check-manager-db.py`, `check-manager-github.py`, `tests/test_manager_live_rbac.py` and `test_manager_catalog_reader_render.py`.

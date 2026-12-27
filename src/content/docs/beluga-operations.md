@@ -4,12 +4,12 @@ description: dbt·Iceberg 유지보수 DAG 실행, VictoriaMetrics/Grafana 관�
 project: Beluga
 path: beluga/operations
 order: 1503
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 데이터 운영 가이드
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Beluga 데이터 플랫폼을 일상적으로 운영할 때의 지침입니다. 클러스터 명령은 공유 `~/.kube/config`가 아니라 저장소 로컬 kubeconfig를 격리 복사해서 쓰는 것이 저장소의 원칙(`AGENTS.md`)입니다.
 

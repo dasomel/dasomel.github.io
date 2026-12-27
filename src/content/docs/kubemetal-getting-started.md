@@ -4,12 +4,12 @@ description: 릴리스 .dmg 설치 또는 소스 빌드, 사전 요구 사항, �
 project: KubeMetal
 path: kubemetal/getting-started
 order: 1803
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 앱 설치 및 설정
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 KubeMetal을 설치하고 처음 실행해 로컬 MLOps 경로가 동작하는지 확인하기까지의 순서입니다.
 

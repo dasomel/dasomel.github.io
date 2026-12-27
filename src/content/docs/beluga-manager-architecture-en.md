@@ -4,12 +4,12 @@ description: The Domain API and web console, OIDC authentication, Kubernetes/Fli
 project: Beluga
 path: beluga/manager-architecture
 order: 1506
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Control Plane Architecture
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 <Mermaid chart={`flowchart TB
   USER["Browser"] --> GW["APISIX · manager host"]
@@ -41,7 +41,7 @@ lastModified: 2026-12-11
 
 | Source | Cluster default | Content |
 |---|---|---|
-| Kubernetes API | on | Workload and event lists in `analytics`, `orchestration`, `lakehouse`, `streaming` and `platform-system` (Role `manager-live-reader`; no secrets, watch or writes), Argo CD Application reads |
+| Kubernetes API | on | Workload and event lists in `analytics`, `orchestration`, `lakehouse` and `streaming`; in `platform-system` only `get` on the Grafana and VictoriaMetrics workloads (Role `manager-live-reader`; no secrets, watch or writes), Argo CD Application reads |
 | Flink REST | on | Jobs mapped to Pipelines, service health |
 | Lakekeeper (Iceberg REST) | on | Names only, through the dedicated client `manager-catalog-reader` (ADR-0010) |
 | GitHub | on | Reads `gitops/values/sso.yaml`, opens PRs through a GitHub App |

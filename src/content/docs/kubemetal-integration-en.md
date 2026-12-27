@@ -4,12 +4,12 @@ description: "The three levels for attaching KubeMetal to an existing Kubernetes
 project: "KubeMetal"
 path: kubemetal/integration
 order: 1806
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # External Cluster Integration
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 ## Integration Levels — Agent-Only by Default
 
@@ -160,7 +160,7 @@ make app SIGNING_IDENTITY="Developer ID Application: …"
 
 ## Air-Gap Support
 
-In the **Air-Gap Management** tab, download an offline bundle (images, charts, binaries) ahead of time, bring it into the air-gapped network, and perform offline installation and asset version verification.
+In the **Air-Gap** tab, download an offline bundle (images, charts, binaries) ahead of time, bring it into the air-gapped network, and perform offline installation and asset version verification.
 
 - The bundle is collected in `~/.kubemetal/airgap` (scripts can change it with `AIRGAP_DIR`). It holds the K3s binary (arm64), the Kubescape CLI, the kagent CRD and main charts, the images declared by the `scripts/k8s` manifests, and the images no manifest declares (`scripts/airgap/images-helm.txt` — kagent controller, app, UI and tools, kmcp controller, postgres, trivy).
 - Files are downloaded under a temporary name and moved to the final name only on success, and files that are too small (an error response body, for example) do not count as present. If anything fails, the list is printed and the run ends as failed.

@@ -4,12 +4,12 @@ description: 로컬 k3s 위에 Kafka(+CDC) → Flink → Iceberg → Trino/Super
 project: Beluga
 path: beluga/overview
 order: 1500
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 플랫폼 개요
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 **Beluga**는 로컬 VM 위에 독립 k3s 클러스터를 만들고, 그 위에 Kafka(+CDC) → Flink → Iceberg 레이크하우스 → Trino/Superset → Airflow로 이어지는 데이터 플랫폼을 IaC(Vagrantfile + Helm + Argo CD GitOps)로 배포하는 개인/학습 스케일 프로젝트입니다. 업스트림 컴포넌트는 직접 빌드하거나 벤더링하지 않고 배포 시점에 각자의 레지스트리에서 받아옵니다. 예외는 이 저장소가 GHCR에 게시하고 digest로 고정하는 몇 개의 이미지(커넥터 JAR을 넣은 Beluga Flink, dbt 런타임, Manager)입니다.
 

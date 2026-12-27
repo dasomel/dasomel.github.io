@@ -4,12 +4,12 @@ description: CDC·클릭스트림 → Kafka → Flink → Iceberg → dbt/Trino/
 project: Beluga
 path: beluga/architecture
 order: 1501
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 데이터 파이프라인 구조
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Beluga의 데이터 흐름은 Kafka 기반 스트리밍과 Iceberg 레이크하우스를 결합합니다. 아래 테이블·토픽 이름은 `beluga-data` 차트의 Flink SQL(`files/flink-sql/`)과 `dbt/` 프로젝트에서 확인한 값입니다.
 

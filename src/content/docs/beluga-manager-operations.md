@@ -4,12 +4,12 @@ description: v0.2.0의 Manager 클러스터 배포 — beluga-platform 차트 �
 project: Beluga
 path: beluga/manager-operations
 order: 1508
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 배포 및 운영
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 v0.1.0까지 Manager에는 클러스터 배포 차트가 없었습니다. v0.2.0에서는 별도 차트를 만들지 않고 `beluga-platform` 차트(`manager.yaml`, `manager-db.yaml`, `manager-live-reader.yaml`)가 `platform-system` 네임스페이스에 Manager를 배포합니다. Argo CD가 플랫폼의 나머지와 함께 동기화합니다.
 
@@ -21,7 +21,7 @@ v0.1.0까지 Manager에는 클러스터 배포 차트가 없었습니다. v0.2.0
 | Deployment `manager-web` | nginx 비특권 실행, read-only 루트. ConfigMap `manager-web-config`로 OIDC issuer와 클라이언트 `beluga-manager` 전달. CSP `connect-src`는 자기 origin과 `sso` 호스트만 허용 |
 | APISIX 라우트 `manager` | `manager.<baseDomain>`의 `/api/*`는 domain-api, 나머지는 web. 두 경로 모두 `limit-req`(API 20 rps·burst 40, web 50 rps·burst 100) |
 | CNPG `manager-db` | 인스턴스 1개, PostgreSQL 17.6, TLS. hook Job이 `files/manager-db/migrations/`를 owner 롤로 적용하고 Manager는 writer 롤로만 접속 |
-| RBAC | 데이터 네임스페이스 4개와 `platform-system`의 Role `manager-live-reader`(목록 조회만), `argocd`의 `manager-argocd-app-reader`(`beluga-platform`/`beluga-data` Application get만) |
+| RBAC | 데이터 네임스페이스 4개의 Role `manager-live-reader`(목록 조회와 이름을 지정한 get), `platform-system`의 같은 이름 Role(`grafana`·`victoria-metrics` get만), `argocd`의 `manager-argocd-app-reader`(`beluga-platform`/`beluga-data` Application get만) |
 
 이미지 digest의 단일 원천은 `VERSIONS.md`입니다. v0.2.0은 main `492b7ef`에서 빌드한 이미지를 씁니다.
 
@@ -57,7 +57,7 @@ v0.1.0까지 Manager에는 클러스터 배포 차트가 없었습니다. v0.2.0
 |---|---|
 | `tests/23-manager-audit-db.sh` | 감사 DB와 롤 권한 |
 | `tests/24-manager-sso-change.sh` | SSO 변경 미리보기·제출 |
-| `tests/25-manager-sso-github.sh` | GitHub PR 생성·재생·취소 (Secret이 없으면 해당 단계 건너뜀) |
+| `tests/25-manager-sso-github.sh` | GitHub PR 생성·재생·취소 (`--create-pr`을 주고 Secret이 있을 때만, 아니면 해당 단계 건너뜀) |
 | `tests/30-manager-lakekeeper-assets.sh` | Lakekeeper 데이터 자산 (`MANAGER_LAKEKEEPER_LIVE=1` 필요) |
 
 정적 계약은 `scripts/ci/check-manager-db.py`, `check-manager-github.py`와 `tests/test_manager_live_rbac.py`, `test_manager_catalog_reader_render.py`가 검사합니다.

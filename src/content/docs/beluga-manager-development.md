@@ -4,12 +4,12 @@ description: beluga 저장소의 manager/ 에서 Domain API와 웹 콘솔을 fix
 project: Beluga
 path: beluga/manager-development
 order: 1507
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 로컬 개발 가이드
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 별도로 클론할 저장소는 없습니다. 아카이브된 `dasomel/beluga-manager`가 아니라 beluga를 클론한 뒤 `manager/`에서 모든 명령을 실행합니다. `manager/`는 자체 `package.json`과 lockfile을 가진 npm workspace이며, Node.js는 `^22.22.2`, `^24.15.0` 또는 26 이상이 필요합니다.
 

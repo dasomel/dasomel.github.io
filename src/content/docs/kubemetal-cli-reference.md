@@ -4,12 +4,12 @@ description: KubeMetal 저장소의 make 타깃 전체와 변수, 환경 변수,
 project: KubeMetal
 path: kubemetal/cli-reference
 order: 1808
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Make 타깃·스크립트 레퍼런스
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 소스에서 KubeMetal을 다룰 때의 진입점은 `make help`이고, Makefile 레시피가 정본입니다. 앱 안의 클러스터 VM 크기는 호스트 RAM에서 산정하지만, Makefile의 `cluster-up`은 64GB 호스트 기준값(6CPU/12GB)을 씁니다. 기본 목표(`make`만 실행)는 `help`입니다.
 

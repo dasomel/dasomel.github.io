@@ -4,12 +4,12 @@ description: Vagrant VM 4대 → k3s → Cilium/MetalLB → DNS → Argo CD GitO
 project: Beluga
 path: beluga/getting-started
 order: 1502
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 클러스터 설치 가이드
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Vagrant 기준 환경(마스터 1대 + 워커 3대)에서 Beluga를 띄우는 절차입니다. 이 경로가 참조 토폴로지이며, Colima 단일 노드와 Kakao Cloud는 마지막 절에서 다룹니다.
 
@@ -19,13 +19,13 @@ VM 4대와 전체 데이터 스택을 함께 띄우므로 가벼운 데모가 �
 
 | 프로파일 | 마스터 | 워커 3대(각) | 추가 구성 |
 |---|---|---|---|
-| 32 (기본) | 2 vCPU / 4GB | 4 vCPU / 8GB | Trino coordinator 단독, OpenMetadata 꺼짐 |
+| 32 | 2 vCPU / 4GB | 4 vCPU / 8GB | Trino coordinator 단독, OpenMetadata 꺼짐 |
 | 48 | 2 vCPU / 4GB | 4 vCPU / 10GB | OpenMetadata, Trino worker 켜짐 |
-| 64 | 2 vCPU / 6GB | 4 vCPU / 12GB | 48과 같고 메모리만 더 큼 |
+| 64 (저장소 기본) | 2 vCPU / 6GB | 4 vCPU / 12GB | 48과 같고 메모리만 더 큼 |
 
-- 호스트 RAM은 최소 32GB입니다. `scripts/common/env.sh`가 호스트 RAM으로 프로파일을 고르고, `BELUGA_PROFILE=32|48|64`로 직접 지정할 수 있습니다(다른 값은 거부).
+- v0.2.0의 `configs/cluster.env`는 `BELUGA_PROFILE=64`와 VM 메모리를 고정하고 `scripts/common/env.sh`가 이 파일을 먼저 읽습니다. 그래서 호스트 RAM 자동 감지는 동작하지 않고 환경 변수 `BELUGA_PROFILE`도 덮어써집니다. 기본값은 VM에 합계 42GB를 할당하므로, 작은 호스트에서는 이 파일의 `BELUGA_PROFILE`, `MASTER_MEMORY`, `WORKER_MEMORY`를 위 표에 맞춰 함께 고칩니다(프로파일 값은 32·48·64만 허용).
 - 하이퍼바이저는 VMware Fusion(arm64, 기본 `vmware_desktop`) 또는 VirtualBox(amd64)이며 `configs/cluster.env`의 `VAGRANT_PROVIDER`로 고릅니다.
-- 도구: Vagrant, kubectl, helm. 32GB 프로파일은 메모리 예산이 빠듯하므로 다른 무거운 VM과 동시에 띄우지 않는 편이 좋습니다.
+- 도구: Vagrant, kubectl, helm. 32GB 호스트에서 32 프로파일을 써도 메모리 예산이 빠듯하므로 다른 무거운 VM과 동시에 띄우지 않는 편이 좋습니다.
 
 ## 2. 클러스터 구동
 
@@ -81,8 +81,8 @@ kubectl -n cert-manager get secret beluga-internal-ca-secret -o jsonpath='{.data
 저장소에는 비밀번호가 없습니다. 부트스트랩이 `openssl rand`로 값을 만들어 Secret `beluga-credentials`(`platform-system`)에 저장하고, 차트 values 기본값은 `SET-AT-BOOTSTRAP` placeholder입니다.
 
 ```bash
-bash scripts/credentials.sh        # 서비스별 URL·계정·비밀번호 요약 (--raw: key=value만)
 bash scripts/kubeconfig.sh         # 저장소 로컬 .kube/config 생성 (--merge: ~/.kube/config에 beluga 컨텍스트 병합)
+bash scripts/credentials.sh        # 서비스별 URL·계정·비밀번호 요약 (--raw: key=value만)
 make status                        # VM과 전체 파드 상태
 ```
 
@@ -102,7 +102,7 @@ make lint       # shellcheck + helm lint
 make test       # tests/run-all.sh: 01~31 라이브 검증 전부 (클러스터 필요)
 ```
 
-`tests/run-all.sh`는 클러스터 상태(01), Kafka·CDC(02), Flink·Iceberg(03), Trino(04), Airflow·Superset(05)부터 권한 회귀, 게이트웨이 SSO, Manager 감사 DB·SSO 변경, dbt, Iceberg 유지보수, CDC WAL, 경보 파이프라인(31)까지 31개 스크립트를 순서대로 실행합니다. 일부는 조건이 없으면 건너뜁니다: `tests/27`은 `DBT_RUN_ID`, `tests/28`은 `MAINT_RUN_ID`, `tests/30`은 `MANAGER_LAKEKEEPER_LIVE=1`이 필요하고, `tests/25`는 GitHub App Secret이 없으면 PR 생성 단계를 건너뜁니다.
+`tests/run-all.sh`는 클러스터 상태(01), Kafka·CDC(02), Flink·Iceberg(03), Trino(04), Airflow·Superset(05)부터 권한 회귀, 게이트웨이 SSO, Manager 감사 DB·SSO 변경, dbt, Iceberg 유지보수, CDC WAL, 경보 파이프라인(31)까지 31개 스크립트를 순서대로 실행합니다. 일부는 조건이 없으면 건너뜁니다: `tests/27`은 `DBT_RUN_ID`, `tests/28`은 `MAINT_RUN_ID`, `tests/30`은 `MANAGER_LAKEKEEPER_LIVE=1`이 필요하고, `tests/25`는 `--create-pr` 없이는 PR을 만들지 않으므로 `make test`에서는 PR 생성 단계를 건너뜁니다.
 
 ## 7. 다른 배포 경로
 

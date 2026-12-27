@@ -4,12 +4,12 @@ description: 메모리 압력·배터리·발열 가드레일과 시작 전 자�
 project: KubeMetal
 path: kubemetal/operations
 order: 1804
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 성능 최적화 & 운영
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 Apple Silicon의 통합 메모리를 K8s VM과 호스트 MLX 작업이 나눠 쓰기 때문에, KubeMetal 운영의 중심은 "자원 상태가 나쁠 때 새 작업을 시작하지 않고, 이미 도는 학습은 멈춰 세운다"는 가드레일입니다.
 

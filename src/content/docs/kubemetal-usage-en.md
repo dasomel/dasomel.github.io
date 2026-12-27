@@ -4,12 +4,12 @@ description: "How to run KubeMetal, what the eight tabs and the MLX Studio and k
 project: "KubeMetal"
 path: kubemetal/usage
 order: 1805
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Usage
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 ## Requirements
 
@@ -33,7 +33,7 @@ Apple Silicon only. There is no MLX compute path on Intel Macs. For installation
 | **MLX Studio** | Four sub-tabs — Environment / Runtime / Training / Serving & Chat (table below) |
 | **Data** | Ingestion DAG (web·RSS / file / HF → chunking → LanceDB → SeaweedFS S3 backup), RAG search (dense, lexical, hybrid, exact, auto), DVC dataset version management |
 | **Access Console** | Credential-free one-click access to provisioned services such as MLflow / SeaweedFS Filer, health status lookup, S3 API URL and credentials |
-| **Air-Gap Management** | Download and offline install of an offline bundle (images, charts, binaries) for air-gapped networks, asset version verification |
+| **Air-Gap** | Download and offline install of an offline bundle (images, charts, binaries) for air-gapped networks, asset version verification |
 
 ### MLX Studio Sub-tabs
 
@@ -50,7 +50,7 @@ Until the MLX environment is installed, the training and serving cards are shown
 
 - **Header**: host memory use (used/total GB and percentage), GPU utilization when it can be read, a `VM: vz + virtiofs` badge, and a Korean/English toggle.
 - **Sidebar**: next to the tab list, the chip name, CPU core count, GPU core count (when read) and memory. The hardware spec is read once per app run.
-- **Status summary strip (Dashboard)**: four dots for Cluster / Stack / Integration / Forwarding, shown as "All Stacks Ready" when all are ready.
+- **Status summary strip (Dashboard)**: appears with the label "All Stacks Ready" once the cluster, stack and integration are ready, and shows four dots for Cluster / Stack / Integration / Forwarding.
 
 ## How to Run
 

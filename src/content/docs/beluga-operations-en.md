@@ -4,12 +4,12 @@ description: Running the dbt and Iceberg maintenance DAGs, VictoriaMetrics/Grafa
 project: Beluga
 path: beluga/operations
 order: 1503
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Data Operations Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Guidance for day-to-day operation of the Beluga data platform. The repository's rule (`AGENTS.md`) is to run cluster commands with an isolated copy of the repo-local kubeconfig, never the shared `~/.kube/config`.
 
