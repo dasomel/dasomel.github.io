@@ -38,7 +38,7 @@ Narwhal은 통합 과정의 장애를 `docs/common/lessons-log.md`에 날짜별�
 | `regression-check-kakao.sh` | `--static`, `--runtime`, `--all`(기본). `--json-report <path>`, `--md-report <path>`로 검사 ID·결과·시각·실행 ID·저장소 커밋을 담은 리포트를 함께 씀 |
 | `verify-cluster.sh` | `--stage=phase1`(nodes, kube-vip, etcd, cilium, core), `--stage=phase2-infra`(nodes, network, tls, dns), `--stage=phase2-apps`(nodes, database, keycloak, monitoring, platform, istio, gitops, routes, podhealth), `--section=<이름>`, `--quick`. 실패가 있으면 1로 종료 |
 | `test-sso.sh` | `--section=`: `tls`, `keycloak`, `scopes`, `clients`, `token`, `apps`, `rbac`, `acl`, `endpoints` |
-| `verify-backup.sh` | `--section=`: `velero`, `seaweedfs`, `cnpg`, `openbao`, `restore`. `--restore`는 복원 시뮬레이션 실행 |
+| `verify-backup.sh` | `--section=`: `velero`, `seaweedfs`, `cnpg`, `openbao`, `restore`. `--restore`는 복원 시뮬레이션이지만 v1.6.0에서는 잘못된 필드(`namespaceMappings`) 때문에 복원 요청이 거부되어 검증 근거로 쓸 수 없음(main에서 수정, [PR #1208](https://github.com/dasomel/narwhal/pull/1208), 미릴리스) |
 | `verify-isolation.sh` | `local` 또는 `kakao`. 노드별로 route, networkd drop-in, 직접 egress, 미러 응답, APT 소스, (kakao) 메타데이터 라우트를 확인. `EXPECT=open`이면 직접 egress가 성공해야 통과. 종료 코드는 실패한 노드 수 |
 
 Kakao 클러스터에서는 `verify-cluster.sh`에 `PROVIDER=kakao DOMAIN=kakao.narwhal.internal`을, `regression-check-kakao.sh`에 `DOMAIN=kakao.narwhal.internal`을 넘깁니다. 같은 검사를 `make test`(정적 + JSON 리포트)와 `make e2e`(전체)로도 실행할 수 있습니다. 단일 항목만 보는 점검 스크립트(`scripts/verify/`)는 [운영 도구 레퍼런스](/oss/narwhal/reference)에 정리했습니다.

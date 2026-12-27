@@ -17,7 +17,7 @@ lastModified: 2026-12-28
 
 | 대상 | 방식 | 스케줄 | 보관 |
 |---|---|---|---|
-| `iam`·`devtools`의 CNPG 라벨 리소스 | Velero `daily-databases` | 매일 01:00 | 14일 |
+| **실제 백업 대상 없음**(아래 참고) | Velero `daily-databases` | 매일 01:00 | 14일 |
 | 클러스터 전체(`kube-system`·`storage`·`monitoring` 제외) | Velero `daily-full` (Kopia fs-backup) | 매일 02:00 | 7일 |
 | PostgreSQL `narwhal-db` | CNPG barman (base + WAL) | 매일 02:00 UTC | 7일 |
 | Gitea (`devtools`) | Velero `daily-gitea` | 매일 03:00 | 14일 |
@@ -31,6 +31,13 @@ Velero 저장소는 SeaweedFS S3의 `velero` 버킷이며 Velero는 `storage` �
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage"
 vagrant ssh master-1 -c "kubectl exec -n storage deployment/velero -- \
   velero restore create --from-backup <backup-name>"
+```
+
+**v1.6.0의 `daily-databases`는 `Completed`로 끝나도 항목을 0개 백업합니다.** `iam`·`devtools`에서 CNPG 라벨을 찾지만 `narwhal-db`는 `database` 네임스페이스에 있기 때문입니다. PostgreSQL은 위 표의 CNPG barman 백업(base + WAL)이 보호하므로, DB 복구에는 그쪽을 쓰고 `daily-databases`를 근거로 삼지 마십시오. main에서는 이 스케줄을 제거했습니다([PR #1208](https://github.com/dasomel/narwhal/pull/1208), 미릴리스). 다른 백업도 항목 수가 0이 아닌지 확인합니다.
+
+```bash
+vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage \
+  -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,ITEMS:.status.progress.itemsBackedUp"
 ```
 
 `Completed`는 백업 작업이 끝났다는 뜻이지 복원 가능성을 증명하지 않습니다. 네임스페이스를 지우기 전에 Velero가 보호하지 않는 데이터가 있는지 먼저 확인합니다.
