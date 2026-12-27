@@ -9,7 +9,7 @@ lastModified: 2026-12-27
 
 # 포트폴리오 컨트롤 플레인
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main a192156 (2026-12-27) · 2026-12-27 확인
 
 OpenForge는 OSS 포트폴리오의 엔지니어링 상태를 **리뷰 가능하고 증거에 기반한 컨트롤 플레인**으로 관리합니다. 각 저장소는 자신의 구현에 대한 권위 소스로 남고, OpenForge는 상태 업데이트가 리뷰·병합된 뒤의 **공식 교차 프로젝트 상태**를 기록합니다.
 
@@ -62,7 +62,7 @@ planned → designing → implementing → verifying → implemented → adopted
 
 ## 현재 레지스트리 요약
 
-`projects.json`(updated_at 2026-12-22)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, Kairos 13개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
+`projects.json`(updated_at 2026-12-27)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, Kairos, OSS Agent Toolkit 14개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
 
 | 항목 | 값 |
 |---|---|
