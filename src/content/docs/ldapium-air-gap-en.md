@@ -4,19 +4,19 @@ description: The single-directory bundle built by offline-bundle.sh, verificatio
 project: ldapium
 path: ldapium/air-gap
 order: 1703
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Air-Gap Deployment
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 Everything ldapium needs at runtime can travel as one directory. Build the bundle with `scripts/offline-bundle.sh` on a connected machine, then verify and install it with `scripts/offline-install.sh` inside the disconnected network. There is no script that pushes to an internal registry; the image archives are loaded onto the nodes directly.
 
 ## 1. Build the bundle (connected machine)
 
 ```bash
-scripts/offline-bundle.sh 0.3.3 ./bundle
+scripts/offline-bundle.sh 0.4.0 ./bundle
 ```
 
 It requires `docker`, `docker buildx`, `helm`, `jq` and `sha256sum`. The result looks like this:
@@ -77,6 +77,8 @@ helm rollback directory --namespace directory
 ```
 
 Take a backup before upgrading. The images of the revision you roll back to are already on the node from the earlier bundle, so rollback needs no network either.
+
+Going from 0.3.3 to 0.4.0 needs the [Upgrading](/oss/en/ldapium/upgrading) steps. On a multi-provider cluster, migrate the session log **before** the upgrade with `scripts/replication-sessionlog.sh` from a `v0.4.0` checkout; the bundle layout has no `scripts/`, so carry the checkout in as well. Replace the ACL rule on every existing volume, standalone included, separately. On multi-provider, keep writes stopped for the whole rollout and compare the nodes before and after.
 
 ## 5. Vulnerability data
 

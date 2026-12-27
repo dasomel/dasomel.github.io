@@ -4,12 +4,12 @@ description: 서버 이미지 환경 변수와 Helm chart 값(디렉터리, 한�
 project: ldapium
 path: ldapium/configuration
 order: 1706
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 설정 레퍼런스
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
 이 문서는 서버 이미지(`image/entrypoint.sh`, `image/README.md`)와 Helm chart(`charts/ldapium/values.yaml`, `charts/ldapium/README.md`)가 받는 설정을 한곳에 모은 것입니다. 관리 UI와 머신 인증 설정은 [관리 UI와 HTTP API](/oss/ldapium/management-ui), [머신 bearer 인증](/oss/ldapium/machine-auth)에, 감사·지표 설정은 [감사 로그와 관측성](/oss/ldapium/audit-observability)에 따로 정리했습니다.
 
@@ -35,7 +35,7 @@ Helm을 쓰면 아래 변수는 chart 값에서 자동으로 채워집니다(오
 | `LDAP_ROOT_DN` | 필수 | `dc=`로 시작해야 하며 비어 있으면 기동 거부 | `ldap.rootDN` |
 | `LDAP_ORG_NAME` | root DN의 첫 `dc=` | root 항목의 `o:` | `ldap.orgName` |
 | `LDAP_ADMIN_DN` | `cn=admin,<root DN>` | RDN은 `cn=`이어야 함 | `ldap.adminDN` |
-| `LDAP_ADMIN_PASSWORD` / `_FILE` | 생성 | `_FILE`이 우선. 둘 다 없으면 새 볼륨에서만 64자리 hex를 생성해 `.credentials/ldap-admin-password`(600)에 저장. replication이 켜졌거나 기존 설정이 원래 비밀번호를 요구하면 생성하지 않고 기동 거부 | `auth.*` |
+| `LDAP_ADMIN_PASSWORD` / `_FILE` | 생성 | `_FILE`이 우선. 둘 다 없으면 새 볼륨에서만 64자리 hex를 생성해 `.credentials/ldap-admin-password`(600)에 저장. replication이 켜졌거나 기존 설정이 원래 비밀번호를 요구하면 생성하지 않고 기동 거부. replication에서는 큰따옴표(`"`)를 넣지 않음(아래 Replication 참고) | `auth.*` |
 | `LDAP_ANONYMOUS_READ_BASE` | 빈 값(DIT 전체) | 익명 읽기(`entry`/`uid`/`objectClass`)를 이 하위 트리로 좁힘 | `ldap.anonymousReadBase` |
 | `LDAP_SEED_DIR` | `/opt/ldifs` | 이 디렉터리의 `*.ldif`를 정렬 순서로 `ldapadd`. base DIT를 만드는 노드의 첫 bootstrap에서 한 번만 실행하며, 실패하면 bootstrap 전체를 되돌리고 다음 기동에 재시도 | `seed.*` |
 | `LDAP_LOG_LEVEL` | `stats` | `slapd -d`에 전달 | `ldap.logLevel` |
@@ -80,6 +80,33 @@ Helm을 쓰면 아래 변수는 chart 값에서 자동으로 채워집니다(오
 - 이 빌드의 Argon2 기본 비용은 `m=7168,t=5,p=1`(해시당 7 MiB, 5회 반복, 1 스레드)이므로 로그인 부하가 큰 환경에서는 CPU·메모리 산정에 반영합니다.
 - chart는 replication과 `ldap.lastBind.enabled=true`를 함께 쓰면 `ldap.lastBind.allowWithReplication=true` 없이는 렌더를 거부합니다(분할 중 bind 기록이 다른 노드의 비밀번호 변경을 되돌린 사례 때문).
 
+### 기본 ACL과 self-service 속성
+
+0.4.0부터 새로 bootstrap한 디렉터리에서는 일반 사용자가 자기 항목의 다음 속성을 읽을 수만 있고 쓸 수 없습니다. 관리자만 바꿉니다.
+
+- ppolicy 관련: `pwdPolicySubentry`, `pwdReset`, `pwdStartTime`, `pwdEndTime`, `pwdAccountLockedTime`
+- POSIX 신원: `uidNumber`, `gidNumber`, `homeDirectory`, `loginShell` (LDAP을 통한 self-service `chsh`는 동작하지 않음)
+- shadow 만료: `shadowMin`, `shadowMax`, `shadowWarning`, `shadowInactive`, `shadowExpire`, `shadowFlag` (`shadowLastChange`는 계속 본인이 씀)
+- proxy authorization: `authzTo`, `authzFrom`
+
+`mail`, `gecos`, `displayName` 같은 프로필 속성은 의도적으로 본인이 쓸 수 있으므로 애플리케이션은 이 값으로 권한을 판단하지 말고 그룹 멤버십을 써야 합니다.
+
+> **기존 볼륨은 업그레이드만으로 ACL이 바뀌지 않습니다.** ACL은 bootstrap 때만 기록되므로 standalone을 포함한 모든 기존 볼륨에서, `cn=config`가 복제되지 않으니 **모든 노드에** `cn=admin,cn=config`로 직접 교체해야 합니다. 교체하기 전까지 예전 권한이 그대로 남습니다.
+
+먼저 `olcDatabase={1}mdb,cn=config`의 `olcAccess`를 조회합니다. `to attrs=pwdPolicySubentry`로 시작하는 규칙(0.2.0 이후)이 있으면 그 인덱스 `N`을 그대로 써서 교체합니다. `N`은 보통 `{2}`이고 `LDAP_ANONYMOUS_READ_BASE`를 쓰면 `{4}`, `prepare`/`dedicated` 복제 신원이면 하나 더 밀리며 운영자가 앞에 넣은 규칙에 따라서도 달라지므로 조회 결과의 인덱스를 씁니다.
+
+```ldif
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+delete: olcAccess
+olcAccess: {N}
+-
+add: olcAccess
+olcAccess: {N}to attrs=pwdPolicySubentry,pwdReset,pwdStartTime,pwdEndTime,pwdAccountLockedTime,uidNumber,gidNumber,homeDirectory,loginShell,shadowMin,shadowMax,shadowWarning,shadowInactive,shadowExpire,shadowFlag,authzTo,authzFrom by self read by * break
+```
+
+그런 규칙이 없으면(0.1.x) 아무것도 지우지 말고 `to * by self write ...` catch-all 규칙 바로 앞에 같은 `add`만 합니다. 교체한 뒤에는 사용자가 이미 써 둔 값(특히 `modifiersName`이 본인인 POSIX·shadow 값)을 검토합니다. 저장된 `authzTo`/`authzFrom`은 규칙을 바꿔도 남으며, `prepare`/`dedicated` 복제 신원 노드는 그런 값이 하나라도 있으면 다음 기동에서 종료합니다. 검색·삭제·복구 명령은 저장소 `image/README.md`의 "Access control (ACL)"에 있습니다.
+
 ### 하드닝(opt-in, 기존 클라이언트를 깰 수 있음)
 
 | 변수 | chart 값 | 동작 | 제약 |
@@ -120,15 +147,28 @@ chart에는 mTLS 설정 경로가 없습니다. 프로젝트 문서는 CA가 신
 | 변수 | 기본값 | 설명 | chart 값 |
 |---|---|---|---|
 | `LDAP_REPLICATION_ENABLED` | `false` | N-way multi-provider | `replication.enabled`(미설정이면 `replicaCount > 1`일 때 자동) |
-| `LDAP_REPLICATION_PEERS` | replication 시 필수 | 자신을 포함한 모든 노드의 LDAP URL(쉼표 구분) | chart가 headless Service로 생성 |
+| `LDAP_REPLICATION_PEERS` | replication 시 필수 | 자신을 포함한 모든 노드의 LDAP URL(쉼표 구분). 각 노드는 자기 `LDAP_SERVER_ID` 위치에 둠 | chart가 headless Service로 생성 |
 | `LDAP_SERVER_ID` | 호스트 이름의 `-<N>` + 1 | `1`..`4095`. 호스트 이름이 `-<N>`로 끝나지 않으면 기동 거부 | StatefulSet ordinal |
 | `LDAP_REPLICATION_BIND_DN` | 관리자 DN | peer bind 신원 | `replication.bindDN` |
 | `LDAP_REPLICATION_PASSWORD` / `_FILE` | 관리자 비밀번호 | | `replication.existingSecret` / `existingSecretKey`(dedicated 전용) |
 | `LDAP_REPLICATION_RETRY` | `5 10 30 +` | `olcSyncrepl retry=` | `replication.retry` |
 | `LDAP_REPLICATION_INTERVAL` | `00:00:00:10` | `olcSyncrepl interval=` | `replication.interval` |
 | `LDAP_REPLICATION_IDENTITY` | `admin` | `admin` / `prepare` / `dedicated`. [운영 및 백업/복구](/oss/ldapium/operations)의 "전용 복제 신원 전환" 참고 | `replication.identity` |
+| `LDAP_REPLICATION_SESSIONLOG` | `0` | syncprov session log 크기(`olcSpSessionlog`). `0`은 없음, 그 외 `1`..`9999999`(앞자리 0 불가). 노드가 syncprov overlay를 **만들 때만** 쓰며 기존 값은 바꾸지 않음 | `replication.sessionlog`(기본 미설정) |
+| `LDAP_REPLICATION_SESSIONLOG_PEER_CHECK` | `true` | `false`면 peer에게 묻지 않고 위 값을 씀(overlay 생성 때와 기동 시 `MIXED` 경고 모두). 모든 노드를 직접 확인한 뒤에만 | `replication.sessionlogPeerCheck`(기본 미설정) |
+| `LDAP_REPLICATION_SESSIONLOG_WAIT` | `60` | overlay를 만들기 전 peer 응답을 기다리는 초. 넘기면 종료 | 없음 |
+| `LDAP_BOOTSTRAP_HEALTH_SECONDS` | `3600` | peer를 기다렸던 serverID 1이 bootstrap·seed 중에도 health probe에 응답하는 시간(초) | 없음 |
 
 `replication.clusterDomain`(기본 `cluster.local`)은 peer FQDN과 UI의 기본 `LDAP_URL`을 만드는 데 쓰입니다.
+
+0.4.0의 복제 동작에서 설정할 때 알아야 할 것은 다음과 같습니다.
+
+- **session log**: 0.3.3까지 만든 클러스터는 `olcSpSessionlog: 100`이라 내려갔던 provider가 변경을 영구히 놓칠 수 있습니다(#524). 새 클러스터는 session log를 만들지 않으며, 기존 multi-provider 클러스터는 **업그레이드 전에** [`replication-sessionlog.sh`](/oss/ldapium/operator-scripts)로 이전해야 합니다. 복제에 별도 bind DN/비밀번호를 `ldap://`로 쓰면 `replication.sessionlog: 0`을 명시해야 새 pod가 기동합니다.
+- **새 클러스터**: serverID 1은 모든 peer가 비어 있다고 확인될 때만 디렉터리를 만들고, 그 전에는 `WAITING` 상태로 bind를 거부합니다. 마지막 노드가 뜬 뒤에야 쓸 수 있습니다. 데이터가 어디에도 없는 새 클러스터인데 peer가 뜰 수 없을 때만 `touch /var/lib/openldap/run/confirm-new-cluster`로 한 번 확인합니다.
+- **새로 만들거나 다시 만든 노드**: 전체 복사본을 받을 때까지 client와 peer에 닫혀 있고, 나열한 모든 peer가 응답해야 열립니다. `WAITING` 로그의 사유를 읽은 뒤에만 `confirm-first-sync`를 씁니다. 데이터를 오프라인으로 적재했다면 `echo done > .first-sync`로 표시합니다(`restore.sh`는 자동).
+- 모든 `olcSyncrepl`에는 `keepalive=10:3:5`가 고정으로 붙습니다(설정 없음).
+- **비밀번호의 큰따옴표**: 복제 신원이 `admin`(기본)이나 `prepare`일 때 관리자 또는 복제 비밀번호에 `"`가 있으면 복제 설정에 잘못 기록되어 노드가 복사본을 받지 못하거나 기동하지 않습니다(0.3.3도 동일). `dedicated`는 큰따옴표와 백슬래시를 거부합니다.
+- 알려진 미해결 문제: 다른 노드에 쓰는 중에 노드를 재시작하면 항목이 조용히 사라지거나 삭제한 항목이 되살아날 수 있습니다(#545, #536). 재시작·업그레이드 전에 [업그레이드](/oss/ldapium/upgrading) 문서를 확인하십시오.
 
 ### 감사
 
@@ -158,10 +198,10 @@ chart에는 mTLS 설정 경로가 없습니다. 프로젝트 문서는 CA가 신
 | `pdb.enabled` / `minAvailable` | `true` / `1` | `replicaCount > 1`일 때만 렌더 |
 | `topologySpreadConstraints` | `[]` | 비어 있고 `replicaCount > 1`이면 hostname 분산 기본값 주입 |
 | `nodeSelector` / `tolerations` / `affinity` | 빈 값 | |
-| `startupProbe` | period `5`, failure `60` | 세 probe 모두 ldapi 소켓의 `ldapwhoami` |
+| `startupProbe` | period `5`, failure `60` | 세 probe 모두 ldapi 소켓의 `ldapwhoami`. replication에서 readiness는 첫 복사 중인 노드(모든 peer가 응답할 때)를 NotReady로 둠 |
 | `livenessProbe` / `readinessProbe` | period `10`, timeout `5`, failure `3` | |
 | `seed.enabled` / `seed.ldifs` | `false` / `{}` | 파일 이름→LDIF 맵을 ConfigMap으로 `LDAP_SEED_DIR`에 마운트. 프로젝트는 기본 샘플 데이터를 제공하지 않음 |
-| `tests.enabled` / `write` / `timeoutSeconds` | `true` / `true` / `60` | `helm test` pod. `write=false`면 읽기 검사만 |
+| `tests.enabled` / `write` / `timeoutSeconds` | `true` / `true` / `60` | `helm test` pod. `write=false`면 읽기 검사만. 시작할 때 Service와 모든 replica가 base DN에 응답할 때까지 `timeoutSeconds` 안에서 기다림 |
 | `networkPolicy.enabled` | `false` | 아래 참고 |
 | `networkPolicy.ingressFrom` | `[{podSelector: {}}]` | 389/636 허용 peer. 빈 목록은 allow-all이 되므로 렌더 실패 |
 | `networkPolicy.monitoringNamespaceSelector` | `kubernetes.io/metadata.name: monitoring` | `metrics.enabled`일 때 9330 스크랩 허용 namespace |
@@ -195,5 +235,6 @@ chart는 잘못된 조합을 설치 시점이 아니라 렌더 시점에 막습�
 - `ui.metrics.enabled`인데 `ui.metrics.networkPolicy.from`이 비어 있거나 `ui.metrics.port`가 `8080`
 - `ui.basePath` 형식 오류 또는 ingress 경로가 그 prefix로 시작하지 않음
 - `ui.machineAuth.write.enabled`인데 `ui.machineAuth.enabled`, `ui.idempotency.enabled`, `ui.replicaCount=1` 중 하나라도 충족하지 않음
+- replication과 `metrics.enabled`, `tls.enabled`를 함께 쓸 때 `tls.caFile`이 개인 키를 가리킴
 
 저장소의 `values.schema.json`도 렌더 시점에 값 형식을 검사합니다(예: `ldap.limits.pagedTotal`의 `1.5`, `0`, 음수 거부).

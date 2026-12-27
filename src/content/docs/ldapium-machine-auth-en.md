@@ -4,12 +4,12 @@ description: Opt-in machine auth that calls /api with Keycloak service account t
 project: ldapium
 path: ldapium/machine-auth
 order: 1708
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Machine Bearer Authentication
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 By default the management UI backend accepts only session cookies. With `MACHINE_AUTH_ENABLED=true` (chart `ui.machineAuth.enabled`), it accepts a Keycloak service account access token (`client_credentials`) as `Authorization: Bearer` and runs only a fixed set of operations. When off, the `Authorization` header is ignored, no response changes, and the chart renders nothing for it. The source documents are `docs/api.md` (machine bearer auth section), `docs/machine-keycloak-client.md`, `docs/machine-ldap-account.md`, `docs/machine-write-account.md` and `docs/machine-auth-operations.md` in the repository.
 
@@ -24,7 +24,7 @@ By default the management UI backend accepts only session cookies. With `MACHINE
   M --> L["OpenLDAP ACL"]
   W --> L`} />
 
-The effective permission is **the intersection of the token's scopes and the server's per-client ceiling (`MACHINE_ALLOWED_CLIENTS`)**. Each request binds as a dedicated LDAP account and closes the connection afterwards, and LDAP ACLs enforce read-only access. Apply and verify the ACLs on every LDAP node.
+The effective permission is **the intersection of the token's scopes and the server's per-client ceiling (`MACHINE_ALLOWED_CLIENTS`)**. Each request binds as a dedicated LDAP account and closes the connection afterwards, and LDAP ACLs enforce read-only access. Apply and verify the ACLs on every LDAP node. 0.4.0 adds the POSIX, shadow and `authzTo`/`authzFrom` attributes to the server image's self-read rule. Upgrading does not change existing volumes, and where machine ACL fragments were prepended the index of the rule to replace has shifted, so use the index the search shows ([Configuration Reference](/oss/en/ldapium/configuration)).
 
 ## Read operations (8, all GET)
 

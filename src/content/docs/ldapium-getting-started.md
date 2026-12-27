@@ -1,17 +1,17 @@
 ---
 title: 설치 및 배포 가이드
-description: make 기반 Docker Compose 로컬 실행과 OCI Helm chart 0.3.3 설치, helm test 검증.
+description: make 기반 Docker Compose 로컬 실행과 OCI Helm chart 0.4.0 설치, helm test 검증.
 project: ldapium
 path: ldapium/getting-started
 order: 1702
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 설치 및 배포 가이드
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
-ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.3.3`은 어디서나 같은 의미입니다.
+ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.4.0`은 어디서나 같은 의미입니다. 0.3.3에서 올리는 경우에는 [업그레이드](/oss/ldapium/upgrading)의 필수 절차를 먼저 확인하십시오. 업그레이드만으로는 기존 볼륨의 ACL이 바뀌지 않습니다.
 
 ## Docker Compose (로컬)
 
@@ -32,7 +32,7 @@ make local-credentials
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.3 \
+  --version 0.4.0 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -48,7 +48,7 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 (umask 077; openssl rand -base64 24 | tr -d '\n' > admin.pw)
 kubectl create namespace directory
 kubectl -n directory create secret generic ldapium-admin --from-file=admin-password=admin.pw
-helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.3 \
+helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.4.0 \
   --namespace directory --set auth.existingSecret=ldapium-admin
 ```
 
@@ -60,6 +60,8 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.3 \
 --set backup.enabled=true # data tree와 cn=config 정기 dump
 ```
 
+`replicaCount=3`인 새 클러스터는 모든 pod가 뜬 뒤에야 디렉터리가 만들어집니다. 그 전의 pod 0은 Ready여도 bind를 거부하고 로그에 `WAITING`을 남기며, `helm install --wait` 완료도 모든 pod에 데이터가 있다는 증거가 아닙니다. 스크립트는 Ready가 아니라 base DN 검색 성공을 기다리십시오. 데이터가 남아 있을 수 있는 클러스터를 수동으로 새 클러스터로 확인해서는 안 됩니다. replication을 쓸 때 관리자·복제 비밀번호에는 큰따옴표(`"`)를 넣지 마십시오.
+
 ## 설치 검증: helm test
 
 ```bash
@@ -68,7 +70,7 @@ helm test directory --namespace directory --logs
 
 테스트 pod는 서버 이미지를 LDAP 클라이언트로만 사용해 다음을 확인합니다.
 
-- 관리자 bind로 root DSE 조회, root DN 존재
+- Service와 모든 replica가 관리자 bind로 base DN 검색에 응답할 때까지 대기, root DN 존재
 - `ou=helm-test` 아래 OU/사용자/그룹 생성 후 삭제
 - 테스트 사용자에 `memberOf`가 채워지는지(`memberof` overlay가 실제로 로드됐는지)
 - 중복 `uid`·`mail`이 거부되는지(`unique` overlay)

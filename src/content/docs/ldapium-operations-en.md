@@ -4,12 +4,12 @@ description: TLS renewal and two-step CA rotation, the ldapsearch-based backup C
 project: ldapium
 path: ldapium/operations
 order: 1704
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Operations & Backup
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 This page summarizes the operating procedures in `charts/ldapium/README.md` and `docs/ha-profile.md`. Read the original runbooks before applying them.
 
@@ -35,6 +35,8 @@ kubectl -n <ns> rollout status statefulset/<fullname>
 
 With `replicaCount > 1` this is a rolling restart behind the PodDisruptionBudget and LDAPS keeps answering. A single replica is unavailable for one pod restart, so schedule a window.
 
+On a multi-provider install this rolling restart can also lose entries under writes (#545, #536; not fixed), so stop writes first and [compare the nodes](/oss/en/ldapium/troubleshooting) afterwards.
+
 **Replacing the CA is two rotations.** First publish a `ca.crt` holding both the old and new CA and restart, so every pod trusts both; then swap in leaf certificates issued by the new CA and restart again; finally drop the old CA. Done in one step it breaks replication, because pods that have not restarted yet do not trust the certificate presented by pods that have.
 
 ## Backup
@@ -44,6 +46,7 @@ With `replicaCount > 1` this is a rolling restart behind the PodDisruptionBudget
 - Defaults: `backup.schedule: "0 2 * * *"`, `backup.retentionDays: 7`, `backup.persistence.size: 5Gi`, `concurrencyPolicy: Forbid`
 - With `backup.recordToDirectory: true`, each successful run is recorded under `cn=backup,ou=operations,<rootDN>`, so the UI can show "last backup" with a plain LDAP read.
 - When TLS is enabled, the backup Job connects over `ldaps://` too.
+- Since v0.4.0 the files of the backup CronJob, `backup.sh` and the evidence export are **owner-only**. A copy job running as another uid fails; files already on the volume keep their mode.
 - **Replication is not backup.** A bad delete reaches every replica within seconds.
 
 Outside Kubernetes (`docker run`/Compose) the scripts do the same job:
@@ -67,9 +70,9 @@ kubectl -n directory scale statefulset directory-ldapium --replicas=0
   --confirm-offline
 ```
 
-The chart README also documents a manual path in a throwaway pod with the PVCs attached: `slapadd -n 0` (config), then `slapadd -n 1` (data), re-create the `.bootstrapped` marker, then `chown 999:999`.
+The chart README also documents a manual path in a throwaway pod with the PVCs attached: `slapadd -n 0` (config), then `slapadd -n 1` (data), re-create the `.bootstrapped` marker, then `chown 999:999`. Since v0.4.0 the restored data must also be recorded as complete (`echo done > /var/lib/openldap/data/.first-sync`). `restore.sh` does it; with a leftover `pending` the node discards the data.
 
-**Replicated restore**: restoring ordinal `-0` alone lets the other peers replicate their post-delete state back. Scale the StatefulSet to 0, delete the PVCs of every ordinal except `-0`, restore into `-0`, bring up only `-0` and verify, then scale back to the original count. Never `slapadd` the same backup onto every replica.
+**Replicated restore**: restoring ordinal `-0` alone lets the other peers replicate their post-delete state back. Scale the StatefulSet to 0, delete the PVCs of every ordinal except `-0`, restore into `-0`, bring up only `-0` and verify, then scale back to the original count. The others copy from `-0` while closed (with an older image, add one at a time and compare entry counts). Do not start an empty `-0` with `replicaCount: 1` while claims of other ordinals exist: replication is off, it creates a new directory, and scaling up then deletes entries. Never `slapadd` the same backup onto every replica.
 
 ## RPO / RTO
 
@@ -79,11 +82,16 @@ The chart README also documents a manual path in a throwaway pod with the PVCs a
 ## Upgrades
 
 - v0.3.1 → v0.3.2 and v0.3.2 → v0.3.3 need no configuration change, only the image/chart version bump (CHANGELOG). Per-release actions are collected on [Upgrading](/oss/en/ldapium/upgrading).
+- **v0.3.3 → v0.4.0 needs action.** Multi-provider clusters must migrate off the session log before upgrading (#524), and every existing volume needs the self-service ACL rule replaced. Follow the [seven steps](/oss/en/ldapium/upgrading) in order.
 - Patch upgrades within 2.6.x and chart-version bumps on the same OpenLDAP are verified in place on every CI run. 2.5.x → 2.6.x and image downgrades are not tested; treat them as a backup restore.
 - Preflight: back up and verify → `helm upgrade --dry-run=client` and check the image → `scripts/check-versions.sh` → know the revision to roll back to. Rollback is `helm rollback <release>`.
 
 ## Replication caveats
 
+- **Stop writes before any restart.** A restart under writes can silently lose entries (#545) or bring deleted ones back (#536); not fixed. A consumer stalled beyond `LDAP_WRITE_TIMEOUT` (#546) and a delete racing a change (#548) are not fixed either ([Troubleshooting](/oss/en/ldapium/troubleshooting)).
+- A new multi-provider cluster is usable only after the last node has started, and serverID 1 waits for its peers (#528). A new or rebuilt node stays closed until its first copy is complete (#534). Check with a search of the base DN, not `helm install --wait` or Ready.
+- A standalone or serverID 1 node that lost only its config volume refuses to start and leaves the database on the data volume untouched (#528).
+- v0.4.0 adds the `LDAPiumReplicationPeerMissing` and `LDAPiumReplicationPeerUnreachable` alerts. During a partition the delta freezes, so lag and divergence alerts can stay quiet.
 - Keep `ldap.lastBind.enabled` off on multi-provider installs; a bind recorded during a partition was observed reverting a password change made on another node.
 - Watch lag and divergence with `LDAPiumReplicationLag` and `LDAPiumContextCSNDivergence` (alert rules from `metrics.prometheusRule.enabled`) and the opt-in `replication.check.divergence.enabled`.
 - The `replication.check.*` CronJob (including divergence detection) renders only with `replication.identity=dedicated`. Clusters in `admin` mode are watched through the alert rules.
@@ -115,6 +123,8 @@ By default (`replication.identity: admin`) every node binds for replication with
 | `dedicated` | Every node acts only as a consumer and binds as `cn=replicator` over verified LDAPS. It does not create the base DIT, so an empty node stays empty while it waits for peers |
 
 Preconditions: TLS enabled with a CA that verifies every peer certificate (`tls.enabled`, `tls.existingSecret`, `tls.caFile`), no `LDAP_TLS_MUTUAL_AUTH`, no `olcAuthzRegexp`/`olcAuthIDRewrite`, no `authzTo`/`authzFrom` entries, and an admin DN different from the reserved DNs. If any of these fails, the image refuses to start. The `dedicated` replication password must be printable ASCII of at least 32 characters with at least 10 distinct characters, different from the admin password, and peers must be exactly of the form `ldaps://host[:port]`.
+
+With `admin` (default) or `prepare`, do not use a double quote (`"`) in the admin or replication password: it is written wrongly into the replication settings (a known issue in v0.4.0). From v0.4.0 users cannot write `authzTo`/`authzFrom`, but existing volumes need the [ACL rule replaced](/oss/en/ldapium/upgrading).
 
 1. **prepare**: roll every node to `prepare` one at a time (no replication password yet).
 2. **G1 configuration gate**: `scripts/check-replication-identity.sh --configuration-only` must report `PASS` on every node.

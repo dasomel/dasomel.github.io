@@ -4,12 +4,12 @@ description: Make targets, credential, backup and restore script options, dedica
 project: ldapium
 path: ldapium/operator-scripts
 order: 1710
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Operator Scripts and Make Targets
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 This page lists the operator- and user-facing tools in the repository's `Makefile` and `scripts/`. CI-only helpers (for example `e2e-ldaps-probe.sh`) and test fixtures are left out. As a rule, no script takes a password as a command-line argument; they read it from a file or an environment variable.
 
@@ -48,6 +48,10 @@ This page lists the operator- and user-facing tools in the repository's `Makefil
 ldapwhoami -x -D cn=admin,dc=example,dc=org -y <(./scripts/get-credentials.sh --password-only)
 ```
 
+From 0.4.0, `export-audit-log.sh`, `bench-replication.sh`, `detect-config-drift.sh` and `scripts/dev/keycloak-local.sh` send the LDAP password over stdin instead of a `-w` argument. `export-audit-log.sh` runs `kubectl exec -i`, and `detect-config-drift.sh` runs `kubectl exec -i` without `sh -c`.
+
+The local Keycloak helper for development (`scripts/dev/keycloak-local.sh`) gives `cn=keycloak-svc` a new random password on every `up` (needs `openssl`) and sends it to `kcadm.sh` in a request body on stdin. An account created earlier with the fixed password gets a new one on the next `up`; if you will not run `up` again against that directory, delete the entry. It stops if an entry at that DN was not created by the helper.
+
 ## Backup and restore script options
 
 `scripts/backup.sh -b ROOT_DN [options]`
@@ -64,6 +68,28 @@ ldapwhoami -x -D cn=admin,dc=example,dc=org -y <(./scripts/get-credentials.sh --
 | `--no-record` | | Does not write a success record at `cn=backup,ou=operations,<root DN>` (a failed record only warns, and the backup still counts as successful) |
 
 `scripts/restore.sh --backup-dir DIR [--manifest FILE] --target-config DIR --target-data DIR --confirm-offline [--force-empty]` does not connect to LDAP or start slapd, and runs only once `--confirm-offline` confirms the target is offline. It keeps the Base64 encoding of non-ASCII DNs and rejects unsupported encoding paths before emptying the target. `scripts/verify-backup.sh MANIFEST.sha256` checks files against the manifest. The procedure is in [Operations & Backup](/oss/en/ldapium/operations).
+
+From 0.4.0, `backup.sh` and `export-incident-evidence.sh` create their output with `umask 077` also when `--password-file` is used or no password is needed, and the chart's backup CronJob creates owner-only files. Verify, ship and restore as the same user (uid 999 for the CronJob's files) or as root, and check copy jobs that run as another uid. Existing files keep their mode, so run `chmod -R go-rwx` once on earlier output you keep. `restore.sh` marks the restored data as complete (`.first-sync`).
+
+## Session log migration (`scripts/replication-sessionlog.sh`)
+
+Removes the syncprov session log from multi-provider clusters created up to 0.3.3 (#524). It only uses `cn=config`, so run it from a `v0.4.0` checkout against the running release before upgrading. It needs Python 3 and whichever of `kubectl`, `docker` or the OpenLDAP client tools matches the target. Single-replica installs are not affected.
+
+| Subcommand | Effect |
+|---|---|
+| `status` | Session log setting per node. Warns `MIXED` when they differ |
+| `check` | Compares every entry (`entryCSN` and user attributes) on every node. Prints attribute names, never values |
+| `disable` | Only when all nodes are up and identical: removes `olcSpSessionlog` lowest serverID first, writes and removes one test entry, and compares again. Safe to re-run |
+
+Choose one target: `-r <release>` (with `-n`), `--statefulset`, `--container` (once per node) or `--uri` (once per node). The password is read from the node container's environment, or the `--admin-password-file` value is passed over stdin; it never appears in an argument list. `--uri` requires `--admin-password-file`, and `ldap://` needs `--allow-cleartext`. Use `--config-password-file` if the `cn=config` admin password differs.
+
+```bash
+scripts/replication-sessionlog.sh status -n <ns> -r <release>
+scripts/replication-sessionlog.sh check  -n <ns> -r <release>
+scripts/replication-sessionlog.sh disable -n <ns> -r <release>
+```
+
+Stop writes during `check` and `disable` and take a backup first. Data is never repaired automatically. If it stops halfway, restart nothing and follow [Upgrading](/oss/en/ldapium/upgrading).
 
 ## Dedicated replication identity (`scripts/replication-identity.sh`)
 
@@ -103,6 +129,12 @@ Validates an external LDIF with `slapadd -u` (a dry run that writes nothing) ins
 | `machine-revocation.sh` | Manages machine token revocation entries |
 | `check-machine-write-acl.sh` | Checks the machine write ACL order (read-only) |
 
+What changed in 0.4.0:
+
+- `export-audit-log.sh` no longer loses records when the log or accesslog holds bytes that are not UTF-8 (on macOS the run aborted part-way). Such bytes appear as `\udc80`-`\udcff`, so consumers must accept or replace lone surrogates.
+- The audit export parsers refuse, without decoding, a base64 value containing characters outside the base64 alphabet. Output for valid input is unchanged.
+- `detect-config-drift.sh` and `export-incident-evidence.sh` could leave part of the replication password in their output when it contains a double quote, or all of it when it is not ASCII. **Take new baselines and delete the old ones**, and check evidence bundles from earlier versions before sharing them.
+
 Options and output are in [Audit and Observability](/oss/en/ldapium/audit-observability) and [Machine Bearer Authentication](/oss/en/ldapium/machine-auth).
 
 ## Benchmarks
@@ -125,7 +157,7 @@ Results (1M/10M profiles, estimates for 30M and above, SLO criteria) are in the 
 | `check-versions.sh` | Checks that the release version (chart `version`, default image tag, compose images) and the OpenLDAP version (chart `appVersion`, Dockerfile `OPENLDAP_VERSION`) each agree |
 | `check-modules.sh` | Checks that the modules the Dockerfile builds, the modules the bootstrap LDIF loads and the UI deployment metadata agree |
 | `check-base-images.sh` | Checks that every `FROM` is pinned by digest and that the digest is a manifest list covering every shipped architecture |
-| `verify-chart-schema.sh` | Renders the chart's per-conditional-path profiles and validates them against the Kubernetes schema with kubeconform |
+| `verify-chart-schema.sh` | Renders the chart's per-conditional-path profiles and validates them against the Kubernetes 1.32.0 and 1.37.4 schemas with kubeconform (`KUBERNETES_VERSIONS` overrides the list) |
 | `licenses.sh [--check]` | Regenerates the third-party license list, or checks freshness and the allow-list |
 | `govulncheck.sh` | Go vulnerability check |
 | `bundle-go-modules.sh` | Bundles the Go module cache of `ui/backend` into a tarball so source builds work in an air-gapped network |

@@ -4,22 +4,24 @@ description: ldapium 릴리스 간 업그레이드 절차. 사전 점검, helm u
 project: ldapium
 path: ldapium/upgrading
 order: 1712
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 업그레이드
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
-저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.3.3/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.3.3 릴리스에 함께 들어갔습니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
+저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.4.0 릴리스 기준입니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
 
 ## 버전 번호 읽는 법
 
 - **git 태그 `vX.Y.Z` 하나가 chart와 이미지 두 개를 같은 번호로 냅니다.** `image.tag`와 `ui.image.tag`는 비워 두면 chart 버전을 따르므로 chart를 올리면 두 이미지도 함께 올라갑니다.
-- **`appVersion`은 서버 이미지에 컴파일된 OpenLDAP 버전입니다**(chart 0.3.3에서 `2.6.16`). 이미지 태그로 쓰이지 않습니다.
+- **`appVersion`은 서버 이미지에 컴파일된 OpenLDAP 버전입니다**(chart 0.4.0에서 `2.6.16`). 이미지 태그로 쓰이지 않습니다.
 - 0.x 동안은 minor 릴리스에서도 호환이 깨질 수 있고, 그럴 때는 CHANGELOG가 밝힙니다.
 
 ## 업그레이드 전 점검
+
+> **다중 provider 클러스터: 쓰기 중의 rolling restart나 업그레이드는 `contextCSN`이 같고 알림도 없이 항목을 조용히 잃거나 삭제한 항목을 되살릴 수 있습니다**(#545, #536, 미해결). 쓰기를 중지하고 모든 노드를 비교하십시오([문제 해결](/oss/ldapium/troubleshooting)). `helm upgrade`는 비교 없이 pod를 차례로 바꾸므로 롤아웃 내내 쓰기를 중지합니다.
 
 `.github/workflows/upgrade-e2e.yml`이 관문으로 돌리는 순서 그대로입니다.
 
@@ -57,7 +59,7 @@ helm test <release> -n <ns> --logs
 
 - **`--reuse-values` 대신 전체 values 파일을 넘깁니다.** 설치 후 추가된 chart 키가 기본값이 아니라 빈 값으로 들어갑니다. 백업 CronJob에 `RECORD_TO_DIRECTORY=`가 비어 들어가 기능이 조용히 꺼진 사례가 있습니다.
 - **`backup.enabled=true`면 `--wait` 대신 StatefulSet을 기다립니다.** `WaitForFirstConsumer` 스토리지 클래스에서는 CronJob이 처음 돌기 전까지 백업 PVC가 `Pending`이라 `--wait`가 타임아웃까지 멈춥니다.
-- **중단 시간.** `replicaCount > 1`이면 PodDisruptionBudget 아래에서 pod를 하나씩 바꾸므로 쓰기 가능한 endpoint가 계속 남습니다. replica 하나면 재시작 한 번만큼 멈추니 작업 시간을 잡습니다.
+- **중단 시간.** `replicaCount > 1`이면 PodDisruptionBudget 아래에서 pod를 하나씩 바꾸므로 쓰기 가능한 endpoint가 계속 남습니다. 단, 다중 provider에서는 위 경고대로 롤아웃 동안 쓰기를 중지합니다. replica 하나면 재시작 한 번만큼 멈추니 작업 시간을 잡습니다.
 - **검증 범위.** 2.6.x 안의 패치 업그레이드와 같은 OpenLDAP에서의 chart 상향은 매 CI에서 제자리로 확인합니다. 2.5.x → 2.6.x 같은 메이저 이동은 검증하지 않으니 복원으로 다룹니다. 살아 있는 `cn=config`가 참조하는 overlay·모듈을 빼면 slapd가 뜨지 못해 롤아웃이 멈춥니다.
 - **따라오지 않는 설정.** TLS, size·time limit, 비밀번호 해시, unique 속성, password policy, `LDAP_DB_MAX_SIZE`, 감사·accesslog, 익명 읽기 base는 첫 bootstrap 때만 기록되므로 기존 볼륨에서 값을 바꿔도 소용없습니다. hardening과 ppm 같은 모듈 설정은 기동마다 맞춰집니다([설정 레퍼런스](/oss/ldapium/configuration)).
 
@@ -101,6 +103,7 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 | 0.3.0 → 0.3.1 | 없음 | `ui.basePath` opt-in |
 | 0.3.1 → 0.3.2 | 없음 | OpenLDAP 2.6.15 → 2.6.16 |
 | 0.3.2 → 0.3.3 | 없음 | 보안·유지보수 릴리스, `appVersion` `2.6.16` 그대로 |
+| 0.3.3 → 0.4.0 | **있음** | 보안·데이터 안전 릴리스. 아래 7단계 |
 
 ### 0.1.x → 0.2.0
 
@@ -132,3 +135,111 @@ scripts/offline-install.sh --bundle ./bundle-<new> --release <release> \
 - **0.3.1**: `ui.basePath`(`UI_BASE_PATH`)를 켜면 프록시가 접두사를 지우지 않고 넘겨야 하고, SSO redirect URI에 접두사를 넣어야 하며, 쿠키도 접두사 범위로 바뀝니다.
 - **0.3.2**: CI가 매번 검증하는 2.6.x 패치 이동입니다. #398 accesslog 문제는 2.6.16에도 남아 `extended`/`all`은 계속 거부됩니다.
 - **0.3.3**: 설정 변경 없이 이미지와 chart 버전만 올리면 됩니다. UI 백엔드와 exporter를 Go `1.27.5`(`ui/backend`는 `go 1.26.12`)와 `golang.org/x/net` v0.64.0으로 빌드해, UI 백엔드에서 도달 가능한 표준 라이브러리 취약점 다섯 건을 고쳤습니다. 서버 이미지를 직접 빌드한다면 새 빌드 인자 `APPLY_RETRY_DIFF_PATCH`(기본 `true`)가 0.3.0의 `retry_diff` 패치 적용 여부를 정합니다. 기본값을 그대로 두면 이전과 같습니다.
+
+### 0.3.3 → 0.4.0
+
+**조치가 필요합니다.** `appVersion`은 `2.6.16` 그대로입니다. 아래 7단계는 [릴리스 노트](https://github.com/dasomel/ldapium/releases/tag/v0.4.0)의 순서 그대로이며, 순서를 바꾸지 마십시오. 상세 절차는 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#033--040)에 있습니다. `scripts/`의 명령은 `v0.4.0`을 checkout한 저장소에서 실행합니다(`python3` 필요).
+
+1. **백업을 받고 검증합니다.** 명령은 위의 "업그레이드 전 점검" 1번과 같습니다.
+
+2. **다중 provider: 쓰기를 중지하고 모든 노드의 항목을 비교합니다**(#545, #536, #534). 5단계가 끝날 때까지 쓰기를 계속 중지합니다. 건수나 `contextCSN`이 아니라 DN 목록을 비교하며, 부족한 노드는 나머지를 건드리지 않은 상태에서 다시 만듭니다. Kubernetes는 첫 줄, Docker는 둘째 줄(**모든** 노드를 지정)을 씁니다.
+
+   ```bash
+   scripts/replication-sessionlog.sh check -n <ns> -r <release>
+   scripts/replication-sessionlog.sh check --container ldap1 --container ldap2 --container ldap3
+   ```
+
+3. **다중 provider: 업그레이드 *전에* 세션 로그를 걷어냅니다**(#524). 0.1.0~0.3.3이 만든 `olcSpSessionlog: 100`이 남아 있으면 내려갔던 provider가 변경을 영구히 놓칠 수 있고, 업그레이드는 저장된 설정을 바꾸지 않습니다. 단일 replica 설치는 해당하지 않습니다. 재시작·업그레이드·스케일·노드 점검을 멈추고 `check`와 `disable` 동안 쓰기를 중지합니다. 도구는 `cn=config`만 쓰므로 실행 중인 0.3.3에서 동작하며, **어떤 노드든 재시작하기 전에** 끝내야 합니다.
+
+   ```bash
+   scripts/replication-sessionlog.sh status -n <ns> -r <release>
+   scripts/replication-sessionlog.sh check  -n <ns> -r <release>
+   ```
+
+   `check`가 DN을 나열하면 자동으로 고쳐지는 것은 없습니다. `IN FLIGHT`는 읽는 동안 쓰기가 있었다는 뜻이니 쓰기를 멈추고 다시 실행합니다. `DIFFERS`는 다음처럼 처리합니다.
+
+   - 속성이 다름: 올바른 사본이 있는 노드에서 다시 씁니다. 낡은 노드에 쓰면 옛 값이 덮어씁니다.
+   - 일부 노드에 항목이 없음: 있어야 하는 항목이면 가진 노드에서 속성 하나를 바꾸고, 없어야 하는 항목이면 **아직 가진 노드에서** 삭제합니다. 어느 쪽인지는 도구가 판단하지 못합니다.
+   - referral 항목은 `ldapmodify -M` / `ldapdelete -M`이 필요합니다.
+
+   모든 노드가 올라온 상태에서 실행합니다.
+
+   ```bash
+   scripts/replication-sessionlog.sh disable -n <ns> -r <release>
+   ```
+
+   `disable`은 모든 멤버가 올라와 있고 동일할 때만 진행해 serverID 1부터 속성을 제거하고, 시험 항목 하나를 만들었다 지운 뒤 다시 비교합니다. 중간에 멈추면 아무것도 재시작하지 말고 모든 노드를 올린 뒤 `check` → 복구 → `disable`을 다시 합니다. 일부만 바뀐 혼합 클러스터는 모든 노드의 정상 데이터를 지울 수 있습니다. 기동을 거부하는 노드가 있으면 `helm upgrade`를 쓰지 말고 [원문 절차](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#a-node-that-refuses-to-start)를 따릅니다. Kubernetes가 아니면 `-n`/`-r` 대신 Docker는 노드마다 `--container <name>`, 그 밖에는 `--admin-password-file`과 함께 노드마다 `--uri ldaps://...`를 씁니다.
+
+4. **복제 신원이 `prepare` 또는 `dedicated`인 경우: 지금 6단계(ACL 규칙 교체)를 먼저 하고, 예상 밖의 `authzTo`/`authzFrom` 값을 삭제합니다. 둘 다 노드가 재시작하기 전에 해야 합니다.** 값이 하나라도 남으면 그 노드는 다음 기동에서 거부합니다. 규칙을 먼저 바꾸지 않으면 사용자가 다시 써 넣을 수 있습니다. 아래로 찾고, 직접 설정하지 않은 값은 관리자로 `delete: authzTo`(또는 `delete: authzFrom`) modify 합니다.
+
+   ```sh
+   ldapsearch -x -H ldap://<host> -D <admin DN> -W -b <root DN> \
+     '(|(authzTo=*)(authzFrom=*))' authzTo authzFrom modifiersName
+   ```
+
+5. **업그레이드한 뒤 노드를 다시 비교합니다.** `helm upgrade`는 비교 없이 pod를 차례로 바꾸고 chart로는 멈출 수 없으므로, 롤아웃 내내 쓰기를 중지합니다.
+
+   ```bash
+   helm upgrade <release> oci://ghcr.io/dasomel/charts/ldapium --version 0.4.0 \
+     -n <ns> -f values.yaml
+   kubectl -n <ns> rollout status statefulset/<fullname>
+   helm test <release> -n <ns> --logs
+   scripts/replication-sessionlog.sh check -n <ns> -r <release>
+   ```
+
+6. **단독 설치를 포함한 모든 기존 볼륨: 모든 노드의 self-service ACL 규칙을 교체하고 저장된 값을 검토합니다.** ACL은 bootstrap 때만 기록되므로 하지 않으면 사용자가 자기 POSIX 신원(`uidNumber`, `gidNumber`, `homeDirectory`, `loginShell`, shadow 만료 속성)과 `authzTo`/`authzFrom`을 계속 바꿀 수 있습니다. `cn=config`는 복제되지 않으니 **노드마다** `cn=admin,cn=config`로 실행합니다. 업그레이드 전에 해도 됩니다. 먼저 현재 규칙을 봅니다.
+
+   ```sh
+   ldapsearch -x -H ldap://<host> -D cn=admin,cn=config -W -o ldif-wrap=no \
+     -b 'olcDatabase={1}mdb,cn=config' -s base olcAccess
+   ```
+
+   **`to attrs=pwdPolicySubentry`로 시작하는 규칙이 있으면**(0.2.0 이후) 그 자리에서 교체합니다. `N`은 검색 결과의 인덱스를 씁니다(보통 `{2}`이지만 설정에 따라 다릅니다).
+
+   ```sh
+   ldapmodify -x -H ldap://<host> -D cn=admin,cn=config -W <<'EOF'
+   dn: olcDatabase={1}mdb,cn=config
+   changetype: modify
+   delete: olcAccess
+   olcAccess: {N}
+   -
+   add: olcAccess
+   olcAccess: {N}to attrs=pwdPolicySubentry,pwdReset,pwdStartTime,pwdEndTime,pwdAccountLockedTime,uidNumber,gidNumber,homeDirectory,loginShell,shadowMin,shadowMax,shadowWarning,shadowInactive,shadowExpire,shadowFlag,authzTo,authzFrom by self read by * break
+   EOF
+   ```
+
+   **그런 규칙이 없으면**(0.1.x) 삽입합니다. `N`은 catch-all `to * by self write by users read by anonymous none` 규칙의 인덱스이며, 그 규칙이 하나 밀립니다. 아무것도 삭제하지 않습니다.
+
+   ```sh
+   ldapmodify -x -H ldap://<host> -D cn=admin,cn=config -W <<'EOF'
+   dn: olcDatabase={1}mdb,cn=config
+   changetype: modify
+   add: olcAccess
+   olcAccess: {N}to attrs=pwdPolicySubentry,pwdReset,pwdStartTime,pwdEndTime,pwdAccountLockedTime,uidNumber,gidNumber,homeDirectory,loginShell,shadowMin,shadowMax,shadowWarning,shadowInactive,shadowExpire,shadowFlag,authzTo,authzFrom by self read by * break
+   EOF
+   ```
+
+   검색을 다시 실행해 규칙에 위 속성이 모두 있고 catch-all 바로 앞에 있는지 확인합니다. 직접 만든 규칙이 이 속성의 쓰기를 누군가에게 허용한다면 이 규칙보다 앞에 둡니다. 그 다음 사용자가 이미 바꾼 값을 검토합니다(`modifiersName`이 본인인 항목 등).
+
+   ```sh
+   ldapsearch -x -H ldap://<host> -D <admin DN> -W -b <root DN> \
+     '(|(objectClass=posixAccount)(objectClass=shadowAccount))' \
+     uidNumber gidNumber homeDirectory loginShell shadowExpire shadowMax shadowInactive modifiersName
+   ldapsearch -x -H ldap://<host> -D <admin DN> -W -b <root DN> \
+     '(|(pwdPolicySubentry=*)(pwdReset=*)(pwdStartTime=*)(pwdEndTime=*)(pwdAccountLockedTime=*))' \
+     pwdPolicySubentry pwdReset pwdStartTime pwdEndTime pwdAccountLockedTime modifiersName
+   ```
+
+7. **백업·증거 파일은 이제 소유자만 읽을 수 있습니다.** `scripts/backup.sh`, `scripts/export-incident-evidence.sh`, chart 백업 CronJob이 소유자 전용 파일을 만듭니다. 다른 사용자로 읽는 작업이 있는지 확인하고, 검증·전송·복원은 같은 사용자(CronJob 파일은 uid 999)나 root로 합니다. 이전 실행의 파일은 권한이 그대로이므로 한 번 정리합니다.
+
+   ```bash
+   chmod -R go-rwx ./backups
+   ```
+
+**업그레이드와 함께 달라지는 동작**
+
+- **새 다중 provider 클러스터는 마지막 노드가 뜬 뒤에야 쓸 수 있습니다.** serverID 1은 모든 peer가 비어 있다고 확인될 때만 디렉터리를 만들고, 데이터가 있는 peer에는 합류하며, 그 밖에는 기다립니다(#528). 그동안 pod 0은 Ready이므로 스크립트는 Ready가 아니라 base DN 검색 성공을 기다려야 합니다. 새 클러스터에서 영영 뜨지 않는 peer가 있으면, 데이터를 가진 노드가 하나도 없을 때에 한해 node 1 안에서 `touch /var/lib/openldap/run/confirm-new-cluster`로 한 번 확인합니다. 별도 복제 bind DN/비밀번호를 `ldap://`로 쓰면 비어 있음을 증명할 수 없어 `ldaps://`를 쓰거나 확인해야 합니다. 이미 데이터가 있는 노드는 업그레이드로 달라지지 않습니다.
+- **새로 만들거나 재구축한 노드는 첫 복사가 끝날 때까지 닫혀 있습니다**(#534). 클라이언트 작업을 받지 않고 아무에게도 복제하지 않으며, 모든 peer가 응답해야 열립니다. 상태는 data 볼륨의 `.first-sync`에 기록되고, 오프라인으로 적재한 데이터는 `echo done > .first-sync`로 완료 표시해야 합니다(`restore.sh`는 자동). `.first-sync`가 `done`이 아닌 노드를 옛 이미지로 롤백하지 말고 두 볼륨을 먼저 삭제합니다.
+- **config 볼륨을 잃어도 데이터베이스는 지워지지 않습니다**(#528). 단독과 serverID 1은 데이터베이스는 있는데 config 볼륨이 빈 경우 기동을 거부하고, 파일은 있는데 `data.mdb`가 없는 데이터베이스 디렉터리도 거부합니다([문제 해결](/oss/ldapium/troubleshooting)).
+- **`olcSyncrepl`에 `keepalive=10:3:5`가 추가됩니다**(#526). 별도 조치는 없으며, 업그레이드 전에 만든 `scripts/detect-config-drift.sh` 기준선은 한 번 차이를 보고하니 새로 만듭니다.
+- **새 클러스터는 세션 로그를 만들지 않습니다.** `replication.sessionlog`를 0보다 크게 두지 말고, 복제가 별도 bind DN/비밀번호를 `ldap://`로 쓰면 `replication.sessionlog: 0`을 명시합니다. 이전 후 옛 `cn=config` dump를 한 노드에만 복원하지 말고, 옛 `cn=config`를 복원했다면 `disable`을 다시 실행합니다.

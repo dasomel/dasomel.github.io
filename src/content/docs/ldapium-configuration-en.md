@@ -4,12 +4,12 @@ description: Tables of the server image environment variables and Helm chart val
 project: ldapium
 path: ldapium/configuration
 order: 1706
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Configuration Reference
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 This page collects the settings that the server image (`image/entrypoint.sh`, `image/README.md`) and the Helm chart (`charts/ldapium/values.yaml`, `charts/ldapium/README.md`) accept. Management UI and machine-auth settings are in [Management UI and HTTP API](/oss/en/ldapium/management-ui) and [Machine Bearer Authentication](/oss/en/ldapium/machine-auth); audit and metrics settings are in [Audit and Observability](/oss/en/ldapium/audit-observability).
 
@@ -35,7 +35,7 @@ With Helm, these variables are filled from chart values (right-hand column). Wit
 | `LDAP_ROOT_DN` | required | Must start with `dc=`; empty refuses to start | `ldap.rootDN` |
 | `LDAP_ORG_NAME` | first `dc=` of the root DN | `o:` of the root entry | `ldap.orgName` |
 | `LDAP_ADMIN_DN` | `cn=admin,<root DN>` | RDN must be `cn=` | `ldap.adminDN` |
-| `LDAP_ADMIN_PASSWORD` / `_FILE` | generated | `_FILE` wins. If neither is set, a 64-digit hex value is generated on a new volume only and stored in `.credentials/ldap-admin-password` (600). With replication on, or when the existing config needs the original password, it refuses to start instead of generating | `auth.*` |
+| `LDAP_ADMIN_PASSWORD` / `_FILE` | generated | `_FILE` wins. If neither is set, a 64-digit hex value is generated on a new volume only and stored in `.credentials/ldap-admin-password` (600). With replication on, or when the existing config needs the original password, it refuses to start instead of generating. With replication, do not use a double quote (`"`) (see Replication below) | `auth.*` |
 | `LDAP_ANONYMOUS_READ_BASE` | empty (whole DIT) | Narrows anonymous read (`entry`/`uid`/`objectClass`) to this subtree | `ldap.anonymousReadBase` |
 | `LDAP_SEED_DIR` | `/opt/ldifs` | `ldapadd` of every `*.ldif` here in sorted order. Runs once, on the first bootstrap of the node that creates the base DIT; on failure the whole bootstrap is rolled back and retried on the next start | `seed.*` |
 | `LDAP_LOG_LEVEL` | `stats` | Passed to `slapd -d` | `ldap.logLevel` |
@@ -80,6 +80,33 @@ If applying or verifying fails, startup stops; `0`, leading zeros, negative and 
 - The default Argon2 cost in this build is `m=7168,t=5,p=1` (7 MiB per hash, 5 iterations, 1 thread); account for it in CPU and memory sizing where login load is high.
 - With replication and `ldap.lastBind.enabled=true` together, the chart refuses to render without `ldap.lastBind.allowWithReplication=true` (bind records during a partition reverted a password change made on another node).
 
+### Default ACL and self-service attributes
+
+From 0.4.0, on a newly bootstrapped directory an ordinary user can only read, not write, the following attributes of its own entry. Only the admin changes them.
+
+- ppolicy: `pwdPolicySubentry`, `pwdReset`, `pwdStartTime`, `pwdEndTime`, `pwdAccountLockedTime`
+- POSIX identity: `uidNumber`, `gidNumber`, `homeDirectory`, `loginShell` (self-service `chsh` over LDAP stops working)
+- shadow ageing and expiry: `shadowMin`, `shadowMax`, `shadowWarning`, `shadowInactive`, `shadowExpire`, `shadowFlag` (`shadowLastChange` stays self-writable)
+- proxy authorization: `authzTo`, `authzFrom`
+
+Profile attributes such as `mail`, `gecos` and `displayName` stay self-writable by design, so applications must not use them for authorization; use group membership.
+
+> **Upgrading does not change the ACL of an existing volume.** The ACL is written at bootstrap only, so on every existing volume, standalone included, replace it by hand as `cn=admin,cn=config` on **every node** (`cn=config` is not replicated). Until then the old permissions remain.
+
+First read `olcAccess` of `olcDatabase={1}mdb,cn=config`. If there is a rule starting with `to attrs=pwdPolicySubentry` (0.2.0 and later), replace it in place at its index `N`. `N` is normally `{2}`, `{4}` with `LDAP_ANONYMOUS_READ_BASE`, one more with replication identity `prepare`/`dedicated`, and it shifts with rules you prepended, so use the index the search showed.
+
+```ldif
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+delete: olcAccess
+olcAccess: {N}
+-
+add: olcAccess
+olcAccess: {N}to attrs=pwdPolicySubentry,pwdReset,pwdStartTime,pwdEndTime,pwdAccountLockedTime,uidNumber,gidNumber,homeDirectory,loginShell,shadowMin,shadowMax,shadowWarning,shadowInactive,shadowExpire,shadowFlag,authzTo,authzFrom by self read by * break
+```
+
+If there is no such rule (0.1.x), delete nothing and only `add` the same rule directly before the `to * by self write ...` catch-all. Afterwards review values users may already have written (especially POSIX and shadow values whose `modifiersName` is the user). Stored `authzTo`/`authzFrom` values survive the rule change, and a node with replication identity `prepare`/`dedicated` exits at its next start if any exists. The search, delete and recovery commands are under "Access control (ACL)" in the repository's `image/README.md`.
+
 ### Hardening (opt-in, can break existing clients)
 
 | Variable | Chart value | Effect | Constraints |
@@ -120,15 +147,28 @@ The chart has no mTLS setting. The project docs warn that a certificate the CA t
 | Variable | Default | Description | Chart value |
 |---|---|---|---|
 | `LDAP_REPLICATION_ENABLED` | `false` | N-way multi-provider | `replication.enabled` (if unset, on automatically when `replicaCount > 1`) |
-| `LDAP_REPLICATION_PEERS` | required with replication | LDAP URLs of every node including itself (comma-separated) | generated by the chart from the headless Service |
+| `LDAP_REPLICATION_PEERS` | required with replication | LDAP URLs of every node including itself (comma-separated), each at the position of its `LDAP_SERVER_ID` | generated by the chart from the headless Service |
 | `LDAP_SERVER_ID` | hostname `-<N>` + 1 | `1`..`4095`. Refuses to start if the hostname does not end in `-<N>` | StatefulSet ordinal |
 | `LDAP_REPLICATION_BIND_DN` | admin DN | Peer bind identity | `replication.bindDN` |
 | `LDAP_REPLICATION_PASSWORD` / `_FILE` | admin password | | `replication.existingSecret` / `existingSecretKey` (dedicated only) |
 | `LDAP_REPLICATION_RETRY` | `5 10 30 +` | `olcSyncrepl retry=` | `replication.retry` |
 | `LDAP_REPLICATION_INTERVAL` | `00:00:00:10` | `olcSyncrepl interval=` | `replication.interval` |
 | `LDAP_REPLICATION_IDENTITY` | `admin` | `admin` / `prepare` / `dedicated`. See "Dedicated replication identity transition" in [Operations & Backup](/oss/en/ldapium/operations) | `replication.identity` |
+| `LDAP_REPLICATION_SESSIONLOG` | `0` | Size of the syncprov session log (`olcSpSessionlog`). `0` is none, otherwise `1`..`9999999` without leading zeros. Used only when a node **creates** its syncprov overlay; an existing one is never changed | `replication.sessionlog` (unset) |
+| `LDAP_REPLICATION_SESSIONLOG_PEER_CHECK` | `true` | `false` asks no peer and uses the value above (both when creating the overlay and for the start-time `MIXED` warning). Only after checking every node yourself | `replication.sessionlogPeerCheck` (unset) |
+| `LDAP_REPLICATION_SESSIONLOG_WAIT` | `60` | Seconds to wait for peer answers before creating the overlay; then the node exits | none |
+| `LDAP_BOOTSTRAP_HEALTH_SECONDS` | `3600` | How long a serverID 1 that waited for its peers keeps answering health probes while it bootstraps and seeds | none |
 
 `replication.clusterDomain` (default `cluster.local`) is used to build peer FQDNs and the UI's default `LDAP_URL`.
+
+What to know about replication in 0.4.0 when you configure it:
+
+- **Session log**: clusters created up to 0.3.3 have `olcSpSessionlog: 100`, with which a provider that was down can permanently miss changes (#524). New clusters create none, and an existing multi-provider cluster must be migrated with [`replication-sessionlog.sh`](/oss/en/ldapium/operator-scripts) **before the upgrade**. If replication uses its own bind DN or password over `ldap://`, set `replication.sessionlog: 0` explicitly or new pods refuse to start.
+- **New cluster**: serverID 1 creates the directory only once every peer is proven empty; until then it is `WAITING` and rejects binds. The cluster is usable only after the last node has started. Only for a brand-new cluster with no data anywhere and a peer that cannot start, confirm once with `touch /var/lib/openldap/run/confirm-new-cluster`.
+- **New or rebuilt node**: it stays closed to clients and peers until it holds a complete copy, and opens only when every listed peer has answered. Use `confirm-first-sync` only after reading the reason in the `WAITING` log. Mark data loaded offline with `echo done > .first-sync` (`restore.sh` does it).
+- Every `olcSyncrepl` carries a fixed `keepalive=10:3:5` (no setting).
+- **Double quote in passwords**: with replication identity `admin` (the default) or `prepare`, an admin or replication password containing `"` is written wrongly into the replication settings, so a node gets no copy or does not start (also in 0.3.3). `dedicated` rejects double quotes and backslashes.
+- Known unfixed issues: restarting a node while others are written to can silently lose entries or bring deleted ones back (#545, #536). Read [Upgrading](/oss/en/ldapium/upgrading) before a restart or upgrade.
 
 ### Audit
 
@@ -158,10 +198,10 @@ Chart values other than the `ldap.*`, `tls.*`, `replication.*` and `audit.*` val
 | `pdb.enabled` / `minAvailable` | `true` / `1` | Rendered only when `replicaCount > 1` |
 | `topologySpreadConstraints` | `[]` | When empty and `replicaCount > 1`, a hostname spread default is injected |
 | `nodeSelector` / `tolerations` / `affinity` | empty | |
-| `startupProbe` | period `5`, failure `60` | All three probes run `ldapwhoami` over the ldapi socket |
+| `startupProbe` | period `5`, failure `60` | All three probes run `ldapwhoami` over the ldapi socket. With replication, readiness also reports a node that is closed for its first copy (while every peer answers) as not Ready |
 | `livenessProbe` / `readinessProbe` | period `10`, timeout `5`, failure `3` | |
 | `seed.enabled` / `seed.ldifs` | `false` / `{}` | A filename-to-LDIF map mounted as a ConfigMap at `LDAP_SEED_DIR`. The project ships no default sample data |
-| `tests.enabled` / `write` / `timeoutSeconds` | `true` / `true` / `60` | `helm test` pod. With `write=false`, read checks only |
+| `tests.enabled` / `write` / `timeoutSeconds` | `true` / `true` / `60` | `helm test` pod. With `write=false`, read checks only. It first waits, within `timeoutSeconds`, until the Service and every replica answer for the base DN |
 | `networkPolicy.enabled` | `false` | See below |
 | `networkPolicy.ingressFrom` | `[{podSelector: {}}]` | Peers allowed on 389/636. An empty list would mean allow-all, so it fails to render |
 | `networkPolicy.monitoringNamespaceSelector` | `kubernetes.io/metadata.name: monitoring` | Namespace allowed to scrape 9330 when `metrics.enabled` |
@@ -195,5 +235,6 @@ The chart blocks invalid combinations at render time, not at install time. The m
 - `ui.metrics.enabled` with an empty `ui.metrics.networkPolicy.from` or with `ui.metrics.port` set to `8080`
 - A malformed `ui.basePath`, or ingress paths that do not start with that prefix
 - `ui.machineAuth.write.enabled` when any of `ui.machineAuth.enabled`, `ui.idempotency.enabled` or `ui.replicaCount=1` is not met
+- With replication, `metrics.enabled` and `tls.enabled`: a `tls.caFile` that points at the private key
 
 The repository's `values.schema.json` also checks value formats at render time (for example, `1.5`, `0` and negative values for `ldap.limits.pagedTotal` are rejected).
