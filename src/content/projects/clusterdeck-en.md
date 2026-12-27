@@ -12,7 +12,7 @@ solution: "Keep a stable Profile identity while automating host discovery → SS
 
 ## Overview
 
-> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-27
+> Based on ClusterDeck v1.0.1 (released 2026-12-27) · checked 2026-12-27
 
 **ClusterDeck** is a macOS-first desktop tool for keeping local access to frequently recreated VM and Kubernetes environments stable.
 
@@ -44,13 +44,14 @@ Kubernetes Connectivity Check
 - **Profile-oriented identity** so users think in environments rather than changing IP addresses.
 - **ClusterDeck-owned configuration** under `~/.clusterdeck/` without overwriting the user's `~/.ssh/config` or `~/.kube/config`.
 
-## Features (v0.10.0)
+## Features (v1.0.1)
 
-- **Connection**: per-host key/password auth, optional key bootstrap, bastions, kubeconfig fetch and normalization, `kubectl` verification, and a merge into `~/.kube/config` only on request (after a backup)
-- **Local VM inventory**: observes Colima, VirtualBox, VMware Fusion, and Vagrant, with resource totals, evidence-based Kubernetes detection, one-click Set up cluster, Colima/Lima Start/Stop/Restart and shells, two-step confirmed deletes, and a Demo mode
+- **Connection**: per-host key/password auth, optional key bootstrap, bastions, kubeconfig fetch and normalization, `kubectl` verification, and a merge into `~/.kube/config` only on request (after a backup). One-click Connect from the menu bar and Overview, and fast failure on stopped or unresponsive VMs
+- **Diagnosis and recovery**: live Connect progress with an Activity log, a read-only Connection Doctor that checks VM, SSH, kubeconfig, API, and DNS, and a notice when a recreated VM or cluster was repaired
+- **Local VM inventory**: observes Colima, VirtualBox, VMware Fusion, and Vagrant, with resource totals, evidence-based Kubernetes detection (Profile detection checks guests, Lima included, for kubeconfig files), one-click Set up cluster, Colima/Lima Start/Stop/Restart and shells, starting a Profile's Vagrant VMs and re-resolving their SSH endpoint on Connect, two-step confirmed deletes, and a Demo mode
 - **Name resolution**: an `/etc/hosts` marker block, or local DNS via `/etc/resolver` and a loopback responder that also works for Safari
 - **Endpoints**: APISIX, Ingress, Istio, Gateway API, and Service discovery, private CA trust, and revealing initial logins for Argo CD, Grafana, Harbor, Gitea, Superset, and Keycloak (within the user's own RBAC)
-- **App**: each cluster's last verified status in the menu bar, launch update check (installation stays manual), browser and terminal choice
+- **App**: the `⌘K` command palette, cluster health, quick actions, and **Connect all failing** in the menu bar, launch update check (installation stays manual), browser and terminal choice, WCAG AA contrast, VoiceOver, and Reduce Motion
 
 ## Security boundary
 
@@ -68,7 +69,7 @@ The only outbound call ClusterDeck makes on its own is an unauthenticated update
 
 ## Download
 
-The latest release, [v0.10.0](https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0) (2026-12-22), ships as macOS Apple Silicon (`aarch64`) and Intel (`x64`) `.dmg` files. It requires **macOS 14 or later**. Both builds are produced on an Apple Silicon CI runner; the Intel build has not been launched on Intel hardware. Builds are unsigned ad-hoc builds, so macOS blocks the first launch. On macOS 15 or later, try to open the app once, then click **Open Anyway** in System Settings → Privacy & Security; on macOS 14, right-click the app and choose **Open**. See the [release announcement](/en/posts/clusterdeck-0-10-0-release) for details.
+The latest release, [v1.0.1](https://github.com/dasomel/clusterdeck/releases/tag/v1.0.1) (2026-12-27), is the first stable release and contains everything in 1.0.0-rc.1 (there is no separate 1.0.0 build). It ships as `ClusterDeck_1.0.1_aarch64.dmg` for Apple Silicon Macs and `ClusterDeck_1.0.1_x64.dmg` for Intel Macs. It requires **macOS 14 or later**. Both builds are produced on an Apple Silicon CI runner; the Intel build has not been launched on Intel hardware. Builds are unsigned ad-hoc builds, so macOS blocks the first launch. On macOS 15 or later, try to open the app once, then click **Open Anyway** in System Settings → Privacy & Security; on macOS 14, right-click the app and choose **Open**. See [First Launch (Gatekeeper)](https://github.com/dasomel/clusterdeck/blob/v1.0.1/docs/COMPATIBILITY.md#32-first-launch-gatekeeper) for details. If your SSH key is in a protected folder such as `~/Documents`, macOS may also need the Files & Folders permission. Downgrading to a build without Vagrant support hides `provider: vagrant` Profiles (the data stays in `profiles.yaml`).
 
 Main changes since v0.5.0:
 
@@ -84,14 +85,7 @@ Main changes since v0.5.0:
 | v0.9.0 | 2026-11-23 | Delete local runtimes, inventory machines, and environment groups |
 | v0.9.1–0.9.2 | 2026-11-25 | Test connection no longer overwrites verification; no auto-filled Vagrant loopback address |
 | v0.10.0 | 2026-12-22 | UI moved from Tauri + React to SwiftUI, macOS 14 or later required, menu bar extra, new app icon |
-
-### Pre-release v1.0.0-rc.1
-
-The 1.0.0 release candidate [v1.0.0-rc.1](https://github.com/dasomel/clusterdeck/releases/tag/v1.0.0-rc.1) was published on 2026-12-25. It is a **pre-release**; the latest stable version is still v0.10.0 above.
-
-- one-click Connect from the menu bar or Overview, live progress with an Activity log, a read-only Connection Doctor, and a `⌘K` command palette
-- start a stopped Vagrant VM from a profile after confirmation, re-resolve Vagrant SSH endpoints on Connect, and fail fast on stopped or unresponsive VMs
-- it requires macOS 14 or later, the same as v0.10.0, and is still ad-hoc signed. Downgrading to a build without Vagrant support hides `provider: vagrant` profiles (the data stays in `profiles.yaml`).
+| v1.0.1 | 2026-12-27 | First stable release: one-click Connect, Connection Doctor, `⌘K` command palette, starting Vagrant VMs, accessibility work, Files & Folders permission hint |
 
 ## Development
 
@@ -101,7 +95,7 @@ make release    # .app and .dmg in dist-app/
 make verify     # cargo fmt/clippy/test, swift test, app build
 ```
 
-Building from source requires macOS 14 or later, Xcode (Swift 6), and a Rust toolchain.
+Building from source requires macOS 14 or later, Xcode (Swift 6), and a Rust toolchain. To keep macOS privacy grants across local rebuilds, set `CLUSTERDECK_SIGN_IDENTITY` to a stable signing identity.
 
 ## Documentation
 

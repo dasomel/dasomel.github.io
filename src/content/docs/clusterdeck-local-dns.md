@@ -4,12 +4,12 @@ description: host_mapping 세 가지 모드, /etc/hosts 관리 블록, Safari까
 project: ClusterDeck
 path: clusterdeck/local-dns
 order: 1454
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck 이름 해석과 로컬 DNS
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
 클러스터 노드와 ingress 호스트 이름을 Mac에서 해석하는 방법은 Profile의 `host_mapping`으로 고릅니다. v0.5.0에서 예전 `manage_hosts_file: bool`을 대체했으며, 기존 파일은 자동 마이그레이션되고 `~/.clusterdeck/profiles.yaml.pre-local-dns.bak` 백업이 한 번 남습니다.
 
@@ -57,6 +57,7 @@ macOS의 이름 해석은 두 갈래입니다. 터미널 도구, `curl`, `kubect
 - **마커 소유**: `# managed by ClusterDeck (profile: <id>)`가 없는 resolver 파일은 절대 수정하지 않습니다. 같은 이름의 외부 파일이 있으면 경고만 표시합니다.
 - **make-before-break**: resolver 쓰기와 hosts 추가를 제거보다 먼저 하나의 권한 스크립트로 실행해, 중간에 실패해도 동작하는 매핑이 남습니다. 각 파일은 root로 원자적으로 씁니다.
 - **ownership gate**: LaunchAgent PID가 실제 loopback 리스너와 일치할 때만 resolver 파일을 쓰거나 유지합니다. 응답기가 죽은 채 resolver만 남으면 조회가 약 30초씩 멈추기 때문입니다. 응답기가 없거나 포트를 다른 프로세스가 잡으면(D-DEAD) 남은 resolver 파일을 지우는 프롬프트를 띄웁니다.
+- **권한 없는 복구 먼저(v1.0.1)**: 앱 시작 때 `local_dns` Profile과 ClusterDeck resolver 파일이 있으면, resolver 파일을 지우기 전에 self-test를 거쳐 바이너리·plist를 설치하고 LaunchAgent를 권한 없이 다시 올립니다. 그래도 응답기가 포트를 소유하지 못할 때만 D-DEAD 정리를 합니다. 다른 프로세스가 포트를 점유한 것이 확인되면 바로 정리합니다. Connect도 죽은 agent를 같은 방식으로 한 번 복구를 시도하며, 프롬프트를 띄우거나 파일을 지우지 않습니다.
 - **시작 대기**: 로그인·재부팅 직후 앱이 LaunchAgent보다 먼저 뜰 수 있어, 앱은 최대 30초간 응답기 준비를 기다린 뒤에야 죽은 것으로 판단합니다(v0.7.0).
 - **바이너리 교체 자기검사**: 응답기 후보는 부작용 없는 `--dns-responder-selftest`(5초 제한)를 통과해야 설치된 바이너리를 대체합니다(v0.6.1, v0.7.1에서 비교 버그 수정).
 - **범위 제한**: 저장·Sync·삭제 시 `/etc/resolver` 변경은 그 Profile에 한정되고, 잘못된 Profile이 있으면 전역 정리를 막는 보호 모드로 동작합니다.

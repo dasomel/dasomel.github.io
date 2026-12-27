@@ -4,12 +4,12 @@ description: 클러스터 엔드포인트 발견, 사설 CA의 로그인 키체�
 project: ClusterDeck
 path: clusterdeck/endpoints
 order: 1455
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck 엔드포인트, CA 신뢰, 서비스 로그인
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
 클러스터를 다시 만들 때마다 반복되는 "주소 찾기 → 인증서 경고 → 초기 비밀번호 꺼내기"를 줄이는 기능들입니다. 모두 Clusters 화면의 Endpoints·Trust 탭에 모여 있습니다. 클러스터 리소스를 만들거나 고치지 않고, 이미 있는 것을 읽기만 합니다.
 

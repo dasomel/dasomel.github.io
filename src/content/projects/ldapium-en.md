@@ -161,7 +161,7 @@ The latest release is **v0.4.0** (2026-12-27). Per the CHANGELOG, the release hi
 
 **Open problems in v0.4.0**
 
-- Restarting a node in a multi-provider cluster while others are written to can silently lose acknowledged entries ([#545](https://github.com/dasomel/ldapium/issues/545)) or bring deleted ones back ([#536](https://github.com/dasomel/ldapium/issues/536)). Read the [troubleshooting note](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#before-you-restart-a-replicated-node) before restarting.
+- Restarting a node in a multi-provider cluster while others are written to can silently lose acknowledged entries ([#545](https://github.com/dasomel/ldapium/issues/545)) or bring deleted ones back ([#536](https://github.com/dasomel/ldapium/issues/536)). Read the [troubleshooting note](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md#before-you-restart-a-replicated-node) before restarting. Main has an unreleased patch against one cause of #545, not a complete fix: it does not address #536, repairs nothing already lost, and has to be on every node ([limits](https://github.com/dasomel/ldapium/blob/main/docs/changes/issue-545/CHANGE.md#limits)).
 - Found in stress tests: a consumer stalled longer than `LDAP_WRITE_TIMEOUT` can stop receiving changes ([#546](https://github.com/dasomel/ldapium/issues/546)), and a delete racing a change can leave nodes different for good ([#548](https://github.com/dasomel/ldapium/issues/548)).
 - With replication identity `admin` or `prepare`, an admin or replication password containing a double quote (`"`) is written wrongly into the replication settings. Also in 0.3.3.
 

@@ -4,14 +4,14 @@ description: Local systems architecture across the SwiftUI shell, Rust core, Ope
 project: ClusterDeck
 path: clusterdeck/architecture
 order: 1451
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck Architecture
 
-> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
+> Based on ClusterDeck v1.0.1 (released 2026-12-27) · checked 2026-12-27
 
-ClusterDeck keeps every security-sensitive local systems operation (process execution, file writes, network calls) in the Rust core, while the SwiftUI shell presents Profile and connection state. v0.10.0 replaced the Tauri 2 + React shell with a native SwiftUI shell ([ADR-0016](https://github.com/dasomel/clusterdeck/blob/v0.10.0/docs/adr/0016-rust-core-swiftui-native-shell.md)). The app no longer embeds a WebView or a Node toolchain, and the connection workflow, privileged operations, and on-disk profile/state formats are unchanged. It requires macOS 14 or later.
+ClusterDeck keeps every security-sensitive local systems operation (process execution, file writes, network calls) in the Rust core, while the SwiftUI shell presents Profile and connection state. v0.10.0 replaced the Tauri 2 + React shell with a native SwiftUI shell ([ADR-0016](https://github.com/dasomel/clusterdeck/blob/v0.10.0/docs/adr/0016-rust-core-swiftui-native-shell.md)). The app no longer embeds a WebView or a Node toolchain, and the connection workflow, privileged operations, and on-disk profile/state formats were unchanged at that point. v1.0.1 also requires macOS 14 or later.
 
 | Layer | Location | Role |
 |---|---|---|
@@ -21,12 +21,14 @@ ClusterDeck keeps every security-sensitive local systems operation (process exec
 
 Command names and argument keys are strings at the boundary; the Swift `ClusterDeckAPI` wrapper is the single typed layer. At launch `startup()` reaps orphaned tunnels, restores tunnels, and runs the local DNS check; on quit `shutdown()` stops the tunnels. A panic inside a command comes back as an error instead of aborting the app.
 
+v1.0.1 adds the `get_connect_progress` and `diagnose_profile` commands ([ADR-0017](https://github.com/dasomel/clusterdeck/blob/v1.0.1/docs/adr/0017-connect-progress-and-doctor.md)). Progress is polled, not pushed, and the core keeps only an in-memory per-Profile log (at most 200 events) that Connect, Test, Verify, and kubeconfig fetch each reset. The Doctor only diagnoses: it writes no `profiles.yaml`, SSH config, hosts file, resolver file, or state, and starts no API tunnel. Messages never carry passwords, keys, tokens, or kubeconfig content.
+
 <Mermaid chart={`flowchart TB
   UI["SwiftUI shell (Swift 6)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
   UI -->|UniFFI: invoke command, JSON| CORE
   subgraph CORE["Rust application core"]
     PROF["Profile store (lossless YAML)"]
-    CONN["Connection: SSH · bootstrap · bastion"]
+    CONN["Connection: SSH · bootstrap · bastion · progress · doctor"]
     KUBE["Kubeconfig fetch · normalize · merge"]
     TUN["SSH API tunnel"]
     EP["Endpoint discovery · CA trust · service login"]
@@ -46,17 +48,17 @@ Main modules under `crates/clusterdeck-core/src/services/`:
 | Area | Modules | Role |
 |---|---|---|
 | Profiles | `store`, `profile_document`, `config` | Read/write `profiles.yaml`, schema migration |
-| Connection | `ssh`, `ssh_config`, `discovery`, `verify` | SSH probe and bootstrap, alias generation, `kubectl` verification |
+| Connection | `ssh`, `ssh_config`, `discovery`, `verify`, `progress`, `recreate`, `doctor` | SSH probe and bootstrap, alias generation, `kubectl` verification, progress log, recreation detection, diagnosis |
 | kubeconfig | `kubeconfig`, `kube_import` | Fetch and normalize, `~/.kube/config` merge and backups, reading existing contexts |
 | Tunnel | `tunnel` | SSH local forwarding for API servers behind a bastion |
 | Endpoints | `k8s_endpoints`, `endpoint_cache`, `ca_trust`, `service_login` | Endpoint discovery, CA trust, revealing logins |
 | Name resolution | `hosts_file`, `resolver_files`, `local_dns` | `/etc/hosts` block, `/etc/resolver`, DNS responder |
-| Infrastructure | `inventory`, `local_runtime*` | VM inventory, Colima/Lima lifecycle, delete plans |
+| Infrastructure | `inventory`, `local_runtime*` | VM inventory, Colima/Lima lifecycle, starting Vagrant projects, delete plans |
 | Other | `update_check`, `app_settings`, `clipboard`, `validate`, `process` | Update check, browser/terminal settings, input validation, process execution |
 
 ## Process execution boundary
 
-Every external command goes through `CommandRunner` and runs as argv, never as a built shell string. Discovery commands such as provider CLIs use `run_bounded`: a 10-second timeout, a 2 MiB cap on each of stdout and stderr, `LC_ALL=C`, null stdin, and `kill_on_drop`. Names joined into file paths pass `is_safe_path_segment`, which rejects `/`, `..`, a leading `-`, NUL, and newlines.
+Every external command goes through `CommandRunner` and runs as argv, never as a built shell string. Discovery commands such as provider CLIs use `run_bounded`: a 10-second timeout, a 2 MiB cap on each of stdout and stderr, `LC_ALL=C`, null stdin, and `kill_on_drop`. Names joined into file paths pass `is_safe_path_segment`, which rejects `/`, `..`, a leading `-`, NUL, and newlines. v1.0.1 also bounds SSH processes (key auth: 15 s direct, 30 s through a bastion) and sends keepalives (`ServerAliveInterval=5`, `ServerAliveCountMax=2`, `ConnectionAttempts=1`) so an unresponsive VM cannot hang them.
 
 An app launched from Finder or the Dock does not inherit the shell `PATH`, so ClusterDeck resolves CLIs from fixed directories and then the absolute entries of `$PATH`.
 
@@ -72,6 +74,10 @@ ClusterDeck uses native OpenSSH rather than its own SSH client. It never rewrite
 - **Bastion**: since v0.5.0 generated configs use an explicit `ProxyCommand` instead of `ProxyJump`, because on Terminal's `ssh://` path OpenSSH 10.3 broke the implicit ProxyJump command. The bastion hop also carries the bastion's own key (`-i`, `IdentitiesOnly=yes`).
 - **Auth mode**: per host, `key` (default) or `password`. Password mode passes the secret only through `sshpass -e` and the `SSHPASS` environment variable, never in argv, config, logs, or YAML, and is bounded by a 30-second timeout. Password mode is refused for Profiles with a bastion.
 - **known_hosts**: when a recreated VM's host key changes, ClusterDeck prunes it with `ssh-keygen -R`; since v0.6.0 pruning is serialized process-wide so concurrent runs cannot undo each other's removals.
+
+## Local runtime re-resolution
+
+A Profile with `local_runtime` re-checks its current endpoint before SSH. Colima/Lima read the provider listing; Vagrant runs `vagrant ssh-config` (`VAGRANT_CWD`). A `Vagrantfile` is Ruby code, so it runs only when the directory is absolute, free of `..`, canonical, and holds both a `Vagrantfile` and `.vagrant/machines/`; otherwise the saved endpoint is used. The gate does not verify the file's content. A changed host key, endpoint, or cluster CA/API server that Connect healed is recorded in the status field `recreated` with host names, addresses, and ports only (CA and server are compared as in-memory hashes). The notice is kept for up to 7 days.
 
 ## kubeconfig boundary
 
@@ -105,7 +111,7 @@ The only outbound call ClusterDeck makes on its own is the launch update check: 
 ```text
 ~/.clusterdeck/
 ├── profiles.yaml      # Profile store (keeps unknown keys and invalid Profiles)
-├── state.json         # verification cache, tunnel targets
+├── state.json         # verification cache (with recreation notice), tunnel targets
 ├── settings.json      # browser/terminal choice (0600)
 ├── ssh/<id>.conf      # per-Profile SSH config
 ├── kubeconfigs/<id>.yaml
@@ -124,4 +130,4 @@ The rail on the Clusters screen separates five steps:
 Discover → Bootstrap → SSH → Kubeconfig → Verify
 ```
 
-If `kubectl` fails (for example when macOS Local Network Privacy blocks a Homebrew `kubectl`), Kubernetes verification retries once through `/usr/bin/curl`. That path verifies TLS with `--cacert` and never uses `-k`, ignores `~/.curlrc` (`-q`), and passes a bearer token through an owner-only header file instead of argv. Since v0.9.1, Test connection updates only the SSH step and keeps the last persisted Kubeconfig/Verify result.
+If `kubectl` fails (for example when macOS Local Network Privacy blocks a Homebrew `kubectl`), Kubernetes verification retries once through `/usr/bin/curl`. That path verifies TLS with `--cacert` and never uses `-k`, ignores `~/.curlrc` (`-q`), and passes a bearer token through an owner-only header file instead of argv. Since v0.9.1, Test connection updates only the SSH step and keeps the last persisted Kubeconfig/Verify result. In v1.0.1, however, a stopped or unresponsive VM, or every checked host being unreachable, marks the saved status down so an old green result does not linger.

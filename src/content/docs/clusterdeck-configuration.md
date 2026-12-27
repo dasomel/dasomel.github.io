@@ -4,12 +4,12 @@ description: profiles.yaml 필드와 기본값, 검증 규칙, kubeconfig 후보
 project: ClusterDeck
 path: clusterdeck/configuration
 order: 1456
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # ClusterDeck Profile 설정 레퍼런스
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
+> 기준 버전: ClusterDeck v1.0.1 (2026-12-27 릴리스) · 2026-12-27 확인
 
 Profile은 보통 Clusters 화면의 편집기나 Infrastructure의 Set up cluster로 만들지만, 실제 저장소는 `~/.clusterdeck/profiles.yaml` 한 파일입니다. 이 페이지는 그 파일의 필드, 앱이 적용하는 기본값과 검증 규칙, 그리고 Profile 설정이 닿는 주변 파일을 코드 기준으로 정리합니다.
 
@@ -66,7 +66,7 @@ profiles:
 | `trusted_cas` | 목록 | `[]` | 로그인 키체인에 신뢰한 CA 기록 |
 | `gateway_address` | IP | 없으면 생략 | 발견된 모든 엔드포인트가 매핑될 IP |
 | `sso_username_template` | 문자열 | 없으면 생략(`{key}`로 동작) | Keycloak realm 사용자 이름 변환 |
-| `local_runtime` | 객체 | 없으면 생략 | Colima/Lima에서 만든 Profile의 출처 |
+| `local_runtime` | 객체 | 없으면 생략 | Colima/Lima/Vagrant에서 만든 Profile의 출처 |
 
 ### `hosts[]`와 `bastion`
 
@@ -107,11 +107,11 @@ ClusterDeck이 신뢰를 추가할 때 기록하는 값으로, 직접 편집할 
 
 ### `local_runtime`
 
-`provider`(`colima` 또는 `lima`)와 `instance`(인스턴스 이름)입니다. 이 값이 있으면 Connect·Test 전마다 해당 VM의 현재 SSH 주소·포트를 다시 확인합니다. 편집기의 **Detect local VM**으로 Colima/Lima host를 채우면 저장 시 함께 기록됩니다.
+`provider`(`colima`, `lima`, `vagrant`)와 `instance`입니다. `instance`는 Colima/Lima는 인스턴스 이름, Vagrant는 프로젝트 디렉터리의 절대 경로입니다. 이 값이 있으면 Connect·Test 전마다 해당 VM의 현재 SSH 주소·포트를 다시 확인합니다(Vagrant는 `Vagrantfile`과 `.vagrant/machines/`가 있을 때만 `vagrant ssh-config` 실행). 편집기의 **Detect local VM**으로 Colima/Lima/Vagrant host를 채우거나 Set up cluster로 만들면 함께 기록됩니다. 여러 Vagrant 프로젝트의 host를 섞으면 바인딩하지 않습니다.
 
 ## 편집기 섹션과 필드
 
-v0.10.0의 편집기는 Clusters 화면에서 시트로 열리며, 섹션별 입력이 다음 필드가 됩니다.
+v1.0.1의 편집기는 Clusters 화면에서 시트로 열리며, 섹션별 입력이 다음 필드가 됩니다.
 
 | 섹션 | 입력 | 필드 |
 |---|---|---|
@@ -135,7 +135,7 @@ v0.10.0의 편집기는 Clusters 화면에서 시트로 열리며, 섹션별 입
 | host·bastion의 `name`, `user`, `address`, `identity_file` | 비어 있지 않고 `-`로 시작하지 않으며 개행 없음 |
 | `gateway_address` | IP여야 하며 `0.0.0.0`, `::` 같은 미지정 주소는 거부 |
 | `sso_username_template` | `{key}`가 정확히 한 번, 나머지는 영문자·숫자·`.` `_` `@` `-`, 최대 64바이트 |
-| `local_runtime.instance` | 영문자·숫자로 시작, 영문자·숫자·`.` `_` `-`, 최대 64자 |
+| `local_runtime.instance` | Colima/Lima: 영문자·숫자로 시작, 영문자·숫자·`.` `_` `-`, 최대 64자. Vagrant: 절대 경로, `..`·제어 문자 없음, 존재하면 canonical 경로와 같아야 함(symlink 불가) |
 | `kubeconfig.remote_path` | 빈 값 허용. 아니면 `/` 또는 `~/`로 시작, `'` `\` `!`·제어 문자·`..` 세그먼트 금지, 최대 4096자. 저장 시점에만 거부하고, 예전에 저장된 값 때문에 Profile이 목록에서 사라지지는 않음 |
 | 로컬 DNS zone | 소문자, 레이블 3개 이상, 사설 TLD로 끝남([이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns)) |
 
@@ -143,7 +143,7 @@ v0.10.0의 편집기는 Clusters 화면에서 시트로 열리며, 섹션별 입
 
 ## 생성되는 SSH 설정
 
-Connect와 SSH 세션 열기 때, 그리고 Colima/Lima Profile의 SSH 포트가 바뀐 것을 감지했을 때 `~/.clusterdeck/ssh/<id>.conf`를 다시 씁니다.
+Connect와 SSH 세션 열기 때, 그리고 `local_runtime` Profile의 SSH 주소·포트가 바뀐 것을 감지했을 때 `~/.clusterdeck/ssh/<id>.conf`를 다시 씁니다.
 
 | alias | 대상 |
 |---|---|
@@ -154,7 +154,7 @@ Connect와 SSH 세션 열기 때, 그리고 Colima/Lima Profile의 SSH 포트가
 
 ## 환경 변수
 
-ClusterDeck 자체 설정용 환경 변수는 없고, 다음 표준 변수를 읽습니다. Finder·Dock에서 실행한 앱은 셸 환경을 물려받지 않는다는 점에 주의합니다.
+ClusterDeck 자체 설정용 환경 변수는 없고, 다음 표준 변수를 읽습니다(빌드 스크립트용 `CLUSTERDECK_SIGN_IDENTITY`는 [시작하기](/oss/clusterdeck/getting-started) 참고). Finder·Dock에서 실행한 앱은 셸 환경을 물려받지 않는다는 점에 주의합니다.
 
 | 변수 | 쓰는 곳 |
 |---|---|
@@ -178,8 +178,9 @@ Clusters 화면에서 Profile을 삭제하면 다음을 함께 정리합니다.
 
 ## 업그레이드·다운그레이드
 
-`docs/COMPATIBILITY.md` 기준으로 업그레이드는 `~/.clusterdeck/`를 지우지 않고, 새 필드는 기본값을 가져 예전 파일을 그대로 읽습니다. v0.10.0의 SwiftUI 전환은 디스크의 Profile·상태 형식을 바꾸지 않았습니다.
+`docs/COMPATIBILITY.md` 기준으로 업그레이드는 `~/.clusterdeck/`를 지우지 않고, 새 필드는 기본값을 가져 예전 파일을 그대로 읽습니다. v0.10.0의 SwiftUI 전환은 디스크의 Profile·상태 형식을 바꾸지 않았고, v1.0.1은 상태에 재생성 알림용 선택 필드를 더합니다(이전 빌드는 무시하고 다음 저장 때 버림).
 
 - **0.5.0 미만으로 되돌릴 때**: 이전 버전은 `host_mapping`을 모릅니다. ClusterDeck이 `manage_hosts_file`을 계속 함께 쓰므로 Hosts 모드 Profile은 그대로 동작하지만, Local DNS 모드는 Off로 취급됩니다. 0.5.0 마이그레이션 때 남긴 `~/.clusterdeck/profiles.yaml.pre-local-dns.bak`을 복원할 수 있습니다.
 - **0.4.0 미만으로 되돌릴 때**: 격리 kubeconfig(`~/.clusterdeck/kubeconfigs/`)를 쓰지 않으므로 Connect를 다시 눌러 kubeconfig를 가져와야 할 수 있습니다.
 - **0.6.0 미만으로 되돌릴 때**: 노드 alias가 다시 `*.clusterdeck.local`로 만들어집니다.
+- **Vagrant를 지원하지 않는 빌드로 되돌릴 때**: `provider: vagrant` Profile은 invalid로 취급되어 숨겨지고 데이터는 `profiles.yaml`에 남습니다. 남아 있는 동안 그 빌드는 resolver 보호 모드를 유지하고 환경에서 Profile 만들기를 거부합니다. 다시 업그레이드하거나 해당 Profile의 `local_runtime` 블록을 지웁니다.
