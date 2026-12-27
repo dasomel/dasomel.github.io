@@ -4,12 +4,12 @@ description: Screens, API, options, and security boundary of the read-only dashb
 project: Siqoq
 path: siqoq/dashboard
 order: 1705
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq Local Web Dashboard
 
-> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-28
 
 `siqoq ui serve` runs a read-only dashboard on the standard library's `http.server` `ThreadingHTTPServer`. It needs no extra dependency, so it works on a base install, and every value it shows is real data read from the same process's capability, fleet, scenario, and skill modules.
 

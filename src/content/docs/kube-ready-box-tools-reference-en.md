@@ -4,14 +4,14 @@ description: Makefile targets, packer/build.sh options and Packer variables, rel
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Build & Release Tools Reference
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
-This page collects the user- and operator-facing commands in the repository. The build and release flow itself is in [Packer Builds & Releases](/oss/kube-ready-box/operations), and the node-side validators are in [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules).
+This page collects the user- and operator-facing commands in the repository. The build and release flow itself is in [Packer Builds & Releases](/oss/en/kube-ready-box/operations), and the node-side validators are in [Readiness Modules & Evidence Contracts](/oss/en/kube-ready-box/readiness-modules).
 
 ## Makefile targets
 
@@ -25,7 +25,7 @@ Thin wrappers that give the existing tools the portfolio's common target names.
 | `make test` | Rust verifier `cargo check/test/build --locked --offline` plus its CLI contract test, a `kube-ready-contracts.sh` JSON smoke run, and the `tools/tests/*` regression tests. `sbom-license-gate-root-test` runs only when `dpkg-query` exists |
 | `make security` | `unpinned-input-guard.sh` and its test. With `ROOT=<extracted image root>` it also runs `image-identity-security-check.sh` |
 | `make license` | `sbom-license-gate.sh` against `ROOT` (default: the running system) |
-| `make sbom` | Prints guidance only. The SBOM is generated inside the guest by `generate-sbom.sh` during the build. |
+| `make sbom` | Prints guidance only. `generate-sbom.sh` writes the package inventory and manifest inside the guest during the build (SPDX/CycloneDX SBOM only when Trivy is in the guest). |
 | `make build` / `make package` | `packer/build.sh all` with `UBUNTU_VERSION` (default 24.04) and `FILESYSTEM` (default ext4) |
 | `make e2e` | `test-vm/matrix.sh` |
 | `make clean` | `packer/build.sh clean` (removes `*.box`, `output-*/`, `packer_cache/`) |
@@ -52,7 +52,7 @@ Thin wrappers that give the existing tools the portfolio's common target names.
 
 - Requesting an amd64 target on Apple Silicon exits immediately. VirtualBox arm64 below 7.2.6 prints a warning and asks whether to continue; VMware arm64 exits if Fusion is not installed.
 - Logs go to `packer/logs/build-<provider>-<arch>-<fs>-<timestamp>.log`.
-- Each build passes provenance as `PKR_VAR_commit_sha` (git HEAD), `PKR_VAR_build_id` (`GITHUB_RUN_ID` or `local`, plus a timestamp), `PKR_VAR_workflow_run` (Actions run URL or `local`) and `PKR_VAR_box_version` (`git describe`), which end up in the SBOM.
+- Each build passes provenance as `PKR_VAR_commit_sha` (git HEAD), `PKR_VAR_build_id` (`GITHUB_RUN_ID` or `local`, plus a timestamp), `PKR_VAR_workflow_run` (Actions run URL or `local`) and `PKR_VAR_box_version` (`git describe`), which end up in `manifest.json` and `info.txt`.
 
 ### Packer variables (`packer/plugins.pkr.hcl`)
 
@@ -61,9 +61,9 @@ Thin wrappers that give the existing tools the portfolio's common target names.
 | `ubuntu_version` | `24.04` | Only `24.04` and `26.04` allowed |
 | `filesystem` | `ext4` | Only `ext4` and `xfs` allowed |
 | `rocky_version` | `9` | Only `9` allowed (10 not implemented) |
-| `cpus` / `memory` | 2 / 2048 | Build VM resources |
+| `cpus` / `memory` | 2 / 2048 | Build VM resources. `vmware-arm64` and the Rocky templates hardcode 4096 MB of memory |
 | `disk_size` | 1000000 | In MB, thin-provisioned |
-| `headless` | true | |
+| `headless` | true | `vmware-arm64` and the Rocky VMware template hardcode `false` |
 | `ssh_username` / `ssh_password` | `vagrant` / `vagrant` | Build account |
 | `sandbox_profile` | `0` | `1` makes `10-sandbox-runtime.sh` install gVisor |
 | `gvisor_release` | `latest` | Passed to `10-sandbox-runtime.sh` as `GVISOR_RELEASE` |

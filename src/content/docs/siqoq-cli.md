@@ -4,12 +4,12 @@ description: siqoq 명령·옵션과 명령이 읽는 JSON/JSONL 입력 형식, 
 project: Siqoq
 path: siqoq/cli
 order: 1703
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq CLI 레퍼런스
 
-> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-28 확인
 
 `siqoq` 명령은 `pyproject.toml`의 `[project.scripts]`에 `siqoq.cli:main`으로 등록됩니다. 모든 하위 명령은 결과를 stdout에 JSON으로 출력하고, 하드웨어·네트워크 없이 로컬 파일만 읽습니다. 예외는 `ui serve`로, 로컬 HTTP 서버를 띄웁니다([로컬 웹 대시보드](/oss/siqoq/dashboard) 참고).
 

@@ -7,10 +7,10 @@ order: 12
 type: "own"
 featured: true
 problem: "기존 OpenLDAP Kubernetes 이미지와 Helm 선택지의 오래된 버전, 비일관적인 패키징, 기본 credential 위험, ARM64/air-gap 지원 부족으로 유지 가능한 표준 배포 경로를 만들기 어려움"
-solution: "OpenLDAP 2.6.16을 업스트림 tarball에서 직접 빌드(syncrepl 수정 패치 1건 포함)하고 zero-default-password 원칙, multi-arch 이미지, 관리 UI, Helm, backup/restore, offline bundle, SBOM/provenance를 하나의 프로젝트로 묶음"
+solution: "OpenLDAP 2.6.16을 업스트림 tarball에서 직접 빌드(syncrepl 수정·종료 crash 수정 패치 2건 포함)하고 zero-default-password 원칙, multi-arch 이미지, 관리 UI, Helm, backup/restore, offline bundle, SBOM/provenance를 하나의 프로젝트로 묶음"
 ---
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 ## 프로젝트 소개
 
@@ -134,7 +134,7 @@ ldapium은 image, Helm chart, SBOM, checksum을 `scripts/offline-bundle.sh`로 �
 
 ## Supply Chain / Compliance
 
-프로젝트는 Go modules의 checksum verification(`go.sum` 기반 `-mod=readonly`, 변조 탐지 테스트 포함), GitHub Actions SHA pinning, tool digest pinning(`syft`, `govulncheck` 등 `latest`로 뜨던 항목을 digest로 고정), base 이미지 digest pinning, Trivy, CodeQL, license allow-list(`scripts/licenses.sh --check`), SPDX/CycloneDX SBOM, provenance attestation을 release 경계에 포함합니다.
+프로젝트는 Go modules의 checksum verification(`go.sum` 기반 `-mod=readonly`, 변조 탐지 테스트 포함), GitHub Actions SHA pinning, tool 버전 고정(`latest`로 뜨던 항목 중 `syft`는 digest, `govulncheck`는 버전으로 고정), base 이미지 digest pinning, Trivy, CodeQL, license allow-list(`scripts/licenses.sh --check`), SPDX/CycloneDX SBOM, provenance attestation을 release 경계에 포함합니다.
 
 README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `supply-chain.yml`이 `manifest.json`과 `SHA256SUMS`를 release에 올립니다. 이미지의 build provenance attestation은 `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.4.0 --repo dasomel/ldapium`으로 검증할 수 있습니다.
 
@@ -147,7 +147,7 @@ README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `
 - **TLS end-to-end 미검증(v0.1.0)** → 해소. v0.4.0 README 기준 `e2e.yml`이 TLS와 인증서 교체를 검증합니다.
 - **업그레이드 경로 없음(v0.1.0)** → 해소. `upgrade-e2e.yml`이 rolling 업그레이드와 롤백(단독/복제)을 검증하며, 0.3.1 → 0.3.2와 0.3.2 → 0.3.3은 설정 변경 없이 이미지/chart 버전만 올리면 됩니다. 0.3.3 → 0.4.0은 [필수 조치](/oss/ldapium/upgrading)가 있습니다. 2.5.x → 2.6.x와 이미지 다운그레이드는 검증 대상이 아니므로 백업 복원으로 처리합니다.
 - **e2e 워크플로가 CI에서 실행된 적 없음(v0.1.0)** → 해소. README 기준 e2e 워크플로는 pull request와 `main` push에서 실제 kind 클러스터를 대상으로 실행됩니다.
-- **UI 설정 페이지의 모듈/overlay 목록은 실행 중인 서버가 아니라 `image/Dockerfile`과 수작업으로 동기화된 값입니다(v0.1.0).** 이후 릴리스에서 이 항목이 바뀌었는지는 확인하지 않았습니다.
+- **UI 설정 페이지의 모듈/overlay 목록은 실행 중인 서버가 아니라 `image/Dockerfile`과 수작업으로 동기화된 값입니다(v0.1.0).** v0.4.0에서도 chart가 손으로 맞춘 값을 전달하며, 모듈 목록의 일치는 `scripts/check-modules.sh`가 검사합니다.
 - 프로젝트 README의 상태 표기는 여전히 **prototype**이며, 작성자 외에는 아직 실행해 본 사람이 없다고 밝힙니다.
 
 ## 현재 상태

@@ -41,7 +41,7 @@ Narwhal records integration failures by date in `docs/common/lessons-log.md` and
 | `verify-backup.sh` | `--section=`: `velero`, `seaweedfs`, `cnpg`, `openbao`, `restore`. `--restore` runs the restore simulation |
 | `verify-isolation.sh` | `local` or `kakao`. Per node it checks the route, the networkd drop-in, direct egress, the mirror, APT sources, and (kakao) the metadata route. With `EXPECT=open` direct egress must succeed. The exit code is the number of failing nodes |
 
-On a Kakao cluster, pass `PROVIDER=kakao DOMAIN=kakao.narwhal.internal` to `verify-cluster.sh` and `DOMAIN=kakao.narwhal.internal` to `regression-check-kakao.sh`. The same checks also run through `make test` (static + JSON report) and `make e2e` (full). Single-item check scripts (`scripts/verify/`) are listed in the [Operator Tooling Reference](/oss/narwhal/reference).
+On a Kakao cluster, pass `PROVIDER=kakao DOMAIN=kakao.narwhal.internal` to `verify-cluster.sh` and `DOMAIN=kakao.narwhal.internal` to `regression-check-kakao.sh`. The same checks also run through `make test` (static + JSON report) and `make e2e` (full). Single-item check scripts (`scripts/verify/`) are listed in the [Operator Tooling Reference](/oss/en/narwhal/reference).
 
 ## 2. v1.6.0 Verification Results
 

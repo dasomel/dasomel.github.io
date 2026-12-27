@@ -4,12 +4,12 @@ description: 카탈로그 URL 지정, 호스트별 provider 선택, 멀티 노�
 project: Kube-Ready-Box
 path: kube-ready-box/getting-started
 order: 1402
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Vagrantfile 가이드
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 Vagrantfile에서 Kube-Ready-Box를 불러와 단일 노드와 다중 노드 클러스터를 정의하는 방법입니다.
 
@@ -96,6 +96,7 @@ end
 
 ```bash
 vagrant box add https://dasomel.github.io/kube-ready-box/boxes/nixos-kube-ready.json
+vagrant init dasomel/nixos-kube-ready   # Vagrantfile 생성
 vagrant up --provider qemu       # macOS (Apple Silicon, vagrant-qemu 플러그인)
 vagrant up --provider libvirt    # Linux
 ```

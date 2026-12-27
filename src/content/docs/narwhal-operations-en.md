@@ -97,7 +97,7 @@ kubectl -n security-system create job --from=cronjob/trivy-db-refresh <name>
 | `narwhal-boot-heal.timer` | Every node, every 2 minutes | Runs the same script with `--periodic` (no wait) to catch wedges that appear after boot |
 | `narwhal-cluster-heal.service` | master-1 | Waits up to 300 seconds for the API server and Ready nodes, force-deletes Unknown and not-Ready Cilium pods and cluster-wide Unknown ghost pods, and gracefully deletes CrashLoopBackOff and CreateContainerError pods in `platform-system`, `devtools`, `monitoring`, `storage`, and `security-system`. If a filter selects every pod it looked at, it treats that as a filter bug and deletes nothing. It checks convergence for up to 450 seconds and always exits 0 |
 
-On the GitOps side, the `ghost-pod-reaper` CronJob (`kube-system`, every 15 minutes) force-deletes pods in phase `Unknown` and pods that have been Terminating longer than `GRACE_MINUTES` (15 minutes); with `DRY_RUN=true` it only prints. For manual recovery of the mesh layer use `99-recover-mesh.sh` ([Operator Tooling Reference](/oss/narwhal/reference)).
+On the GitOps side, the `ghost-pod-reaper` CronJob (`kube-system`, every 15 minutes) force-deletes pods in phase `Unknown` and pods that have been Terminating longer than `GRACE_MINUTES` (15 minutes); with `DRY_RUN=true` it only prints. For manual recovery of the mesh layer use `99-recover-mesh.sh` ([Operator Tooling Reference](/oss/en/narwhal/reference)).
 
 ## 7. Known Limits (v1.6.0)
 

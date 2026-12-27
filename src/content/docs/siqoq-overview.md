@@ -4,12 +4,12 @@ description: Simulation-to-edge Physical AI infrastructure의 목표와 현재 �
 project: Siqoq
 path: siqoq/overview
 order: 1700
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq 개요
 
-> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-28 확인
 
 Siqoq는 model training framework, robot SDK, ROS 2 또는 Kubernetes를 대체하지 않습니다. 이들을 필요에 따라 연결하면서 simulation과 실제 edge 실행 환경 사이의 contract를 안정화하는 프로젝트입니다. README는 현재 상태를 "Early bootstrap / architecture validation"으로 표시하며, 패키지 버전은 `0.1.0.dev0`이고 release tag는 없습니다.
 

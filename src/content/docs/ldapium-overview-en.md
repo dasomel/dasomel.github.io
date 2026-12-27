@@ -4,12 +4,12 @@ description: A directory stack of an OpenLDAP 2.6.16 server built from upstream 
 project: ldapium
 path: ldapium/overview
 order: 1700
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # ldapium Overview
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 **ldapium** is an OpenLDAP-based directory stack for Kubernetes. It ships a server image compiled from upstream OpenLDAP source, an optional management UI, and a Helm chart, from one repository under one version. It is not a new LDAP implementation: it is a packaging boundary for building, deploying and operating upstream OpenLDAP reproducibly.
 

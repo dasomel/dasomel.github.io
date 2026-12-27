@@ -4,14 +4,14 @@ description: The sysctl values, resource limits, kernel modules, packages, time 
 project: Kube-Ready-Box
 path: kube-ready-box/os-tuning
 order: 1405
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # OS Tuning Reference
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
-This page lists, file by file, the OS settings that the Packer provisioning scripts (`packer/scripts/`) put into the boxes. For the execution order see [System Architecture](/oss/kube-ready-box/architecture). All values come from the v0.3.10 scripts.
+This page lists, file by file, the OS settings that the Packer provisioning scripts (`packer/scripts/`) put into the boxes. For the execution order see [System Architecture](/oss/en/kube-ready-box/architecture). All values come from the v0.3.10 scripts.
 
 ## Kernel parameters (sysctl)
 
@@ -65,7 +65,7 @@ The box turns IPv6 off through sysctl. For an IPv6 or dual-stack cluster, remove
 
 ## Kernel modules and mounts
 
-- `/etc/modules-load.d/k8s.conf`: `overlay`, `br_netfilter`
+- `/etc/modules-load.d/k8s.conf`: `overlay`, `br_netfilter` (Rocky also adds `nf_conntrack` and `dm_mod`)
 - `/etc/modules-load.d/iscsi.conf`: `iscsi_tcp`, with `iscsid` enabled (Ubuntu and Rocky)
 - swap: `swapoff -a`, swap lines removed from fstab, the installer's `/swap.img` deleted
 - bpffs: `bpffs /sys/fs/bpf bpf defaults 0 0` added to fstab
@@ -107,7 +107,7 @@ If the GitHub `releases/download` path fails, the script fetches the same asset 
 
 ## Time sync
 
-The boxes use chrony with these servers (`iburst`) in `/etc/chrony/sources.d/kr-ntp.sources`: `time.bora.net`, `time.kriss.re.kr`, `ntp.kornet.net`, `ntp.ubuntu.com`. Outside Korea, edit that file.
+The boxes use chrony; the Ubuntu boxes add these servers (`iburst`) in `/etc/chrony/sources.d/kr-ntp.sources`: `time.bora.net`, `time.kriss.re.kr`, `ntp.kornet.net`, `ntp.ubuntu.com`. Outside Korea, edit that file.
 
 ## systemd and memory
 
@@ -121,7 +121,7 @@ The boxes use chrony with these servers (`iburst`) in `/etc/chrony/sources.d/kr-
 |---|---|
 | Root growth | `kube-ready-growroot.service` grows the 16 GiB root LV to the whole disk on first boot, writes `/etc/vagrant-box/growroot.json` (`kube-ready-growroot/v1`) and then removes itself. |
 | Mount options | `defaults` in fstab becomes `defaults,noatime,nodiratime`. |
-| XFS boxes | `prjquota` added to the xfs root line, `rootflags=prjquota` added to GRUB `GRUB_CMDLINE_LINUX`, initramfs regenerated |
+| XFS boxes | `prjquota` added to the xfs root line, `rootflags=prjquota` added to GRUB `GRUB_CMDLINE_LINUX`, initramfs regenerated (Rocky uses `grubby` and `dracut`) |
 | I/O scheduler | `none` (fallback `noop`) for `sd*` and `nvme*`, read-ahead 256 KB |
 
 The I/O scheduler and read-ahead values are written to the build VM's sysfs; there is no persistent setting such as a udev rule. Check the live value on a booted node with `/sys/block/<disk>/queue/scheduler`.
@@ -138,7 +138,7 @@ Networking on the Ubuntu boxes is the netplan written by autoinstall (`packer/ht
 |---|---|
 | `/etc/vagrant-box/info.txt` | Box information and license notice (`license-info.sh`) |
 | `/etc/update-motd.d/99-vagrant-box-info` (Ubuntu) / `/etc/motd` (Rocky) | Login banner with the OS name and a pointer to `cat /etc/vagrant-box/info.txt` |
-| `/usr/local/bin/k8s-node-preflight` (Ubuntu) | Node preflight; see [Node Verification](/oss/kube-ready-box/verification) |
+| `/usr/local/bin/k8s-node-preflight` (Ubuntu) | Node preflight; see [Node Verification](/oss/en/kube-ready-box/verification) |
 
 The build log keeps the output of `07-check-tuning.sh`, which prints swap, key sysctl values, ulimits, modules, the cgroup version and the disk scheduler/read-ahead. The script itself is not copied into the box.
 
@@ -148,5 +148,6 @@ The Rocky templates reuse `02-os-tuning.sh` and `06-nic-tuning.sh` as is and swa
 
 - `rocky-tuning.sh`: sets SELinux to `enforcing` and creates `/.autorelabel`, enables `firewalld` and allows the `ssh` service, enables `NetworkManager`, installs `iptables-nft`. THP, `systemd-oomd` and journald settings match Ubuntu.
 - Packages: `epel-release`, `iscsi-initiator-utils`, `cryptsetup`, `device-mapper`, `audit` (installed but disabled), the pinned `yq`
+- Time sync: keeps the Rocky default NTP pool of the `chronyd` that Kickstart enables; no Korean NTP server file is added.
 - `09-kernel-prune-rocky.sh`: after `dnf -y update`, keeps only the newest kernel by RPM version order and removes the rest. It runs before SBOM and package-list generation and fails the build if pruning goes wrong.
 - `07-check-tuning.sh`, `09-k8s-node-preflight.sh` and `100-image-security-evidence.sh` are not in the Rocky templates. Rocky is checked with the repository's `rocky/preflight.sh`.

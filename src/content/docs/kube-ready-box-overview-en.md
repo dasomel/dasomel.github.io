@@ -4,12 +4,12 @@ description: Scope and design principles of the Vagrant base boxes (Ubuntu 24.04
 project: Kube-Ready-Box
 path: kube-ready-box/overview
 order: 1400
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Box Overview
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 **Kube-Ready-Box** is a set of Vagrant base boxes with the OS-level preparation for Kubernetes already baked into the image, so a local VM can go straight to cluster bootstrap. The core line is Ubuntu 24.04 LTS (default) and 26.04 LTS; a Rocky Linux 9 box and a declarative NixOS box that follow the same readiness contract are published from the same catalog.
 
@@ -18,7 +18,7 @@ lastModified: 2026-12-27
 1. **No repeated preparation**: package installs, kernel modules, sysctl and limits are not redone for every VM, so a container runtime and an installer such as `kubeadm` can go on right away.
 2. **Separate artifacts per filesystem**: ext4 and XFS are separate boxes. The XFS boxes mount the root filesystem with `prjquota`, which enables Kubernetes ephemeral storage quotas (`--local-storage-capacity-isolation`).
 3. **Multi-Arch & Multi-Provider**: the templates define AMD64/ARM64 and VirtualBox/VMware. The published combinations are in the table below. The arm64 boot checks were not run for v0.3.10, however (`UNKNOWN`).
-4. **Verification shipped with the box**: each release records CVE scan and boot results as release evidence (JSON), and each box carries an SBOM and a preflight baseline.
+4. **Verification shipped with the box**: each release records CVE scan and boot results as release evidence (JSON), and each box carries a package inventory (manifest); the Ubuntu boxes also carry a preflight baseline.
 
 ## Published Boxes (v0.3.10)
 
@@ -34,11 +34,11 @@ lastModified: 2026-12-27
 
 ## What Is Not Included
 
-The Ubuntu and Rocky boxes do not include a container runtime (containerd, CRI-O), Kubernetes (kubeadm, kubelet, kubectl), or a CNI. The consuming cluster project installs the versions it needs. The NixOS box is the exception: its declarative configuration preinstalls `containerd`, `docker`, `kubectl`, `helm`, `cri-tools` and similar tools ([NixOS Box](/oss/kube-ready-box/nixos)).
+The Ubuntu and Rocky boxes do not include a container runtime (containerd, CRI-O), Kubernetes (kubeadm, kubelet, kubectl), or a CNI. The consuming cluster project installs the versions it needs. The NixOS box is the exception: its declarative configuration preinstalls `containerd`, `docker`, `kubectl`, `helm`, `cri-tools` and similar tools ([NixOS Box](/oss/en/kube-ready-box/nixos)).
 
 ## See also
 
-- [OS Tuning Reference](/oss/kube-ready-box/os-tuning): sysctl, resource limits, packages, disk and NIC settings in the box
-- [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference): Makefile, `build.sh`, release/scan/supply-chain tools, workflows
-- [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules): per-area validators, the aggregator, the Rust verifier, the sandbox profile
-- [NixOS Box](/oss/kube-ready-box/nixos): declarative configuration, build and packaging, hardened profile
+- [OS Tuning Reference](/oss/en/kube-ready-box/os-tuning): sysctl, resource limits, packages, disk and NIC settings in the box
+- [Build & Release Tools Reference](/oss/en/kube-ready-box/tools-reference): Makefile, `build.sh`, release/scan/supply-chain tools, workflows
+- [Readiness Modules & Evidence Contracts](/oss/en/kube-ready-box/readiness-modules): per-area validators, the aggregator, the Rust verifier, the sandbox profile
+- [NixOS Box](/oss/en/kube-ready-box/nixos): declarative configuration, build and packaging, hardened profile

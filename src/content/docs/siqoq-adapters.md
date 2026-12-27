@@ -4,12 +4,12 @@ description: 센서·inference·routing·transport·action·GPIO·telemetry 어�
 project: Siqoq
 path: siqoq/adapters
 order: 1704
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq 어댑터와 Python API
 
-> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-28 확인
 
 [아키텍처](/oss/siqoq/architecture)의 각 계층이 `src/siqoq/`에서 어떤 클래스로 구현되어 있는지, 생성자 기본값과 실패 방식까지 정리합니다. Optional extra가 필요한 클래스는 import를 생성 시점이나 `open()` 시점으로 미뤄서, base install에서도 모듈 import는 항상 됩니다.
 
@@ -120,7 +120,7 @@ NATS/MQTT 클래스는 `transport` extra가 없으면 생성 시 `RuntimeError`�
 
 ## Telemetry (`siqoq.telemetry`)
 
-`observability` extra가 없으면 모든 함수가 no-op 객체를 돌려줍니다. 계측 이름은 `siqoq`입니다.
+`observability` extra가 없으면 span·counter·gauge 계측은 no-op이 됩니다. 계측 이름은 `siqoq`입니다.
 
 | 이름 | 종류 | 내용 |
 |---|---|---|

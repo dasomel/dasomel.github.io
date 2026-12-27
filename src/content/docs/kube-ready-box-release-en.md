@@ -3,12 +3,12 @@ title: "Release & Distribution"
 description: "GitHub Release + GitHub Pages catalog distribution, v0.3.x release history, daily CVE scan, and deployment checklist"
 project: "Kube-Ready-Box"
 order: 303
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Release & Distribution
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 ## Distribution Strategy
 

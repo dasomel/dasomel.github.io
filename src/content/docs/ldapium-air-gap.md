@@ -4,12 +4,12 @@ description: offline-bundle.sh로 만든 단일 디렉터리 번들의 구성, o
 project: ldapium
 path: ldapium/air-gap
 order: 1703
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 에어갭 배포 가이드
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 ldapium이 런타임에 필요한 모든 것은 하나의 디렉터리로 옮길 수 있습니다. 연결된 장비에서 `scripts/offline-bundle.sh`로 번들을 만들고, 폐쇄망에서 `scripts/offline-install.sh`로 검증·설치합니다. 별도의 내부 registry로 push하는 스크립트는 없으며, 이미지 아카이브를 노드에 직접 적재하는 방식입니다.
 

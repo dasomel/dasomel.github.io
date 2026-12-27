@@ -4,12 +4,12 @@ description: TLS 인증서 갱신과 2단계 CA 교체, ldapsearch 기반 백업
 project: ldapium
 path: ldapium/operations
 order: 1704
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 운영 및 백업/복구
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 이 문서는 `charts/ldapium/README.md`와 `docs/ha-profile.md`의 운영 절차를 요약합니다. 실제 적용 전에는 원문 런북을 함께 확인하십시오.
 
@@ -65,10 +65,14 @@ export LDAP_ADMIN_PASSWORD=...   # 또는 --password-file
 
 ```bash
 kubectl -n directory scale statefulset directory-ldapium --replicas=0
-./scripts/restore.sh --backup-dir /path/to/backup \
+# 아래 명령은 작업 장비가 아니라, -0의 config·data PVC와 백업 PVC를 마운트한
+# 서버 이미지 컨테이너 안에서 실행(restore.sh와 verify-backup.sh를 함께 마운트)
+/bin/bash /scripts/restore.sh --backup-dir /backup \
   --target-config /etc/openldap/slapd.d --target-data /var/lib/openldap/data \
   --confirm-offline
 ```
+
+CI(`backup-restore.yml`)는 네트워크를 끊은 컨테이너에서 root로 같은 명령을 실행해 빈 볼륨 복원을 검증합니다. 대상 볼륨에 기존 데이터가 남아 있으면 복원을 거부합니다. **이때 `--force-empty`를 붙이면 대상 config·data를 모두 지우고 복원하므로**, slapd가 멈춰 있고 백업이 `verify-backup.sh`를 통과했는지 확인한 뒤에만 씁니다.
 
 chart README에는 throwaway pod에 PVC를 붙여 `slapadd -n 0`(config) → `slapadd -n 1`(data) → `.bootstrapped` 마커 재생성 → `chown 999:999` 순으로 진행하는 수동 절차도 있습니다. v0.4.0부터는 복원한 데이터를 완료로 표시해야 합니다(`echo done > /var/lib/openldap/data/.first-sync`). `restore.sh`는 자동으로 하며, 표시 없이 남은 `pending`이면 노드가 데이터를 버립니다.
 

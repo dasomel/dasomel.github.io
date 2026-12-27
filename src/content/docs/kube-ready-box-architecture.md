@@ -4,12 +4,12 @@ description: Ubuntu/Rocky 설치 ISO와 NixOS 선언형 구성에서 검증된 K
 project: Kube-Ready-Box
 path: kube-ready-box/architecture
 order: 1401
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 시스템 구조
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 <Mermaid chart={`flowchart LR
   ISO["Ubuntu live-server ISO<br/>(autoinstall)"] --> PACKER["Packer Templates"]
@@ -43,7 +43,7 @@ Packer 템플릿(예: `vmware-arm64.pkr.hcl`)은 다음 순서로 스크립트�
 | 준비 | `00-egress-restrict.sh`, `00-vagrant-setup.sh` | 선택적 빌드 egress 제한(`RESTRICT_BUILD_EGRESS=1`일 때만), Vagrant 사용자/키 |
 | OS contract | `01-base.sh` ~ `06-nic-tuning.sh`, `ubuntu-tuning.sh` | 패키지 갱신, sysctl/limits, 도구 설치, K8s 전제조건, 디스크·NIC 튜닝 |
 | 빌드 중 점검 | `07-check-tuning.sh`, `08-security-check.sh` | 튜닝·보안 설정 확인 |
-| 증거 | `license-info.sh`, `generate-sbom.sh`, `09-k8s-node-preflight.sh` | `/etc/vagrant-box/info.txt`, SBOM, `k8s-node-preflight` 설치와 baseline 기록 |
+| 증거 | `license-info.sh`, `generate-sbom.sh`, `09-k8s-node-preflight.sh` | `/etc/vagrant-box/info.txt`, 패키지 inventory(SPDX/CycloneDX SBOM은 게스트에 Trivy가 있을 때만), `k8s-node-preflight` 설치와 baseline 기록 |
 | 선택 | `10-sandbox-runtime.sh` | `SANDBOX_PROFILE=1`일 때만 gVisor(runsc) 설치(기본 꺼짐) |
 | 첫 부팅 준비 | `98-first-boot-identity.sh` | `kube-ready-first-boot.service` 설치(첫 부팅 때 machine-id·SSH host key 재생성, identity evidence 기록) |
 | 마무리 | `99-cleanup.sh`, `100-image-security-evidence.sh` | 정리 후 최종 상태 기준 identity/license evidence 생성 |

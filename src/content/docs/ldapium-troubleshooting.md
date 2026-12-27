@@ -4,12 +4,12 @@ description: 증상별 ldapium 장애 대응. 서버 기동 거부 메시지, TL
 project: ldapium
 path: ldapium/troubleshooting
 order: 1711
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 문제 해결
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 저장소의 [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md)를 증상 → 원인 → 조치 순으로 요약했습니다. 원문은 v0.4.0 릴리스 기준입니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`)입니다.
 

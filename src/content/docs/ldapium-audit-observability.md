@@ -4,12 +4,12 @@ description: auditlog·accesslog 감사, 통합 NDJSON export와 해시 체인 �
 project: ldapium
 path: ldapium/audit-observability
 order: 1709
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 감사 로그와 관측성
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 ldapium의 감사·관측 기능은 모두 기본으로 꺼져 있습니다. 기록이 쌓이면 로그와 디스크 사용량이 실제로 늘어나므로, 감사를 읽지 않는 디렉터리가 그 비용을 치르지 않게 하려는 선택입니다. 이 문서는 `charts/ldapium/README.md`의 Audit·Observability 절과 `docs/audit-event-schema.md`, `docs/incident-evidence.md`를 바탕으로 합니다.
 

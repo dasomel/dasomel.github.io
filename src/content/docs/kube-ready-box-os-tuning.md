@@ -4,12 +4,12 @@ description: Ubuntu·Rocky 박스에 빌드 시점에 들어가는 sysctl, 리�
 project: Kube-Ready-Box
 path: kube-ready-box/os-tuning
 order: 1405
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # OS 튜닝 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설정을 파일 단위로 정리했습니다. 실행 순서는 [시스템 구조](/oss/kube-ready-box/architecture)를 참고하세요. 값은 모두 v0.3.10 스크립트 기준입니다.
 
@@ -65,7 +65,7 @@ Packer provisioning 스크립트(`packer/scripts/`)가 박스에 넣는 OS 설�
 
 ## 커널 모듈과 마운트
 
-- `/etc/modules-load.d/k8s.conf`: `overlay`, `br_netfilter`
+- `/etc/modules-load.d/k8s.conf`: `overlay`, `br_netfilter` (Rocky는 `nf_conntrack`, `dm_mod`도 추가)
 - `/etc/modules-load.d/iscsi.conf`: `iscsi_tcp`, `iscsid` 활성(Ubuntu·Rocky)
 - swap: `swapoff -a`, fstab의 swap 줄 삭제, 설치기가 만든 `/swap.img` 삭제
 - bpffs: fstab에 `bpffs /sys/fs/bpf bpf defaults 0 0` 추가
@@ -107,7 +107,7 @@ GitHub `releases/download` 경로가 실패하면 `api.github.com`의 asset API�
 
 ## 시간 동기화
 
-chrony를 쓰고 `/etc/chrony/sources.d/kr-ntp.sources`에 다음 서버를 `iburst`로 넣습니다: `time.bora.net`, `time.kriss.re.kr`, `ntp.kornet.net`, `ntp.ubuntu.com`. 한국 외 지역에서 쓰려면 이 파일을 바꾸면 됩니다.
+chrony를 쓰고, Ubuntu 박스는 `/etc/chrony/sources.d/kr-ntp.sources`에 다음 서버를 `iburst`로 넣습니다: `time.bora.net`, `time.kriss.re.kr`, `ntp.kornet.net`, `ntp.ubuntu.com`. 한국 외 지역에서 쓰려면 이 파일을 바꾸면 됩니다.
 
 ## systemd·메모리
 
@@ -121,7 +121,7 @@ chrony를 쓰고 `/etc/chrony/sources.d/kr-ntp.sources`에 다음 서버를 `ibu
 |---|---|
 | 루트 확장 | `kube-ready-growroot.service`가 첫 부팅 때 16 GiB 루트 LV를 디스크 전체로 늘리고 `/etc/vagrant-box/growroot.json`(`kube-ready-growroot/v1`)을 남긴 뒤 서비스를 지웁니다. |
 | 마운트 옵션 | fstab의 `defaults`를 `defaults,noatime,nodiratime`으로 바꿉니다. |
-| XFS 박스 | 루트 xfs 줄에 `prjquota` 추가, GRUB `GRUB_CMDLINE_LINUX`에 `rootflags=prjquota` 추가, initramfs 재생성 |
+| XFS 박스 | 루트 xfs 줄에 `prjquota` 추가, GRUB `GRUB_CMDLINE_LINUX`에 `rootflags=prjquota` 추가, initramfs 재생성 (Rocky는 `grubby`와 `dracut` 사용) |
 | I/O 스케줄러 | `sd*`, `nvme*`를 `none`(안 되면 `noop`)으로, read-ahead 256 KB |
 
 I/O 스케줄러와 read-ahead는 빌드 VM의 sysfs에 쓰는 값이고 udev 규칙 같은 영구 설정은 없습니다. 부팅한 노드의 실제 값은 `/sys/block/<디스크>/queue/scheduler`로 확인하세요.
@@ -148,5 +148,6 @@ Rocky 템플릿도 `02-os-tuning.sh`와 `06-nic-tuning.sh`를 그대로 쓰고, 
 
 - `rocky-tuning.sh`: SELinux를 `enforcing`으로 설정하고 `/.autorelabel` 생성, `firewalld`를 켜고 `ssh` 서비스 허용, `NetworkManager` 활성, `iptables-nft` 설치. THP·`systemd-oomd`·journald 설정은 Ubuntu와 같습니다.
 - 패키지: `epel-release`, `iscsi-initiator-utils`, `cryptsetup`, `device-mapper`, `audit`(설치하되 비활성), 고정 버전 `yq`
+- 시간 동기화: Kickstart가 켠 `chronyd`의 Rocky 기본 NTP pool을 그대로 쓰며 한국 NTP 서버 파일을 넣지 않습니다.
 - `09-kernel-prune-rocky.sh`: `dnf -y update` 뒤 RPM 버전 순으로 가장 새 커널 하나만 남기고 나머지를 지웁니다. SBOM·패키지 목록 생성보다 먼저 실행되며, 정리가 어긋나면 빌드를 실패시킵니다.
 - `07-check-tuning.sh`, `09-k8s-node-preflight.sh`, `100-image-security-evidence.sh`는 Rocky 템플릿에 없습니다. Rocky 점검은 저장소의 `rocky/preflight.sh`로 합니다.

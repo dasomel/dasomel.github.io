@@ -4,12 +4,12 @@ description: Current executable Python foundation, CI and scenario verification 
 project: Siqoq
 path: siqoq/development
 order: 1702
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq Development and Verification
 
-> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-28
 
 ```bash
 git clone https://github.com/dasomel/siqoq.git
@@ -107,8 +107,8 @@ Hardware support is implemented behind an adapter and ships with a simulator, a 
 `research/evidence/` keeps monthly JSONL records of builds, tests, runtime runs, agent tasks, and similar events. `scripts/research/record-evidence.py` runs a command and appends one record, and `check-research-evidence.py` validates against the OpenForge v1 schema. The rules are to keep simulation/recorded-input evidence separate from physical-device evidence and to preserve failed and partial results.
 
 ```bash
-python3 scripts/research/record-evidence.py --task "make verify" --event-type test -- make verify
 python3 -m pip install 'jsonschema==4.25.1'   # same version as CI
+python3 scripts/research/record-evidence.py --task "make verify" --event-type test -- make verify
 make research-check
 ```
 
@@ -118,7 +118,7 @@ make research-check
 | `check-research-evidence.py` | `--root` (default current directory). Needs the `jsonschema` package, which is not in the `dev` extra. Only lines registered in `research/evidence/known-invalid.json` by file, line, SHA-256, and reason may fail validation |
 | `backfill-actions-evidence.py` | `--repo-root`, `--output-dir`, `--since YYYY-MM-DD`, `--exclude-path` (repeatable), `--dry-run`. Reads run history through `gh api`, skips `(gh_run_id, gh_run_attempt)` pairs already present, and writes only if every record validates |
 
-`record-evidence.py` sets `pass`/`fail` from the command's exit code (`cancelled` on Ctrl+C), and the output location can be changed with the `RESEARCH_EVIDENCE_DIR` environment variable (default `research/evidence`). The environment label is generated from the runner OS and architecture on GitHub Actions, and from the OS and machine name locally. A secret pattern in the task or environment label makes it refuse the record, and secret patterns in string metadata are replaced with `[REDACTED]`. Files are appended with mode 0600.
+`record-evidence.py` sets `pass`/`fail` from the command's exit code (`cancelled` on Ctrl+C), and the output location can be changed with the `RESEARCH_EVIDENCE_DIR` environment variable (default `research/evidence`). The environment label is generated from the runner OS and architecture on GitHub Actions, and from the OS and machine name locally. A secret pattern in the task or environment label makes it refuse the record, and secret patterns in string metadata are replaced with `[REDACTED]`. Records are appended, and a newly created file gets mode 0600.
 
 ## Model and policy artifact loading rules
 

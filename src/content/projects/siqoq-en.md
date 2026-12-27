@@ -10,7 +10,7 @@ problem: "Perception-to-action workflows become difficult to reuse and verify wh
 solution: "Separate sensor, inference, transport, policy, and action implementations behind adapters while keeping semantic event and action contracts stable"
 ---
 
-> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-28
 
 ## Project Overview
 

@@ -4,12 +4,12 @@ description: build.sh 기반 Packer 빌드, tools/release 릴리스 빌드·후�
 project: Kube-Ready-Box
 path: kube-ready-box/operations
 order: 1403
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Packer 빌드 & 릴리스
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 Packer 박스 빌드와 GitHub Release/Pages 배포 파이프라인입니다.
 

@@ -4,12 +4,12 @@ description: Catalog URLs, provider selection per host, and multi-node Vagrantfi
 project: Kube-Ready-Box
 path: kube-ready-box/getting-started
 order: 1402
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Vagrantfile Guide
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 How to load Kube-Ready-Box in a Vagrantfile for single-node and multi-node clusters.
 
@@ -96,6 +96,7 @@ end
 
 ```bash
 vagrant box add https://dasomel.github.io/kube-ready-box/boxes/nixos-kube-ready.json
+vagrant init dasomel/nixos-kube-ready   # create a Vagrantfile
 vagrant up --provider qemu       # macOS (Apple Silicon, vagrant-qemu plugin)
 vagrant up --provider libvirt    # Linux
 ```

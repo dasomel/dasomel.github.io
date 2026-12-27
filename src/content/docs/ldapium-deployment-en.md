@@ -4,10 +4,10 @@ description: "A checklist for deploying ldapium v0.4.0 with Kubernetes Helm or D
 project: ldapium
 path: ldapium/deployment
 order: 1705
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page gathers what to check before a deployment. For the full procedures see the [Installation Guide](/oss/en/ldapium/getting-started), [Operations & Backup](/oss/en/ldapium/operations) and [Air-Gap Deployment](/oss/en/ldapium/air-gap).
 
@@ -75,7 +75,7 @@ make local-credentials
 helm test directory --namespace directory --logs
 ```
 
-It checks the root DSE, an admin bind, creating and deleting scratch entries, `memberOf` (memberof overlay), refusal of duplicate `uid`/`mail` (unique overlay), and propagation to every peer on replicated installs. In v0.4.0 `helm test` waits for the base DN on every replica.
+It checks that the base DN answers, an admin bind, creating and deleting scratch entries, `memberOf` (memberof overlay), refusal of duplicate `uid`/`mail` (unique overlay), and propagation to every peer on replicated installs. In v0.4.0 `helm test` waits for the base DN on every replica.
 
 ## Backup / Restore
 

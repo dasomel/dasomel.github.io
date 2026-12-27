@@ -4,12 +4,12 @@ description: make 기반 Docker Compose 로컬 실행과 OCI Helm chart 0.4.0 �
 project: ldapium
 path: ldapium/getting-started
 order: 1702
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 설치 및 배포 가이드
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 ldapium은 Docker Compose로 로컬에서 가볍게 평가하거나, GHCR에 게시된 OCI Helm chart로 Kubernetes에 설치할 수 있습니다. 두 이미지와 chart는 같은 git tag에서 만들어지므로 `0.4.0`은 어디서나 같은 의미입니다. 0.3.3에서 올리는 경우에는 [업그레이드](/oss/ldapium/upgrading)의 필수 절차를 먼저 확인하십시오. 업그레이드만으로는 기존 볼륨의 ACL이 바뀌지 않습니다.
 

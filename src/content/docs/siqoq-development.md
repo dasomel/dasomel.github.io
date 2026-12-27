@@ -4,12 +4,12 @@ description: 현재 실행 가능한 Python 기반, CI·scenario 검증 경로�
 project: Siqoq
 path: siqoq/development
 order: 1702
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq 개발 및 검증
 
-> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-28 확인
 
 ```bash
 git clone https://github.com/dasomel/siqoq.git
@@ -107,8 +107,8 @@ Hardware 지원은 adapter 뒤에 구현하고 simulator, fake/mock, recorded te
 `research/evidence/`에 월별 JSONL로 build·test·runtime·agent task 등의 기록을 남깁니다. `scripts/research/record-evidence.py`는 명령을 실행하고 한 줄을 추가하며, `check-research-evidence.py`는 OpenForge v1 schema로 검증합니다. 시뮬레이션/녹화 입력 evidence와 실제 장치 evidence를 구분하고, 실패·부분 결과도 보존하는 것이 원칙입니다.
 
 ```bash
-python3 scripts/research/record-evidence.py --task "make verify" --event-type test -- make verify
 python3 -m pip install 'jsonschema==4.25.1'   # CI와 같은 버전
+python3 scripts/research/record-evidence.py --task "make verify" --event-type test -- make verify
 make research-check
 ```
 
@@ -118,7 +118,7 @@ make research-check
 | `check-research-evidence.py` | `--root`(기본 현재 디렉터리). `jsonschema` 패키지가 필요하며 `dev` extra에는 포함되어 있지 않음. `research/evidence/known-invalid.json`에 파일·줄·SHA-256·사유로 등록한 줄만 검증 실패를 허용 |
 | `backfill-actions-evidence.py` | `--repo-root`, `--output-dir`, `--since YYYY-MM-DD`, `--exclude-path`(반복 가능), `--dry-run`. `gh api`로 실행 이력을 읽고, 이미 있는 `(gh_run_id, gh_run_attempt)`는 건너뛰며, 모든 레코드가 검증을 통과해야 기록 |
 
-`record-evidence.py`는 명령의 종료 코드로 `pass`/`fail`(Ctrl+C는 `cancelled`)을 정하고, 저장 위치는 `RESEARCH_EVIDENCE_DIR` 환경변수로 바꿀 수 있습니다(기본 `research/evidence`). Environment label은 GitHub Actions에서는 runner OS·아키텍처로, 로컬에서는 OS·머신 이름으로 자동 생성됩니다. Task·environment label에 secret 패턴이 있으면 기록을 거부하고, 문자열 metadata 안의 secret 패턴은 `[REDACTED]`로 바꿉니다. 파일은 권한 0600으로 append됩니다.
+`record-evidence.py`는 명령의 종료 코드로 `pass`/`fail`(Ctrl+C는 `cancelled`)을 정하고, 저장 위치는 `RESEARCH_EVIDENCE_DIR` 환경변수로 바꿀 수 있습니다(기본 `research/evidence`). Environment label은 GitHub Actions에서는 runner OS·아키텍처로, 로컬에서는 OS·머신 이름으로 자동 생성됩니다. Task·environment label에 secret 패턴이 있으면 기록을 거부하고, 문자열 metadata 안의 secret 패턴은 `[REDACTED]`로 바꿉니다. 파일에는 append만 하며, 새로 만들 때 권한 0600을 씁니다.
 
 ## 모델·정책 artifact 로딩 규칙
 

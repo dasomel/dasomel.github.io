@@ -4,12 +4,12 @@ description: Kubernetes용 OS baseline을 미리 갖춘 Vagrant 베이스 박스
 project: Kube-Ready-Box
 path: kube-ready-box/overview
 order: 1400
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 박스 개요
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 **Kube-Ready-Box**는 로컬 VM에서 Kubernetes 클러스터를 바로 부트스트랩할 수 있도록 OS 수준 준비 작업을 이미지에 미리 넣어 둔 Vagrant 베이스 박스입니다. 중심은 Ubuntu 24.04 LTS(기본)와 26.04 LTS이며, 같은 readiness contract를 따르는 Rocky Linux 9 박스와 선언형 NixOS 박스도 같은 카탈로그로 배포합니다.
 
@@ -18,7 +18,7 @@ lastModified: 2026-12-27
 1. **반복 준비 작업 제거**: VM을 만들 때마다 패키지 설치, 커널 모듈, sysctl, limits 설정을 되풀이하지 않고 바로 container runtime과 `kubeadm` 같은 설치 도구를 올릴 수 있습니다.
 2. **Filesystem별 artifact 분리**: ext4와 XFS를 별도 박스로 제공합니다. XFS 박스는 루트 파일시스템을 `prjquota`로 마운트해 Kubernetes ephemeral storage quota(`--local-storage-capacity-isolation`)를 쓸 수 있습니다.
 3. **Multi-Arch & Multi-Provider**: 템플릿은 AMD64/ARM64와 VirtualBox/VMware를 모두 정의합니다. 실제로 배포하는 조합은 아래 표와 같습니다. 다만 v0.3.10의 arm64 박스는 부팅 검사를 실행하지 않았습니다(`UNKNOWN`).
-4. **검증 기록을 함께 배포**: 박스마다 CVE 스캔과 부팅 검증 결과를 릴리스 evidence(JSON)로 남기고, 박스 안에는 SBOM과 preflight baseline을 둡니다.
+4. **검증 기록을 함께 배포**: 박스마다 CVE 스캔과 부팅 검증 결과를 릴리스 evidence(JSON)로 남기고, 박스 안에는 패키지 inventory(manifest)를 두고, Ubuntu 박스에는 preflight baseline도 둡니다.
 
 ## 현재 배포 박스 (v0.3.10)
 

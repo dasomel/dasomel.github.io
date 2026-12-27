@@ -4,12 +4,12 @@ description: Goals and current implementation boundary of simulation-to-edge Phy
 project: Siqoq
 path: siqoq/overview
 order: 1700
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq Overview
 
-> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-28
 
 Siqoq does not replace model-training frameworks, robot SDKs, ROS 2, or Kubernetes. It connects them where useful while stabilizing contracts between simulation and real edge runtimes. The README labels the current state "Early bootstrap / architecture validation"; the package version is `0.1.0.dev0` and there are no release tags.
 

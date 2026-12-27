@@ -10,7 +10,7 @@ problem: "시뮬레이터, 노트북, 실제 센서와 actuator가 서로 다른
 solution: "Sensor·inference·transport·policy·action 구현을 adapter로 분리하고 semantic event/action contract를 안정적인 중심 경계로 유지"
 ---
 
-> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-28 확인
 
 ## 프로젝트 소개
 

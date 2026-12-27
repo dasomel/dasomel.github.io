@@ -4,12 +4,12 @@ description: OpenLDAP 2.6.16 서버 이미지, 관리 UI, Helm chart의 런타�
 project: ldapium
 path: ldapium/architecture
 order: 1701
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 디렉토리 아키텍처
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)입니다. 관리 UI와 백업·테스트 작업은 별도의 신원 데이터베이스를 두지 않고 일반 LDAP 인터페이스로 디렉터리에 접근합니다.
 

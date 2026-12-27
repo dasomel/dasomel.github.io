@@ -4,12 +4,12 @@ description: Make targets, credential, backup and restore script options, dedica
 project: ldapium
 path: ldapium/operator-scripts
 order: 1710
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Operator Scripts and Make Targets
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page lists the operator- and user-facing tools in the repository's `Makefile` and `scripts/`. CI-only helpers (for example `e2e-ldaps-probe.sh`) and test fixtures are left out. As a rule, no script takes a password as a command-line argument; they read it from a file or an environment variable.
 
@@ -105,7 +105,7 @@ Operator commands for moving to `replication.identity=dedicated`. They store no 
 
 Common options are `--uri` (default `ldaps://localhost:636`), `--admin-dn`, `--root-dn` (repeatable) and `--config-dir` (default `/etc/openldap/slapd.d`). List every node of the cluster in `--peer`.
 
-`scripts/check-replication-identity.sh` is the standalone version of the same checks. `--uri`, `--base`, `--peer`, `--admin-password-file` and `--ca-file` are required, and it takes `--require-converged`, `--dedicated`, `--configuration-only`, `--canary`, `--divergence` (`--divergence-window-minutes` 45, `--divergence-grace-seconds` 5, `--divergence-max-candidates` 500) and `--container`. It compares stable-CSN data as seen by the admin and by the dedicated identity, and checks the identity configuration conditions and the consumer credential fingerprint.
+`scripts/check-replication-identity.sh` is the standalone version of the same checks. `--uri`, `--base`, `--admin-password-file` and `--ca-file` are required; the data comparison also needs `--identity-password-file`, and `--configuration-only` or `--dedicated` needs `--config-password-file`. Add other nodes with `--peer`. It takes `--require-converged`, `--dedicated`, `--configuration-only`, `--canary`, `--divergence` (`--divergence-window-minutes` 45, `--divergence-grace-seconds` 5, `--divergence-max-candidates` 500) and `--container`. It compares stable-CSN data as seen by the admin and by the dedicated identity, and checks the identity configuration conditions and the consumer credential fingerprint.
 
 ## Migration dry-run (`scripts/migration-dryrun.sh`)
 

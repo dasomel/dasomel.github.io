@@ -4,12 +4,12 @@ description: Makefile 타깃, packer/build.sh 옵션과 Packer 변수, 릴리스
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 빌드·릴리스 도구 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 저장소에 있는 사용자·운영자용 명령을 한곳에 모았습니다. 빌드와 릴리스 흐름 자체는 [Packer 빌드 & 릴리스](/oss/kube-ready-box/operations), 노드 쪽 검증기는 [Readiness 모듈 & Evidence 계약](/oss/kube-ready-box/readiness-modules)에 있습니다.
 
@@ -25,7 +25,7 @@ lastModified: 2026-12-27
 | `make test` | Rust 검증기 `cargo check/test/build --locked --offline`과 CLI 계약 테스트, `kube-ready-contracts.sh` JSON 스모크, `tools/tests/*` 회귀 테스트. `sbom-license-gate-root-test`는 `dpkg-query`가 있을 때만 |
 | `make security` | `unpinned-input-guard.sh`와 테스트. `ROOT=<추출한 이미지 루트>`를 주면 `image-identity-security-check.sh`도 실행 |
 | `make license` | `ROOT`(기본 현재 시스템) 대상으로 `sbom-license-gate.sh` |
-| `make sbom` | 안내만 출력. SBOM은 빌드 중 게스트 안에서 `generate-sbom.sh`가 만듭니다. |
+| `make sbom` | 안내만 출력. 패키지 inventory와 manifest는 빌드 중 게스트 안에서 `generate-sbom.sh`가 만듭니다(SPDX/CycloneDX SBOM은 게스트에 Trivy가 있을 때만). |
 | `make build` / `make package` | `UBUNTU_VERSION`(기본 24.04), `FILESYSTEM`(기본 ext4)로 `packer/build.sh all` |
 | `make e2e` | `test-vm/matrix.sh` |
 | `make clean` | `packer/build.sh clean` (`*.box`, `output-*/`, `packer_cache/` 삭제) |
@@ -52,7 +52,7 @@ lastModified: 2026-12-27
 
 - Apple Silicon에서 amd64 대상을 요청하면 즉시 종료합니다. VirtualBox arm64는 7.2.6 미만이면 경고 후 계속할지 묻고, VMware arm64는 Fusion이 설치되지 않았으면 종료합니다.
 - 로그는 `packer/logs/build-<provider>-<arch>-<fs>-<시각>.log`에 남습니다.
-- 빌드마다 출처 정보를 `PKR_VAR_commit_sha`(git HEAD), `PKR_VAR_build_id`(`GITHUB_RUN_ID` 또는 `local`과 시각), `PKR_VAR_workflow_run`(Actions run URL 또는 `local`), `PKR_VAR_box_version`(`git describe`)으로 넘겨 SBOM에 기록합니다.
+- 빌드마다 출처 정보를 `PKR_VAR_commit_sha`(git HEAD), `PKR_VAR_build_id`(`GITHUB_RUN_ID` 또는 `local`과 시각), `PKR_VAR_workflow_run`(Actions run URL 또는 `local`), `PKR_VAR_box_version`(`git describe`)으로 넘겨 `manifest.json`과 `info.txt`에 기록합니다.
 
 ### Packer 변수 (`packer/plugins.pkr.hcl`)
 
@@ -61,9 +61,9 @@ lastModified: 2026-12-27
 | `ubuntu_version` | `24.04` | `24.04`, `26.04`만 허용 |
 | `filesystem` | `ext4` | `ext4`, `xfs`만 허용 |
 | `rocky_version` | `9` | `9`만 허용(10은 미구현) |
-| `cpus` / `memory` | 2 / 2048 | 빌드 VM 자원 |
+| `cpus` / `memory` | 2 / 2048 | 빌드 VM 자원. `vmware-arm64`와 Rocky 템플릿은 메모리를 4096으로 고정 |
 | `disk_size` | 1000000 | MB 단위, thin provisioning |
-| `headless` | true | |
+| `headless` | true | `vmware-arm64`와 Rocky VMware 템플릿은 `false`로 고정 |
 | `ssh_username` / `ssh_password` | `vagrant` / `vagrant` | 빌드용 계정 |
 | `sandbox_profile` | `0` | `1`이면 `10-sandbox-runtime.sh`가 gVisor 설치 |
 | `gvisor_release` | `latest` | `10-sandbox-runtime.sh`에 `GVISOR_RELEASE`로 전달 |

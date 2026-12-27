@@ -11,7 +11,7 @@ lastModified: 2026-12-28
 
 > Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-28
 
-This page collects the commands and configuration keys needed to install and reach a local (Vagrant) cluster. For Kakao Cloud see [Kakao Cloud Deployment](/oss/narwhal/kakao-cloud), and for the air-gap bundle see [Day-2 Operations & DR](/oss/narwhal/operations).
+This page collects the commands and configuration keys needed to install and reach a local (Vagrant) cluster. For Kakao Cloud see [Kakao Cloud Deployment](/oss/en/narwhal/kakao-cloud), and for the air-gap bundle see [Day-2 Operations & DR](/oss/en/narwhal/operations).
 
 ## 1. Requirements
 

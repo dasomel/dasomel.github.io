@@ -12,7 +12,7 @@ solution: "Packer로 Kubernetes용 OS base image를 사전 구성하고, CVE 스
 
 ## 프로젝트 소개
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 **Kube-Ready-Box**는 Kubernetes를 로컬 VM 환경에서 빠르게 부트스트랩하기 위한 Vagrant Base Box 프로젝트입니다.
 
@@ -78,12 +78,12 @@ nixos-kube-ready
 - conntrack 및 network buffer 튜닝, NIC ring buffer, disk I/O scheduler·read-ahead
 - `/sys/fs/bpf` 영구 마운트 (Cilium eBPF 리소스 유지)
 - `open-iscsi`(+`iscsid` 활성화), `cryptsetup`, `dmsetup` — Longhorn V1 요구사항 · `nfs-common`
-- `chrony` 기반 시간 동기화 — Ubuntu 25.10+/26.04 기본값인 `systemd-timesyncd`를 대체, 한국 NTP 서버를 `/etc/chrony/sources.d/kr-ntp.sources`로 사전 구성 (etcd clock-skew 민감성 대응)
+- `chrony` 기반 시간 동기화 — Ubuntu 25.10+/26.04의 기본 데몬인 chrony를 쓰고 `systemd-timesyncd`는 비활성화, 한국 NTP 서버를 `/etc/chrony/sources.d/kr-ntp.sources`로 사전 구성 (etcd clock-skew 민감성 대응)
 - 보안 하드닝: `needrestart` 제거(Qualys 로컬 권한상승 CVE 대응), `unattended-upgrades` 완전 purge(kubelet Graceful Node Shutdown 충돌 방지), `auditd` 설치 후 비활성화(CIS 대응, I/O 제한 포함), `apparmor-utils` 추가
 - Ubuntu 26.04 AppArmor 대응: `kernel.apparmor_restrict_unprivileged_unconfined = 0` (0.3.6부터, 컨테이너 내부 signal 거부 문제 방지)
 - `jq`, `yq`, network diagnostics(`ipvsadm`, `conntrack`, `tcpdump` 등), performance tools(`bpfcc-tools`, `bpftrace` 등)
 - 자동 disk/partition/LVM/filesystem 확장: 1TB thin-provisioned 디스크, root LV는 이미지에서 16 GiB이며 첫 부팅 때 `kube-ready-growroot.service`가 전체 디스크로 확장
-- 첫 부팅 시 machine-id와 SSH host key 재생성, SBOM·패키지 inventory와 `k8s-node-preflight` 내장
+- 첫 부팅 시 machine-id와 SSH host key 재생성, 패키지 inventory(manifest) 내장, Ubuntu 박스는 `k8s-node-preflight`도 내장
 
 ## 24.04와 26.04의 차이
 

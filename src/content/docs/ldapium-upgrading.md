@@ -4,12 +4,12 @@ description: ldapium 릴리스 간 업그레이드 절차. 사전 점검, helm u
 project: ldapium
 path: ldapium/upgrading
 order: 1712
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 업그레이드
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 저장소의 [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md)를 바탕으로 업그레이드 절차와 릴리스별 조치를 정리했습니다. 원문은 v0.4.0 릴리스 기준입니다. 기준 문서는 chart README의 Upgrades 절이며, 둘이 다르면 chart README를 따릅니다. `<ns>`는 namespace, `<release>`는 Helm 릴리스 이름, `<fullname>`은 리소스 접두사(기본 `<release>-ldapium`), `<new>`는 올릴 버전입니다.
 

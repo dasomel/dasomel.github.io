@@ -4,12 +4,12 @@ description: Packer builds with build.sh, tools/release release builds and candi
 project: Kube-Ready-Box
 path: kube-ready-box/operations
 order: 1403
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Packer Builds & Releases
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 The Packer box build and the GitHub Release/Pages distribution pipeline.
 
@@ -64,7 +64,7 @@ Release boxes are built and checked with the scripts in `tools/release/`. Publis
 4. **Evidence**: `tools/release/evidence.py` writes `BOX-SHA256SUMS` and `v<version>-evidence.json` and refuses if any scan or boot is not PASS. The exception, added after the v0.3.10 tag, is `--boot-not-run <short>=<reason>`, which records the boot of that arm64 box as `UNKNOWN` (never counted as PASS); the 6 arm64 boxes of v0.3.10 are in that state. The evidence is committed under `docs/releases/`.
 5. **Publish**: upload the `.box` files, `BOX-SHA256SUMS` and the evidence JSON to a draft Release, compare the uploaded asset digests with the local SHA-256, then publish. `tools/box-catalog.py` updates the `site/boxes/` catalogs; merging to main lets `pages.yml` deploy GitHub Pages.
 
-For the Rust verifier `kube-ready-verifier`, `release-verifier.yml` attaches x86_64/aarch64 binaries and a separate `SHA256SUMS` on every `v*` tag. Script options, Packer variables, supply-chain guards and the workflow list are in the [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference).
+For the Rust verifier `kube-ready-verifier`, `release-verifier.yml` attaches x86_64/aarch64 binaries and a separate `SHA256SUMS` on every `v*` tag. Script options, Packer variables, supply-chain guards and the workflow list are in the [Build & Release Tools Reference](/oss/en/kube-ready-box/tools-reference).
 
 ## Distribution and Daily CVE Scan
 

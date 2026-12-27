@@ -4,12 +4,12 @@ description: Simulation-to-reality architecture centered on semantic event and a
 project: Siqoq
 path: siqoq/architecture
 order: 1701
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq Architecture
 
-> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-28
 
 <Mermaid chart={`flowchart TB
   INPUT["Frame / Sensor Sample"] --> NORMALIZE["Sensor Adapter"]

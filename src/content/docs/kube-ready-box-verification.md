@@ -4,12 +4,12 @@ description: 박스에 내장된 k8s-node-preflight, verify_box.sh RFP profile, 
 project: Kube-Ready-Box
 path: kube-ready-box/verification
 order: 1404
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 노드 검증 체크리스트
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 Kube-Ready-Box 부팅 직후 노드가 Kubernetes 요구조건을 충족하는지 검증하는 방법입니다. 판정은 `PASS`, `FAIL`, `UNKNOWN`(확인 불가), `SKIP`(해당 없음)으로 나뉘며, `UNKNOWN`은 정상으로 취급하지 않습니다.
 
@@ -63,10 +63,11 @@ df -h /
 
 ## 3. Host 쪽 회귀 검증 (verify_box.sh)
 
-저장소의 `test-vm/verify_box.sh`는 Vagrant VM 안에서 preflight를 실행하고, `--rfp-profile`을 주면 패키지 전제조건, air-gapped 설치 가능 여부, swap/cgroup/sysctl/module/time/security/filesystem/runtime 하드닝, DNS, SBOM, manifest 점검을 machine-readable 리포트로 남깁니다. 릴리스 후보의 arm64 부팅 검증은 이 profile에서 failures=0이어야 통과합니다. 다만 v0.3.10의 arm64 박스는 부팅 검사를 실행하지 않아 evidence의 `boot.status`가 `UNKNOWN`입니다([릴리스 & 배포](/oss/kube-ready-box/release)).
+저장소의 `test-vm/verify_box.sh`는 Vagrant VM 안에서 preflight를 실행하고, `--rfp-profile`을 주면 패키지 전제조건, air-gapped 설치 가능 여부, swap/cgroup/sysctl/module/time/security/filesystem/runtime 하드닝, DNS, SBOM, manifest 점검을 machine-readable 리포트로 남깁니다. 릴리스 후보의 Ubuntu arm64 부팅 검증은 이 profile에서 failures=0이어야 통과합니다. 다만 v0.3.10의 arm64 박스는 부팅 검사를 실행하지 않아 evidence의 `boot.status`가 `UNKNOWN`입니다([릴리스 & 배포](/oss/kube-ready-box/release)).
 
 ```bash
 cd test-vm/vmware
+export VAGRANT_BOX=dasomel/ubuntu-24.04-ext4   # 기본값 test/ubuntu-24.04. 박스를 먼저 vagrant box add
 vagrant up
 bash ../verify_box.sh vmware_desktop --rfp-profile
 ```

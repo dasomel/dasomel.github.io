@@ -4,12 +4,12 @@ description: Semantic event와 action contract를 중심으로 한 simulation-to
 project: Siqoq
 path: siqoq/architecture
 order: 1701
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq 아키텍처
 
-> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-28 확인
 
 <Mermaid chart={`flowchart TB
   INPUT["Frame / Sensor Sample"] --> NORMALIZE["Sensor Adapter"]
