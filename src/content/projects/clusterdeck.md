@@ -12,7 +12,7 @@ solution: "사용자가 IP 대신 안정적인 Profile 이름을 유지하도록
 
 ## 프로젝트 소개
 
-> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-22 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-27 확인
 
 **ClusterDeck**은 자주 재생성되는 VM 및 Kubernetes 환경에 대한 로컬 접속 경로를 안정적으로 유지하기 위한 macOS 중심 데스크톱 도구입니다.
 
@@ -84,6 +84,14 @@ v0.5.0 이후 주요 변화:
 | v0.9.0 | 2026-11-23 | 로컬 런타임·인벤토리 머신·환경 그룹 삭제 |
 | v0.9.1–0.9.2 | 2026-11-25 | Test connection이 검증 결과를 덮어쓰지 않음, Vagrant 루프백 주소 자동 입력 방지 |
 | v0.10.0 | 2026-12-22 | UI를 Tauri + React에서 SwiftUI로 교체, macOS 14 이상 필요, 메뉴 막대, 새 앱 아이콘 |
+
+### 프리릴리스 v1.0.0-rc.1
+
+2026-12-25에 1.0.0 릴리스 후보 [v1.0.0-rc.1](https://github.com/dasomel/clusterdeck/releases/tag/v1.0.0-rc.1)이 올라왔습니다. 정식 릴리스가 아닌 **프리릴리스**이며, 최신 정식 버전은 위의 v0.10.0입니다.
+
+- 메뉴 막대·Overview의 원클릭 Connect, 진행 상황과 Activity 로그, 읽기 전용 Connection Doctor, `⌘K` 명령 팔레트
+- 중지된 Vagrant VM을 확인 후 Profile에서 시작, Connect 때 Vagrant SSH 엔드포인트 재확인, 중지·무응답 VM에서 빠른 실패
+- 요구 사항은 v0.10.0과 같은 macOS 14 이상이며 빌드는 여전히 ad-hoc 서명입니다. Vagrant를 지원하지 않는 이전 빌드로 내리면 `provider: vagrant` Profile이 숨겨집니다(데이터는 `profiles.yaml`에 남음).
 
 ## 개발
 

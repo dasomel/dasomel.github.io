@@ -198,6 +198,13 @@ The latest release is **v0.7.0** (2026-12-23), and the project is at **Beta**. C
 - **v0.5.0** (2026-09-22): Grafana dashboard ConfigMap and a metric-name lint, `events.k8s.io/v1` Events plus retry metrics (`events.enabled`), an opt-in NetworkPolicy template, fixes to ext4 repquota project-selector resolution and validation, a real-kernel ext4/btrfs quota-enforcement E2E matrix, an OpenSSF Scorecard workflow, and Trivy image scanning.
 - **v0.4.0–v0.4.3**: focused on stabilizing release signing — v0.4.0 shipped as a partial release because cosign failed to log in to GHCR when signing the Helm chart OCI artifact (the container image, binaries, and SBOMs published fine, but signatures, `release-manifest.json`, and the offline bundle did not), and v0.4.1–v0.4.3 fixed the login and stabilized egress-block mode into a complete release.
 
+Since v0.7.0, main has accumulated the following unreleased work.
+
+- a read-only `doctor` command, JSON output for `status`, `top` and `audit`, and JSON schema validation of Helm values
+- PV, PVC and namespace labels on usage series, metrics and alerts for PV status, enforcement and unknown limits, and near-limit/exceeded Events when `events.enabled` is set
+- dashboard pagination and sorting, keyboard, screen reader and phone support, and safer orphan deletion
+- PV paths that overlap another volume or leave the export are refused, and cleanup stops on an incomplete PV list
+
 ## Documentation Index
 
 | Topic | Document | Purpose |

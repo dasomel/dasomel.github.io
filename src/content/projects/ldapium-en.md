@@ -10,7 +10,7 @@ problem: "OpenLDAP deployment options often combine stale images, inconsistent p
 solution: "Build OpenLDAP 2.6.16 from the upstream tarball (plus one carried syncrepl patch) and package it with zero-default-passwords, multi-architecture images, a management UI, Helm, backup/restore, offline bundles, and release evidence"
 ---
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-23
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-27
 
 ## Project Overview
 
@@ -156,6 +156,13 @@ The latest release is **v0.3.3** (2026-12-15). Per the CHANGELOG, the release hi
 - **v0.3.1**: opt-in UI context path (`ui.basePath`), Go toolchain and Echo security fixes.
 - **v0.3.0**: fixes the data-loss race where two providers writing the same entry within milliseconds could leave an attribute deleted or `entryCSN` missing, never healing (#432). CHANGELOG measurements: Password Modify races 46/3000 diverged before the patch and 0/3000 after; plain replaces 9/8400 before and 0/12600 after. From here the server binaries are a patched build. Adds the opt-in divergence detector.
 - **v0.2.0**: a minor release (0.x) that added machine `setPassword` and cursor pagination for Users/Groups and included compatibility-affecting changes.
+
+Since v0.3.3, main has the following unreleased changes and known issues.
+
+- A fix for data loss in multi-provider replication (#524). Upgrading does not change stored settings, so clusters created with v0.3.3 or earlier need the `scripts/replication-sessionlog.sh` migration ([upgrade guide](https://github.com/dasomel/ldapium/blob/main/docs/upgrading.md#replication-session-log-524)).
+- A new or rebuilt node stays closed until its first copy is complete, and server ID 1 creates a new directory only when every peer is proven empty.
+- syncrepl keepalive, a patch for a slapd crash on shutdown, and alerts for missing or unreachable replication peers.
+- **Not fixed:** restarting a node in a multi-provider cluster while others are written to can silently lose acknowledged entries (#545) or bring deleted ones back (#536). The released v0.3.3 is affected too (#545 tested on v0.3.3, #536 inferred). Read the [troubleshooting note](https://github.com/dasomel/ldapium/blob/main/docs/troubleshooting.md#before-you-restart-a-replicated-node) before restarting.
 
 ## Documentation Index
 

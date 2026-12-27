@@ -12,7 +12,7 @@ solution: "Run the MLOps control plane on K3s/Colima while executing GPU-bound M
 
 ## Project Overview
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-23
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 **KubeMetal** is a hybrid desktop application that turns an Apple Silicon Mac into a local MLOps workstation.
 
@@ -123,6 +123,13 @@ Main additions in v0.3.x:
 - cluster pods running non-root with a read-only root filesystem and default-deny NetworkPolicy
 
 Compute-backend research (CuMetal, K3s scheduling of krunkit GPU containers, policy-aware routing) is ongoing, and Kubernetes DRA/Kueue integration is deferred until a real schedulable accelerator resource has been demonstrated.
+
+Since v0.3.8, main has accumulated the following unreleased changes.
+
+- serving an MLX adapter no longer lets the base model answer silently, and evaluation runs exactly the served model and adapter or fails
+- serving configuration history with revert, a notify-only serving stall watchdog, and six-state component health with cause codes
+- better Korean RAG retrieval, including token splits at Hangul boundaries and Unicode normalization
+- air-gap install applies only the rendered stack and refuses old bundles
 
 ## Documentation Index
 

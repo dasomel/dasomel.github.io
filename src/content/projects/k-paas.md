@@ -19,7 +19,7 @@ Kubernetes 클러스터와 플랫폼 컴포넌트를 로컬에서 재현해 교�
 
 - Vagrant 기반 로컬 환경
 - Kubespray 기반 Kubernetes 구성
-- VirtualBox 지원
+- VMware(기본값, ARM64/Apple Silicon)·VirtualBox(x86) 지원
 - 설치 스크립트 기반 반복 가능한 환경
 - K-PaaS 학습·검증용 Sandbox
 

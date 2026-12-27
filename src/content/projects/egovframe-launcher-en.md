@@ -25,6 +25,8 @@ The biggest changes in the v1.0.x patches harden **RSP deployment stability, lau
 
 The project is moving from a simple sample runner toward a **local platform tool that absorbs deployment, log and runtime friction in real development environments**.
 
+The binaries attached to the v1.0.7 release were republished on 2026-12-15 from main (`33d8dab`), so they are newer than the source at the v1.0.7 tag. Files downloaded now include SHA-512 verification of the Tomcat 10.1.25 download, digest pinning of the MySQL and RabbitMQ container images, and a fix so that an explicit `-workspace` flag wins over the saved path. An SBOM, SHA256SUMS and build provenance attestations are provided with them.
+
 ## Features
 
 | Feature | Description |

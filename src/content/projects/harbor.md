@@ -38,6 +38,8 @@ v2.16.0 이전의 공식 Harbor는 AMD64 아키텍처만 공식 지원해, ARM64
 - **SLSA 빌드 증명**: GitHub Actions를 통한 빌드 프로세스 무결성 증명
 - **Cosign OIDC 키리스 서명**: GitHub OIDC를 활용한 키리스 이미지 서명
 
+단, v2.15.4의 `harbor-core`·`harbor-jobservice`·`harbor-registryctl`·`registry-photon`·`trivy-adapter-photon` 이미지에는 SBOM·SLSA provenance attestation이 붙어 있지 않고 Cosign 서명만 있습니다.
+
 ### CI/CD 개선
 - **GitHub Actions 워크플로우 최적화**: 릴리스 태그 기반 빌드 트리거
 - **자동 업스트림 동기화**: fork 전용 파일의 머지 충돌 자동 해결 (종료 시 비활성화)
@@ -50,7 +52,6 @@ v2.16.0 이전의 공식 Harbor는 AMD64 아키텍처만 공식 지원해, ARM64
 - name: Build and Push
   steps:
     - Docker buildx (AMD64 + ARM64)
-    - Trivy 취약점 스캔
     - Syft SBOM 생성
     - Cosign 서명
     - SLSA Provenance 생성

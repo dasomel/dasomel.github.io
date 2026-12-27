@@ -22,7 +22,7 @@ lastModified: 2026-12-27
 | `UNKNOWN` | 확인할 수 없음. 정상으로 세지 않음 |
 | `SKIP` | 이 노드에 해당 없음(예: AppArmor 호스트의 SELinux 항목) |
 
-문서의 `status`는 `FAIL`이 하나라도 있으면 `FAIL`, 아니면 `PASS`이고, `failures`와 `unknowns` 개수를 함께 기록합니다. 스크립트 종료 코드는 `status`가 PASS일 때만 0입니다.
+문서의 `status`는 `FAIL`이 하나라도 있으면 `FAIL`, 아니면 `PASS`이고, `failures`와 `unknowns` 개수를 함께 기록합니다. 스크립트 종료 코드는 `status`가 PASS일 때만 0입니다. 예외로 observability profile은 `status`가 `PASS` 또는 `UNKNOWN`이고 `failures`/`unknowns` 개수를 기록하지 않으며, `UNKNOWN`이어도 종료 0입니다.
 
 ## 영역별 검증기
 
@@ -73,8 +73,8 @@ kube-ready-verifier verify-evidence RELEASE_DIR
 | 명령 | 내용 |
 |---|---|
 | `preflight` | 노드 baseline(cgroup v2, swap, 모듈, sysctl, bpffs, nofile, 파일시스템), runtime(containerd SystemdCgroup, runc, `--strict-runtime`이면 엄격), AppArmor·seccomp·auditd·시간 동기화, sandbox(`--require-sandbox`로 runsc 또는 Kata 요구), 아키텍처·provider를 점검해 `kube-ready-evidence/v1`의 `node-preflight` 문서 출력. FAIL이 있으면 종료 1 |
-| `verify-sha256` | 체크섬 목록 검증(CRLF 거부) |
-| `verify-evidence` | `release-promote.sh`가 요구하는 evidence 5종을 같은 규칙으로 구조 검증하는 독립 교차 검증기. 서명·출처 검증은 하지 않음 |
+| `verify-sha256` | 체크섬 목록 검증(형식이 어긋난 줄이 있으면 FAIL) |
+| `verify-evidence` | `release-promote.sh`가 요구하는 evidence 5종을 같은 규칙으로 구조 검증하는 독립 교차 검증기(`SHA256SUMS`의 CRLF 거부). 서명·출처 검증은 하지 않음 |
 
 사용법 오류는 종료 2입니다. 바이너리는 `v*` 태그 릴리스에 `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`용과 `SHA256SUMS`로 올라갑니다. `sha256sum -c SHA256SUMS --ignore-missing`으로 확인한 뒤 실행하세요. Cosign/GPG 서명은 게시하지 않으므로 체크섬은 무결성만 보장합니다. 소스에서는 `rust/kube-ready-verifier/verify.sh`가 `cargo build --release --offline` 후 바로 실행합니다. `tools/bench-verifier.sh`(`ITERATIONS` 기본 20)는 bash attest와 Rust 검증기의 실행 시간을 비교하는 정보용 벤치마크입니다.
 
@@ -89,7 +89,7 @@ kube-ready-verifier verify-evidence RELEASE_DIR
 | `hardened-sandbox` | sandbox에 노드 taint/label, 제한적인 seccomp/capability baseline, NetworkPolicy 요구를 더함 |
 
 - **이미지에 넣기**: 빌드 시 `SANDBOX_PROFILE=1`이면 `10-sandbox-runtime.sh`가 고정 해시로 확인한 gVisor tarball에서 `/usr/local/bin/runsc`, `containerd-shim-runsc-v1`, helper를 설치하고 `/etc/vagrant-box/sandbox-manifest.json`을 씁니다. containerd 설정은 `/etc/containerd/conf.d/50-runsc.toml`에 참조용으로 두며, containerd가 이 디렉터리를 자동으로 읽지 않으므로 `config.toml`의 `imports`로 연결해야 합니다. 이미 `config.toml`이 있으면 runsc 핸들러를 덧붙입니다. Packer 변수 지정은 [빌드·릴리스 도구 레퍼런스](/oss/kube-ready-box/tools-reference)를 참고하세요.
-- **노드 점검**: `sudo ./sandbox/preflight-sandbox.sh`(`SANDBOX_PROFILE` 기본 `standard`, `SANDBOX_REPORT` 기본 `/tmp/kube-ready-box-sandbox.json`, 스키마 `kube-ready-sandbox/v1`). runsc가 없거나 containerd 핸들러가 없으면 standard에서는 UNKNOWN, 그 외 profile에서는 FAIL입니다. user namespace, `pid_max`, `overlay`/`br_netfilter`도 봅니다.
+- **노드 점검**: `sudo ./sandbox/preflight-sandbox.sh`(`SANDBOX_PROFILE` 기본 `standard`, `SANDBOX_REPORT` 기본 `/tmp/kube-ready-box-sandbox.json`, 리포트는 `schema` 필드 없이 `schema_version: 1`). runsc가 없거나 containerd 핸들러가 없으면 standard에서는 UNKNOWN, 그 외 profile에서는 FAIL입니다. user namespace, `pid_max`, `overlay`/`br_netfilter`도 봅니다.
 - **artifact 정보**: `sandbox/artifact-manifest.sh`(`RUNSC_PATH`, `RUNTIME_CONFIG`)가 runsc 버전·digest를 기록합니다.
 - **클러스터 매니페스트**: `sandbox/runtimeclass.yaml`은 `RuntimeClass` `gvisor`(handler `runsc`, pod overhead CPU 10m·메모리 16Mi, nodeSelector `kube-ready-box/sandbox: "true"`와 같은 키의 NoSchedule toleration)입니다. `sandbox/network-policy.yaml`은 `sandbox` 네임스페이스의 기본 egress를 `kube-system`으로 가는 DNS(UDP/TCP 53)만 허용합니다.
 - **클러스터 검증**: `sandbox/smoke-test.sh`는 RuntimeClass가 있는지 확인한 뒤 RuntimeDefault seccomp, 권한 상승 금지, capability 전부 제거로 `busybox:1.36` pod를 띄워 봅니다(RuntimeClass가 없으면 종료 3). `sandbox/verify-sandbox-evidence.sh`(`RUNTIME_CLASS` 기본 `gvisor`, `NAMESPACE` 기본 `kube-ready-sandbox-test`, `IMAGE` 기본 `busybox:1.36`, `OUTPUT` 기본 `sandbox-evidence.json`)가 `kubectl`로 테스트 pod를 띄워 RuntimeClass 선언·지원, 실제 sandbox 실행, `NoNewPrivs: 1`과 `Seccomp: 2`(RuntimeDefault), negative 테스트, 리소스를 확인합니다. `RESOLUTION_ID`, `INVOCATION_DIGEST`는 상위 계층의 상관 ID를 기록만 합니다.
@@ -103,7 +103,7 @@ kube-ready-verifier verify-evidence RELEASE_DIR
 | `kube-ready-growroot/v1` | 첫 부팅 루트 확장 (`/etc/vagrant-box/growroot.json`) |
 | `kube-ready-identity/v1` | 첫 부팅 identity 재생성 (`/etc/vagrant-box/identity-attestation.json`) |
 | `kube-ready-network/v1`, `-storage/v1`, `-time/v1`, `-security/v1`, `-observability/v1` | 영역별 검증기 |
-| `kube-ready-sandbox/v1` | `sandbox/preflight-sandbox.sh` |
+| `kube-ready-sandbox/v1` | `sandbox/verify-sandbox-evidence.sh`, `sandbox/artifact-manifest.sh`, 빌드 시 `10-sandbox-runtime.sh`(`sandbox-manifest.json`) |
 | `kube-ready-contracts/v1` | `tools/kube-ready-contracts.sh` |
 | `kube-ready-evidence/v1` | `kube-ready-verifier` |
 | `kube-ready-vm-matrix/v1` | `test-vm/matrix.sh` |

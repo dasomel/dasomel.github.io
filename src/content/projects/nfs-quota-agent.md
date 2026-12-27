@@ -198,6 +198,13 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 - **v0.5.0**(2026-09-22): Grafana 대시보드 ConfigMap과 메트릭 이름 lint, `events.k8s.io/v1` Events + retry metrics(`events.enabled`), 선택적 NetworkPolicy 템플릿, ext4 repquota 프로젝트 선택자 읽기/검증 수정과 ext4·btrfs 실커널 quota enforcement E2E 매트릭스, OpenSSF Scorecard 워크플로 및 이미지 Trivy 스캔 추가.
 - **v0.4.0~v0.4.3**: 릴리스 서명 파이프라인 안정화에 집중 — v0.4.0은 Helm chart OCI 서명 단계에서 cosign이 GHCR에 로그인하지 못해 partial release로 남았고(컨테이너 이미지·바이너리·SBOM은 정상 배포, 서명·release-manifest.json·offline bundle은 누락), v0.4.1~v0.4.3에서 로그인 수정과 egress-block 모드를 안정화해 완전한 릴리스로 마무리했습니다.
 
+v0.7.0 이후 main에는 다음 미릴리스 작업이 쌓여 있습니다.
+
+- 읽기 전용 `doctor` 점검 명령, `status`·`top`·`audit`의 JSON 출력, Helm values JSON schema 검증
+- 사용량 시계열의 PV·PVC·namespace 라벨, PV 상태·강제 여부·알 수 없는 limit에 대한 메트릭과 알림, `events.enabled`일 때의 한도 근접·초과 Event
+- 대시보드의 페이지네이션·정렬, 키보드·스크린 리더·모바일 지원, 더 안전한 orphan 삭제
+- 다른 볼륨과 겹치거나 export를 벗어나는 PV 경로 거부, PV 목록이 불완전하면 cleanup 중단
+
 ## 상세 기술 문서
 
 | 주제 | 문서 | 내용 |

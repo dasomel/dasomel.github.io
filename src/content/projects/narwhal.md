@@ -10,7 +10,7 @@ problem: "수십 개 Cloud Native 프로젝트를 개별적으로 설치하면 D
 solution: "62개 GitOps-managed ArgoCD application을 하나의 reproducible IDP로 통합하고, 날짜별 incident 기록(704행)을 590여 개의 static regression checks와 live verification suite로 연결"
 ---
 
-> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-27 확인
 
 ## 프로젝트 소개
 
@@ -58,6 +58,13 @@ v1.6.0 소스와 CHANGELOG에서 확인한 수치입니다. 검증 결과는 상
 - 컴포넌트: Kubernetes 1.38.0, nfs-quota-agent 0.6.0, Portal 이미지 1.2.0
 
 v1.6.0의 알려진 한계: air-gap 번들 빌드와 `AIRGAP=1` 설치, HA(3+3) 토폴로지, 1.38 CNCF conformance는 이번 릴리스에서 실행하지 않았습니다. 새 설치에서는 Trivy DB를 Harbor로 복사하기 전까지 `trivy-server`가 CrashLoopBackOff이고, OpenBao 스냅샷 수신자도 운영자가 설정해야 합니다.
+
+v1.6.0 이후 main에는 다음 플랫폼 미릴리스 작업이 쌓여 있습니다.
+
+- Kubernetes etcd의 6시간 주기 암호화 스냅샷(7일 보관)과 운영자 Mac으로의 일일 복사. 스냅샷 작업은 일회용 kubeadm 클러스터에서만 시험했고 Vagrant·Kakao에서는 시험하지 않았습니다.
+- kube-apiserver 감사 로그를 별도 Loki 테넌트로 분리해 Grafana에서 조회할 수 없게 하고, `guest` 그룹의 Grafana 로그인을 거부
+- 설치 스크립트의 비밀번호·토큰을 명령줄 인자와 설치 출력에서 제거
+- 정적 회귀 검사를 CI에서 8개 shard로 나눠 실행
 
 직전 v1.5.0(2026-11-14)은 single-node 개발 프로파일(`NARWHAL_TOPOLOGY=single`, 10 vCPU / 24GB, HA 아님), 알림 채널, OpenBao 암호화 스냅샷을 더한 릴리스입니다. 당시 알려진 한계였던 #657(전체 백업), #656(Keycloak Operator), #659(팀 미매핑 개발자 범위) 이슈는 2026-11-15에 닫혔습니다.
 

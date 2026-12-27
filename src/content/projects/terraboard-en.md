@@ -47,7 +47,7 @@ This fork modernizes the container build and release pipeline.
 ## Architecture
 
 <Mermaid chart={`graph LR
-  A["🖥️ Browser<br/>(AngularJS)"] -->|HTTP| B["⚙️ Terraboard<br/>(Go API)"]
+  A["🖥️ Browser<br/>(Vue.js)"] -->|HTTP| B["⚙️ Terraboard<br/>(Go API)"]
   B -->|Query| C["☁️ Backend<br/>(S3 / GCS / TC)"]
   B -->|Read/Write| D["🗄️ PostgreSQL"]
   style A fill:#f0fdf4,stroke:#059669,color:#111

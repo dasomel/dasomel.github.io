@@ -55,7 +55,7 @@ make dev-cluster          # = pnpm run dev:cluster = bash scripts/dev-cluster.sh
 ### ⚠️ Tip: Avoiding OOM on the First In-Cluster Kaniko Build
 
 The default `skaffold run` build, the `debug` profile and `scripts/kaniko-build.sh` build with Kaniko inside the cluster. Right after a clean install the Harbor layer cache (`library/narwhal-portal-cache`) is empty, so the first build snapshots all of `node_modules` with a peak of roughly 3.5 to 3.9GB. On worker VMs (`WORKER_MEMORY` 8GB, 6GB before 2026-11-08) running the base workloads this can trigger a global OOM (`portal/docs/local-dev.md`).
-- **Solution**: for the cache warm-up build only, empty one worker (e.g. `narwhal-worker-2`) with `kubectl drain`, temporarily add a `nodeSelector` and `tolerations` (`node.kubernetes.io/unschedulable`) to `build.cluster` in `skaffold.yaml`, and run `skaffold run`. Afterwards restore it with `git checkout skaffold.yaml` and `kubectl uncordon` the node. Once the cache is populated, later builds are incremental.
+- **Solution**: for the cache warm-up build only, empty one worker (e.g. `narwhal-worker-2`) with `kubectl drain`, temporarily add a `nodeSelector` and `tolerations` (`node.kubernetes.io/unschedulable`) to `build.cluster` in `skaffold.yaml`, and run `skaffold run` (it needs the generated manifest, so run `bash scripts/dev-cluster.sh --render-only` first). Afterwards restore it with `git checkout skaffold.yaml` and `kubectl uncordon` the node. Once the cache is populated, later builds are incremental.
 
 ## Debugging Setup (Node Inspector)
 

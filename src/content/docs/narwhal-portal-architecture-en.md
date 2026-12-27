@@ -52,10 +52,10 @@ v1.2.0 added an error-budget change-approval decision function (`src/lib/domain/
 
 ## Outbound Call Policy
 
-`fetchWithPolicy` enforces per-attempt timeouts (10 seconds by default, from 2-second cluster probes to 60-second Kubernetes batch queries). Only idempotent requests (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`) are retried, on transient network errors and 429/502/503/504, up to 3 attempts with full-jitter exponential backoff; non-idempotent mutations, 401/403/500 and timeouts are never retried. URL query parameters and user credentials are stripped from error messages.
+`fetchWithPolicy` enforces per-attempt timeouts (10 seconds by default, from 1.5-second status probes to 60-second Kubernetes batch queries). Only idempotent requests (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`) are retried, on transient network errors and 429/502/503/504, up to 3 attempts with full-jitter exponential backoff; non-idempotent mutations, 401/403/500 and timeouts are never retried. URL query parameters and user credentials are stripped from error messages.
 
 ## Cache and Live Events
 
-- Valkey cache keys are built from explicit dimensions in `src/lib/cache-keys.ts` (namespace, schema version, `cluster_id`, authorization scope), and a contract test checks that values differing by caller carry the matching dimension and that failed or partial provider responses are never cached.
+- Valkey cache keys are built from explicit dimensions in `src/lib/cache-keys.ts` (namespace, schema version, `cluster_id`, authorization scope), and a contract test checks that values differing by caller carry the matching dimension and that failed or partial provider responses are never cached. The one exception for partial responses is `domain:policies`, which caches them for 10 seconds with the partial detail stored in the entry.
 - Live events keep a replay ring of the newest 1,000 events in Valkey and are delivered over pub/sub; the SSE route (`/api/events/stream`) resumes from `Last-Event-ID` or signals a `replay-gap`. When Valkey is down, a process-local ring keeps best-effort delivery going.
 - The node tuning approval ledger (`src/lib/approval-ledger.ts`) does the opposite: it rejects without falling back to memory (fail closed). Ledger keys carry no TTL, but the portal Valkey is cache-only with no persistence, so a restart loses the consumption history.

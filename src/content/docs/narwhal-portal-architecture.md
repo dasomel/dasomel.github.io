@@ -52,10 +52,10 @@ v1.2.0에는 error budget 기반 변경 승인 판정 함수(`src/lib/domain/cha
 
 ## 외부 호출 정책
 
-`fetchWithPolicy`는 시도별 타임아웃(기본 10초, 클러스터 프로브 2초부터 Kubernetes 일괄 조회 60초까지)을 적용합니다. 멱등 요청(`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`)만 일시적 네트워크 오류와 429/502/503/504에 대해 최대 3회까지 full-jitter 지수 백오프로 재시도하고, 비멱등 변경·401/403/500·타임아웃은 재시도하지 않습니다. URL 쿼리와 사용자 자격 증명은 오류 메시지에서 제거됩니다.
+`fetchWithPolicy`는 시도별 타임아웃(기본 10초, 상태 프로브 1.5초부터 Kubernetes 일괄 조회 60초까지)을 적용합니다. 멱등 요청(`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`)만 일시적 네트워크 오류와 429/502/503/504에 대해 최대 3회까지 full-jitter 지수 백오프로 재시도하고, 비멱등 변경·401/403/500·타임아웃은 재시도하지 않습니다. URL 쿼리와 사용자 자격 증명은 오류 메시지에서 제거됩니다.
 
 ## 캐시와 라이브 이벤트
 
-- Valkey 캐시 키는 `src/lib/cache-keys.ts`의 명시적 차원(네임스페이스, 스키마 버전, `cluster_id`, 권한 범위)으로 만들고, 계약 테스트가 호출자별로 달라지는 값에 해당 차원이 있는지와 실패·부분 응답을 캐시하지 않는지를 검사합니다.
+- Valkey 캐시 키는 `src/lib/cache-keys.ts`의 명시적 차원(네임스페이스, 스키마 버전, `cluster_id`, 권한 범위)으로 만들고, 계약 테스트가 호출자별로 달라지는 값에 해당 차원이 있는지와 실패·부분 응답을 캐시하지 않는지를 검사합니다. 부분 응답 캐시의 유일한 예외는 `domain:policies`로, 부분 상태를 함께 저장해 10초만 캐시합니다.
 - 라이브 이벤트는 Valkey에 최신 1,000건의 replay ring을 두고 pub/sub로 전달하며, SSE 라우트(`/api/events/stream`)가 `Last-Event-ID` 기준으로 이어서 보내거나 `replay-gap`을 알립니다. Valkey 장애 시에는 프로세스 로컬 ring으로 최선 노력 전달을 계속합니다.
 - 노드 튜닝 승인 원장(`src/lib/approval-ledger.ts`)은 반대로 메모리 대체 없이 거부합니다(fail closed). 원장 키에는 TTL이 없지만 포털 Valkey는 영속성 없는 cache-only라, 재시작하면 소비 이력이 사라집니다.

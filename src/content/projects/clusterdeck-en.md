@@ -12,7 +12,7 @@ solution: "Keep a stable Profile identity while automating host discovery → SS
 
 ## Overview
 
-> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-22
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-27
 
 **ClusterDeck** is a macOS-first desktop tool for keeping local access to frequently recreated VM and Kubernetes environments stable.
 
@@ -84,6 +84,14 @@ Main changes since v0.5.0:
 | v0.9.0 | 2026-11-23 | Delete local runtimes, inventory machines, and environment groups |
 | v0.9.1–0.9.2 | 2026-11-25 | Test connection no longer overwrites verification; no auto-filled Vagrant loopback address |
 | v0.10.0 | 2026-12-22 | UI moved from Tauri + React to SwiftUI, macOS 14 or later required, menu bar extra, new app icon |
+
+### Pre-release v1.0.0-rc.1
+
+The 1.0.0 release candidate [v1.0.0-rc.1](https://github.com/dasomel/clusterdeck/releases/tag/v1.0.0-rc.1) was published on 2026-12-25. It is a **pre-release**; the latest stable version is still v0.10.0 above.
+
+- one-click Connect from the menu bar or Overview, live progress with an Activity log, a read-only Connection Doctor, and a `⌘K` command palette
+- start a stopped Vagrant VM from a profile after confirmation, re-resolve Vagrant SSH endpoints on Connect, and fail fast on stopped or unresponsive VMs
+- it requires macOS 14 or later, the same as v0.10.0, and is still ad-hoc signed. Downgrading to a build without Vagrant support hides `provider: vagrant` profiles (the data stays in `profiles.yaml`).
 
 ## Development
 

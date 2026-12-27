@@ -10,7 +10,7 @@ problem: "Integrating dozens of cloud-native components creates recurring DNS, T
 solution: "Integrate 62 GitOps-managed ArgoCD applications into one reproducible IDP and connect a dated incident log (704 rows) to 590+ static regression checks plus live cluster verification"
 ---
 
-> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-27
 
 ## Project Overview
 
@@ -46,6 +46,13 @@ The latest release is [**v1.6.0**](https://github.com/dasomel/narwhal/releases/t
 - Components: Kubernetes 1.38.0, nfs-quota-agent 0.6.0, Portal image 1.2.0
 
 Known limitations of v1.6.0: the air-gap bundle build and an `AIRGAP=1` install, the HA (3+3) topology, and CNCF conformance for 1.38 were not run for this release. On a fresh install `trivy-server` stays in CrashLoopBackOff until the Trivy DB is copied into Harbor, and the operator has to set the OpenBao snapshot recipient.
+
+Since v1.6.0, main has accumulated the following unreleased platform work.
+
+- encrypted Kubernetes etcd snapshots every 6 hours (kept 7 days) and a daily copy to the operator's Mac. The snapshot job was tried only on a throwaway kubeadm cluster, not on Vagrant or Kakao.
+- the kube-apiserver audit log moves to its own Loki tenant that Grafana cannot query, and the `guest` group is refused at Grafana login
+- passwords and tokens removed from install script command lines and install output
+- static regression checks split over 8 CI shards
 
 The previous v1.5.0 (2026-11-14) added the single-node development profile (`NARWHAL_TOPOLOGY=single`, 10 vCPU / 24GB, no HA), notification channels and encrypted OpenBao snapshots. The issues listed as its known limits, #657 (full backup), #656 (Keycloak Operator) and #659 (scope of developers without a team mapping), were closed on 2026-11-15.
 

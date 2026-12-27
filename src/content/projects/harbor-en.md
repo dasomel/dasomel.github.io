@@ -38,6 +38,8 @@ Before v2.16.0, official Harbor only officially supported the AMD64 architecture
 - **SLSA Build Attestation**: Build process integrity proof via GitHub Actions
 - **Cosign OIDC Keyless Signing**: Keyless image signing using GitHub OIDC
 
+Note that in v2.15.4 the `harbor-core`, `harbor-jobservice`, `harbor-registryctl`, `registry-photon` and `trivy-adapter-photon` images carry no SBOM or SLSA provenance attestation, only the Cosign signature.
+
 ### CI/CD Improvements
 - **GitHub Actions Workflow Optimization**: Build triggers based on release tags
 - **Automatic Upstream Sync**: Auto-resolve merge conflicts for fork-specific files (disabled at retirement)
@@ -50,7 +52,6 @@ Before v2.16.0, official Harbor only officially supported the AMD64 architecture
 - name: Build and Push
   steps:
     - Docker buildx (AMD64 + ARM64)
-    - Trivy vulnerability scanning
     - Syft SBOM generation
     - Cosign signing
     - SLSA Provenance generation
