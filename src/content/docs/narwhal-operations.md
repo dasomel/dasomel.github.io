@@ -30,8 +30,10 @@ Velero 저장소는 SeaweedFS S3의 `velero` 버킷이며 Velero는 `storage` �
 ```bash
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage"
 vagrant ssh master-1 -c "kubectl exec -n storage deployment/velero -- \
-  velero restore create --from-backup <backup-name>"
+  /velero restore create --from-backup <backup-name>"
 ```
+
+Velero 이미지의 실행 파일은 PATH에 없으므로 `/velero`로 부릅니다. v1.6.0 저장소의 런북에는 `velero`로 적혀 있어 그대로 실행하면 실패합니다(main에서 수정, [PR #1209](https://github.com/dasomel/narwhal/pull/1209)).
 
 **v1.6.0의 `daily-databases`는 `Completed`로 끝나도 항목을 0개 백업합니다.** `iam`·`devtools`에서 CNPG 라벨을 찾지만 `narwhal-db`는 `database` 네임스페이스에 있기 때문입니다. PostgreSQL은 위 표의 CNPG barman 백업(base + WAL)이 보호하므로, DB 복구에는 그쪽을 쓰고 `daily-databases`를 근거로 삼지 마십시오. main에서는 이 스케줄을 제거했습니다([PR #1208](https://github.com/dasomel/narwhal/pull/1208), 미릴리스). 다른 백업도 항목 수가 0이 아닌지 확인합니다.
 
