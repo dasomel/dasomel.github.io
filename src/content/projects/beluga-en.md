@@ -150,6 +150,7 @@ Beluga is a personal / learning-scale reference implementation.
 - Since v0.2.0, main has accumulated unreleased work such as per-namespace default-deny NetworkPolicies, removal of the plaintext Kafka listener in favor of SCRAM-over-TLS, and PKCE (S256) on gateway logins.
 - The same unreleased range adds declared governance (owner, steward, classification, freshness target) and the last dbt test results to the Manager Data Catalog.
 - Alerts for core services, Kafka brokers and PostgreSQL (CNPG) backups, a CI gate that rejects a data contract classification downgrade, and a column-lineage impact report on pull requests are also not released yet.
+- Also unreleased: Kafka now writes every append to disk before acknowledging it, after the newest CDC records went missing when all VMs lost power (not tested with a real power loss), and audit logs get a 90-day central store with VictoriaLogs and Fluent Bit (not verified live).
 - The Operations Agent only runs its read-only diagnostic profile; data-mutation, external-egress, and privileged-operation execution remain contractually disabled.
 
 ## Beluga Manager (`manager/`)
