@@ -102,6 +102,8 @@ ha:
 
 ## Troubleshooting
 
+For causes and fixes by status reason, symptom and alert, see [Troubleshooting](/oss/en/nfs-quota-agent/troubleshooting).
+
 ### Zero pods after install
 
 If `helm install` succeeded but there are no pods, Pod Security Admission most likely rejected the privileged pod, or no node matches `nodeSelector`. The rejection reason is recorded on the DaemonSet's events, not on a pod.
