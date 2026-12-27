@@ -102,6 +102,8 @@ ha:
 
 ## 장애 대응
 
+상태 사유·증상·알림별 정리는 [문제 해결](/oss/nfs-quota-agent/troubleshooting)을 참고하세요.
+
 ### 설치 후 Pod이 0개
 
 `helm install`은 성공했는데 Pod이 없다면 대부분 Pod Security Admission이 privileged Pod을 거부한 경우이거나, `nodeSelector`에 맞는 노드가 없는 경우입니다. 거부 사유는 Pod이 아니라 DaemonSet 이벤트에 남습니다.

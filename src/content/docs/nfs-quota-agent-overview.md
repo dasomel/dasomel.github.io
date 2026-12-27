@@ -95,3 +95,4 @@ v0.7.0(2026-12-23)은 quota 강제 상태의 정확성과 데이터 안전에 �
 | [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference) | 명령별 플래그·기본값·출력 형식 |
 | [Helm 값 레퍼런스](/oss/nfs-quota-agent/helm-values) | 전체 values, 렌더링 리소스, RBAC |
 | [보안 및 릴리스 검증](/oss/nfs-quota-agent/security) | 권한·Pod Security, 입력 검증, 서명 검증 |
+| [문제 해결](/oss/nfs-quota-agent/troubleshooting) | 상태 사유·증상·알림별 원인과 조치, 알려진 문제 |

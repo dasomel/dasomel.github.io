@@ -95,3 +95,4 @@ The previous release, v0.6.0 (2026-11-13), was about performance and observabili
 | [CLI Reference](/oss/en/nfs-quota-agent/cli-reference) | Flags, defaults and output formats per command |
 | [Helm Values Reference](/oss/en/nfs-quota-agent/helm-values) | All values, rendered resources, RBAC |
 | [Security & Release Verification](/oss/en/nfs-quota-agent/security) | Privileges and Pod Security, input validation, signature verification |
+| [Troubleshooting](/oss/en/nfs-quota-agent/troubleshooting) | Causes and fixes by status reason, symptom and alert; known issues |
