@@ -55,7 +55,7 @@ make dev-cluster          # = pnpm run dev:cluster = bash scripts/dev-cluster.sh
 ### ⚠️ 클러스터 내 Kaniko 첫 빌드 시 OOM 회피 팁
 
 `skaffold run`의 기본 빌드와 `debug` 프로필, `scripts/kaniko-build.sh`는 클러스터 안에서 Kaniko로 빌드합니다. 클린 설치 직후에는 Harbor의 레이어 캐시(`library/narwhal-portal-cache`)가 비어 있어 첫 빌드가 `node_modules` 전체를 스냅샷하며, 피크 메모리가 약 3.5~3.9GB에 이릅니다. worker VM(`WORKER_MEMORY` 8GB, 2026-11-08 이전 6GB)에서 기본 워크로드와 겹치면 전역 OOM이 발생할 수 있습니다(`portal/docs/local-dev.md`).
-- **해결 방안**: 캐시 워밍업용 첫 빌드 한 번만 워커 한 대(예: `narwhal-worker-2`)를 `kubectl drain`으로 비우고, `skaffold.yaml`의 `build.cluster`에 `nodeSelector`와 `tolerations`(`node.kubernetes.io/unschedulable`)를 임시로 추가해 `skaffold run`을 실행합니다. 빌드 후 `git checkout skaffold.yaml`로 원복하고 `kubectl uncordon`합니다. 캐시가 채워지면 이후 빌드는 증분으로 동작합니다.
+- **해결 방안**: 캐시 워밍업용 첫 빌드 한 번만 워커 한 대(예: `narwhal-worker-2`)를 `kubectl drain`으로 비우고, `skaffold.yaml`의 `build.cluster`에 `nodeSelector`와 `tolerations`(`node.kubernetes.io/unschedulable`)를 임시로 추가해 `skaffold run`을 실행합니다(생성 매니페스트가 필요하므로 `bash scripts/dev-cluster.sh --render-only`를 먼저 실행). 빌드 후 `git checkout skaffold.yaml`로 원복하고 `kubectl uncordon`합니다. 캐시가 채워지면 이후 빌드는 증분으로 동작합니다.
 
 ## 디버깅 설정 (Node Inspector)
 

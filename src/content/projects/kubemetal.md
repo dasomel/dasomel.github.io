@@ -12,7 +12,7 @@ solution: "K3s/Colima는 MLOps control plane으로 사용하고 실제 GPU-bound
 
 ## 프로젝트 소개
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-23 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 **KubeMetal**은 Apple Silicon Mac을 하나의 로컬 MLOps workstation으로 사용하는 하이브리드 데스크톱 애플리케이션입니다.
 
@@ -123,6 +123,13 @@ v0.3.x에서 더해진 주요 범위:
 - 클러스터 파드 non-root·read-only rootfs·default-deny NetworkPolicy
 
 연산 백엔드 연구(CuMetal, krunkit GPU 컨테이너의 K3s 스케줄링, policy-aware routing)는 진행 중이며, Kubernetes DRA/Kueue 연동은 실제로 스케줄 가능한 가속기 리소스가 입증된 뒤로 미뤄 두었습니다.
+
+v0.3.8 이후 main에는 다음 미릴리스 변경이 쌓여 있습니다.
+
+- MLX 어댑터를 서빙할 때 기본 모델이 조용히 대신 응답하던 문제를 고치고, 평가는 서빙 중인 모델·어댑터 그대로 수행하거나 실패
+- 서빙 구성 이력과 되돌리기, 알림만 하는 서빙 정지(stall) 감시, 원인 코드를 붙인 6단계 구성 요소 health
+- 한글·영문 경계 토큰 분리, Unicode 정규화 등 한국어 RAG 검색 보강
+- air-gap 설치는 렌더된 스택만 적용하고 이전 형식의 번들은 거부
 
 ## 상세 기술 문서
 

@@ -19,7 +19,7 @@ It is intended for education, feature validation, and installation automation ex
 
 - Vagrant-based local environment
 - Kubernetes provisioning with Kubespray
-- VirtualBox support
+- VMware (default, ARM64/Apple Silicon) and VirtualBox (x86) support
 - Repeatable installation scripts
 - Sandbox for K-PaaS learning and validation
 

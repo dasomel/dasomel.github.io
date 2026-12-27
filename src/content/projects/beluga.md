@@ -10,7 +10,7 @@ problem: "모던 데이터 플랫폼의 핵심 컴포넌트는 각각 쉽게 설
 solution: "Vagrant와 k3s 위에 Helm·Argo CD GitOps로 전체 데이터 플랫폼을 재현하고, synthetic clickstream과 PostgreSQL CDC 두 가지 end-to-end 시나리오로 실제 동작을 검증"
 ---
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-23 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 ## 프로젝트 소개
 
@@ -147,7 +147,9 @@ Beluga는 개인/학습 스케일의 reference implementation입니다.
 - 0.1.0 이후 변경은 Colima 단일 노드 k3s에서 라이브 검증했고, Vagrant 4노드 기준 환경의 재검증은 보류 상태입니다.
 - 실제 장애에서 나온 보강이 들어갔습니다: CDC 복제 슬롯 WAL 상한과 heartbeat(2026-11-12 디스크 압박 사고), Flink Kubernetes HA, 모든 컨테이너 ephemeral-storage 상한.
 - 남은 한계: Alertmanager는 null 수신자라 경보가 외부로 전달되지 않음, 읽을 수 없는 Flink 체크포인트 핸들은 자동 복구 불가(#412), Kafka TLS·인증(#6)과 빌드 의존성 fail-closed(#103)는 위험 수용 상태.
-- v0.2.0 이후 main에는 네임스페이스별 default-deny NetworkPolicy, Kafka SCRAM-over-TLS, 공급망 핀 강화 등 미릴리스 작업이 쌓여 있습니다.
+- v0.2.0 이후 main에는 네임스페이스별 default-deny NetworkPolicy, Kafka 평문 리스너 제거와 SCRAM-over-TLS 전환, 게이트웨이 로그인 PKCE(S256) 적용 등 미릴리스 작업이 쌓여 있습니다.
+- 같은 미릴리스 범위에는 Manager Data Catalog의 선언된 거버넌스(owner·steward·classification·freshness 목표)와 마지막 dbt 테스트 결과 표시도 있습니다.
+- 핵심 서비스·Kafka 브로커 중단과 PostgreSQL(CNPG) 백업 경보, 데이터 계약의 분류 하향을 CI에서 거부하는 검사, PR의 컬럼 lineage 영향 보고도 아직 릴리스되지 않았습니다.
 - Operations Agent는 read-only 진단 프로파일만 실행 가능하며, data mutation/외부 egress/privileged 작업 실행은 계약상 비활성화된 상태입니다.
 
 ## Beluga Manager (`manager/`)

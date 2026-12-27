@@ -22,7 +22,7 @@ Besides `k8s-node-preflight` and `node-readiness-attest.sh` from [Node Verificat
 | `UNKNOWN` | Could not be checked; never counted as healthy |
 | `SKIP` | Not applicable to this node (for example SELinux items on an AppArmor host) |
 
-A document's `status` is `FAIL` if any check failed and `PASS` otherwise, and it records the `failures` and `unknowns` counts. A script exits 0 only when `status` is PASS.
+A document's `status` is `FAIL` if any check failed and `PASS` otherwise, and it records the `failures` and `unknowns` counts. A script exits 0 only when `status` is PASS. The observability profile is the exception: its `status` is `PASS` or `UNKNOWN`, it records no `failures`/`unknowns` counts, and it exits 0 even on `UNKNOWN`.
 
 ## Per-area validators
 
@@ -73,8 +73,8 @@ kube-ready-verifier verify-evidence RELEASE_DIR
 | Command | Content |
 |---|---|
 | `preflight` | Checks the node baseline (cgroup v2, swap, modules, sysctl, bpffs, nofile, filesystem), runtime (containerd SystemdCgroup, runc; strict with `--strict-runtime`), AppArmor, seccomp, auditd, time sync, sandbox (`--require-sandbox` requires runsc or Kata) and architecture/provider, then prints a `node-preflight` document in `kube-ready-evidence/v1`. Exits 1 if anything FAILs |
-| `verify-sha256` | Verifies a checksum list (CRLF rejected) |
-| `verify-evidence` | An independent cross-check that structurally validates the 5 evidence files `release-promote.sh` requires, using the same rules. No signature or provenance verification |
+| `verify-sha256` | Verifies a checksum list (any malformed line is a FAIL) |
+| `verify-evidence` | An independent cross-check that structurally validates the 5 evidence files `release-promote.sh` requires, using the same rules (CRLF in `SHA256SUMS` is rejected). No signature or provenance verification |
 
 Usage errors exit 2. Each `v*` tag release carries binaries for `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` with a `SHA256SUMS` file; check them with `sha256sum -c SHA256SUMS --ignore-missing` before running. No Cosign/GPG signatures are published, so the checksum proves integrity only. From source, `rust/kube-ready-verifier/verify.sh` runs `cargo build --release --offline` and then the binary. `tools/bench-verifier.sh` (`ITERATIONS` default 20) is an informational benchmark comparing the run time of the bash attest script and the Rust verifier.
 
@@ -89,7 +89,7 @@ The box does not run user code; it only provides the node capability and evidenc
 | `hardened-sandbox` | sandbox plus a node taint/label, a restrictive seccomp/capability baseline and NetworkPolicy requirements |
 
 - **Baking it into the image**: with `SANDBOX_PROFILE=1` at build time, `10-sandbox-runtime.sh` installs `/usr/local/bin/runsc`, `containerd-shim-runsc-v1` and helpers from a gVisor tarball checked against a pinned hash, and writes `/etc/vagrant-box/sandbox-manifest.json`. The containerd snippet goes to `/etc/containerd/conf.d/50-runsc.toml` as a reference; containerd does not read that directory on its own, so connect it through `imports` in `config.toml`. If `config.toml` already exists, the runsc handler is appended to it. For the Packer variables see [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference).
-- **Node check**: `sudo ./sandbox/preflight-sandbox.sh` (`SANDBOX_PROFILE` default `standard`, `SANDBOX_REPORT` default `/tmp/kube-ready-box-sandbox.json`, schema `kube-ready-sandbox/v1`). A missing runsc or containerd handler is UNKNOWN for standard and FAIL for the other profiles. It also checks user namespaces, `pid_max` and `overlay`/`br_netfilter`.
+- **Node check**: `sudo ./sandbox/preflight-sandbox.sh` (`SANDBOX_PROFILE` default `standard`, `SANDBOX_REPORT` default `/tmp/kube-ready-box-sandbox.json`; the report has `schema_version: 1` and no `schema` field). A missing runsc or containerd handler is UNKNOWN for standard and FAIL for the other profiles. It also checks user namespaces, `pid_max` and `overlay`/`br_netfilter`.
 - **Artifact info**: `sandbox/artifact-manifest.sh` (`RUNSC_PATH`, `RUNTIME_CONFIG`) records the runsc version and digest.
 - **Cluster manifests**: `sandbox/runtimeclass.yaml` defines `RuntimeClass` `gvisor` (handler `runsc`, pod overhead CPU 10m and memory 16Mi, nodeSelector `kube-ready-box/sandbox: "true"` and a NoSchedule toleration for the same key). `sandbox/network-policy.yaml` limits default egress in the `sandbox` namespace to DNS (UDP/TCP 53) toward `kube-system`.
 - **Cluster verification**: `sandbox/smoke-test.sh` checks that the RuntimeClass exists and starts a `busybox:1.36` pod with RuntimeDefault seccomp, no privilege escalation and all capabilities dropped (exit 3 if the RuntimeClass is missing). `sandbox/verify-sandbox-evidence.sh` (`RUNTIME_CLASS` default `gvisor`, `NAMESPACE` default `kube-ready-sandbox-test`, `IMAGE` default `busybox:1.36`, `OUTPUT` default `sandbox-evidence.json`) uses `kubectl` to start a test pod and checks the RuntimeClass declaration and support, actual sandboxed execution, `NoNewPrivs: 1` and `Seccomp: 2` (RuntimeDefault), negative tests and resources. `RESOLUTION_ID` and `INVOCATION_DIGEST` only record correlation IDs from an upper layer.
@@ -103,7 +103,7 @@ The box does not run user code; it only provides the node capability and evidenc
 | `kube-ready-growroot/v1` | First-boot root growth (`/etc/vagrant-box/growroot.json`) |
 | `kube-ready-identity/v1` | First-boot identity regeneration (`/etc/vagrant-box/identity-attestation.json`) |
 | `kube-ready-network/v1`, `-storage/v1`, `-time/v1`, `-security/v1`, `-observability/v1` | Per-area validators |
-| `kube-ready-sandbox/v1` | `sandbox/preflight-sandbox.sh` |
+| `kube-ready-sandbox/v1` | `sandbox/verify-sandbox-evidence.sh`, `sandbox/artifact-manifest.sh`, and `10-sandbox-runtime.sh` at build time (`sandbox-manifest.json`) |
 | `kube-ready-contracts/v1` | `tools/kube-ready-contracts.sh` |
 | `kube-ready-evidence/v1` | `kube-ready-verifier` |
 | `kube-ready-vm-matrix/v1` | `test-vm/matrix.sh` |

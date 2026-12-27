@@ -10,7 +10,7 @@ problem: "기존 OpenLDAP Kubernetes 이미지와 Helm 선택지의 오래된 �
 solution: "OpenLDAP 2.6.16을 업스트림 tarball에서 직접 빌드(syncrepl 수정 패치 1건 포함)하고 zero-default-password 원칙, multi-arch 이미지, 관리 UI, Helm, backup/restore, offline bundle, SBOM/provenance를 하나의 프로젝트로 묶음"
 ---
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-23 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
 ## 프로젝트 소개
 
@@ -158,6 +158,13 @@ README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `
 - **v0.3.1**: opt-in UI 컨텍스트 경로(`ui.basePath`), Go 툴체인·Echo 보안 수정.
 - **v0.3.0**: 두 provider가 같은 항목을 수 ms 안에 쓰면 속성이 지워지거나 `entryCSN`이 빠진 채 복구되지 않던 데이터 손실 race 수정(#432). CHANGELOG 측정값은 Password Modify 경쟁 패치 전 46/3000 → 패치 후 0/3000, 일반 replace 9/8400 → 0/12600 발산. 서버 바이너리는 이때부터 패치된 수정본입니다. opt-in 발산 감지기 추가.
 - **v0.2.0**: machine `setPassword`, 사용자/그룹 목록 cursor 페이지네이션 등 호환성에 영향을 주는 변경이 있는 마이너 릴리스(0.x 구간).
+
+v0.3.3 이후 main에는 다음 미릴리스 변경과 알려진 문제가 있습니다.
+
+- 다중 provider 복제의 데이터 손실 수정(#524). v0.3.3 이하로 만든 클러스터는 업그레이드만으로 저장된 설정이 바뀌지 않아 `scripts/replication-sessionlog.sh` 마이그레이션이 필요합니다([업그레이드 가이드](https://github.com/dasomel/ldapium/blob/main/docs/upgrading.md#replication-session-log-524)).
+- 새로 만들거나 재구축한 노드는 첫 복사가 끝날 때까지 요청을 받지 않고, server ID 1은 모든 peer가 비어 있다고 확인될 때만 새 디렉터리를 만듭니다.
+- syncrepl keepalive, slapd 종료 시 crash 패치, 복제 peer 누락·연결 불가 알림을 추가했습니다.
+- **미해결:** 다중 provider 클러스터에서 쓰기 중 노드를 재시작하면 확인된 항목이 조용히 사라지거나(#545) 삭제한 항목이 되살아날(#536) 수 있습니다. 릴리스된 v0.3.3에도 해당합니다(#545는 v0.3.3에서 시험, #536은 추정). 재시작 전에 [문제 해결 문서](https://github.com/dasomel/ldapium/blob/main/docs/troubleshooting.md#before-you-restart-a-replicated-node)를 확인하세요.
 
 ## 상세 기술 문서
 

@@ -47,7 +47,7 @@ Terraboard는 Terraform 상태 파일을 시각화하고 탐색할 수 있는 �
 ## 아키텍처
 
 <Mermaid chart={`graph LR
-  A["🖥️ Browser<br/>(AngularJS)"] -->|HTTP| B["⚙️ Terraboard<br/>(Go API)"]
+  A["🖥️ Browser<br/>(Vue.js)"] -->|HTTP| B["⚙️ Terraboard<br/>(Go API)"]
   B -->|Query| C["☁️ Backend<br/>(S3 / GCS / TC)"]
   B -->|Read/Write| D["🗄️ PostgreSQL"]
   style A fill:#f0fdf4,stroke:#059669,color:#111

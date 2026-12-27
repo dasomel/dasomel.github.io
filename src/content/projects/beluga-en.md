@@ -10,7 +10,7 @@ problem: "Each modern data-platform component is easy to deploy in isolation, bu
 solution: "A reproducible k3s-based reference platform using Vagrant, Helm, and Argo CD GitOps, validated through real end-to-end clickstream and PostgreSQL CDC flows"
 ---
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-23
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 ## Project Overview
 
@@ -147,7 +147,9 @@ Beluga is a personal / learning-scale reference implementation.
 - Changes since 0.1.0 were verified live on a single-node Colima k3s; re-validation on the four-node Vagrant reference environment is deferred.
 - Hardening from real incidents landed: a WAL cap and heartbeat for the CDC replication slot (the 2026-11-12 disk-pressure incident), Flink Kubernetes HA, and ephemeral-storage bounds on every container.
 - Remaining limits: Alertmanager has a null receiver so alerts are not delivered anywhere; an unreadable Flink checkpoint handle cannot be recovered automatically (#412); Kafka TLS and authentication (#6) and fail-closed build dependencies (#103) remain accepted risks.
-- Since v0.2.0, main has accumulated unreleased work such as per-namespace default-deny NetworkPolicies, Kafka SCRAM-over-TLS and stricter supply-chain pinning.
+- Since v0.2.0, main has accumulated unreleased work such as per-namespace default-deny NetworkPolicies, removal of the plaintext Kafka listener in favor of SCRAM-over-TLS, and PKCE (S256) on gateway logins.
+- The same unreleased range adds declared governance (owner, steward, classification, freshness target) and the last dbt test results to the Manager Data Catalog.
+- Alerts for core services, Kafka brokers and PostgreSQL (CNPG) backups, a CI gate that rejects a data contract classification downgrade, and a column-lineage impact report on pull requests are also not released yet.
 - The Operations Agent only runs its read-only diagnostic profile; data-mutation, external-egress, and privileged-operation execution remain contractually disabled.
 
 ## Beluga Manager (`manager/`)
