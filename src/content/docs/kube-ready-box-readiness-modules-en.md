@@ -4,12 +4,12 @@ description: Commands, environment variables and evidence schemas of the per-are
 project: Kube-Ready-Box
 path: kube-ready-box/readiness-modules
 order: 1407
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Readiness Modules & Evidence Contracts
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
 Besides `k8s-node-preflight` and `node-readiness-attest.sh` from [Node Verification](/oss/kube-ready-box/verification), the repository has separate validators per area. They all run inside the node, read only `/proc`, `/sys`, systemd and the package database, and print one line of versioned JSON to stdout. These scripts are not inside the box, so copy the repository to the node and run them from there.
 

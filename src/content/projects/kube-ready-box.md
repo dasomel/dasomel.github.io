@@ -7,18 +7,18 @@ order: 9
 type: "own"
 featured: true
 problem: "로컬 Kubernetes 클러스터를 반복해서 만들 때 OS 튜닝, kernel modules, networking, storage prerequisites를 매번 준비해야 하고 ARM64/AMD64와 provider별 차이까지 별도로 관리해야 함"
-solution: "Packer로 Kubernetes용 OS base image를 사전 구성하고, CVE 스캔과 부팅 검증을 통과한 박스만 GitHub Release와 GitHub Pages 카탈로그로 배포해 동일한 OS baseline을 여러 로컬 클러스터 프로젝트에서 반복 사용"
+solution: "Packer로 Kubernetes용 OS base image를 사전 구성하고, CVE 스캔을 통과한 박스만 박스별 부팅 검증 결과를 증거로 남겨 GitHub Release와 GitHub Pages 카탈로그로 배포해 동일한 OS baseline을 여러 로컬 클러스터 프로젝트에서 반복 사용"
 ---
 
 ## 프로젝트 소개
 
-> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
 
 **Kube-Ready-Box**는 Kubernetes를 로컬 VM 환경에서 빠르게 부트스트랩하기 위한 Vagrant Base Box 프로젝트입니다.
 
 이 프로젝트의 핵심은 Kubernetes 자체를 포함하는 것이 아니라, Kubernetes가 올라가기 전에 필요한 **운영체제 수준의 준비 상태(OS readiness)**를 하나의 재현 가능한 이미지로 만드는 것입니다.
 
-중심은 Ubuntu **24.04 LTS**(기본)와 **26.04 LTS**이며 ext4와 XFS filesystem variant를 분리합니다. 같은 readiness contract를 따르는 **Rocky Linux 9** 박스와 선언형 **NixOS** 박스도 함께 배포합니다. 최신 릴리스(v0.3.9)는 Ubuntu 박스를 arm64(`vmware_desktop`)와 amd64(`virtualbox`)로, Rocky를 arm64(`vmware_desktop`)로 배포합니다. NixOS arm64(`libvirt`) 박스는 v0.3.8 asset이 최신입니다(자세한 내용은 [현재 상태](#현재-상태) 참고).
+중심은 Ubuntu **24.04 LTS**(기본)와 **26.04 LTS**이며 ext4와 XFS filesystem variant를 분리합니다. 같은 readiness contract를 따르는 **Rocky Linux 9** 박스와 선언형 **NixOS** 박스도 함께 배포합니다. 최신 릴리스(v0.3.10)는 Ubuntu 박스를 arm64(`vmware_desktop`)와 amd64(`virtualbox`)로, Rocky를 arm64(`vmware_desktop`)로 배포합니다. NixOS arm64(`libvirt`) 박스는 v0.3.8 asset이 최신입니다(자세한 내용은 [현재 상태](#현재-상태) 참고).
 
 > Kube-Ready-Box는 Kubernetes installer가 아닙니다. `kubelet`, `kubeadm`, `kubectl`, CNI 및 container runtime은 사용자가 원하는 버전을 선택해 이후 설치합니다(NixOS 박스는 containerd·kubectl 등을 선언형 구성에 포함).
 
@@ -91,7 +91,7 @@ nixos-kube-ready
 
 | 항목 | Ubuntu 24.04 | Ubuntu 26.04 |
 |---|---|---|
-| Kernel (박스 0.3.9) | 6.8 (`6.8.0-155-generic`) | 7.0 (`7.0.0-48-generic`) |
+| Kernel (박스 0.3.10) | 6.8 (`6.8.0-163-generic`) | 7.0 (`7.0.0-56-generic`) |
 | init / cgroup | systemd 255, cgroup v2 기본 | systemd 259, v2-only (cgroup v1 제거) |
 | 배포판 containerd | 1.7 | 2.2 / runc 1.4 |
 | 기본 선택 | 안정성 중심 (기본값) | 최신 커널/플랫폼 기능 |
@@ -156,9 +156,9 @@ vagrant ssh -c "sudo /usr/local/bin/k8s-node-preflight text"
 
 ## 현재 상태
 
-최신 릴리스는 [**v0.3.9**](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.9)(2026-12-18)입니다. 일일 Box CVE 스캔이 잡은 `yq`의 CVE-2026-97054, Ubuntu 24.04의 shadow CVE-2026-150246, Rocky의 커널·glibc·expat·dbus HIGH/CRITICAL 때문에 다시 빌드했고 `yq`는 v4.55.1로 올렸습니다. Ubuntu 24.04/26.04 0.3.9와 Rocky 9 0.1.7 박스 10개가 이 릴리스의 asset이며, NixOS 0.2.5는 v0.3.8 asset이 그대로 최신입니다. `ubuntu-26.04-xfs` arm64 0.3.9는 설치기 정체([#142](https://github.com/dasomel/kube-ready-box/issues/142)) 때문에 2026-12-21에 추가됐습니다. evidence 기준으로 10개 모두 Trivy 스캔 PASS(수정 가능한 CVE 0건)이고 부팅 검증을 통과했습니다. NixOS는 Trivy로 스캔할 수 없어 스캔 상태가 `UNKNOWN`입니다.
+최신 릴리스는 [**v0.3.10**](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.10)(2026-12-27)입니다. 2026-12-24에 배포판이 공개한 수정 때문에 일일 Box CVE 스캔([#150](https://github.com/dasomel/kube-ready-box/issues/150))이 실패해 다시 빌드한 보안 릴리스로, Ubuntu 24.04 커널은 6.8.0-163, 26.04 커널은 7.0.0-56이 됐고 Rocky 9는 grub2·samba·sqlite·shadow-utils 수정을 담았습니다. Ubuntu 24.04/26.04 0.3.10과 Rocky 9 0.1.8 박스 10개가 이 릴리스의 asset이며, NixOS 0.2.5는 v0.3.8 asset이 그대로 최신입니다. evidence 기준으로 10개 모두 Trivy 스캔 PASS(수정 가능한 CRITICAL/HIGH 0건)이고 amd64 4개는 부팅 검증을 통과했습니다. **arm64 6개는 부팅 검사를 실행하지 않아 `UNKNOWN`입니다**([mistakes-log #36](https://github.com/dasomel/kube-ready-box/blob/main/docs/mistakes-log.md)). NixOS는 Trivy로 스캔할 수 없어 스캔 상태가 `UNKNOWN`입니다.
 
-v0.3.0(2026-11-01) 이후 v0.3.9까지 10번의 릴리스가 있었고, 대부분 일일 CVE 스캔이 트리거한 보안 재빌드입니다. 기능 변화로는 일일 스캔과 보안 이슈 자동 동기화(v0.3.2), 단독 바이너리 스캔과 readiness 점검 확장(v0.3.3), 릴리스 도구 `tools/release/`(v0.3.5), Ubuntu 26.04 AppArmor 수정(v0.3.6)이 있습니다. 릴리스별 내용은 [릴리스 & 배포](/oss/kube-ready-box/release) 문서를 참고하세요.
+v0.3.0(2026-11-01) 이후 v0.3.10까지 11번의 릴리스가 있었고, 대부분 일일 CVE 스캔이 트리거한 보안 재빌드입니다. 기능 변화로는 일일 스캔과 보안 이슈 자동 동기화(v0.3.2), 단독 바이너리 스캔과 readiness 점검 확장(v0.3.3), 릴리스 도구 `tools/release/`(v0.3.5), Ubuntu 26.04 AppArmor 수정(v0.3.6)이 있습니다. 릴리스별 내용은 [릴리스 & 배포](/oss/kube-ready-box/release) 문서를 참고하세요.
 
 HashiCorp가 HCP Vagrant(Vagrant Cloud)를 종료합니다. 신규 box/registry 생성은 2026-10-01에 중단됐고, 지원은 2026-11-02에 종료됐으며, 호스팅된 모든 box는 2026-12-31 이후 삭제됩니다([공지](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)). 그래서 v0.3.0부터 배포 채널을 GitHub Release와 GitHub Pages로 옮겼고, Ubuntu 버전 라인도 Vagrant Cloud 전용이던 1.1.0에서 0.3.x로 초기화했습니다.
 

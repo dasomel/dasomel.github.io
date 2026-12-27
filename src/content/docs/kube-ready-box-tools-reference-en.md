@@ -4,12 +4,12 @@ description: Makefile targets, packer/build.sh options and Packer variables, rel
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Build & Release Tools Reference
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
 This page collects the user- and operator-facing commands in the repository. The build and release flow itself is in [Packer Builds & Releases](/oss/kube-ready-box/operations), and the node-side validators are in [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules).
 
@@ -83,9 +83,10 @@ With `RESTRICT_BUILD_EGRESS=1` (Packer variable `restrict_build_egress=1`), outb
 | Command | Options | Notes |
 |---|---|---|
 | `build-arm64.sh` | `--ubuntu-version X.Y.Z`, `--rocky-version X.Y.Z`, `--only '<os> <os-version> <fs>'`, `--dry-run` | Serial builds, one retry per target, targets already in `packer/dist` skipped. Logs in `packer/logs/release-*-try<N>.out`. Exit code is the number of failed targets (usage error 64) |
-| `verify-candidate.sh <box>` | `--stage scan\|boot\|all`, `--evidence-dir DIR`, `--dry-run` | File name must be `<short>-<provider>-<arch>-<version>.box`. With `all`, boot is skipped unless scan is PASS. Boot runs locally for `vmware_desktop`/arm64 only. Exit 0 pass, 1 FAIL, 2 UNKNOWN/usage, 3 no stage ran |
+| `verify-candidate.sh <box>` | `--stage scan\|boot\|all`, `--evidence-dir DIR`, `--dry-run` | File name must be `<short>-<provider>-<arch>-<version>.box`. With `all`, boot is skipped unless scan is PASS. Boot runs locally for `vmware_desktop`/arm64 only. Exit 0 pass, 1 FAIL, 2 UNKNOWN/usage, 3 no stage ran. On main after the v0.3.10 tag, boot is refused if another VMware VM is running or the guest MAC is not the new VM's |
 | `setup-scan-vm.sh` | `--dry-run`, `SCAN_LIMA` (default `krbscan`) | Creates the Lima scan VM on macOS (vz, 2 CPU, 4 GiB, 40 GiB). Trivy is installed only when it matches the version and SHA-256 pinned in `box-cve-scan.yml` |
-| `evidence.py` | `--release`, `--source-commit`, `--trigger` (required), `--dist`, `--evidence-dir`, `--out-dir`, `--ci-run SHORT=RUN_ID`, `--expect-version FAMILY=VER`, `--extra-image JSON`, `--observed-at` | Writes `BOX-SHA256SUMS` and the evidence JSON |
+| `evidence.py` | `--release`, `--source-commit`, `--trigger` (required), `--dist`, `--evidence-dir`, `--out-dir`, `--ci-run SHORT=RUN_ID`, `--expect-version FAMILY=VER`, `--extra-image JSON`, `--observed-at`, `--boot-not-run SHORT=REASON` (after the v0.3.10 tag) | Writes `BOX-SHA256SUMS` and the evidence JSON; an arm64 box named by `--boot-not-run` gets boot `UNKNOWN` |
+| `wait-dhcp-lease.py` | `--leases`, `--mac`, `--packer-log`, `--max-wait` (default 2100 s), `--grace`, `--check` | Waits for the VMware DHCP lease of the previous build VM to expire (run by `build-arm64.sh` before Ubuntu 26.04 attempts). Exit 0 pass, 1 max-wait exceeded, 3 active lease with `--check`, 64 usage |
 
 ## Catalog and CVE scan tools
 
@@ -97,7 +98,7 @@ With `RESTRICT_BUILD_EGRESS=1` (Packer variable `restrict_build_egress=1`), outb
 | `sudo tools/box-pkgdb-extract.sh <disk-image> <out-dir>` | Mounts a vmdk/qcow2/raw disk read-only and copies out only os-release, dpkg status, rpmdb, the box manifest and allowlisted standalone binaries. Refuses a non-empty output dir; one extraction per host at a time (lock) |
 | `tools/box-cve-report.py <summaries-dir> <expected-count> <run-url>` | Builds the issue body from per-box `summary.json` files. Exit 0 all PASS, 1 FAIL/UNKNOWN/missing, 2 usage, 3 internal error |
 
-Accepted exceptions can live only in `tools/box-cve-scan.trivyignore.yaml` and cannot be changed through environment variables. Entries are scoped to binary paths and stop suppressing once `expired_at` passes. The list is empty at v0.3.9.
+Accepted exceptions can live only in `tools/box-cve-scan.trivyignore.yaml` and cannot be changed through environment variables. Entries are scoped to binary paths and stop suppressing once `expired_at` passes. The list is empty at v0.3.10.
 
 ## release-promote state machine
 

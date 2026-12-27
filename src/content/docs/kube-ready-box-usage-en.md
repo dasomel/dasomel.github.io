@@ -3,12 +3,12 @@ title: "Usage"
 description: "Vagrantfile configuration, provider selection, and K8s post-installation guide for Kube-Ready-Box"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Usage
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
 ## Vagrantfile Configuration and Usage
 

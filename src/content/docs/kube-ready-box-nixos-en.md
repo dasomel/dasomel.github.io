@@ -4,14 +4,14 @@ description: What the declarative NixOS box (dasomel/nixos-kube-ready) contains,
 project: Kube-Ready-Box
 path: kube-ready-box/nixos
 order: 1408
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # NixOS Box
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
-`dasomel/nixos-kube-ready` (latest 0.2.5 as of v0.3.9, a v0.3.8 asset, libvirt/arm64) implements the same readiness contract as the Ubuntu and Rocky boxes through a declarative NixOS configuration (`nixos/configuration.nix`). For usage see the NixOS section of the [Vagrantfile Guide](/oss/kube-ready-box/getting-started).
+`dasomel/nixos-kube-ready` (latest 0.2.5 as of v0.3.10, a v0.3.8 asset, libvirt/arm64) implements the same readiness contract as the Ubuntu and Rocky boxes through a declarative NixOS configuration (`nixos/configuration.nix`). For usage see the NixOS section of the [Vagrantfile Guide](/oss/kube-ready-box/getting-started).
 
 ## What it contains
 

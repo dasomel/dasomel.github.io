@@ -4,14 +4,14 @@ description: The sysctl values, resource limits, kernel modules, packages, time 
 project: Kube-Ready-Box
 path: kube-ready-box/os-tuning
 order: 1405
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # OS Tuning Reference
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
-This page lists, file by file, the OS settings that the Packer provisioning scripts (`packer/scripts/`) put into the boxes. For the execution order see [System Architecture](/oss/kube-ready-box/architecture). All values come from the v0.3.9 scripts.
+This page lists, file by file, the OS settings that the Packer provisioning scripts (`packer/scripts/`) put into the boxes. For the execution order see [System Architecture](/oss/kube-ready-box/architecture). All values come from the v0.3.10 scripts.
 
 ## Kernel parameters (sysctl)
 

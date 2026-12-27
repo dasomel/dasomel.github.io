@@ -4,12 +4,12 @@ description: Checking node readiness with the built-in k8s-node-preflight, the v
 project: Kube-Ready-Box
 path: kube-ready-box/verification
 order: 1404
-lastModified: 2026-12-23
+lastModified: 2026-12-27
 ---
 
 # Node Verification
 
-> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
 How to verify right after boot that a Kube-Ready-Box node meets Kubernetes requirements. Results are `PASS`, `FAIL`, `UNKNOWN` (could not be established) or `SKIP` (not applicable); `UNKNOWN` is never treated as healthy.
 
@@ -63,7 +63,7 @@ df -h /
 
 ## 3. Host-Side Regression Check (verify_box.sh)
 
-The repository's `test-vm/verify_box.sh` runs the preflight inside the Vagrant VM. With `--rfp-profile` it also records package prerequisites, air-gapped install readiness, swap/cgroup/sysctl/module/time/security/filesystem/runtime hardening, DNS, SBOM and manifest checks in a machine-readable report. The arm64 boot check of a release candidate passes only with failures=0 on this profile.
+The repository's `test-vm/verify_box.sh` runs the preflight inside the Vagrant VM. With `--rfp-profile` it also records package prerequisites, air-gapped install readiness, swap/cgroup/sysctl/module/time/security/filesystem/runtime hardening, DNS, SBOM and manifest checks in a machine-readable report. The arm64 boot check of a release candidate passes only with failures=0 on this profile. The arm64 boot checks were not run for v0.3.10, however, so its evidence has `boot.status` = `UNKNOWN` for those boxes ([Release & Distribution](/oss/en/kube-ready-box/release)).
 
 ```bash
 cd test-vm/vmware
