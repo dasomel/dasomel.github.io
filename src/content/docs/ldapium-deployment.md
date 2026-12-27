@@ -4,10 +4,10 @@ description: "ldapium v0.4.0의 Kubernetes Helm 및 Docker Compose 배포, TLS·
 project: ldapium
 path: ldapium/deployment
 order: 1705
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 배포 전에 확인할 항목을 한 페이지로 모은 점검 목록입니다. 각 절차의 자세한 내용은 [설치 및 배포 가이드](/oss/ldapium/getting-started), [운영 및 백업/복구](/oss/ldapium/operations), [에어갭 배포 가이드](/oss/ldapium/air-gap)를 참고하십시오.
 
@@ -75,7 +75,7 @@ make local-credentials
 helm test directory --namespace directory --logs
 ```
 
-root DSE 조회, 관리자 bind, 임시 항목 생성/삭제, `memberOf`(memberof overlay), 중복 `uid`/`mail` 거부(unique overlay), 복제 설치의 peer 전파를 확인합니다. v0.4.0의 `helm test`는 모든 replica에서 base DN이 보일 때까지 기다립니다.
+base DN 조회, 관리자 bind, 임시 항목 생성/삭제, `memberOf`(memberof overlay), 중복 `uid`/`mail` 거부(unique overlay), 복제 설치의 peer 전파를 확인합니다. v0.4.0의 `helm test`는 모든 replica에서 base DN이 보일 때까지 기다립니다.
 
 ## 백업 / 복원
 

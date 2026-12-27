@@ -7,10 +7,10 @@ order: 12
 type: "own"
 featured: true
 problem: "OpenLDAP deployment options often combine stale images, inconsistent packaging, default-credential risks, and incomplete ARM64/offline support"
-solution: "Build OpenLDAP 2.6.16 from the upstream tarball (plus one carried syncrepl patch) and package it with zero-default-passwords, multi-architecture images, a management UI, Helm, backup/restore, offline bundles, and release evidence"
+solution: "Build OpenLDAP 2.6.16 from the upstream tarball (plus two carried patches: a syncrepl fix and a shutdown crash fix) and package it with zero-default-passwords, multi-architecture images, a management UI, Helm, backup/restore, offline bundles, and release evidence"
 ---
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 ## Project Overview
 
@@ -132,7 +132,7 @@ On a replicated install, restore into ordinal `-0` only, empty the other ordinal
 
 ## Supply Chain and Compliance
 
-The project uses checksum verification for Go modules (`go.sum`-based `-mod=readonly`, including a tamper-detection test), SHA-pinned Actions, pinned tool digests (`syft`, `govulncheck`, and others that used to float on `latest` are now pinned by digest), pinned base-image digests, Trivy, CodeQL, license allow-list checks (`scripts/licenses.sh --check`), SPDX/CycloneDX SBOMs, and provenance attestations around release artifacts.
+The project uses checksum verification for Go modules (`go.sum`-based `-mod=readonly`, including a tamper-detection test), SHA-pinned Actions, pinned tools (of those that used to float on `latest`, `syft` is pinned by digest and `govulncheck` by version), pinned base-image digests, Trivy, CodeQL, license allow-list checks (`scripts/licenses.sh --check`), SPDX/CycloneDX SBOMs, and provenance attestations around release artifacts.
 
 Per the README, SPDX/CycloneDX SBOMs are attached to each GitHub Release, and `supply-chain.yml` uploads `manifest.json` and `SHA256SUMS` to the release. Image build provenance attestations can be verified with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.4.0 --repo dasomel/ldapium`.
 
@@ -145,7 +145,7 @@ The limitations stated in the first release's (v0.1.0) CHANGELOG, and where they
 - **TLS unverified end to end (v0.1.0)** → resolved. Per the v0.4.0 README, `e2e.yml` verifies TLS and certificate rotation.
 - **No upgrade path (v0.1.0)** → resolved. `upgrade-e2e.yml` verifies rolling upgrade and rollback (standalone and replicated), and 0.3.1 → 0.3.2 and 0.3.2 → 0.3.3 need no configuration change, only the image/chart version bump. 0.3.3 → 0.4.0 has [required actions](/oss/en/ldapium/upgrading). 2.5.x → 2.6.x and image downgrades are not tested; treat them as a backup restore.
 - **The e2e workflow had never run in CI (v0.1.0)** → resolved. Per the README, the e2e workflows run on pull requests and `main` pushes against real kind clusters.
-- **The UI settings page lists modules and overlays kept in sync with `image/Dockerfile` by hand, not read from the running server (v0.1.0).** Whether later releases changed this was not checked here.
+- **The UI settings page lists modules and overlays kept in sync with `image/Dockerfile` by hand, not read from the running server (v0.1.0).** In v0.4.0 the chart still passes hand-kept values, and `scripts/check-modules.sh` checks that the module list agrees.
 - The project README still labels the status **prototype** and says nobody other than the author has run it yet.
 
 ## Current Status

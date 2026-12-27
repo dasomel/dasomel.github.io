@@ -4,12 +4,12 @@ description: auditlog and accesslog auditing, unified NDJSON export with hash-ch
 project: ldapium
 path: ldapium/audit-observability
 order: 1709
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Audit and Observability
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 All of ldapium's audit and observability features are off by default. Records add real log volume and disk usage, so a directory that never reads its audit trail does not pay that cost. This page is based on the Audit and Observability sections of `charts/ldapium/README.md`, `docs/audit-event-schema.md` and `docs/incident-evidence.md`.
 

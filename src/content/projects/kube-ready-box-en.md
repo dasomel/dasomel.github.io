@@ -12,7 +12,7 @@ solution: "Reproducible Vagrant base boxes built with Packer, published via GitH
 
 ## Project Overview
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 **Kube-Ready-Box** provides the operating-system baseline required before Kubernetes is installed on local VMs.
 
@@ -74,12 +74,12 @@ The boxes include OS-level preparation such as:
 - conntrack and network buffer tuning, NIC ring buffers, disk I/O scheduler and read-ahead
 - persistent `/sys/fs/bpf` mount (keeps Cilium eBPF resources across reboots)
 - `open-iscsi` (with `iscsid` enabled), `cryptsetup`, `dmsetup` for Longhorn V1 · `nfs-common`
-- `chrony` time synchronization — replaces the `systemd-timesyncd` default on Ubuntu 25.10+/26.04, with Korean NTP servers preconfigured (`/etc/chrony/sources.d/kr-ntp.sources`) for etcd's clock-skew sensitivity
+- `chrony` time synchronization — uses chrony, the default daemon on Ubuntu 25.10+/26.04, with `systemd-timesyncd` disabled, with Korean NTP servers preconfigured (`/etc/chrony/sources.d/kr-ntp.sources`) for etcd's clock-skew sensitivity
 - security hardening: `needrestart` removed (Qualys local-privilege-escalation CVEs), `unattended-upgrades` fully purged (avoids conflicting with kubelet Graceful Node Shutdown), `auditd` installed but disabled by default (CIS-ready, bounded I/O), `apparmor-utils` added
 - Ubuntu 26.04 AppArmor fix: `kernel.apparmor_restrict_unprivileged_unconfined = 0` (since 0.3.6, prevents denied signals inside containers)
 - `jq`, `yq`, network diagnostics (`ipvsadm`, `conntrack`, `tcpdump`, ...), performance tools (`bpfcc-tools`, `bpftrace`, ...)
 - automatic disk/partition/LVM/filesystem expansion: 1 TB thin-provisioned disk; the root LV is 16 GiB in the image and `kube-ready-growroot.service` grows it to the full disk on first boot
-- machine-id and SSH host keys regenerated on first boot; SBOM/package inventory and `k8s-node-preflight` built in
+- machine-id and SSH host keys regenerated on first boot; package inventory (manifest) built in, plus `k8s-node-preflight` on the Ubuntu boxes
 
 Container runtimes and Kubernetes packages are intentionally left to the consumer project.
 

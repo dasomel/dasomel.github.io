@@ -4,12 +4,12 @@ description: Build architecture and product boundary from Ubuntu/Rocky installer
 project: Kube-Ready-Box
 path: kube-ready-box/architecture
 order: 1401
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # System Architecture
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 <Mermaid chart={`flowchart LR
   ISO["Ubuntu live-server ISO<br/>(autoinstall)"] --> PACKER["Packer Templates"]
@@ -43,12 +43,12 @@ The Packer templates (for example `vmware-arm64.pkr.hcl`) run these scripts in o
 | Setup | `00-egress-restrict.sh`, `00-vagrant-setup.sh` | optional build egress allowlist (only with `RESTRICT_BUILD_EGRESS=1`), Vagrant user/key |
 | OS contract | `01-base.sh` to `06-nic-tuning.sh`, `ubuntu-tuning.sh` | package upgrade, sysctl/limits, tools, K8s prerequisites, disk and NIC tuning |
 | Build-time checks | `07-check-tuning.sh`, `08-security-check.sh` | verify tuning and security settings |
-| Evidence | `license-info.sh`, `generate-sbom.sh`, `09-k8s-node-preflight.sh` | `/etc/vagrant-box/info.txt`, SBOM, install `k8s-node-preflight` and record its baseline |
+| Evidence | `license-info.sh`, `generate-sbom.sh`, `09-k8s-node-preflight.sh` | `/etc/vagrant-box/info.txt`, package inventory (SPDX/CycloneDX SBOM only when Trivy is in the guest), install `k8s-node-preflight` and record its baseline |
 | Optional | `10-sandbox-runtime.sh` | installs gVisor (runsc) only with `SANDBOX_PROFILE=1` (off by default) |
 | First-boot setup | `98-first-boot-identity.sh` | installs `kube-ready-first-boot.service` (regenerates machine-id and SSH host keys on first boot, writes identity evidence) |
 | Finish | `99-cleanup.sh`, `100-image-security-evidence.sh` | clean up, then write identity/license evidence from the final image state |
 
-The Rocky templates follow the same structure with the `-rocky` scripts plus `09-kernel-prune-rocky.sh`, and do not run `07-check-tuning.sh`, `09-k8s-node-preflight.sh` or `100-image-security-evidence.sh`. The values each step sets are in the [OS Tuning Reference](/oss/kube-ready-box/os-tuning).
+The Rocky templates follow the same structure with the `-rocky` scripts plus `09-kernel-prune-rocky.sh`, and do not run `07-check-tuning.sh`, `09-k8s-node-preflight.sh` or `100-image-security-evidence.sh`. The values each step sets are in the [OS Tuning Reference](/oss/en/kube-ready-box/os-tuning).
 
 ## Repository Layers
 

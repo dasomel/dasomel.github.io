@@ -4,12 +4,12 @@ description: make-based Docker Compose local run, installing the OCI Helm chart 
 project: ldapium
 path: ldapium/getting-started
 order: 1702
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Installation Guide
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.4.0` means the same thing everywhere. If you are upgrading from 0.3.3, read the required steps in [Upgrading](/oss/en/ldapium/upgrading) first; upgrading alone does not change the ACL of existing volumes.
 

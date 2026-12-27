@@ -4,12 +4,12 @@ description: TLS renewal and two-step CA rotation, the ldapsearch-based backup C
 project: ldapium
 path: ldapium/operations
 order: 1704
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Operations & Backup
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page summarizes the operating procedures in `charts/ldapium/README.md` and `docs/ha-profile.md`. Read the original runbooks before applying them.
 
@@ -65,10 +65,14 @@ Restores run **offline** with `slapadd`, into **empty** volumes, so operational 
 
 ```bash
 kubectl -n directory scale statefulset directory-ldapium --replicas=0
-./scripts/restore.sh --backup-dir /path/to/backup \
+# Run this not on your workstation but inside a server-image container that mounts
+# -0's config/data PVCs and the backup PVC (mount restore.sh and verify-backup.sh too)
+/bin/bash /scripts/restore.sh --backup-dir /backup \
   --target-config /etc/openldap/slapd.d --target-data /var/lib/openldap/data \
   --confirm-offline
 ```
+
+CI (`backup-restore.yml`) runs the same command as root in a container without a network to verify a restore into empty volumes. If the target volumes still hold data, the restore is refused. **Adding `--force-empty` then deletes everything in the target config and data before restoring**, so use it only after confirming that slapd is stopped and that the backup passes `verify-backup.sh`.
 
 The chart README also documents a manual path in a throwaway pod with the PVCs attached: `slapadd -n 0` (config), then `slapadd -n 1` (data), re-create the `.bootstrapped` marker, then `chown 999:999`. Since v0.4.0 the restored data must also be recorded as complete (`echo done > /var/lib/openldap/data/.first-sync`). `restore.sh` does it; with a leftover `pending` the node discards the data.
 

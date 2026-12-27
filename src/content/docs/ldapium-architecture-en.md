@@ -4,12 +4,12 @@ description: Runtime boundaries of the OpenLDAP 2.6.16 server image, management 
 project: ldapium
 path: ldapium/architecture
 order: 1701
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Directory Architecture
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 In ldapium the LDAP directory is always the system of record. The management UI and the backup and test jobs use normal LDAP interfaces rather than maintaining a second identity database.
 

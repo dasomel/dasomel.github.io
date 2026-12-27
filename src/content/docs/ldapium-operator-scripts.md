@@ -4,12 +4,12 @@ description: make 타깃, 자격 증명·백업·복원 스크립트 옵션, 전
 project: ldapium
 path: ldapium/operator-scripts
 order: 1710
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 운영 스크립트와 make 타깃
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 저장소의 `Makefile`과 `scripts/`에 있는 도구 중 운영자와 사용자를 위한 것을 정리했습니다. CI 전용 헬퍼(예: `e2e-ldaps-probe.sh`)와 테스트 픽스처는 뺐습니다. 모든 스크립트는 비밀번호를 명령줄 인자로 받지 않고 파일이나 환경 변수에서 읽는 것을 원칙으로 합니다.
 
@@ -105,7 +105,7 @@ scripts/replication-sessionlog.sh disable -n <ns> -r <release>
 
 공통 옵션은 `--uri`(기본 `ldaps://localhost:636`), `--admin-dn`, `--root-dn`(반복), `--config-dir`(기본 `/etc/openldap/slapd.d`)입니다. `--peer`에는 클러스터의 모든 노드를 나열합니다.
 
-`scripts/check-replication-identity.sh`는 같은 점검의 단독 실행판입니다. `--uri`, `--base`, `--peer`, `--admin-password-file`, `--ca-file`이 필수이고, `--require-converged`, `--dedicated`, `--configuration-only`, `--canary`, `--divergence`(`--divergence-window-minutes` 45, `--divergence-grace-seconds` 5, `--divergence-max-candidates` 500), `--container`를 받습니다. 관리자 시야와 전용 신원 시야의 stable-CSN 데이터를 비교하고, 신원 설정 조건과 consumer 자격 증명 fingerprint를 확인합니다.
+`scripts/check-replication-identity.sh`는 같은 점검의 단독 실행판입니다. `--uri`, `--base`, `--admin-password-file`, `--ca-file`이 필수이고, 데이터 비교에는 `--identity-password-file`, `--configuration-only`·`--dedicated`에는 `--config-password-file`이 더 필요합니다. 다른 노드는 `--peer`로 추가하며, `--require-converged`, `--dedicated`, `--configuration-only`, `--canary`, `--divergence`(`--divergence-window-minutes` 45, `--divergence-grace-seconds` 5, `--divergence-max-candidates` 500), `--container`를 받습니다. 관리자 시야와 전용 신원 시야의 stable-CSN 데이터를 비교하고, 신원 설정 조건과 consumer 자격 증명 fingerprint를 확인합니다.
 
 ## 마이그레이션 dry-run (`scripts/migration-dryrun.sh`)
 

@@ -3,12 +3,12 @@ title: "릴리스 & 배포"
 description: "GitHub Release + GitHub Pages 카탈로그 배포, v0.3.x 릴리스 이력, 일일 CVE 스캔 및 배포 체크리스트"
 project: "Kube-Ready-Box"
 order: 303
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 릴리스 & 배포
 
-> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-27 확인
+> 기준 버전: Kube-Ready-Box v0.3.10 (2026-12-27 릴리스) · 2026-12-28 확인
 
 ## 배포 전략
 

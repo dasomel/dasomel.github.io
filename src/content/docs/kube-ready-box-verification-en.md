@@ -4,12 +4,12 @@ description: Checking node readiness with the built-in k8s-node-preflight, the v
 project: Kube-Ready-Box
 path: kube-ready-box/verification
 order: 1404
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Node Verification
 
-> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
+> Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-28
 
 How to verify right after boot that a Kube-Ready-Box node meets Kubernetes requirements. Results are `PASS`, `FAIL`, `UNKNOWN` (could not be established) or `SKIP` (not applicable); `UNKNOWN` is never treated as healthy.
 
@@ -63,15 +63,16 @@ df -h /
 
 ## 3. Host-Side Regression Check (verify_box.sh)
 
-The repository's `test-vm/verify_box.sh` runs the preflight inside the Vagrant VM. With `--rfp-profile` it also records package prerequisites, air-gapped install readiness, swap/cgroup/sysctl/module/time/security/filesystem/runtime hardening, DNS, SBOM and manifest checks in a machine-readable report. The arm64 boot check of a release candidate passes only with failures=0 on this profile. The arm64 boot checks were not run for v0.3.10, however, so its evidence has `boot.status` = `UNKNOWN` for those boxes ([Release & Distribution](/oss/en/kube-ready-box/release)).
+The repository's `test-vm/verify_box.sh` runs the preflight inside the Vagrant VM. With `--rfp-profile` it also records package prerequisites, air-gapped install readiness, swap/cgroup/sysctl/module/time/security/filesystem/runtime hardening, DNS, SBOM and manifest checks in a machine-readable report. The Ubuntu arm64 boot check of a release candidate passes only with failures=0 on this profile. The arm64 boot checks were not run for v0.3.10, however, so its evidence has `boot.status` = `UNKNOWN` for those boxes ([Release & Distribution](/oss/en/kube-ready-box/release)).
 
 ```bash
 cd test-vm/vmware
+export VAGRANT_BOX=dasomel/ubuntu-24.04-ext4   # default is test/ubuntu-24.04; vagrant box add the box first
 vagrant up
 bash ../verify_box.sh vmware_desktop --rfp-profile
 ```
 
-`test-vm/matrix.sh` runs the same check per provider, from VM creation to destroy. The remaining options such as `--air-gapped`, `--strict-runtime` and `--narwhal-output`, and the environment variables, are listed in the [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference#test-vm-harness).
+`test-vm/matrix.sh` runs the same check per provider, from VM creation to destroy. The remaining options such as `--air-gapped`, `--strict-runtime` and `--narwhal-output`, and the environment variables, are listed in the [Build & Release Tools Reference](/oss/en/kube-ready-box/tools-reference#test-vm-harness).
 
 ## 4. Node Readiness Attestation
 
@@ -81,7 +82,7 @@ bash ../verify_box.sh vmware_desktop --rfp-profile
 - `tools/node-readiness-drift.sh [baseline] [current]`: re-measures after provisioning, compares with the baseline and reports changed state as `DRIFT` (exits 2 if a fresh report cannot be produced)
 - The validator reads only local `/proc`, `/sys` and systemd state and installs or queries nothing, so it can be replayed offline.
 
-The per-area tools that share this contract (`network/`, `storage/`, `time/`, `security/`, `observability/`, `sandbox/`) and the Rust verifier `kube-ready-verifier preflight` each emit versioned JSON evidence as well. For their commands and environment variables see [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules).
+The per-area tools that share this contract (`network/`, `storage/`, `time/`, `security/`, `observability/`, `sandbox/`) and the Rust verifier `kube-ready-verifier preflight` each emit versioned JSON evidence as well. For their commands and environment variables see [Readiness Modules & Evidence Contracts](/oss/en/kube-ready-box/readiness-modules).
 
 ## 5. Evidence Files Inside the Box
 

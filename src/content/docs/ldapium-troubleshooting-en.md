@@ -4,12 +4,12 @@ description: Symptom-first ldapium troubleshooting. Server start-up refusals, TL
 project: ldapium
 path: ldapium/troubleshooting
 order: 1711
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Troubleshooting
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page summarizes [docs/troubleshooting.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/troubleshooting.md) from the repository as symptom → cause → fix. The original is the v0.4.0 one. `<ns>` is the namespace, `<release>` the Helm release name, and `<fullname>` the resource prefix (`<release>-ldapium` by default).
 

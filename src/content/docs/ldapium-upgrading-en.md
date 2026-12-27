@@ -4,12 +4,12 @@ description: Moving ldapium from one release to the next. Preflight, helm upgrad
 project: ldapium
 path: ldapium/upgrading
 order: 1712
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Upgrading
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page summarizes [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md) from the repository: the upgrade procedure and what each release asks of an operator. The original is the v0.4.0 one. The reference is the Upgrades section of the chart README; when the two disagree, the chart README wins. `<ns>` is the namespace, `<release>` the Helm release name, `<fullname>` the resource prefix (`<release>-ldapium` by default) and `<new>` the target version.
 

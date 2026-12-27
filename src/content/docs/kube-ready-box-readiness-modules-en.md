@@ -11,7 +11,7 @@ lastModified: 2026-12-27
 
 > Based on Kube-Ready-Box v0.3.10 (released 2026-12-27) · checked 2026-12-27
 
-Besides `k8s-node-preflight` and `node-readiness-attest.sh` from [Node Verification](/oss/kube-ready-box/verification), the repository has separate validators per area. They all run inside the node, read only `/proc`, `/sys`, systemd and the package database, and print one line of versioned JSON to stdout. These scripts are not inside the box, so copy the repository to the node and run them from there.
+Besides `k8s-node-preflight` and `node-readiness-attest.sh` from [Node Verification](/oss/en/kube-ready-box/verification), the repository has separate validators per area. They all run inside the node, read only `/proc`, `/sys`, systemd and the package database, and print one line of versioned JSON to stdout. These scripts are not inside the box, so copy the repository to the node and run them from there.
 
 ## Common status rules
 
@@ -88,7 +88,7 @@ The box does not run user code; it only provides the node capability and evidenc
 | `sandbox` | runsc (gVisor) runtime handler plus a Kubernetes `RuntimeClass` |
 | `hardened-sandbox` | sandbox plus a node taint/label, a restrictive seccomp/capability baseline and NetworkPolicy requirements |
 
-- **Baking it into the image**: with `SANDBOX_PROFILE=1` at build time, `10-sandbox-runtime.sh` installs `/usr/local/bin/runsc`, `containerd-shim-runsc-v1` and helpers from a gVisor tarball checked against a pinned hash, and writes `/etc/vagrant-box/sandbox-manifest.json`. The containerd snippet goes to `/etc/containerd/conf.d/50-runsc.toml` as a reference; containerd does not read that directory on its own, so connect it through `imports` in `config.toml`. If `config.toml` already exists, the runsc handler is appended to it. For the Packer variables see [Build & Release Tools Reference](/oss/kube-ready-box/tools-reference).
+- **Baking it into the image**: with `SANDBOX_PROFILE=1` at build time, `10-sandbox-runtime.sh` installs `/usr/local/bin/runsc`, `containerd-shim-runsc-v1` and helpers from a gVisor tarball checked against a pinned hash, and writes `/etc/vagrant-box/sandbox-manifest.json`. The containerd snippet goes to `/etc/containerd/conf.d/50-runsc.toml` as a reference; containerd does not read that directory on its own, so connect it through `imports` in `config.toml`. If `config.toml` already exists, the runsc handler is appended to it. For the Packer variables see [Build & Release Tools Reference](/oss/en/kube-ready-box/tools-reference).
 - **Node check**: `sudo ./sandbox/preflight-sandbox.sh` (`SANDBOX_PROFILE` default `standard`, `SANDBOX_REPORT` default `/tmp/kube-ready-box-sandbox.json`; the report has `schema_version: 1` and no `schema` field). A missing runsc or containerd handler is UNKNOWN for standard and FAIL for the other profiles. It also checks user namespaces, `pid_max` and `overlay`/`br_netfilter`.
 - **Artifact info**: `sandbox/artifact-manifest.sh` (`RUNSC_PATH`, `RUNTIME_CONFIG`) records the runsc version and digest.
 - **Cluster manifests**: `sandbox/runtimeclass.yaml` defines `RuntimeClass` `gvisor` (handler `runsc`, pod overhead CPU 10m and memory 16Mi, nodeSelector `kube-ready-box/sandbox: "true"` and a NoSchedule toleration for the same key). `sandbox/network-policy.yaml` limits default egress in the `sandbox` namespace to DNS (UDP/TCP 53) toward `kube-system`.

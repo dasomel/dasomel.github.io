@@ -4,12 +4,12 @@ description: The siqoq commands and options, the JSON/JSONL input formats they r
 project: Siqoq
 path: siqoq/cli
 order: 1703
-lastModified: 2026-12-23
+lastModified: 2026-12-28
 ---
 
 # Siqoq CLI Reference
 
-> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-28
 
 The `siqoq` command is registered in `pyproject.toml` under `[project.scripts]` as `siqoq.cli:main`. Every subcommand prints its result to stdout as JSON and reads only local files, with no hardware or network. The exception is `ui serve`, which starts a local HTTP server (see [Local Web Dashboard](/oss/en/siqoq/dashboard)).
 

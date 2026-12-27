@@ -4,12 +4,12 @@ description: 업스트림 소스로 직접 빌드한 OpenLDAP 2.6.16 서버, 관
 project: ldapium
 path: ldapium/overview
 order: 1700
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # ldapium 개요
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 **ldapium**은 Kubernetes에서 쓸 수 있는 OpenLDAP 기반 디렉터리 스택입니다. 업스트림 OpenLDAP 소스를 직접 빌드한 서버 이미지, 선택형 관리 UI, Helm chart를 하나의 저장소와 하나의 버전으로 제공합니다. 새 LDAP 구현이 아니라 upstream OpenLDAP을 재현 가능하게 빌드·배포·운영하기 위한 packaging 경계라는 점이 핵심입니다.
 
