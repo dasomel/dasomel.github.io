@@ -9,7 +9,7 @@ lastModified: 2026-12-27
 
 # 포트폴리오 온톨로지
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main a192156 (2026-12-27) · 2026-12-27 확인
 
 온톨로지는 포트폴리오 레지스트리에 **공유된 의미**를 부여합니다. 어떤 개념이 있는지, 각 필드가 어떤 값을 가질 수 있고 그 값이 무엇을 뜻하는지, 레지스트리 필드가 어떤 개념에 대응하는지를 정의합니다. 데이터는 `ontology/`에, 엔진은 Rust 크레이트 `crates/openforge-ontology`에 있고 CI에서 검증됩니다.
 
@@ -66,7 +66,7 @@ openforge ontology export --check
 
 ## 위키 export
 
-`openforge ontology export`는 에이전트와 사람이 JSON 대신 읽는 Markdown 위키를 `wiki/`(기본 `--out`은 `<source-root>/wiki`)에 씁니다. 프로젝트·기능·관계 유형·개념마다 한 페이지와 `index.md`이며, 저장소에는 README를 제외하고 53쪽이 커밋되어 있습니다.
+`openforge ontology export`는 에이전트와 사람이 JSON 대신 읽는 Markdown 위키를 `wiki/`(기본 `--out`은 `<source-root>/wiki`)에 씁니다. 프로젝트·기능·관계 유형·개념마다 한 페이지와 `index.md`이며, 저장소에는 README를 제외하고 54쪽이 커밋되어 있습니다.
 
 - 각 페이지는 **facts 블록**(레지스트리·`graph`·`impact`에서 생성, 손으로 고치지 않음)과 **narrative 블록**(사람과 LLM 초안의 산문, export가 그대로 보존)으로 나뉩니다. facts에는 날짜, commit hash, 자주 바뀌는 레지스트리 필드(`status`, `adoption_percent`)를 넣지 않습니다.
 - `--check`는 아무것도 쓰지 않고 바뀔 페이지가 있으면 종료 코드 1입니다. 대응 항목이 없는 낡은 페이지는 보고만 하고 지우지 않습니다. 종료 코드는 0 최신, 1 drift·낡은 페이지, 2 사용할 수 없는 입력입니다.

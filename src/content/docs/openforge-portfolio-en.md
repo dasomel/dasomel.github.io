@@ -9,7 +9,7 @@ lastModified: 2026-12-27
 
 # Portfolio Control Plane
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main a192156 (2026-12-27) · checked 2026-12-27
 
 OpenForge manages the engineering state of the OSS portfolio as a **reviewable, evidence-backed control plane**. Each repository remains the source of truth for its own implementation; OpenForge records the **official cross-project state** after a status update is reviewed and merged.
 
@@ -62,7 +62,7 @@ Generated dashboards and diagrams are presentation views and must not become ind
 
 ## Current Registry Summary
 
-`projects.json` (updated_at 2026-12-22) registers 13 projects, including OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, and Kairos. On 2026-10-15 Beluga Manager was folded into Beluga and Narwhal Portal into Narwhal. Portfolio summary values:
+`projects.json` (updated_at 2026-12-27) registers 14 projects, including OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, Kairos, and OSS Agent Toolkit. On 2026-10-15 Beluga Manager was folded into Beluga and Narwhal Portal into Narwhal. Portfolio summary values:
 
 | Item | Value |
 |---|---|

@@ -9,7 +9,7 @@ lastModified: 2026-12-27
 
 # Portfolio Ontology
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main a192156 (2026-12-27) · checked 2026-12-27
 
 The ontology gives the portfolio registry **shared meaning**: which concepts exist, which values each field may take and what they mean, and how registry fields map to concepts. The data lives in `ontology/`, the engine in the Rust crate `crates/openforge-ontology`, and CI validates it.
 
@@ -66,7 +66,7 @@ openforge ontology export --check
 
 ## Wiki Export
 
-`openforge ontology export` writes a Markdown wiki that agents and people read instead of the JSON files, into `wiki/` (default `--out` is `<source-root>/wiki`). There is one page per project, capability, relation type and concept plus `index.md`; 53 pages are committed, not counting the READMEs.
+`openforge ontology export` writes a Markdown wiki that agents and people read instead of the JSON files, into `wiki/` (default `--out` is `<source-root>/wiki`). There is one page per project, capability, relation type and concept plus `index.md`; 54 pages are committed, not counting the READMEs.
 
 - Each page has a **facts block** (generated from the registry, `graph` and `impact`; never edited by hand) and a **narrative block** (prose from people and LLM drafts that export preserves). Facts carry no dates, commit hashes or volatile registry fields (`status`, `adoption_percent`).
 - `--check` writes nothing and exits 1 if a page would change. A stale page with no matching entry is reported and never deleted. Exit codes: 0 up to date, 1 drift or a stale page, 2 unusable input.
