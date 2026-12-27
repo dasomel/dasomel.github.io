@@ -4,12 +4,12 @@ description: QuotaPolicy CRD spec and precedence, PV annotations, Kubernetes Eve
 project: NFS Quota Agent
 path: nfs-quota-agent/feature-guide
 order: 1302
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Features & CRD Guide
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
+> Based on nfs-quota-agent v0.7.1 (released 2026-12-27) · checked 2026-12-28
 
 By default the agent **applies the PV capacity as the filesystem hard limit**. This page covers the declarative policy layered on top of that (`QuotaPolicy`) and the ways to observe results (PV annotations, Events, metrics).
 
@@ -95,7 +95,7 @@ The Web UI's **Quota Policies** tab and `/api/quota-policies` only read the CRD.
 |---|---|---|
 | `nfs.io/project-name` | User (optional) | Project name override. Values equal to `Project` or starting with `#` or `-` collide with `repquota -P` output and are rejected |
 | `nfs.io/quota-status` | Agent | `applied` (limit set, read back, and enforced at the last check), `failed`. Absent means not processed |
-| `nfs.io/quota-status-reason` | Agent | Cause, set only while `failed` (v0.7.0, table below) |
+| `nfs.io/quota-status-reason` | Agent | Cause, set only while `failed` (v0.7.0, table below; `UnsafePath` and `PathOverlap` since v0.7.1) |
 | `nfs.io/enforced-limit-bytes` | Agent | Hard limit actually enforced on the filesystem, in bytes; may differ from PV capacity because of KiB flooring or a policy |
 | `nfs.io/policy-decision` | Agent | The applied QuotaPolicy decision; removed when no policy applies |
 
@@ -111,6 +111,8 @@ The causes of `failed` are listed below. Treat an unknown or missing value like 
 | `UnsafeShrinkRejected` | The new limit is below usage, or usage could not be read | The previous one, if any |
 | `EnforcementFailed` | Setting the limit or reading it back failed | Unknown |
 | `FilesystemUnavailable` | The volume directory is gone | No |
+| `UnsafePath` | The PV path has `..` or a symbolic link, is the whole export or outside it, or is not a directory | This refusal sets none (an earlier one stays) |
+| `PathOverlap` | The directory contains another bound PV's, or a basename mapping lands on or above a directory another PV names | This refusal sets none (an earlier one stays and cannot be resized while refused) |
 | `PolicyUnavailable` | Policies or PVC labels could not be read and the requested size differs from the limit in force, or that limit could not be read | The existing one (unknown if unreadable) |
 | `ProjectIDExhausted` | No free project ID | The previous one, if any |
 | `StorageClassBindingPathFallbackRejected` | A StorageClass-restricted policy applies but the PV path is outside `--nfs-server-path` | The previous one, if any |
@@ -121,13 +123,16 @@ With `--enable-events` (Helm `events.enabled=true`) the agent emits `events.k8s.
 
 | Reason | When |
 |---|---|
-| `QuotaApplied` / `QuotaApplyFailed` | Quota apply succeeded / failed (including limits not enforced) |
+| `QuotaApplied` / `QuotaApplyFailed` | Quota apply succeeded / failed (including limits not enforced and refused paths) |
 | `QuotaVerificationFailed` | Read-back after apply did not match |
 | `PolicyClamped` / `PolicyRejected` | A QuotaPolicy clamped the size to `maxQuota` / rejected on the StorageClass binding path |
 | `QuotaShrinkRejected` | A shrink below current usage was refused (once per transition) |
 | `QuotaDrifted` | The on-disk limit no longer matches what the agent applied (checked only for PVs governed by a `QuotaPolicy`) |
+| `QuotaNearLimit` | Sampled usage above 90% of the limit and below 100% (v0.7.1) |
+| `QuotaExceeded` | Sampled usage at or above the limit (v0.7.1) |
+| `UsageAboveLimit` | The volume already holds more than the limit just applied; judged only at apply time (v0.7.1) |
 
-`QuotaNearLimit` and `QuotaExceeded` reasons are also defined in code but are not emitted in v0.7.0. Use the metric-based PrometheusRule for usage threshold alerts.
+`QuotaNearLimit` and `QuotaExceeded` were not emitted up to v0.7.0 and are since v0.7.1. They come from the background usage sample, so the metrics endpoint must be on. A volume is announced again at most daily (reset once usage falls below 85%), with at most 50 per sample. The state is in memory, so volumes are announced once more after a restart or failover.
 
 Enabling this in Helm adds an `events.k8s.io` create/patch rule to the ClusterRole. Because PVs are cluster-scoped, these Events are created in the `default` namespace wherever the agent is installed. Anyone who can read events in `default`, or cluster-wide, can see quota Events for every PV. Review this before enabling it on a multi-tenant cluster.
 
@@ -138,10 +143,17 @@ Served at `/metrics` on the metrics server (`--metrics-addr`, default `:9090`).
 | Group | Metrics |
 |---|---|
 | Disk | `nfs_disk_total_bytes`, `nfs_disk_used_bytes`, `nfs_disk_available_bytes`, `nfs_disk_used_percent` (label `path`) |
-| Per directory | `nfs_quota_used_bytes`, `nfs_quota_limit_bytes`, `nfs_quota_used_percent` (label `directory`) |
+| Per directory | `nfs_quota_used_bytes`, `nfs_quota_limit_bytes`, `nfs_quota_used_percent` (labels `directory`, `pv`, `pvc`, `namespace` (v0.7.1)) |
 | Summary | `nfs_quota_directories_total`, `nfs_quota_warning_count` (90% up to 100%), `nfs_quota_exceeded_count` (100% or more), `nfs_quota_applied_total` |
+| Status and enforcement (v0.7.1) | `nfs_quota_agent_pv_status{status,reason}`, `nfs_quota_agent_limits_enforced`, `nfs_quota_agent_limits_enforcement_checked`, `nfs_quota_report_available`, `nfs_quota_usage_sample_timestamp_seconds`, `nfs_quota_agent_usage_above_limit_total` |
 | Agent | `nfs_quota_agent_info{version}`, `nfs_quota_agent_ha_active`, `nfs_quota_agent_last_full_sync_timestamp_seconds` |
 | Reconcile | `nfs_quota_agent_reconcile_total`, `_errors_total`, `_queue_depth`, `_duration_seconds_sum`, `_retries_total{reason}`, `_backoff_seconds` (histogram), `_phase_duration_seconds{phase}` (v0.6.0, histogram) |
 | Verification and guards | `nfs_quota_agent_verification_failures_total`, `nfs_quota_agent_shrink_guard_primed`, `nfs_quota_agent_shrink_guard_prime_failures_total`, `nfs_quota_agent_storage_class_binding_rejections_total` |
 
-The `phase` label of `_phase_duration_seconds` is one of `lock_wait`, `apply`, `verify`, `status_update`, `other`. That histogram is computed fresh on every scrape, while the usage metrics use a 30-second cache. For alert rules and dashboards, see [Operations & Monitoring](/oss/en/nfs-quota-agent/operations).
+The `phase` label of `_phase_duration_seconds` is one of `lock_wait`, `apply`, `verify`, `status_update`, `other`. That histogram is computed fresh on every scrape, while the agent state metrics use a 30-second cache. Since v0.7.1 the disk and usage metrics are the last sample collected in the background every `--sync-interval`, and are absent before the first one.
+
+- A volume whose limit was not read has no `limit_bytes` or `used_percent` sample, and `warning_count` and `exceeded_count` are not emitted. That is unknown, not zero (`nfs_quota_report_available 0`).
+- Scrape with `honor_labels: true` (the chart ServiceMonitor's `honorLabels` default) to keep the claim's `namespace`.
+- Directories with no PV and the same basename share one series (the one with a limit, then the highest percentage).
+
+For alert rules and dashboards, see [Operations & Monitoring](/oss/en/nfs-quota-agent/operations).

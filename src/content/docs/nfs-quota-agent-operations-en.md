@@ -4,12 +4,12 @@ description: Health checks, built-in alert rules and Grafana dashboard, API limi
 project: NFS Quota Agent
 path: nfs-quota-agent/operations
 order: 1304
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Operations & Monitoring
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
+> Based on nfs-quota-agent v0.7.1 (released 2026-12-27) · checked 2026-12-28
 
 Signals, alerts, tuning points and troubleshooting steps for running NFS Quota Agent. For the full metric list, see [Features & CRD Guide](/oss/en/nfs-quota-agent/feature-guide).
 
@@ -25,6 +25,8 @@ The metrics server (default `:9090`) serves three endpoints, and the Helm chart 
 
 The startup probe allows about 5 minutes by default (10s × 30) for the agent to start serving `/health`. The failure reason is returned as plain text in the response body.
 
+Since v0.7.1 an empty `config.metricsAddr` (also `false`, `0`, `null`) turns the metrics endpoint off, and with it `/ready`, all three probes (a stuck agent is then not restarted), usage sampling and usage Events. It cannot be combined with the ServiceMonitor or PrometheusRule; the render fails.
+
 ## Alerts and Dashboard
 
 `metrics.prometheusRule.enabled=true` deploys these built-in rules.
@@ -34,22 +36,22 @@ The startup probe allows about 5 minutes by default (10s × 30) for the agent to
 | `NFSQuotaUsageHigh` | `nfs_quota_used_percent > 90` for 5m | warning |
 | `NFSQuotaUsageExceeded` | `nfs_quota_used_percent >= 100` for 5m | critical |
 | `NFSQuotaAgentDown` | `absent(nfs_quota_agent_info) == 1` for 1m | critical |
+| `NFSQuotaPVFailed` | Some PV is `failed` (by reason), for two sync intervals and at least 300s | warning |
+| `NFSQuotaLimitsNotEnforced` | `nfs_quota_agent_limits_enforced == 0` for 5m | critical |
+| `NFSQuotaEnforcementUnknown` | Active agent with no decided enforcement check, for two intervals and at least 300s | warning |
+| `NFSQuotaSyncStale` | Last full sync older than 10 × `syncInterval` (or none ever), for 5m | warning |
+| `NFSQuotaUsageSampleStale` | No completed usage sample for the same age, for 5m | warning |
+| `NFSQuotaVerificationFailing` | Read-back verification failures increased in 15m, for 1m | warning |
+| `NFSQuotaLimitsUnknown` | Active with `nfs_quota_report_available == 0` for 15m | warning |
 
-Examples of additional operational rules (not shipped by the repository):
+The seven rules other than `NFSQuotaUsageHigh`, `NFSQuotaUsageExceeded` and `NFSQuotaAgentDown` are new in v0.7.1, so check your Alertmanager routing. The release notes say most of the new alerts were not verified firing on a cluster. Sync-related timing is derived from `config.syncInterval`; a value that is not whole h/m/s (`1.5m`, `500ms`) fails the render, so write `90s` or set `metrics.prometheusRule.syncStaleSeconds`. The same resource also has recording rules totalling per claim namespace (`namespace:nfs_quota_used_bytes:sum`, `namespace:nfs_quota_limit_bytes:sum`).
+
+Reconcile errors have no built-in rule; add one if you need it (not shipped by the repository).
 
 ```yaml
 groups:
 - name: nfs-quota-agent-extra
   rules:
-  - alert: NFSQuotaFullSyncStale
-    expr: time() - nfs_quota_agent_last_full_sync_timestamp_seconds > 300
-    for: 5m
-    labels:
-      severity: warning
-  - alert: NFSQuotaVerificationFailures
-    expr: increase(nfs_quota_agent_verification_failures_total[15m]) > 0
-    labels:
-      severity: warning
   - alert: NFSQuotaReconcileErrors
     expr: increase(nfs_quota_agent_reconcile_errors_total[15m]) > 0
     labels:
@@ -81,6 +83,7 @@ Points to check when there are many PVs or PVs are created in bursts.
 - **Kubernetes API limits**: since v0.6.0 the default QPS/burst is 50/100. If client-side rate-limit waits are the bottleneck, adjust `--kube-api-qps` / `--kube-api-burst` (Helm `kubeAPI.qps` / `kubeAPI.burst`). To reduce API server load, `5` / `10` matches the client-go defaults.
 - **Per-phase timing**: `nfs_quota_agent_reconcile_phase_duration_seconds{phase}` shows where time goes. A large `lock_wait` means waiting on the global lock; `apply` is quota commands and project-file writes; `verify` is the read-back; `status_update` is the PV annotation update (including API limiter waits).
 - **Queue state**: watch retries with `nfs_quota_agent_reconcile_queue_depth`, `_retries_total{reason}` and `_backoff_seconds`.
+- **Usage collection** (v0.7.1): disk and directory usage is collected in the background every `--sync-interval` (`df`, the quota report and directory reads), not on each scrape. The usage series are absent until the first sample completes after a start; `nfs_quota_usage_sample_timestamp_seconds` gives the sample time.
 - **Mapping cache**: if you suspect external edits to `/etc/projects` / `/etc/projid` are not picked up, set `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` to turn the cache off and compare.
 
 ## HA (Active/Standby) Operation
@@ -128,6 +131,9 @@ btrfs qgroup show -re /data                   # Btrfs
 
 - Confirm the provisioner name matches the PV (`--provisioner-name`), and for static PVs that `--process-all-nfs` is on.
 - Confirm the PV path is under `--nfs-server-path` and the translated path under `--nfs-base-path` exists in the container.
+- For reason `UnsafePath`, point the PV at a real directory inside the export (no symlink or `..`, not the whole export). For `PathOverlap`, give each volume a directory that does not contain another's and check `--nfs-server-path`. Neither refusal removes a limit set earlier.
+- The read-only `nfs-quota-agent doctor` command (v0.7.1) checks a host and its configuration. Pass `--nfs-base-path`, `--nfs-server-path`, `--provisioner-name` and `--kubeconfig` as the agent gets them; the exit code is `0` with no failed check, `1` with one, `2` for a usage error. `skipped` means not checked.
+- **Limit unknown** on the dashboard, `unknown` in the CLI and `nfs_quota_report_available 0` mean the limits could not be read, not that there is no quota. Check mount options (`prjquota` / qgroups), the quota tool and its privileges (run as root on a host) and access to the mapping files. Meanwhile usage alerts cannot fire for those volumes and no history sample is stored.
 - The `/ready` response body shows the failure reason directly.
 - A "NFS path does not match server path prefix" warning in the logs means the PV path does not start with `--nfs-server-path` and was handled with the basename fallback. Different PVs can then map to the same directory, so fix `--nfs-server-path`.
 - "Inconsistent project identity files detected" at startup means a project ID is present in only one of `/etc/projects` and `/etc/projid`. The agent does not repair this; reconcile the two files manually.
@@ -142,11 +148,34 @@ btrfs qgroup show -re /data                   # Btrfs
 
 - A `QuotaVerificationFailed` Event or a rising `verification_failures_total`: the apply command succeeded, but the quota tool reports a different value. Compare the server's quota report with the contents of `/etc/projects` / `/etc/projid`.
 - `QuotaShrinkRejected`: the new limit was below current usage, so the previous limit stays. It clears on the next reconcile once data is reduced or the limit is raised again.
+- `UsageAboveLimit` (v0.7.1): the PV is `applied` but the directory already holds more than its limit. It is judged only when a limit is applied, so use the usage metrics or `status` for the current state.
 
 ### Upgrade notes
 
 - Upgrade the chart and the image together.
-- Before moving from v0.6.0 to v0.7.0, confirm limits are enforced on every NFS server node; otherwise the agent will not become Ready after the upgrade.
-- Dashboard write requests from another origin get 403. A reverse proxy in front of the UI must preserve the `Host` header.
-- `helm upgrade` does not update the `QuotaPolicy` CRD under `crds/`. When moving to a release that changes the CRD schema, apply the CRD separately.
+- `helm upgrade` does not update the `QuotaPolicy` CRD under `crds/`. Coming from v0.6.0, apply the CRD first. From v0.7.0 to v0.7.1 only CRD field descriptions changed.
 - The DaemonSet is replaced node by node with RollingUpdate; quota application on that node pauses briefly during the swap. Limits already set on the filesystem stay in place.
+
+```bash
+helm show crds oci://ghcr.io/dasomel/charts/nfs-quota-agent --version 0.7.1 | kubectl apply -f -
+# validate first, passing your values file again
+helm upgrade nfs-quota-agent oci://ghcr.io/dasomel/charts/nfs-quota-agent \
+  --version 0.7.1 --namespace nfs-quota-agent -f my-values.yaml --dry-run
+```
+
+#### Coming from v0.6.0
+
+- Confirm limits are enforced on every NFS server node first; otherwise the agent will not become Ready after the upgrade.
+- Dashboard write requests from another origin get 403. A reverse proxy in front of the UI must preserve the `Host` header.
+
+#### v0.7.0 to v0.7.1 checks
+
+These also apply when upgrading straight from v0.6.0.
+
+- **Back up history**: with `history.enabled=true`, back up `history.json` (default `/var/lib/nfs-quota-agent/history.json`) if you may roll back. It is rewritten in a new layout that v0.7.0 cannot read, so v0.7.0 would start with an empty history. A rollback was not tested for the release. While you still run an older release with history, keep `resources.limits.memory` at `512Mi` or more ([#355](https://github.com/dasomel/nfs-quota-agent/issues/355), fixed in v0.7.1).
+- **Value validation**: the chart now validates types, durations, paths, addresses, ports and enumerations. `--set image.tag=306` (a number) or an on/off key given the string `"false"` is now refused, so run with `--dry-run` first and fix the named key. Unknown (misspelled) keys are not rejected.
+- **`config.metricsAddr`**: an empty value used to leave `:9090` served; it now turns the endpoint off. Set `config.metricsAddr=:9090` to keep scraping.
+- **Path refusals**: a PV path that leaves the export, contains `..` or a symbolic link, or is not a directory becomes `failed` (`UnsafePath`); one that contains another volume becomes `failed` (`PathOverlap`). A path that only shares a string prefix (`/data-other/...` for `/data`) is mapped by its last element. Check for `failed` PVs after the upgrade. Limits and mappings set earlier stay. A relative `--nfs-base-path` beginning with `-` is refused too.
+- **`cleanup` command**: it now reads `/etc/projects` and `/etc/projid`. Before, it found nothing on a chart install, so `--dry-run=false` can now actually remove limits. Read the dry run, which is the default, first ([Optional Features Guide](/oss/en/nfs-quota-agent/features)).
+- **Metrics and alerts**: usage series gain `pv`, `pvc` and `namespace` labels, which are new series to Prometheus (history splits and `for:` timers restart). With the chart's ServiceMonitor, `namespace` becomes the claim's, so check queries, dashboards and Alertmanager routes. With `events.enabled=true`, expect up to 50 `QuotaNearLimit` / `QuotaExceeded` Events per interval after a start.
+- **Scripts and API**: an unread limit is `null` or `unknown`, and rows are `unknown` instead of `orphaned` when the PV list cannot be read. Subdirectories of a volume are no longer rows in `status`, `top`, `report`, the dashboard, metrics and history. The dashboard API answers 500 to failed orphan scans, status reads and policy reads, 413 to a `POST /api/orphans/cleanup` body over 64 KiB, and compresses responses (a cookie sign-in proxy should strip `Accept-Encoding`). The CLI refuses split forms such as `--dry-run false`; write `--flag=value`. `audit --format=json` no longer prints the `Found N audit entries:` line.

@@ -4,12 +4,12 @@ description: Kubernetes NFS PersistentVolume 용량을 NFS 서버 파일시스�
 project: NFS Quota Agent
 path: nfs-quota-agent/overview
 order: 1300
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 스토리지 쿼터 개요
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
+> 기준 버전: nfs-quota-agent v0.7.1 (2026-12-27 릴리스) · 2026-12-28 확인
 
 **NFS Quota Agent**는 Kubernetes 클러스터의 NFS PersistentVolume(PV)에 대해 **NFS 서버의 로컬 파일시스템 수준에서** 용량 제한을 강제하는 Go 기반 에이전트입니다. NFS 서버 노드에서 DaemonSet(또는 호스트의 단일 바이너리)으로 실행되며 XFS·ext4·Btrfs를 지원합니다. 프로젝트 상태는 **Beta**입니다.
 
@@ -32,7 +32,7 @@ quota 명령은 NFS client 마운트를 통해서는 동작하지 않으므로, 
   VERIFY --> ANN["PV annotation 갱신\nnfs.io/quota-status"]`} />
 
 1. `Bound` 상태의 NFS PV 중 설정한 provisioner(또는 `--process-all-nfs`)에 해당하는 것만 처리합니다. Native NFS PV(`pv.Spec.NFS`)와 `nfs.csi.k8s.io` CSI PV를 모두 지원합니다.
-2. CSI의 `share` + `subdir`, Native NFS의 `path`를 컨테이너 안의 로컬 경로(`--nfs-base-path`)로 변환합니다.
+2. CSI의 `share` + `subdir`, Native NFS의 `path`를 컨테이너 안의 로컬 경로(`--nfs-base-path`)로 변환합니다. v0.7.1부터 export를 벗어나거나 다른 볼륨과 겹치는 경로는 거부합니다.
 3. project 이름(기본은 PV 이름 기반, `nfs.io/project-name`으로 지정 가능)에서 FNV 계열 해시로 project ID를 만들고, 충돌하면 다음 ID를 탐색합니다.
 4. 파일시스템별 도구로 hard limit을 설정한 뒤, quota 도구의 리포트를 다시 읽어 설정값을 확인합니다. 커널이 limit을 강제하지 않는 파일시스템에는 적용하지 않습니다.
 5. 결과를 PV annotation(`nfs.io/quota-status`, `failed`일 때 `nfs.io/quota-status-reason`, `nfs.io/enforced-limit-bytes`)에 기록합니다.
@@ -54,9 +54,21 @@ quota 명령은 NFS client 마운트를 통해서는 동작하지 않으므로, 
 - **상태 추적**: PV annotation, 선택적 `events.k8s.io/v1` Kubernetes Events
 - **관측성**: Prometheus 메트릭(`:9090/metrics`), ServiceMonitor, PrometheusRule, Grafana 대시보드 ConfigMap
 - **운영 도구**: 내장 Web UI(선택적 Bearer 토큰 인증), 감사 로그, 사용량 이력, orphan 정리(dry-run 기본), advisory namespace 정책 뷰
-- **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
+- **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `doctor`, `completion`, `version`
 - **HA 게이트**: 외부 HA 도구가 관리하는 파일로 active/standby를 구분해 standby 노드의 quota 변경을 차단
 - **배포·공급망**: Helm chart(DaemonSet), 멀티아치 이미지(amd64·arm64·arm/v7), cosign 서명 릴리스와 SBOM, 오프라인 검증 스크립트, air-gapped offline bundle
+
+## v0.7.1에서 달라진 점
+
+v0.7.1(2026-12-27)은 패치 릴리스지만 동작이 바뀝니다. 올리기 전에 [업그레이드 확인 사항](/oss/nfs-quota-agent/operations)을 읽으세요.
+
+- 사용량 이력을 켠 에이전트의 메모리 부족 종료([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)) 해결: 오래된 표본 솎아내기와 순차 읽기
+- export를 벗어나는 PV 경로와 겹치는 볼륨 거부(`UnsafePath`, `PathOverlap`)
+- 읽을 수 없는 limit은 "quota 없음"이 아니라 `unknown`, 백그라운드 사용량 수집, PV 상태·강제 여부 메트릭과 새 알림 7개
+- 감사 로그에 삭제 기록, `cleanup`이 에이전트의 매핑 파일을 읽어 limit을 해제
+- 읽기 전용 `doctor`, `status`·`top`의 JSON 출력, Helm 값 검증
+
+아직 열린 문제: 일부 부분 quota 보고서가 "quota 없음"으로 읽힐 수 있고([#340](https://github.com/dasomel/nfs-quota-agent/issues/340)), `cleanup` 후속 과제가 남아 있습니다([#316](https://github.com/dasomel/nfs-quota-agent/issues/316)). HA·멀티 노드 클러스터와 운영 환경 장기 부하는 검증되지 않았습니다.
 
 ## v0.7.0에서 달라진 점
 

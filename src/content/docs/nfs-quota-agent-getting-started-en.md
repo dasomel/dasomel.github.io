@@ -4,12 +4,12 @@ description: NFS server node preparation, filesystem quota prerequisites, Helm d
 project: NFS Quota Agent
 path: nfs-quota-agent/getting-started
 order: 1303
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Installation & Setup
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
+> Based on nfs-quota-agent v0.7.1 (released 2026-12-27) · checked 2026-12-28
 
 How to deploy NFS Quota Agent to an NFS server node and confirm that quotas are actually enforced.
 
@@ -79,7 +79,8 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 ```
 
 - Without the `pod-security.kubernetes.io/enforce=privileged` label on the namespace, the install succeeds but no pods are created. For the privilege requirements and Kyverno/Gatekeeper exemptions, see [Security & Release Verification](/oss/en/nfs-quota-agent/security).
-- The image is `ghcr.io/dasomel/nfs-quota-agent`; the tag defaults to the chart's `appVersion` (0.7.0).
+- The image is `ghcr.io/dasomel/nfs-quota-agent`; the tag defaults to the chart's `appVersion` (0.7.1).
+- Since v0.7.1 the chart checks value types and formats with `values.schema.json` (install, upgrade, lint, template). Unknown (misspelled) keys are not rejected. The published chart is at `oci://ghcr.io/dasomel/charts/nfs-quota-agent`.
 - `nodeSelector` (default `nfs-server: "true"`) cannot be empty; rendering fails if it is.
 - The container runs `privileged: true` to execute quota commands and mounts the export, `/dev`, `/etc/projects`, `/etc/projid` and the state directory (`/var/lib/nfs-quota-agent`) via hostPath.
 - When upgrading from an older Deployment-based release, `helm upgrade` deletes the Deployment and creates the DaemonSet.
@@ -94,13 +95,14 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 | `config.provisionerName` | `nfs.csi.k8s.io` | Provisioner to process (the binary flag defaults to `cluster.local/nfs-subdir-external-provisioner`) |
 | `config.processAllNFS` | `false` | Process every NFS PV regardless of provisioner (for static PVs) |
 | `config.syncInterval` | `30s` | Periodic full-sync interval |
+| `config.metricsAddr` | `:9090` | Metrics and health address. Empty turns off the endpoint, probes, usage sampling and usage Events (v0.7.1) |
 | `kubeAPI.qps` / `kubeAPI.burst` | unset | When unset, the binary defaults of 50/100 apply |
 | `image.digest` | `""` | Pin the image by digest (`tag` ignored when set) |
 | `webUI.enabled` / `webUI.addr` | `false` / `:8080` | Web UI |
 | `webUI.auth.existingSecret` | `""` | Existing Secret holding the Web UI API Bearer token; empty means no authentication |
 | `audit.enabled` | `false` | Audit log (`/var/log/nfs-quota-agent/audit.log`) |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | Automatic orphan cleanup, dry-run by default |
-| `history.enabled` | `false` | Usage history (5m interval, 720h retention) |
+| `history.enabled` | `false` | Usage history (5m interval, 720h retention, older samples thinned) |
 | `policy.enabled` | `false` | Advisory namespace policy view in the Web UI |
 | `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | QuotaPolicy enforcement / status write-back owner |
 | `events.enabled` | `false` | Kubernetes Events plus an RBAC widening |
@@ -134,14 +136,14 @@ Here `/data/default/my-pvc` is translated to `/export/default/my-pvc` inside the
 
 ## 3. Air-gapped Installation
 
-Every tagged release also ships `nfs-quota-agent-<tag>-offline.tar.gz` (for v0.7.0, `nfs-quota-agent-v0.7.0-offline.tar.gz`) for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
+Every tagged release also ships `nfs-quota-agent-<tag>-offline.tar.gz` (for v0.7.1, `nfs-quota-agent-v0.7.1-offline.tar.gz`) for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
 
 ```bash
 # Use a separately obtained, trusted checkout — not the verifier inside the bundle
-git clone --depth 1 --branch v0.7.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
+git clone --depth 1 --branch v0.7.1 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
 
 python3 /tmp/nqa-verify/hack/verify-release.py \
-  --bundle nfs-quota-agent-v0.7.0-offline.tar.gz \
+  --bundle nfs-quota-agent-v0.7.1-offline.tar.gz \
   --manifest release-manifest.json \
   --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
   --require-signatures
@@ -169,9 +171,11 @@ btrfs qgroup show -re /data              # Btrfs
 kubectl exec -it <pod> -- dd if=/dev/zero of=/data/test bs=1M count=15000
 ```
 
-If limits are not enforced, a v0.7.0 agent pod does not become Ready and PVs are `failed` (`LimitsNotEnforced`).
+If limits are not enforced, since v0.7.0 the agent pod does not become Ready and PVs are `failed` (`LimitsNotEnforced`).
 
 You need an `applied` status, a positive `nfs.io/enforced-limit-bytes`, a matching server-side report, and a write that fails near the limit.
+
+When something does not match, check the host and configuration with the read-only `nfs-quota-agent doctor` command (v0.7.1); pass `--nfs-base-path`, `--nfs-server-path`, `--provisioner-name` and `--kubeconfig` as the agent gets them.
 
 ## 5. NFS Server Outside the Cluster
 

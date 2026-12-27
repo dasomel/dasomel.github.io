@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # Workflow and Automation Reference
 
-> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
+> Based on OpenForge main b5141b2 (2026-12-27) · checked 2026-12-28
 
 This page covers the automation in `.github/workflows/` and `.github/actions/`. Workflow templates that downstream repositories copy (`templates/workflows/`, `templates/github/`) are on the [Template Catalog](/oss/en/openforge/templates). This repository's workflows pin external actions to commit SHAs. Most have `contents: read` as top-level permission, and only workflows that need to write, such as release and audit refresh, declare those permissions.
 
@@ -40,7 +40,7 @@ Lets a downstream repository publish verified status to OpenForge as a reviewabl
 | `revision`, `evidence_workflow_url` | no | Verified revision (defaults to the calling workflow SHA), URL of the verification run |
 | `security_evidence`, `runtime_evidence` | no | `pass`/`fail`/`partial`/`not-run`/`not-applicable`, only when freshly verified for this revision |
 
-It requires the secret `OPENFORGE_STATUS_TOKEN`, a narrowly scoped token that can push a branch and open a PR in OpenForge. The token is kept away from third-party build code: the `build` job, which runs `cargo`, has no token and hands over only a patch and the status report as a one-day artifact; the `publish` job accepts the patch only for the published paths (the two portfolio JSON files, the three generated `docs/portfolio-*.md` files and `wiki/` pages), runs the publisher script from the workflow's own commit (`job.workflow_sha`) and gives the token to its last step alone. The PR body has mentions and issue references broken and fails above 60000 bytes. The artifact content is produced by unprivileged code, so review the PR before merging. Callers pinned to an older SHA stay exposed, and keep opening a new PR per run, until they bump the pin.
+It requires the secret `OPENFORGE_STATUS_TOKEN`, a narrowly scoped token that can push a branch and open a PR in OpenForge. The token is kept away from third-party build code: a token-free `resolve` job first fixes the OpenForge commit and the artifact name; the `build` job, which runs `cargo`, has neither a token nor Actions cache access (`cache-mode: none`) and hands over only a patch and the status report as a one-day artifact; the `publish` job downloads the artifact before any checkout, accepts the patch only for the published paths (the two portfolio JSON files, the three generated `docs/portfolio-*.md` files and `wiki/` pages), runs the publisher script from the workflow's own commit (`job.workflow_sha`) and gives the token to its last step alone. The PR body has mentions and issue references broken and fails above 60000 bytes. The artifact content is produced by unprivileged code, so review the PR before merging. Callers pinned to an older SHA stay exposed, and keep opening a new PR per run, until they bump the pin.
 
 ### `.github/actions/agent-eval` (composite action)
 

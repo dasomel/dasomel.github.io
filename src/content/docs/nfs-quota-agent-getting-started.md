@@ -4,12 +4,12 @@ description: NFS 서버 노드 준비, 파일시스템 quota 사전 조건, Helm
 project: NFS Quota Agent
 path: nfs-quota-agent/getting-started
 order: 1303
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 설치 및 설정
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
+> 기준 버전: nfs-quota-agent v0.7.1 (2026-12-27 릴리스) · 2026-12-28 확인
 
 NFS Quota Agent를 NFS 서버 노드에 배포하고, 실제로 quota가 강제되는지까지 확인하는 절차입니다.
 
@@ -79,7 +79,8 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 ```
 
 - 네임스페이스에 `pod-security.kubernetes.io/enforce=privileged` 라벨이 없으면 설치는 성공해도 Pod이 만들어지지 않습니다. 권한 요구와 Kyverno·Gatekeeper 예외는 [보안 및 릴리스 검증](/oss/nfs-quota-agent/security)을 참고하세요.
-- 이미지는 `ghcr.io/dasomel/nfs-quota-agent`이며 태그 기본값은 chart의 `appVersion`(0.7.0)입니다.
+- 이미지는 `ghcr.io/dasomel/nfs-quota-agent`이며 태그 기본값은 chart의 `appVersion`(0.7.1)입니다.
+- v0.7.1부터 chart가 `values.schema.json`으로 값의 타입·형식을 검증합니다(install·upgrade·lint·template). 알 수 없는(오타) 키는 거부하지 않습니다. 게시된 chart는 `oci://ghcr.io/dasomel/charts/nfs-quota-agent`입니다.
 - `nodeSelector`(기본 `nfs-server: "true"`)는 비울 수 없습니다. 비우면 렌더 단계에서 실패합니다.
 - 컨테이너는 quota 명령 실행을 위해 `privileged: true`로 동작하며, export·`/dev`·`/etc/projects`·`/etc/projid`·상태 디렉터리(`/var/lib/nfs-quota-agent`)를 hostPath로 마운트합니다.
 - 이전 Deployment 기반 릴리스에서 올라오는 경우 `helm upgrade`는 Deployment를 지우고 DaemonSet을 새로 만듭니다.
@@ -94,13 +95,14 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 | `config.provisionerName` | `nfs.csi.k8s.io` | 처리할 provisioner (바이너리 플래그 기본값은 `cluster.local/nfs-subdir-external-provisioner`) |
 | `config.processAllNFS` | `false` | provisioner와 무관하게 모든 NFS PV 처리 (static PV용) |
 | `config.syncInterval` | `30s` | 주기 full sync 간격 |
+| `config.metricsAddr` | `:9090` | 메트릭·헬스 주소. 비우면 endpoint, probe, 사용량 수집·Event가 모두 꺼짐(v0.7.1) |
 | `kubeAPI.qps` / `kubeAPI.burst` | 미설정 | 미설정 시 바이너리 기본값 50/100 사용 |
 | `image.digest` | `""` | digest로 이미지 고정(설정 시 `tag` 무시) |
 | `webUI.enabled` / `webUI.addr` | `false` / `:8080` | Web UI |
 | `webUI.auth.existingSecret` | `""` | Web UI API Bearer 토큰이 든 기존 Secret. 비우면 인증 없음 |
 | `audit.enabled` | `false` | 감사 로그 (`/var/log/nfs-quota-agent/audit.log`) |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | orphan 자동 정리, 기본 dry-run |
-| `history.enabled` | `false` | 사용량 이력 (5m 간격, 720h 보존) |
+| `history.enabled` | `false` | 사용량 이력 (5m 간격, 720h 보존, 오래된 표본은 솎아냄) |
 | `policy.enabled` | `false` | Web UI advisory namespace 정책 뷰 |
 | `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | QuotaPolicy 강제 / status write-back 담당 |
 | `events.enabled` | `false` | Kubernetes Events 발행 + RBAC 확장 |
@@ -134,14 +136,14 @@ mountOptions:
 
 ## 3. Air-gapped 설치
 
-모든 태그 릴리스는 외부 네트워크가 없는 클러스터용 `nfs-quota-agent-<태그>-offline.tar.gz`(v0.7.0은 `nfs-quota-agent-v0.7.0-offline.tar.gz`)를 함께 배포합니다. 번들에는 멀티아치 이미지 OCI 아카이브, 패키징된 Helm chart, `hack/verify-release.py`, `hack/compatibility-matrix.json`이 들어 있고, release manifest와 번들은 cosign으로 서명됩니다.
+모든 태그 릴리스는 외부 네트워크가 없는 클러스터용 `nfs-quota-agent-<태그>-offline.tar.gz`(v0.7.1은 `nfs-quota-agent-v0.7.1-offline.tar.gz`)를 함께 배포합니다. 번들에는 멀티아치 이미지 OCI 아카이브, 패키징된 Helm chart, `hack/verify-release.py`, `hack/compatibility-matrix.json`이 들어 있고, release manifest와 번들은 cosign으로 서명됩니다.
 
 ```bash
 # 번들 안의 검증 스크립트가 아니라 별도로 받은 신뢰 가능한 checkout을 사용
-git clone --depth 1 --branch v0.7.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
+git clone --depth 1 --branch v0.7.1 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
 
 python3 /tmp/nqa-verify/hack/verify-release.py \
-  --bundle nfs-quota-agent-v0.7.0-offline.tar.gz \
+  --bundle nfs-quota-agent-v0.7.1-offline.tar.gz \
   --manifest release-manifest.json \
   --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
   --require-signatures
@@ -169,9 +171,11 @@ btrfs qgroup show -re /data              # Btrfs
 kubectl exec -it <pod> -- dd if=/dev/zero of=/data/test bs=1M count=15000
 ```
 
-limit이 강제되지 않으면 v0.7.0 에이전트 Pod은 Ready가 되지 않고 PV는 `failed`(`LimitsNotEnforced`)가 됩니다.
+limit이 강제되지 않으면 v0.7.0부터 에이전트 Pod은 Ready가 되지 않고 PV는 `failed`(`LimitsNotEnforced`)가 됩니다.
 
 `applied` 상태, 양수의 `nfs.io/enforced-limit-bytes`, 일치하는 서버 측 리포트, 그리고 한도 근처에서 실패하는 쓰기까지 확인되어야 합니다.
+
+맞지 않는 부분이 있으면 읽기 전용 `nfs-quota-agent doctor` 명령(v0.7.1)으로 호스트와 설정을 점검합니다. `--nfs-base-path`, `--nfs-server-path`, `--provisioner-name`, `--kubeconfig`는 에이전트와 같게 줍니다.
 
 ## 5. 클러스터 밖 NFS 서버
 
