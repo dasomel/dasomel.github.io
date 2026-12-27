@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # 운영 및 백업/복구
 
-> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
+> 기준 버전: ldapium v0.4.1 (2026-12-28 릴리스, OpenLDAP 2.6.16) · 2026-12-28 확인
 
 이 문서는 `charts/ldapium/README.md`와 `docs/ha-profile.md`의 운영 절차를 요약합니다. 실제 적용 전에는 원문 런북을 함께 확인하십시오.
 
@@ -35,7 +35,7 @@ kubectl -n <ns> rollout status statefulset/<fullname>
 
 `replicaCount > 1`이면 PodDisruptionBudget 아래 rolling restart로 LDAPS가 계속 응답합니다. 단일 replica는 pod 재시작 동안 중단되므로 작업 시간을 잡아야 합니다.
 
-다중 provider에서는 이 rolling restart도 쓰기 중이면 항목을 잃을 수 있으므로(#545, #536, 미해결) 쓰기를 중지하고 진행한 뒤 [노드를 비교](/oss/ldapium/troubleshooting)합니다.
+다중 provider에서는 이 rolling restart도 쓰기 중이면 항목을 잃을 수 있으므로(#545는 원인 하나만 0.4.1에서 수정, #536 미해결) 쓰기를 중지하고 진행한 뒤 [노드를 비교](/oss/ldapium/troubleshooting)합니다.
 
 **CA 교체는 두 번의 회전입니다.** 먼저 기존 CA와 새 CA를 함께 담은 `ca.crt`를 배포하고 재시작해 모든 pod가 둘 다 신뢰하게 한 뒤, 새 CA로 발급한 leaf 인증서로 교체해 다시 재시작하고, 마지막에 기존 CA를 제거합니다. 한 번에 바꾸면 이미 재시작한 pod의 인증서를 아직 재시작하지 않은 pod가 신뢰하지 못해 복제가 끊깁니다.
 
@@ -86,13 +86,14 @@ chart README에는 throwaway pod에 PVC를 붙여 `slapadd -n 0`(config) → `sl
 ## 업그레이드
 
 - v0.3.1 → v0.3.2와 v0.3.2 → v0.3.3은 설정 변경 없이 이미지/chart 버전만 올리면 됩니다(CHANGELOG). 버전별 조치는 [업그레이드](/oss/ldapium/upgrading)에 모아 두었습니다.
-- **v0.3.3 → v0.4.0은 조치가 필요합니다.** 다중 provider는 업그레이드 전에 세션 로그 이전(#524)이 필요하고, 모든 기존 볼륨은 self-service ACL 규칙을 교체해야 합니다. [7단계 절차](/oss/ldapium/upgrading)를 순서대로 따르십시오.
+- **0.4.0 → 0.4.1**: 다중 provider는 모든 노드가 0.4.1이 될 때까지 쓰기를 멈추고 앞뒤로 노드를 비교합니다. 단독은 일반 사전 점검만 하면 됩니다([절차](/oss/ldapium/upgrading)).
+- **0.3.3 이하 → 0.4.1은 조치가 필요합니다.** 다중 provider는 업그레이드 전에 세션 로그 이전(#524)이 필요하고, 모든 기존 볼륨은 self-service ACL 규칙을 교체해야 합니다. [7단계 절차](/oss/ldapium/upgrading)를 순서대로 따르십시오.
 - 2.6.x 안의 패치 업그레이드와 같은 OpenLDAP의 chart 버전 상향은 제자리 업그레이드로 매 CI에서 검증됩니다. 2.5.x → 2.6.x와 이미지 다운그레이드는 검증되지 않았으므로 백업 복원으로 처리합니다.
 - 사전 점검: 백업과 검증 → `helm upgrade --dry-run=client`로 이미지 확인 → `scripts/check-versions.sh` → 롤백할 revision 확인. 롤백은 `helm rollback <release>`입니다.
 
 ## 복제 운영 주의
 
-- **재시작 전에 쓰기를 중지하십시오.** 쓰기 중 재시작은 항목을 조용히 잃거나(#545) 삭제한 항목을 되살릴(#536) 수 있습니다(미해결). `LDAP_WRITE_TIMEOUT`을 넘겨 멈춘 consumer(#546), 삭제와 변경의 겹침(#548)도 미해결입니다([문제 해결](/oss/ldapium/troubleshooting)).
+- **재시작 전에 쓰기를 중지하십시오.** 쓰기 중 재시작은 항목을 조용히 잃거나(#545, 원인 하나만 0.4.1에서 수정) 삭제한 항목을 되살릴(#536) 수 있습니다(미해결). `LDAP_WRITE_TIMEOUT`을 넘겨 멈춘 consumer(#546), 삭제와 변경의 겹침(#548), 시계를 뒤로 돌린 노드의 쓰기 유실(#541), 재시작 중 부모 항목 이름 변경(#542)도 미해결입니다([문제 해결](/oss/ldapium/troubleshooting)).
 - 새 다중 provider 클러스터는 마지막 노드가 뜬 뒤에야 쓸 수 있고, serverID 1은 peer를 기다립니다(#528). 새로 만들거나 재구축한 노드는 첫 복사가 끝날 때까지 닫혀 있습니다(#534). `helm install --wait`나 Ready가 아니라 base DN 검색으로 확인합니다.
 - config 볼륨만 잃은 단독·serverID 1 노드는 data 볼륨의 데이터베이스를 지우지 않고 기동을 거부합니다(#528).
 - v0.4.0은 `LDAPiumReplicationPeerMissing`, `LDAPiumReplicationPeerUnreachable` 알림을 추가했습니다. 분할 중에는 delta가 멈춰 지연·발산 알림이 조용할 수 있습니다.
@@ -128,7 +129,7 @@ EOF2
 
 전제 조건: 모든 peer 인증서를 검증하는 CA로 TLS 활성화(`tls.enabled`, `tls.existingSecret`, `tls.caFile`), `LDAP_TLS_MUTUAL_AUTH` 없음, `olcAuthzRegexp`/`olcAuthIDRewrite` 없음, `authzTo`/`authzFrom` 항목 없음, 관리자 DN이 예약 DN과 다름. 하나라도 어긋나면 이미지가 기동을 거부합니다. `dedicated`의 복제 비밀번호는 32자 이상, 서로 다른 문자 10개 이상, 관리자 비밀번호와 다른 인쇄 가능한 ASCII여야 하며, peer는 정확히 `ldaps://host[:port]` 형식이어야 합니다.
 
-`admin`(기본)이나 `prepare`에서는 관리자·복제 비밀번호에 큰따옴표(`"`)를 쓰지 마십시오. 복제 설정에 잘못 기록됩니다(v0.4.0의 알려진 문제). v0.4.0에서 `authzTo`/`authzFrom`은 사용자가 쓸 수 없게 되었지만, 기존 볼륨은 [ACL 규칙 교체](/oss/ldapium/upgrading)가 필요합니다.
+`admin`(기본)이나 `prepare`에서는 관리자·복제 비밀번호에 큰따옴표(`"`)를 쓰지 마십시오. 복제 설정에 잘못 기록됩니다(v0.4.1에 남아 있는 알려진 문제). v0.4.0부터 `authzTo`/`authzFrom`은 사용자가 쓸 수 없게 되었지만, 기존 볼륨은 [ACL 규칙 교체](/oss/ldapium/upgrading)가 필요합니다.
 
 1. **prepare**: 모든 노드를 하나씩 `prepare`로 롤링합니다(복제 비밀번호는 넣지 않음).
 2. **G1 설정 게이트**: 노드마다 `scripts/check-replication-identity.sh --configuration-only`가 `PASS`를 내야 합니다.

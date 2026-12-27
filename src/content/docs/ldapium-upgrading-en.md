@@ -9,19 +9,19 @@ lastModified: 2026-12-28
 
 # Upgrading
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
-This page summarizes [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md) from the repository: the upgrade procedure and what each release asks of an operator. The original is the v0.4.0 one. The reference is the Upgrades section of the chart README; when the two disagree, the chart README wins. `<ns>` is the namespace, `<release>` the Helm release name, `<fullname>` the resource prefix (`<release>-ldapium` by default) and `<new>` the target version.
+This page summarizes [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md) from the repository: the upgrade procedure and what each release asks of an operator. The original is the v0.4.1 one. The reference is the Upgrades section of the chart README; when the two disagree, the chart README wins. `<ns>` is the namespace, `<release>` the Helm release name, `<fullname>` the resource prefix (`<release>-ldapium` by default) and `<new>` the target version.
 
 ## Which number is which
 
 - **One git tag `vX.Y.Z` publishes the chart and both images under the same version.** `image.tag` and `ui.image.tag` default to the chart version when empty, so upgrading the chart upgrades both images.
-- **`appVersion` is the OpenLDAP release compiled into the server image** (`2.6.16` in chart 0.4.0). It is never used as an image tag.
+- **`appVersion` is the OpenLDAP release compiled into the server image** (`2.6.16` in chart 0.4.1). It is never used as an image tag.
 - While the project is on 0.x, a minor release may break compatibility; the CHANGELOG says so when it does.
 
 ## Before every upgrade
 
-> **Multi-provider clusters: a rolling restart or upgrade under writes can silently lose entries or bring deleted ones back, with equal `contextCSN` and no alert** (#545, #536; not fixed). Stop writes and compare all nodes ([Troubleshooting](/oss/en/ldapium/troubleshooting)). `helm upgrade` moves from pod to pod without comparing them, so keep writes stopped for the whole rollout.
+> **Multi-provider clusters: a rolling restart or upgrade under writes can silently lose entries or bring deleted ones back, with equal `contextCSN` and no alert** (#545, #536; no complete fix). Stop writes and compare all nodes ([Troubleshooting](/oss/en/ldapium/troubleshooting)). `helm upgrade` moves from pod to pod without comparing them, so keep writes stopped for the whole rollout.
 
 These are the steps `.github/workflows/upgrade-e2e.yml` runs as gates, in this order.
 
@@ -104,6 +104,7 @@ Only changes that need an action or break something that worked before are liste
 | 0.3.1 → 0.3.2 | None | OpenLDAP 2.6.15 → 2.6.16 |
 | 0.3.2 → 0.3.3 | None | Security and maintenance release; `appVersion` stays `2.6.16` |
 | 0.3.3 → 0.4.0 | **Yes** | Security and data-safety release; see the seven steps below |
+| 0.4.0 → 0.4.1 | **Yes**, multi-provider only | Data-safety and security patch, no new settings; see below |
 
 ### 0.1.x → 0.2.0
 
@@ -138,7 +139,9 @@ Only changes that need an action or break something that worked before are liste
 
 ### 0.3.3 → 0.4.0
 
-**Action required.** `appVersion` stays `2.6.16`. The seven steps below are in the order of the [release notes](https://github.com/dasomel/ldapium/releases/tag/v0.4.0); do not reorder them. Full details are in [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#033--040). Run the `scripts/` commands from a `v0.4.0` checkout of the repository (needs `python3`).
+**Action required.** `appVersion` stays `2.6.16`. The seven steps below are in the order of the [release notes](https://github.com/dasomel/ldapium/releases/tag/v0.4.0); do not reorder them. Full details are in [docs/upgrading.md](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md#033--040). Run the `scripts/` commands from a `v0.4.0` or `v0.4.1` checkout of the repository (needs `python3`).
+
+Coming from 0.3.3 or older, use 0.4.1 as the target version and do all seven steps below (a standalone install also needs the ACL rule replaced).
 
 1. **Back up and verify.** The commands are in step 1 of "Before every upgrade" above.
 
@@ -168,7 +171,7 @@ Only changes that need an action or break something that worked before are liste
    scripts/replication-sessionlog.sh disable -n <ns> -r <release>
    ```
 
-   `disable` refuses unless all members are up and identical, removes the attribute starting at serverID 1, creates and removes one test entry, and compares again. If it stops halfway, restart nothing, bring every node up, then run `check`, repair and `disable` again. A mixed cluster can delete good data on every node. If a node refuses to start, do not use `helm upgrade`; follow [the upstream procedure](https://github.com/dasomel/ldapium/blob/v0.4.0/docs/upgrading.md#a-node-that-refuses-to-start). Without Kubernetes, replace `-n`/`-r` with `--container <name>` once per node (Docker), or `--uri ldaps://...` once per node with `--admin-password-file`.
+   `disable` refuses unless all members are up and identical, removes the attribute starting at serverID 1, creates and removes one test entry, and compares again. If it stops halfway, restart nothing, bring every node up, then run `check`, repair and `disable` again. A mixed cluster can delete good data on every node. If a node refuses to start, do not use `helm upgrade`; follow [the upstream procedure](https://github.com/dasomel/ldapium/blob/v0.4.1/docs/upgrading.md#a-node-that-refuses-to-start). Without Kubernetes, replace `-n`/`-r` with `--container <name>` once per node (Docker), or `--uri ldaps://...` once per node with `--admin-password-file`.
 
 4. **Replication identity `prepare` or `dedicated`: do step 6 (replace the ACL rule) now, then remove unexpected `authzTo`/`authzFrom` values, both before the nodes restart.** A single stored value makes a node refuse its next start, and until the rule is replaced a user can write it again. Find values with the search below, and delete the ones you did not set, as the admin, with a `delete: authzTo` (or `delete: authzFrom`) modify.
 
@@ -180,7 +183,7 @@ Only changes that need an action or break something that worked before are liste
 5. **Upgrade, then compare the nodes again.** `helm upgrade` replaces pod after pod without comparing and the chart cannot pause it, so keep writes stopped for the whole rollout.
 
    ```bash
-   helm upgrade <release> oci://ghcr.io/dasomel/charts/ldapium --version 0.4.0 \
+   helm upgrade <release> oci://ghcr.io/dasomel/charts/ldapium --version 0.4.1 \
      -n <ns> -f values.yaml
    kubectl -n <ns> rollout status statefulset/<fullname>
    helm test <release> -n <ns> --logs
@@ -243,3 +246,19 @@ Only changes that need an action or break something that worked before are liste
 - **A database is no longer removed when its configuration volume is lost** (#528). Standalone and serverID 1 refuse to start with a database and an empty config volume, and a database directory that holds files but no `data.mdb` is refused too ([Troubleshooting](/oss/en/ldapium/troubleshooting)).
 - **`olcSyncrepl` gains `keepalive=10:3:5`** (#526). No action needed; a `scripts/detect-config-drift.sh` baseline taken before the upgrade reports the change once, so take a new one.
 - **New clusters keep no session log.** Do not set `replication.sessionlog` above 0, and set `replication.sessionlog: 0` explicitly if replication uses its own bind DN or password over `ldap://`. After migrating, do not restore an older `cn=config` dump on one node only, and run `disable` again after any restore of an older `cn=config`.
+
+### 0.4.0 → 0.4.1
+
+`appVersion` stays `2.6.16`; no setting changes. 0.4.1 is a data-safety and security patch.
+
+**Coming from 0.3.3 or older:** first follow all seven steps of "0.3.3 → 0.4.0" above with 0.4.1 as the target version, standalone included (ACL rule). Run the session-log script before the upgrade, from a `v0.4.0` or `v0.4.1` checkout.
+
+**From 0.4.0, standalone:** no action beyond "Before every upgrade" above.
+
+**From 0.4.0, multi-provider:** 0.4.1 removes one cause of silently lost entries (#545), but only between nodes that run it, so the rollout itself is not protected.
+
+1. Take a backup and keep the copy out of reach of the backup retention, stop writes (including logins that write password-policy state), and check that the network between all nodes is healthy. Compare the nodes and **repair differences first** ([Troubleshooting](/oss/en/ldapium/troubleshooting)): the new image does not bring lost entries back.
+2. Upgrade and keep writes stopped until every node runs 0.4.1.
+3. Compare the nodes again, then allow writes.
+
+A node that stays closed on 0.4.0 may have hit #552 ([how to tell](/oss/en/ldapium/troubleshooting)). A consumer with a size limit may now get error 4 (`sizeLimitExceeded`); the image's replication identities have none.

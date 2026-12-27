@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # Operations & Backup
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page summarizes the operating procedures in `charts/ldapium/README.md` and `docs/ha-profile.md`. Read the original runbooks before applying them.
 
@@ -35,7 +35,7 @@ kubectl -n <ns> rollout status statefulset/<fullname>
 
 With `replicaCount > 1` this is a rolling restart behind the PodDisruptionBudget and LDAPS keeps answering. A single replica is unavailable for one pod restart, so schedule a window.
 
-On a multi-provider install this rolling restart can also lose entries under writes (#545, #536; not fixed), so stop writes first and [compare the nodes](/oss/en/ldapium/troubleshooting) afterwards.
+On a multi-provider install this rolling restart can also lose entries under writes (#545, of which 0.4.1 fixes only one cause, and #536, not fixed), so stop writes first and [compare the nodes](/oss/en/ldapium/troubleshooting) afterwards.
 
 **Replacing the CA is two rotations.** First publish a `ca.crt` holding both the old and new CA and restart, so every pod trusts both; then swap in leaf certificates issued by the new CA and restart again; finally drop the old CA. Done in one step it breaks replication, because pods that have not restarted yet do not trust the certificate presented by pods that have.
 
@@ -86,13 +86,14 @@ The chart README also documents a manual path in a throwaway pod with the PVCs a
 ## Upgrades
 
 - v0.3.1 → v0.3.2 and v0.3.2 → v0.3.3 need no configuration change, only the image/chart version bump (CHANGELOG). Per-release actions are collected on [Upgrading](/oss/en/ldapium/upgrading).
-- **v0.3.3 → v0.4.0 needs action.** Multi-provider clusters must migrate off the session log before upgrading (#524), and every existing volume needs the self-service ACL rule replaced. Follow the [seven steps](/oss/en/ldapium/upgrading) in order.
+- **0.4.0 → 0.4.1**: a multi-provider cluster keeps writes stopped until every node runs 0.4.1 and compares the nodes before and after. A standalone install needs only the usual pre-upgrade checks ([steps](/oss/en/ldapium/upgrading)).
+- **0.3.3 or older → 0.4.1 needs action.** Multi-provider clusters must migrate off the session log before upgrading (#524), and every existing volume needs the self-service ACL rule replaced. Follow the [seven steps](/oss/en/ldapium/upgrading) in order.
 - Patch upgrades within 2.6.x and chart-version bumps on the same OpenLDAP are verified in place on every CI run. 2.5.x → 2.6.x and image downgrades are not tested; treat them as a backup restore.
 - Preflight: back up and verify → `helm upgrade --dry-run=client` and check the image → `scripts/check-versions.sh` → know the revision to roll back to. Rollback is `helm rollback <release>`.
 
 ## Replication caveats
 
-- **Stop writes before any restart.** A restart under writes can silently lose entries (#545) or bring deleted ones back (#536); not fixed. A consumer stalled beyond `LDAP_WRITE_TIMEOUT` (#546) and a delete racing a change (#548) are not fixed either ([Troubleshooting](/oss/en/ldapium/troubleshooting)).
+- **Stop writes before any restart.** A restart under writes can silently lose entries (#545, only one cause fixed in 0.4.1) or bring deleted ones back (#536); not fixed. A consumer stalled beyond `LDAP_WRITE_TIMEOUT` (#546) a delete racing a change (#548), lost writes after a node clock is set back (#541) and a parent rename during a restart (#542) are not fixed either ([Troubleshooting](/oss/en/ldapium/troubleshooting)).
 - A new multi-provider cluster is usable only after the last node has started, and serverID 1 waits for its peers (#528). A new or rebuilt node stays closed until its first copy is complete (#534). Check with a search of the base DN, not `helm install --wait` or Ready.
 - A standalone or serverID 1 node that lost only its config volume refuses to start and leaves the database on the data volume untouched (#528).
 - v0.4.0 adds the `LDAPiumReplicationPeerMissing` and `LDAPiumReplicationPeerUnreachable` alerts. During a partition the delta freezes, so lag and divergence alerts can stay quiet.
@@ -128,7 +129,7 @@ By default (`replication.identity: admin`) every node binds for replication with
 
 Preconditions: TLS enabled with a CA that verifies every peer certificate (`tls.enabled`, `tls.existingSecret`, `tls.caFile`), no `LDAP_TLS_MUTUAL_AUTH`, no `olcAuthzRegexp`/`olcAuthIDRewrite`, no `authzTo`/`authzFrom` entries, and an admin DN different from the reserved DNs. If any of these fails, the image refuses to start. The `dedicated` replication password must be printable ASCII of at least 32 characters with at least 10 distinct characters, different from the admin password, and peers must be exactly of the form `ldaps://host[:port]`.
 
-With `admin` (default) or `prepare`, do not use a double quote (`"`) in the admin or replication password: it is written wrongly into the replication settings (a known issue in v0.4.0). From v0.4.0 users cannot write `authzTo`/`authzFrom`, but existing volumes need the [ACL rule replaced](/oss/en/ldapium/upgrading).
+With `admin` (default) or `prepare`, do not use a double quote (`"`) in the admin or replication password: it is written wrongly into the replication settings (a known issue that remains in v0.4.1). From v0.4.0 users cannot write `authzTo`/`authzFrom`, but existing volumes need the [ACL rule replaced](/oss/en/ldapium/upgrading).
 
 1. **prepare**: roll every node to `prepare` one at a time (no replication password yet).
 2. **G1 configuration gate**: `scripts/check-replication-identity.sh --configuration-only` must report `PASS` on every node.

@@ -9,22 +9,22 @@ lastModified: 2026-12-28
 
 # ldapium Overview
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 **ldapium** is an OpenLDAP-based directory stack for Kubernetes. It ships a server image compiled from upstream OpenLDAP source, an optional management UI, and a Helm chart, from one repository under one version. It is not a new LDAP implementation: it is a packaging boundary for building, deploying and operating upstream OpenLDAP reproducibly.
 
 ## Current status
 
 - The project README states the status as **prototype**. Everything in the README was checked against something running, but nobody other than the author has run it yet, so the expectation is that you verify an install yourself with `helm test`.
-- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3` and `0.4.0`.
+- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3`, `0.4.0` and `0.4.1`.
 - One git tag `vX.Y.Z` publishes the chart and both images under the same version. The chart's `appVersion` is the OpenLDAP version inside the image (`2.6.16`).
-- Multi-provider clusters have open data-consistency problems (#545, #536, #546, #548); read [Troubleshooting](/oss/en/ldapium/troubleshooting) before any restart. Upgrading from 0.3.3 needs the [seven upgrade steps](/oss/en/ldapium/upgrading).
+- Multi-provider clusters have open data-consistency problems (#545, of which 0.4.1 fixes only one cause, #536, #541, #542, #546, #548, #557); read [Troubleshooting](/oss/en/ldapium/troubleshooting) before any restart. Upgrading from 0.3.3 or older needs the [seven upgrade steps](/oss/en/ldapium/upgrading), and a multi-provider cluster on 0.4.0 needs the [0.4.0 → 0.4.1 steps](/oss/en/ldapium/upgrading).
 
 ## The problem it addresses
 
 Existing OpenLDAP containers and charts rarely combined a current OpenLDAP release, ARM64 support, ongoing maintenance, a management UI and a reproducible Helm deployment. ldapium addresses that with:
 
-- upstream OpenLDAP 2.6.16 built from source (version and sha256 pinned) plus two carried patches (syncrepl fix #432, shutdown crash fix #539)
+- upstream OpenLDAP 2.6.16 built from source (version and sha256 pinned) plus three carried patches (syncrepl fix #432, shutdown crash fix #539, replication catch-up fix #545)
 - `linux/amd64` and `linux/arm64`, each built on a native runner (OpenLDAP's `configure` runtime probes are not reliable under emulation)
 - no sample data and no default admin password
 - a Helm chart for Kubernetes and a standalone Docker Compose path
@@ -51,9 +51,9 @@ Existing OpenLDAP containers and charts rarely combined a current OpenLDAP relea
 
 ## Images
 
-- `ghcr.io/dasomel/ldapium:0.4.0` — OpenLDAP server
-- `ghcr.io/dasomel/ldapium-ui:0.4.0` — management UI (Go backend + React frontend)
-- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.4.0` — Helm chart
+- `ghcr.io/dasomel/ldapium:0.4.1` — OpenLDAP server
+- `ghcr.io/dasomel/ldapium-ui:0.4.1` — management UI (Go backend + React frontend)
+- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.4.1` — Helm chart
 
 ## Explicitly out of scope
 

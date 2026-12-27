@@ -9,7 +9,7 @@ lastModified: 2026-12-28
 
 # Configuration Reference
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page collects the settings that the server image (`image/entrypoint.sh`, `image/README.md`) and the Helm chart (`charts/ldapium/values.yaml`, `charts/ldapium/README.md`) accept. Management UI and machine-auth settings are in [Management UI and HTTP API](/oss/en/ldapium/management-ui) and [Machine Bearer Authentication](/oss/en/ldapium/machine-auth); audit and metrics settings are in [Audit and Observability](/oss/en/ldapium/audit-observability).
 
@@ -161,14 +161,14 @@ The chart has no mTLS setting. The project docs warn that a certificate the CA t
 
 `replication.clusterDomain` (default `cluster.local`) is used to build peer FQDNs and the UI's default `LDAP_URL`.
 
-What to know about replication in 0.4.0 when you configure it:
+What to know about replication in 0.4.1 when you configure it:
 
-- **Session log**: clusters created up to 0.3.3 have `olcSpSessionlog: 100`, with which a provider that was down can permanently miss changes (#524). New clusters create none, and an existing multi-provider cluster must be migrated with [`replication-sessionlog.sh`](/oss/en/ldapium/operator-scripts) **before the upgrade**. If replication uses its own bind DN or password over `ldap://`, set `replication.sessionlog: 0` explicitly or new pods refuse to start.
+- **Session log**: clusters created up to 0.3.3 have `olcSpSessionlog: 100`, with which a provider that was down can permanently miss changes (#524). New clusters create none, and an existing multi-provider cluster must be migrated with [`replication-sessionlog.sh`](/oss/en/ldapium/operator-scripts) **before the upgrade**. If replication uses its own bind DN or password over `ldap://`, set `replication.sessionlog: 0` explicitly or new pods refuse to start. With a session log, deletes made on a node that is catching up may not reach a peer (#557, not fixed), so [remove it](/oss/en/ldapium/upgrading).
 - **New cluster**: serverID 1 creates the directory only once every peer is proven empty; until then it is `WAITING` and rejects binds. The cluster is usable only after the last node has started. Only for a brand-new cluster with no data anywhere and a peer that cannot start, confirm once with `touch /var/lib/openldap/run/confirm-new-cluster`.
 - **New or rebuilt node**: it stays closed to clients and peers until it holds a complete copy, and opens only when every listed peer has answered. Use `confirm-first-sync` only after reading the reason in the `WAITING` log. Mark data loaded offline with `echo done > .first-sync` (`restore.sh` does it).
 - Every `olcSyncrepl` carries a fixed `keepalive=10:3:5` (no setting).
 - **Double quote in passwords**: with replication identity `admin` (the default) or `prepare`, an admin or replication password containing `"` is written wrongly into the replication settings, so a node gets no copy or does not start (also in 0.3.3). `dedicated` rejects double quotes and backslashes.
-- Known unfixed issues: restarting a node while others are written to can silently lose entries or bring deleted ones back (#545, #536). Read [Upgrading](/oss/en/ldapium/upgrading) before a restart or upgrade.
+- Known unfixed issues: restarting a node while others are written to can silently lose entries or bring deleted ones back (#545, of which 0.4.1 fixes only one cause, and #536). Other open issues are listed in [Troubleshooting](/oss/en/ldapium/troubleshooting). Read [Upgrading](/oss/en/ldapium/upgrading) before a restart or upgrade.
 
 ### Audit
 

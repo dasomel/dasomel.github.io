@@ -1,20 +1,20 @@
 ---
 title: "ldapium Deployment Guide"
-description: "A checklist for deploying ldapium v0.4.0 with Kubernetes Helm or Docker Compose: TLS, SSO and backup settings, and install verification"
+description: "A checklist for deploying ldapium v0.4.1 with Kubernetes Helm or Docker Compose: TLS, SSO and backup settings, and install verification"
 project: ldapium
 path: ldapium/deployment
 order: 1705
 lastModified: 2026-12-28
 ---
 
-> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-28
+> Based on ldapium v0.4.1 (released 2026-12-28, OpenLDAP 2.6.16) · checked 2026-12-28
 
 This page gathers what to check before a deployment. For the full procedures see the [Installation Guide](/oss/en/ldapium/getting-started), [Operations & Backup](/oss/en/ldapium/operations) and [Air-Gap Deployment](/oss/en/ldapium/air-gap).
 
 ## Release status
 
 - The project README still states the status as **prototype**: nobody other than the author has run it yet, so verify an install yourself with `helm test`.
-- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3` and `0.4.0`. Verify the one you install, for example with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.4.0 --repo dasomel/ldapium`.
+- GitHub Releases and GHCR packages (server and UI images, OCI chart) exist for `0.1.0`, `0.1.1`, `0.2.0`, `0.2.1`, `0.3.0`, `0.3.1`, `0.3.2`, `0.3.3`, `0.4.0` and `0.4.1`. Verify the one you install, for example with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.4.1 --repo dasomel/ldapium`.
 - `release.yml` refuses the tag unless the vulnerability scan, rolling upgrade/rollback, backup restore and 3-node restore, machine bearer authentication and writes, and the generated-credential and API error-code checks all pass on that commit.
 
 ## Kubernetes / Helm
@@ -23,7 +23,7 @@ This page gathers what to check before a deployment. For the full procedures see
 # The password goes to Helm on stdin, not as an argument
 printf 'auth:\n  adminPassword: "%s"\n' "$(openssl rand -base64 24)" |
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.4.0 \
+  --version 0.4.1 \
   --namespace directory --create-namespace \
   --set 'ldap.rootDN=dc=example\,dc=org' \
   -f -
@@ -39,11 +39,11 @@ helm install directory oci://ghcr.io/dasomel/charts/ldapium \
 
 - **A new cluster is usable only after the last node has started.** Pod 0 (serverID 1) is Ready while waiting for peers, but binds get `49` (#528). A pod that cannot start delays the directory; use `confirm-new-cluster` only for a new cluster with no data anywhere.
 - A new node stays closed until its first copy is complete (#534). `helm install --wait` and Ready are not proof; check with a search of the base DN or `helm test`.
-- Stop writes for restarts and upgrades (#545 and #536 are not fixed; see [Troubleshooting](/oss/en/ldapium/troubleshooting)). Upgrading from 0.3.3 needs the [seven steps](/oss/en/ldapium/upgrading).
+- Stop writes for restarts and upgrades (0.4.1 fixes only one cause of #545, and #536 is not fixed; see [Troubleshooting](/oss/en/ldapium/troubleshooting)). Upgrading from 0.3.3 or older needs the [seven steps](/oss/en/ldapium/upgrading), and a multi-provider cluster on 0.4.0 needs the [0.4.0 → 0.4.1 steps](/oss/en/ldapium/upgrading).
 
 ## TLS
 
-As of v0.4.0, TLS is verified end to end in CI. The `tls` job in `e2e.yml` covers standalone and 3-node installs: strict certificate verification, replication converging over `ldaps://`, certificate rotation and two-step CA rotation (the "TLS unverified" limitation of the initial v0.1.0 no longer applies).
+As of v0.4.1, TLS is verified end to end in CI. The `tls` job in `e2e.yml` covers standalone and 3-node installs: strict certificate verification, replication converging over `ldaps://`, certificate rotation and two-step CA rotation (the "TLS unverified" limitation of the initial v0.1.0 no longer applies).
 
 - `tls.enabled=true`, `tls.existingSecret` (keys `tls.crt`, `tls.key`, optional `ca.crt`)
 - Renew a certificate by updating the Secret and doing a rolling restart; rotate a CA in two steps.
@@ -75,7 +75,7 @@ make local-credentials
 helm test directory --namespace directory --logs
 ```
 
-It checks that the base DN answers, an admin bind, creating and deleting scratch entries, `memberOf` (memberof overlay), refusal of duplicate `uid`/`mail` (unique overlay), and propagation to every peer on replicated installs. In v0.4.0 `helm test` waits for the base DN on every replica.
+It checks that the base DN answers, an admin bind, creating and deleting scratch entries, `memberOf` (memberof overlay), refusal of duplicate `uid`/`mail` (unique overlay), and propagation to every peer on replicated installs. Since v0.4.0 `helm test` waits for the base DN on every replica.
 
 ## Backup / Restore
 
