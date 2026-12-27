@@ -4,12 +4,12 @@ description: 컨테이너 이미지·Helm·Kubernetes·IaC 입력을 공급망�
 project: OpenForge
 path: openforge/standards/container-iac-security
 order: 1029
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 컨테이너, K8s 및 IaC 보안 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 클라우드 네이티브 OSS는 컨테이너, Helm, Kubernetes, IaC 입력을 **소프트웨어 공급망의 일부**로 다룹니다. 클러스터 런타임의 계층별 네트워크·호스트·워크로드 보안은 별도의 [Kubernetes Zero Trust 보안 베이스라인](/oss/openforge/standards/kubernetes-zero-trust)에서 정의합니다.
 

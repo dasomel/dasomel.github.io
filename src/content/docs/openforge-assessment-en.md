@@ -4,12 +4,12 @@ description: The openforge Rust CLI that turns standards into deterministic, evi
 project: OpenForge
 path: openforge/assessment
 order: 1040
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Maturity Assessment CLI
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge Maturity Assessment measures OSS and platform engineering maturity using **reproducible rules and observable evidence**. The deterministic assessment does not depend on an AI model, external SaaS, or subjective scoring; with the same input and the same versioned ruleset, the result should be reproducible.
 

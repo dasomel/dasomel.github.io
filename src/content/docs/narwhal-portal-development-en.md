@@ -3,10 +3,10 @@ title: "Portal Development Workflow"
 description: "Guide to in-cluster portal development from portal/ in the narwhal monorepo using Skaffold, Harbor, Kaniko, and pnpm"
 project: "Narwhal Portal"
 order: 202
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 ## Development Workflow Design Rationale (ADR-001)
 

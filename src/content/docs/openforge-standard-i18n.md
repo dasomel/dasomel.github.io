@@ -4,12 +4,12 @@ description: en-US/ko-KR 초기 로케일, 번역 키, 로케일 감지·저장 
 project: OpenForge
 path: openforge/standards/i18n
 order: 1037
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 국제화(i18n) 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 사용자 인터페이스가 있는 애플리케이션은 처음부터 국제화를 고려해 설계합니다.
 

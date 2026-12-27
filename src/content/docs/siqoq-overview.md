@@ -4,12 +4,12 @@ description: Simulation-to-edge Physical AI infrastructure의 목표와 현재 �
 project: Siqoq
 path: siqoq/overview
 order: 1700
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq 개요
 
-> 기준 버전: Siqoq main ce73e0a (2026-12-07) · 2026-12-11 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
 
 Siqoq는 model training framework, robot SDK, ROS 2 또는 Kubernetes를 대체하지 않습니다. 이들을 필요에 따라 연결하면서 simulation과 실제 edge 실행 환경 사이의 contract를 안정화하는 프로젝트입니다. README는 현재 상태를 "Early bootstrap / architecture validation"으로 표시하며, 패키지 버전은 `0.1.0.dev0`이고 release tag는 없습니다.
 
@@ -30,7 +30,7 @@ Siqoq는 model training framework, robot SDK, ROS 2 또는 Kubernetes를 대체�
 | 코드는 있으나 실제 환경 미검증 | `UsbWebcamFrameSensor`(실제 USB 장치), `OnnxCvInferenceAdapter`(모델 출력 parsing 미구현), `NatsTransport`/`MqttTransport`(실제 브로커), arm64 이미지의 실제 하드웨어 실행 |
 | 계획 또는 평가 문서만 있음 | Isaac Sim/Gazebo, Jetson/TensorRT, ROS 2 bridge, MCU·실제 GPIO, K3s/Kubernetes와 GitOps, 실행 sandbox(smolvm), 디지털 트윈, LeRobot·MCP bridge, Windows 지원 |
 
-`src/siqoq/` 코드의 마지막 변경은 2026-09-29이고, 이후 커밋은 문서·agent 지침·research evidence 수집입니다.
+`src/siqoq/` 코드의 마지막 변경은 2026-09-29이고, 이후 커밋은 문서·agent 지침·dev 도구 버전 하한·research evidence 수집입니다. 코드 기준의 구현 범위는 저장소의 `docs/IMPLEMENTATION-STATUS.md`에 정리되어 있으며, 2026-12-11에 `ce73e0a`와 대조해 갱신되었습니다.
 
 ## 성숙도 단계 기준 위치
 

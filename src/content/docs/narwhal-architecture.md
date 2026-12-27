@@ -4,12 +4,12 @@ description: Narwhal HA(3M+3W)와 single 토폴로지, kube-vip·etcd 컨트롤 
 project: Narwhal
 path: narwhal/architecture
 order: 1101
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # 클러스터 아키텍처
 
-> 기준 버전: narwhal v1.5.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
 
 Narwhal의 로컬(Vagrant) 클러스터는 두 가지 토폴로지를 제공합니다. 기본값은 컨트롤 플레인 3대와 워커 3대의 **HA**이고, v1.5.0부터 HA를 보장하지 않는 개발용 **single** 프로파일이 추가되었습니다. 토폴로지는 `NARWHAL_TOPOLOGY`(`ha` 또는 `single`)로 고르며, 생성된 클러스터의 토폴로지가 기록되므로 바꾸려면 기존 VM을 모두 파기해야 합니다.
 
@@ -49,7 +49,7 @@ kube-vip은 **API endpoint의 연속성**을, 3-member etcd는 **상태 저장�
 
 모든 노드는 **Kube-Ready-Box (`dasomel/ubuntu-26.04-xfs` 0.3.1)** 에서 부팅합니다. v1.4.0부터 master-1의 NFS export(`/srv/nfs/k8s`)는 루트 디스크가 아닌 **전용 가상 디스크**(sparse, 기본 200GB, `NARWHAL_NFS_DISK_GB`)에 있으며 XFS `prjquota`로 포맷됩니다. 2026-11-08에 NFS 쓰기 폭주가 같은 디스크의 etcd WAL fsync를 8초 넘게 지연시켜 API 타임아웃과 CNPG failover가 난 뒤 분리했습니다. 두 디스크 파일이 같은 호스트 SSD에 있으므로 게스트 안의 결합을 줄일 뿐 호스트 I/O까지 격리하지는 않습니다. PV별 용량 제한은 `nfs-quota-agent`가 디렉터리마다 project quota를 설정해 적용합니다.
 
-## v1.5.0의 알려진 한계
+## v1.6.0의 알려진 한계
 
-- API 연결 장애 뒤 Keycloak Operator가 계속 NotReady로 남을 수 있습니다(#656).
-- 로컬 etcd 리더 변경의 원인으로 호스트 CPU 경합이 의심됩니다(#660). 프로비저닝 중에는 무거운 호스트 작업을 함께 돌리지 않는 것이 좋습니다.
+- v1.6.0 릴리스 주기에서는 HA(3+3) 토폴로지를 실행 검증하지 않았습니다. 라이브 업그레이드 클러스터와 신규 설치 리허설 모두 single이었습니다.
+- 로컬 etcd 리더 변경(#660)은 호스트 스토리지 지연이 etcd commit을 멈춘 것이 원인으로 분석돼 닫혔습니다. 로컬 클러스터가 떠 있는 동안에는 호스트의 무거운 작업을 제한하는 것이 좋습니다.

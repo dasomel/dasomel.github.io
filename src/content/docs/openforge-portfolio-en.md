@@ -4,12 +4,12 @@ description: The OpenForge registry that turns verified status published by down
 project: OpenForge
 path: openforge/portfolio
 order: 1041
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Portfolio Control Plane
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge manages the engineering state of the OSS portfolio as a **reviewable, evidence-backed control plane**. Each repository remains the source of truth for its own implementation; OpenForge records the **official cross-project state** after a status update is reviewed and merged.
 
@@ -30,7 +30,7 @@ merge = official portfolio state
 dashboard / dependency graph / site data
 ```
 
-A code merge in a downstream repository is not automatically feature completion; status is published after the evidence class required for the capability has passed. The schema lets repositories report the evidence they actually have and must not be used to invent a stronger class for a green status. Downstream repositories can open status PRs with `templates/workflows/publish-openforge-status.yml` or by calling OpenForge's reusable workflow `publish-project-status.yml` (inputs and the required token are on the [Workflow and Automation Reference](/oss/en/openforge/reference/workflows)). In the apply step, `apply-portfolio-status.py` rejects payloads whose `evidence.ci` is not pass by default.
+A code merge in a downstream repository is not automatically feature completion; status is published after the evidence class required for the capability has passed. The schema lets repositories report the evidence they actually have and must not be used to invent a stronger class for a green status. Downstream repositories can open status PRs with `templates/workflows/publish-openforge-status.yml` or by calling OpenForge's reusable workflow `publish-project-status.yml` (inputs and the required token are on the [Workflow and Automation Reference](/oss/en/openforge/reference/workflows)). The reusable workflow keeps updating one open automation PR per project. In the apply step, `apply-portfolio-status.py` rejects payloads whose `evidence.ci` is not pass by default.
 
 ## Lifecycle
 
@@ -51,6 +51,7 @@ Additional states are `maintenance` (feature development is not the primary mode
 | `dashboard.json` | generated dashboard data (`openforge-dashboard/v1`) |
 | `maintenance.json` | maintenance owner, strategic role, blast radius, exit path |
 | `capability-ownership.json` | capability ownership |
+| `version-matrix.json` | per-repository versions, Kubernetes support ranges and gaps ([upgrade standard](/oss/en/openforge/standards/upgrade-compatibility)) |
 | `agent-audit.json` | per-repository agent engineering audit results and skill inventory |
 | `skill-catalog.json` | agent skill reference catalog ([Agent Skills](/oss/en/openforge/standards/agent-skills)) |
 | `external-contributions.json` | public discussions and contributions by external developers |
@@ -61,7 +62,7 @@ Generated dashboards and diagrams are presentation views and must not become ind
 
 ## Current Registry Summary
 
-`projects.json` (updated_at 2026-11-22) registers 13 projects, including OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, and Kairos. On 2026-10-15 Beluga Manager was folded into Beluga and Narwhal Portal into Narwhal. Portfolio summary values:
+`projects.json` (updated_at 2026-12-22) registers 13 projects, including OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, and Kairos. On 2026-10-15 Beluga Manager was folded into Beluga and Narwhal Portal into Narwhal. Portfolio summary values:
 
 | Item | Value |
 |---|---|
@@ -77,6 +78,8 @@ These scores are **standards-compliance evidence**, not product quality or popul
 `generate-portfolio.py` generates `docs/portfolio-dashboard.md`, `docs/portfolio-architecture.md` (a Mermaid relationship graph) and `docs/portfolio-impact.md` (influence ranking and per-standard blast radius) from the registry, and CI checks with `--check` that these outputs are not stale. The impact score adds each relationship edge's impact (high 3, medium 2, low 1) to both endpoint projects; it is a coordination indicator, not a product quality score.
 
 `--check-freshness` treats status and security-readiness evidence older than 90 days as stale and fails, and only warns from 14 days before expiry. It also runs as a weekly scheduled workflow and is warn-only in PR CI.
+
+A readable wiki generated from the registry and ontology lives in the repository's `wiki/`. Status publication PRs regenerate it too ([Ontology](/oss/en/openforge/ontology)).
 
 ## Capability Ownership
 

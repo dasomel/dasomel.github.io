@@ -4,12 +4,12 @@ description: Go formatting baseline, language toolchains, code graphs, AI-assist
 project: OpenForge
 path: openforge/standards/tooling
 order: 1015
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Engineering Tooling Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge defines preferred tools for repeatable code quality, codebase understanding, and engineering automation. Tooling is **language-aware**: apply the rules that match the project rather than forcing one stack onto every repository.
 

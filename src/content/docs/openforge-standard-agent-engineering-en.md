@@ -4,12 +4,12 @@ description: Treating repository instructions as an engineering control — the 
 project: OpenForge
 path: openforge/standards/agent-engineering
 order: 1043
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Agent Engineering Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge treats repository instructions as an **engineering control**, not a dumping ground for every coding preference. The related decisions are [ADR-0008](https://github.com/dasomel/openforge/blob/main/docs/adr/0008-layer-agent-instructions-and-keep-root-context-small.md) (layered instructions, small root context) and [ADR-0009](https://github.com/dasomel/openforge/blob/main/docs/adr/0009-evidence-first-agent-verification-and-convergence.md) (evidence-first verification and convergence).
 
@@ -69,6 +69,10 @@ Every substantive task ends in one of three states:
 
 Activity is not progress. A failed attempt is useful only when it narrows the problem, improves evidence, or justifies stopping.
 
+## Judgment Guidance (Not Enforced)
+
+[Engineering Judgment for Agent Work](https://github.com/dasomel/openforge/blob/main/docs/engineering-judgment.md) distills pstack (MIT, Lauren Tan) into nine principles (smallest change, root cause, attack the premise, build re-runnable tools, verifiable units, test behavior, explain the number, separate shared state with idempotent operations, candor), plus evidence additions and orchestrator guidance. No script, test or CI check enforces it, and it has **no measured effect yet.**
+
 ## Context-Dilution Control and Audits
 
 - Keep root instructions concise and move repeatable workflows into narrowly triggered skills/behaviors.
@@ -112,3 +116,4 @@ The source describes Claude Code v2.1.277's `AGENTS.md` support as a fallback us
 
 - [Agent Engineering Standard](https://github.com/dasomel/openforge/blob/main/docs/agent-engineering.md)
 - [Model-Agnostic Agent Instruction Design](https://github.com/dasomel/openforge/blob/main/docs/model-agnostic-agent-instructions.md)
+- [Engineering Judgment for Agent Work](https://github.com/dasomel/openforge/blob/main/docs/engineering-judgment.md)

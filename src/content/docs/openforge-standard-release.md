@@ -4,12 +4,12 @@ description: Semantic Versioning, 버전 호환성 인벤토리, 영/한 CHANGEL
 project: OpenForge
 path: openforge/standards/release
 order: 1033
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 릴리스 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 예측 가능한 릴리스 수명주기를 사용하고 릴리스 산출물을 추적 가능하게 유지합니다.
 

@@ -4,12 +4,12 @@ description: 업그레이드를 엔지니어링 변경으로 다루기 위한 �
 project: OpenForge
 path: openforge/standards/upgrade-compatibility
 order: 1022
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 업그레이드 및 호환성 엔지니어링 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 업그레이드는 버전 치환이 아니라 **엔지니어링 변경**입니다. 호환성은 필요조건이지만 채택의 충분한 증거는 아닙니다.
 
@@ -45,6 +45,16 @@ previous version
 → rollback reference
 ```
 
+## 포트폴리오 업그레이드 시스템
+
+이 표준을 저장소 전반의 반복 절차로 옮긴 것이 [Portfolio Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md)입니다.
+
+- `portfolio/version-matrix.json`은 저장소별 고정 버전, 테스트한 Kubernetes minor, 선언 지원 범위, 격차를 모은 색인입니다. 저장소 자체 매트릭스가 권위 소스이며, 어긋나면 포트폴리오 항목을 고칩니다.
+- PR에서는 `check-version-matrix.py --warn-only`가 주석만 남기고, 주간 `version-matrix-freshness.yml`(월요일 03:41 UTC)이 strict로 검사합니다. EOL이 지난 고정 버전, 매트릭스에도 `excluded` 사유에도 없는 프로젝트는 오류이고, 60일 이내 EOL, 선언 범위 없음, 45일 넘은 `as_of` 등은 경고입니다.
+- 주기: 매주 검사와 Dependabot PR, 매월 업스트림 수명주기 갱신, Kubernetes minor 릴리스마다 cooling 이후 절차 수행.
+- 연쇄 순서는 `portfolio/relationships.json` 의존 순서를 따라 `kube-ready-box` → `nfs-quota-agent`·`ldapium` → `narwhal` → `beluga`·`kubemetal`·`clusterdeck` → 독립 저장소이며, 병합·태그·릴리스는 소유자가 합니다.
+
 ## 원문 및 권위 소스 (Canonical Source)
 
 - [Upgrade and Compatibility Engineering Standard](https://github.com/dasomel/openforge/blob/main/docs/upgrade-compatibility.md)
+- [Portfolio Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md)

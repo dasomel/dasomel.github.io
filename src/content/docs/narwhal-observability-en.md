@@ -4,12 +4,12 @@ description: Prometheus and Alertmanager, Grafana dashboards, Loki + Alloy, Temp
 project: Narwhal
 path: narwhal/observability
 order: 1105
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Observability Stack
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki, Tempo, and Hubble, and surfaces them in Grafana and the Portal. Every component is a GitOps application managed by ArgoCD.
 
@@ -18,6 +18,7 @@ Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki,
 <Mermaid chart={`flowchart LR
   NODES["Pods & Nodes"] -->|"exporters, ServiceMonitor, PodMonitor"| PROM["Prometheus\nretention 7d"]
   NODES -->|"Alloy pod logs"| LOKI["Loki"]
+  APISRV["kube-apiserver\naudit log"] -->|"Alloy"| LOKI
   FALCO["Falco + falcosidekick"] -->|"JSON events"| LOKI
   FALCO -->|"Critical"| AM["Alertmanager"]
   PROM --> AM
@@ -33,16 +34,22 @@ Narwhal collects metrics, logs, traces, and network flows with Prometheus, Loki,
 
 | Area | Component | Notes |
 |---|---|---|
-| Metrics | kube-prometheus-stack (Prometheus Stack v0.91.x, chart 86.2.3) | Prometheus retention 7 days, Alertmanager on 5Gi `nfs-csi` |
-| Dashboards | Grafana 12.x | Keycloak SSO; the `cluster-admin` group is a Grafana server admin |
-| Logs | Loki v3.7.3 + Grafana Alloy v1.17.0 | Alloy is logs-only (`podLogsViaLoki`); Loki stores data in the SeaweedFS `loki` bucket |
-| Traces | Tempo 2.9.0 | Stored in the SeaweedFS `tempo` bucket; Grafana sends its own traces over OTLP |
-| Network | Hubble v1.19.4 | `https://hubble.local.narwhal.internal` |
-| Runtime security | Falco 0.45.1 + falcosidekick 2.35.0 | Events go to Loki (JSON) and Alertmanager (`/api/v2/alerts`) |
+| Metrics | kube-prometheus-stack (operator v0.95.2, Prometheus v3.17.0, Alertmanager v0.35.1, chart 96.4.0) | Prometheus retention 7 days, Alertmanager on 5Gi `nfs-csi` |
+| Dashboards | Grafana 13.4.0 (distroless) | Keycloak SSO; the `cluster-admin` group is a Grafana server admin |
+| Logs | Loki v3.7.11 (chart 22.2.0) + Grafana Alloy v1.23.0 | Alloy is logs-only (`podLogsViaLoki`); Loki stores data in the SeaweedFS `loki` bucket and retains it 30 days (audit logs 90) |
+| Traces | Tempo 3.1.2 (chart 3.2.2) | Stored in the SeaweedFS `tempo` bucket plus a 10Gi `nfs-csi` PVC; Grafana sends its own traces over OTLP |
+| Network | Hubble v1.20.5 | `https://hubble.local.narwhal.internal` |
+| Runtime security | Falco 0.45.2 + falcosidekick 2.35.1 | Events go to Loki (JSON) and Alertmanager (`/api/v2/alerts`) |
 
 Velero exposes metrics through a ServiceMonitor and CNPG `narwhal-db` through a PodMonitor (since v1.4.0). The `istio-telemetry-monitors` Application adds PodMonitors for `istio-ztunnel` and `istiod`.
 
-Alloy is deployed as the `alloy-logs` collector (presets `small`, `daemonset`, `filesystem-log-reader`) of the Grafana `k8s-monitoring` chart (4.2.0), and sends logs labelled with cluster name `narwhal` to `http://loki:3100/loki/api/v1/push`.
+Alloy is deployed as the `alloy-logs` collector (presets `small`, `daemonset`, `filesystem-log-reader`) of the Grafana `k8s-monitoring` chart (4.6.4), and sends logs labelled with cluster name `narwhal` to `http://loki:3100/loki/api/v1/push`.
+
+Grafana declares Loki and Tempo datasources, so you can jump from a trace to its logs and from a `TraceID` in a log to the trace.
+
+### API Server Audit Log
+
+Since v1.6.0 Alloy reads `/var/log/kubernetes/audit/audit.log` on control-plane nodes and ships it to Loki as the `{job="kube-apiserver-audit"}` stream. The audit policy stays at `Metadata`, any line carrying `requestObject` or `responseObject` is dropped whole, and lease heartbeats are excluded only for allowlisted writers. Live, only the applied configuration has been observed; ingestion volume, compactor deletion, and alert firing are unverified.
 
 ## Grafana Dashboards
 
@@ -64,13 +71,17 @@ The PrometheusRule `narwhal-rightsizing-rules` from the `prometheus-rightsizing-
 
 ## Alert Rules
 
-`gitops/resources/prometheus-alerts.yaml` defines 36 alert rules in 9 groups. Representative examples:
+`gitops/resources/prometheus-alerts.yaml` defines 54 alert rules in 14 groups. Representative examples:
 
 - **Cluster and nodes**: `KubeNodeNotReady`, `KubeAPIServerDown`, `EtcdHighCommitDuration`, `NodeDiskWriteRateHigh`
 - **Platform apps**: `KeycloakDown`, `ArgoCDDown`, `HarborDown`, `GiteaDown`, `ApisixDown`, `ArgoCDAppOutOfSync`
-- **Database**: `CNPGWALArchivingFailing`, `CNPGInstanceNotReady`, `CNPGMetricsUnavailable`
+- **DNS**: `CoreDNSServFailRatioHigh`, `CoreDNSRequestLatencyP99High`, `CoreDNSForwardUpstreamsDown`
+- **Database**: `CNPGWALArchivingFailing`, `CNPGBackupStale`, `CNPGBackupFailed`, `CNPGInstanceNotReady`, `CNPGMetricsUnavailable`
 - **Backups**: six Velero alerts, including `VeleroBackupStale`, `VeleroBackupFailed`, and `VeleroBackupPartiallyFailed`
-- **Certificates and mesh**: `CertificateExpiringSoon`, `IstioWaypointCertExpiringSoon`, `ZtunnelNotReady`
+- **Certificates and mesh**: `CertificateExpiry30d`/`14d`/`7d`/`1d`, `CertificateNotReady`, `CertManagerMetricsAbsent`, `ControlPlaneCertExpiry30d`/`14d`, `IstioWaypointCertExpiringSoon`, `ZtunnelNotReady`
+- **Admission webhooks**: four alerts for call failure, unavailability, fail-open, and latency
+- **Audit log**: `AuditLogBodyDropped`, `AuditLogIngestStalled`
+- **OpenBao backup**: `OpenBaoSnapshotBackupStale`
 - **Security DB**: `TrivyDbRefreshFailed`, `TrivyDbRefreshStale`, `TrivyServerDbRedownloading`
 
 ## Notification Channels (v1.5.0)
@@ -80,5 +91,6 @@ Notification channels are configured through Portal-managed Alertmanager receive
 ## Known Gaps
 
 - There is no alert for ztunnel certificate expiry (#601).
-- There is no OpenBao snapshot freshness alert yet, only a `last-success` marker file.
-- Loki and Tempo run without local persistent volumes, so data not yet flushed is lost on restart.
+- The API server serving, etcd, front-proxy, and CA certificates have no usable metric and are not alerted (check with `kubeadm certs check-expiration`).
+- There is no alert on `loki.write` push failures, and the audit-log alerts do not catch one control plane among several going missing.
+- Loki runs without a local persistent volume, so data not yet flushed is lost on restart.

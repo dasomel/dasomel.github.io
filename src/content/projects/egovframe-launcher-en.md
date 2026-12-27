@@ -13,6 +13,18 @@ eGovFrame Launcher is a **local development GUI launcher that takes eGovFrame (K
 
 Getting a standard framework sample running normally means picking a clone location per repo, matching JDK versions, deploying WARs to Tomcat, bringing up database and messaging containers before MSA samples, and checking that ports do not collide. The launcher handles that setup.
 
+## Notable v1.0.x Improvements (latest release v1.0.7, 2026-07-15)
+
+The biggest changes in the v1.0.x patches harden **RSP deployment stability, launcher observability and user experience**, working backwards from real failures.
+
+- Copying several deployables exceeded the generic 15s RPC timeout, so RSP publish got a dedicated **120s** timeout
+- Detects the race where Tomcat autoDeploy starts a context while the exploded WAR is still being copied (404 / missing classes), polls the URL after publish and redeploys automatically when needed
+- Adds a running-version badge in the header and a UI that fetches release notes from GitHub Releases
+- Fixes O(n²) rendering from SSE `textContent +=` on heavy logs with 250ms batching and a 4,000-line cap
+- Corrects the Linux MySQL `lower_case_table_names` difference that broke common components, via the default for new containers
+
+The project is moving from a simple sample runner toward a **local platform tool that absorbs deployment, log and runtime friction in real development environments**.
+
 ## Features
 
 | Feature | Description |

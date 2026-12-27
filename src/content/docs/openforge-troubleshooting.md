@@ -4,12 +4,12 @@ description: 재현-회귀 테스트-최소 수정 순서의 결함 검증, 운�
 project: OpenForge
 path: openforge/troubleshooting
 order: 1008
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 문제 해결 가이드 (Troubleshooting)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 추측 대신 **재현 가능한 증거**를 중심으로 문제를 분석합니다. 이 페이지는 저장소의 관련 규칙을 한곳에 모은 것입니다.
 

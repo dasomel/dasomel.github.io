@@ -4,12 +4,12 @@ description: Composing OpenForge templates into a service delivery path, a Kuber
 project: OpenForge
 path: openforge/blueprints
 order: 1005
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Architecture Blueprints
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 The OpenForge repository does not ship one fixed "service architecture"; it ships templates and standards that are composed together. This page summarizes how they fit. See the [Template Catalog](/oss/en/openforge/templates) for the actual files.
 

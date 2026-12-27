@@ -4,12 +4,12 @@ description: The 38 metrics audit-portfolio.py evaluates — IDs, targets, prior
 project: OpenForge
 path: openforge/reference/audit-metrics
 order: 1060
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Portfolio Audit Metric Catalog
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 These are the metrics `templates/scripts/audit-portfolio.py` evaluates for each portfolio repository. At the base version the code defines 38: the 36 entries of `METRIC_DEFINITIONS` plus the registration modules `agent_behavior_metric.py` (AGENT-004) and `agent_operational_metric.py` (AGENT-005). `portfolio/projects.json` and the committed scorecard and audit report still show 35, from an earlier run.
 

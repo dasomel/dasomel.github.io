@@ -4,12 +4,12 @@ description: 아키텍처 경계, 언어별 포매팅과 정적 분석, 테스�
 project: OpenForge
 path: openforge/standards/development
 order: 1014
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 개발 환경 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 구현 변경은 작고, 테스트 가능하며, 리뷰 가능하게 유지합니다.
 

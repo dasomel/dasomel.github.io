@@ -4,12 +4,12 @@ description: Discovering cluster endpoints, trusting private CAs in the login ke
 project: ClusterDeck
 path: clusterdeck/endpoints
 order: 1455
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Endpoints, CA Trust, and Service Login
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
 These features cut down the routine repeated on every cluster rebuild: find the address, click through certificate warnings, dig out the initial password. They live on the Endpoints and Trust tabs of the Clusters screen. ClusterDeck only reads what already exists; it never creates or edits cluster resources.
 
@@ -28,7 +28,7 @@ If `kubectl` fails (for example under macOS Local Network Privacy), ClusterDeck 
 Recreated clusters often come with a new self-signed CA, so browser warnings keep coming back.
 
 - ClusterDeck fetches only `ca.crt` from the TLS Secret behind an Ingress or ApisixTls endpoint. `tls.key` and every other field are dropped in the backend and never reach the UI.
-- SHA-256/SHA-1 fingerprints are compared with the Profile's `trusted_cas` record to mark each CA `New` / `Trusted` / `Rotated`.
+- SHA-256/SHA-1 fingerprints are compared with the Profile's `trusted_cas` record to mark each CA `New` / `Trusted` / `Rotated`. The Trust tab labels these **CA Untrusted** / **CA Trusted** / **CA Changed**.
 - Trust, replace (untrust then trust, for a Rotated CA), and remove go through `security(1)` against the **login keychain** (never System), scoped to the SSL policy, each behind a macOS auth prompt.
 - Manage them on the Trust tab and on the Kubeconfig screen's Trusted CAs tab (across all Profiles).
 - CAs for Istio and Gateway API endpoints are not resolved yet.

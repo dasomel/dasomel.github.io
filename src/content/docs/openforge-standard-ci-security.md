@@ -4,12 +4,12 @@ description: CI 신뢰 경계, 권한 제어, Action 고정, 러너/캐시 격�
 project: OpenForge
 path: openforge/standards/ci-security
 order: 1018
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CI/CD 보안 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 CI/CD는 빌드 수단이기 전에 **보안 경계**입니다. 워크플로, 러너, 캐시, 자격증명, 산출물, 트리거를 보안 민감 인프라로 다룹니다.
 

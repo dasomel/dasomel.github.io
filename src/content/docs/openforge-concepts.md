@@ -4,12 +4,12 @@ description: OpenForge의 핵심 원칙, 엔지니어링 운영 모델, 증거 �
 project: OpenForge
 path: openforge/concepts
 order: 1001
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 핵심 개념 (Concepts)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 저장소를 단순한 소스 보관소가 아니라 **엔지니어링 실행 컨텍스트**로 봅니다. 저장소 README의 표현으로는 "엔지니어링 의도를 재현 가능하고, 테스트 가능하고, 리뷰 가능하고, 복구 가능한 시스템으로 바꾸는 것"이 목표입니다.
 

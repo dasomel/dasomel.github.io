@@ -4,12 +4,12 @@ description: narwhal 모노레포의 portal/ 디렉터리에서 pnpm 로컬 개�
 project: Narwhal Portal
 path: narwhal-portal/getting-started
 order: 1202
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 개발 환경 설정
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
 
 포털 소스는 narwhal 저장소의 `portal/` 디렉터리에 있습니다. 모든 명령은 `portal/`에서 실행합니다. 패키지 매니저는 pnpm이며 `package.json`의 `packageManager`가 `pnpm@10.27.0`으로 고정합니다.
 
@@ -32,6 +32,7 @@ pnpm dev
 ```
 
 - 저장소에는 `.env.example`이 없으며(`portal/.gitignore`가 `.env*`를 제외), `.env.local`은 `scripts/bootstrap-secrets.sh`가 새로 만듭니다. 스크립트는 멱등이라 다시 실행해도 기존 값을 보존하고, 파일 권한을 `600`으로 좁힙니다.
+- Valkey 없이 노드 튜닝 적용(`POST /api/nodes/[name]/tuning/apply`)을 호출하면 503 `approval-store-unavailable`이며 의도된 동작입니다(`portal/docs/local-dev.md`).
 - `OIDC_CLIENT_SECRET`, `KEYCLOAK_ADMIN_CLIENT_SECRET`, `OPENBAO_TOKEN`은 `REPLACE_ME__...` placeholder로 남으므로 직접 발급해 채웁니다. 나머지 키와 절차는 `portal/docs/security-clean-install.md`를 따릅니다.
 
 ## 2. 클러스터 라이브 개발 (Skaffold + HMR)

@@ -4,12 +4,12 @@ description: Choosing a project license, tracking third-party licenses, preservi
 project: OpenForge
 path: openforge/standards/oss-compliance
 order: 1038
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # OSS Compliance Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Licensing, attribution, and third-party components are part of engineering work. The standard does not mandate a particular license (the OpenForge repository itself uses the Apache License 2.0).
 

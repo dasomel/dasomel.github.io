@@ -3,10 +3,10 @@ title: "포털 개발 워크플로우"
 description: "narwhal 모노레포 portal/에서 Skaffold, Harbor, Kaniko와 pnpm을 활용하는 클러스터 내 포털 개발 가이드"
 project: "Narwhal Portal"
 order: 202
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
 
 ## 개발 워크플로우 디자인 근거 (ADR-001)
 

@@ -4,12 +4,12 @@ description: audit-portfolio.py가 평가하는 38개 메트릭의 ID, 목표, �
 project: OpenForge
 path: openforge/reference/audit-metrics
 order: 1060
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 포트폴리오 감사 메트릭 카탈로그
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 `templates/scripts/audit-portfolio.py`가 포트폴리오 저장소마다 평가하는 메트릭 목록입니다. 기준 버전 코드에는 `METRIC_DEFINITIONS` 36개에 등록 모듈 `agent_behavior_metric.py`(AGENT-004)와 `agent_operational_metric.py`(AGENT-005)가 더해져 38개가 정의되어 있습니다. `portfolio/projects.json`과 커밋된 scorecard·감사 보고서는 이전 실행 기준인 35개를 표시합니다.
 

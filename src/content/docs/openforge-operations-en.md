@@ -4,12 +4,12 @@ description: Health-check and observability contracts, configuration and secret 
 project: OpenForge
 path: openforge/operations
 order: 1006
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Operations Guide
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Projects built on OpenForge document and verify operations after deployment, not only how to build. This page collects the operational contracts found in the repository's templates and standards.
 

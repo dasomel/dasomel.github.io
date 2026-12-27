@@ -4,27 +4,27 @@ description: Cilium CNI with kube-proxy replacement, MetalLB L2 load balancing, 
 project: Narwhal
 path: narwhal/networking
 order: 1103
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Networking & Ingress
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 Narwhal handles service load balancing in the Cilium eBPF dataplane without kube-proxy, and external traffic enters through MetalLB and the APISIX API Gateway. This page describes Vagrant; the last section lists what changes on Kakao Cloud.
 
-## Cilium CNI (v1.19.4)
+## Cilium CNI (v1.20.5)
 
 - **kube-proxy replacement**: `kubeadm init` skips the `addon/kube-proxy` phase and Cilium handles service load balancing with `kubeProxyReplacement=true`.
 - **Hubble**: Relay and UI are installed together; the UI is exposed at `https://hubble.local.narwhal.internal`.
-- **Coexistence with Istio ambient**: `cni.exclusive=false` and `socketLB.hostNamespaceOnly=true` leave room for istio-cni to redirect traffic.
+- **Coexistence with Istio ambient**: `cni.exclusive=false` and `socketLB.hostNamespaceOnly=true` leave room for istio-cni to redirect traffic. Routing is pinned to `routingMode=tunnel` and `tunnelProtocol=vxlan`, and Cilium Gateway API and TLS Secret sync are disabled.
 - **Pod CIDR**: `10.244.0.0/16` (/24 per node), Service CIDR `10.96.0.0/12`
-- **NetworkPolicy**: the GitOps repository declares 22 Kubernetes `NetworkPolicy` objects and one `CiliumClusterwideNetworkPolicy` for kubelet probes.
+- **NetworkPolicy**: the GitOps repository declares 52 Kubernetes `NetworkPolicy` objects, 4 `CiliumNetworkPolicy` objects, and one `CiliumClusterwideNetworkPolicy` for kubelet probes.
 
 ## Traffic Ingress (MetalLB + APISIX)
 
-1. **MetalLB L2 (v0.16.1)**: from the pool `192.168.56.200-220`, the APISIX gateway service is pinned to `192.168.56.200` and announced over L2. In the single topology, the only node's `exclude-from-external-load-balancers` label must be removed for MetalLB to announce this IP (handled automatically in v1.5.0).
-2. **Apache APISIX (3.15.0, `platform-system`)**: per-host routing and TLS termination through the `ApisixRoute`/`ApisixTls` CRDs, with Keycloak OIDC enforced at the gateway by the `openid-connect` plugin. Certificates are issued from a cert-manager self-signed CA.
+1. **MetalLB L2 (v0.16.2)**: from the pool `192.168.56.200-220`, the APISIX gateway service is pinned to `192.168.56.200` and announced over L2. In the single topology, the only node's `exclude-from-external-load-balancers` label must be removed for MetalLB to announce this IP (handled automatically since v1.5.0).
+2. **Apache APISIX (3.21.0, `platform-system`)**: per-host routing and TLS termination through the `ApisixRoute`/`ApisixTls` CRDs, with Keycloak OIDC enforced at the gateway by the `openid-connect` plugin. Certificates are issued from a cert-manager self-signed CA. Its configuration store, `apisix-etcd` (3.5.37), persists on a PVC and accepts only HTTPS with mTLS.
 3. **dnsmasq local DNS**: dnsmasq on all three masters answers `*.local.narwhal.internal` with `192.168.56.200`. The host uses `192.168.56.10` as its DNS server, and inside the cluster CoreDNS forwards this domain to master dnsmasq.
 
 <Mermaid chart={`flowchart TB

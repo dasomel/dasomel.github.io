@@ -4,12 +4,12 @@ description: 외부 AI 에이전트 플러그인·스킬·hook을 불변 신원,
 project: OpenForge
 path: openforge/standards/plugin-supply-chain
 order: 1026
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 플러그인 공급망 인테이크 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 외부에서 온 AI 에이전트 플러그인, 스킬, hook, 스크립트, 저장소는 명시적인 인테이크 정책을 통과할 때까지 **신뢰할 수 없는 입력**입니다([ADR-0004](/oss/openforge/adr)). 저장소 소유자, 조직명, star 수, 게시자 신원, 인기도는 신뢰의 충분한 근거가 아닙니다.
 

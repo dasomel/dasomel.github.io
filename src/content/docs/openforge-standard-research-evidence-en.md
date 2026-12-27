@@ -4,12 +4,12 @@ description: A standard for preserving reproducible engineering evidence during 
 project: OpenForge
 path: openforge/standards/research-evidence
 order: 1054
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Research Evidence Collection
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge projects preserve reproducible engineering evidence during normal development, so later empirical analysis, technical reports, and papers can be built from historical data instead of being reconstructed after the fact.
 

@@ -4,12 +4,12 @@ description: Kakao Cloud infrastructure built with OpenTofu, the bastion proxy a
 project: Narwhal
 path: narwhal/kakao-cloud
 order: 1110
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Kakao Cloud Deployment
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 A Kakao Cloud (AMD64) deployment uses the same platform scripts as Vagrant, but nodes, load balancers, DNS, and image delivery differ. The OpenTofu configuration in `csp/kakao-cloud/terraform/` builds the infrastructure, and the scripts in `scripts/cloud/` install the cluster through the bastion.
 
@@ -70,6 +70,8 @@ Per the measurements recorded in the README (2026-07-26), `tofu apply` takes abo
 ./scripts/cloud/provision-kakao.sh phase2  # one stage only
 ```
 
+Only Ubuntu 24.04 and 26.04 nodes are supported; every node is checked before the first change, and any other OS aborts the run. The v1.6.0 release verification did not exercise a Kakao deployment.
+
 `provision-kakao.sh` reads every address from OpenTofu state and runs each stage through the bastion. Each stage leaves a marker under `/home/vagrant/.narwhal-stage/` on the node and is skipped on re-run; `FORCE=1` runs it again.
 
 | Stage | What it does |
@@ -83,7 +85,8 @@ Per the measurements recorded in the README (2026-07-26), `tofu apply` takes abo
 | `join` | Distributes join artifacts, then control planes one at a time, then workers |
 | `nfs` | Re-runs `01-nfs-server` only (re-export without kubeadm init) |
 | `phase1` | `04-addons`, `05-nfs-quota-agent` (master-1) |
-| `phase2` | `06-phase2-start` (master-1) + `apply-apiserver-oidc-kakao.sh` |
+| `phase2` | `06-phase2-start` (master-1) + `apply-harbor-ca-kakao.sh` + `apply-apiserver-oidc-kakao.sh` |
+| `harbor-ca` | Distributes master-1's Harbor containerd CA trust to the other nodes (`apply-harbor-ca-kakao.sh`) |
 | `oidc` | Applies master-1's CA and the seven `--oidc-*` flags to the other masters |
 
 | Variable | Default |

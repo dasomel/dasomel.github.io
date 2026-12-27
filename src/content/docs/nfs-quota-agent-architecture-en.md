@@ -4,12 +4,12 @@ description: Internals of nfs-quota-agent, from the PV watch and reconcile queue
 project: NFS Quota Agent
 path: nfs-quota-agent/architecture
 order: 1301
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Storage Architecture
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state from the Kubernetes API and runs quota commands against the local filesystem of the NFS server node. There is no separate gRPC/CSI interface: its external surfaces are the Kubernetes API, the Prometheus metrics HTTP server, and the optional Web UI HTTP server.
 
@@ -36,7 +36,7 @@ NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state
 
 | Package | Role |
 |---|---|
-| `internal/agent` | PV watch, reconcile queue, `ensureQuota`, periodic full sync, orphan detection, HA gate, phase timings |
+| `internal/agent` | PV watch, reconcile queue, `ensureQuota`, periodic full sync, enforcement check, takeover of reused paths, orphan detection, HA gate, phase timings |
 | `internal/quota` | Filesystem detection, XFS/ext4/Btrfs apply, `/etc/projects` / `/etc/projid` handling and mapping cache, report parsing |
 | `internal/pvpath` | PV to local path translation |
 | `internal/quotapolicy` | `QuotaPolicy` listing, precedence, effective quota, status write-back |
@@ -60,7 +60,7 @@ NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state
   W->>Q: enqueue PV key (duplicates coalesced)
   Q->>E: worker picks it up
   E->>E: take global mutex, check HA active
-  E->>E: resolve path · project ID · size
+  E->>E: resolve path · limits enforced · project ID · size
   E->>FS: update project files + apply limit
   FS-->>E: done
   E->>FS: read-back verification
@@ -74,12 +74,15 @@ NFS Quota Agent is a single Go binary (`cmd/nfs-quota-agent`). It reads PV state
 - **Periodic full sync**: every `--sync-interval` (default 30s) all PVs are listed again to repair missed events and drift. `QuotaPolicy` objects are re-resolved on this cadence as well.
 - **Verification**: after applying, the quota tool's report is read back to confirm the configured limit. Mismatches are counted in `nfs_quota_agent_verification_failures_total`. This confirms the tool's own bookkeeping; it does not prove that the directory's inode is bound to that project.
 - **Shrink guard**: a change that would set a limit below current usage (including a directory that already holds data but has no recorded quota) is refused and the previous limit stays in force. If usage cannot be read, the change is refused as well (fail-closed).
+- **Enforcement check** (v0.7.0): at startup and on every full sync the agent asks the kernel whether limits are enforced (`xfs_quota -x -f -c 'state -p'` on XFS/ext4, qgroups enabled on Btrfs). While they are not, no quota is applied and PVs are marked `failed` (`LimitsNotEnforced`); it recovers by itself once enforcement is on. An HA standby does not check.
+- **When policies cannot be read** (v0.7.0): if listing `QuotaPolicy` or PVC labels fails, the last values read are used. If what decides a claim was never read, a limit already in force is neither raised nor lowered, and the PV is `failed` (`PolicyUnavailable`) when that limit differs from the requested size or cannot be read.
 
 ## Project IDs and Project Files
 
 - The project name is the `nfs.io/project-name` annotation value, or `pv_` plus the PV name (hyphens become underscores, max 32 characters).
 - The project ID starts from an FNV-style hash of the name; if another name already owns that ID, the next value is probed. IDs left behind by orphans are treated as taken.
 - XFS and ext4 use `/etc/projects` (ID:path) and `/etc/projid` (name:ID) mounted from the host via hostPath. Before rewriting them in place to remove a line, the agent keeps a `.bak` backup in `--state-dir` (default `/var/lib/nfs-quota-agent`) and fsyncs; on the next start, any leftover backup is used to restore both files. It then reports, without auto-repairing, any project ID that appears in only one of the two files. An empty `--state-dir` runs without the backup.
+- When a new PV takes the path of a deleted volume (for example a PVC recreated under `<namespace>/<pvc>`), on XFS and ext4 the agent moves the path, with any files still in it, to the new PV's project and applies the new limit (v0.7.0). It refuses and leaves the PV `failed` if another bound PV uses the path or project, the remaining data is larger than the new limit, or the existing mapping does not look agent-made (including volumes that set `nfs.io/project-name`).
 - A project name is rejected if it contains whitespace, quotes, control characters or `:`, equals `Project`, or starts with `#` or `-`. Quota tools are executed with an argument list, never through a shell.
 - Since v0.6.0 the parsed contents of both files are cached and validated against file metadata (device, inode, size, mtime, ctime). This cuts the repeated read-and-parse cost that grew with the number of PVs; set `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` to disable it.
 
@@ -89,16 +92,18 @@ The filesystem type of the export is detected at startup and the matching backen
 
 | Backend | Commands | Notes |
 |---|---|---|
-| XFS | `xfs_quota -x -c 'project -s -p <path> <id>'` then `limit -p bhard=<KiB>k <id>` | Requires a `prjquota` mount |
-| ext4 | `chattr -R +P -p <id> <path>` then `setquota -P ...` | Falls back to per-directory `chattr` if the recursive call fails |
+| XFS | `xfs_quota -x -c 'limit -p bhard=<KiB>k <id>'` then `project -s -p <path> <id>` | Requires a `prjquota` mount |
+| ext4 | `setquota -P ...` then `chattr -R +P -p <id> <path>` | Falls back to per-directory `chattr` if the recursive call fails |
 | Btrfs | `btrfs qgroup limit <size> <path>` | Errors out if the target is not a subvolume |
+
+Since v0.7.0 the limit is set on the ID before the directory is moved to it, so a failure in between never leaves a directory without a limit.
 
 XFS and ext4 tools take KB values, so the requested bytes are floored to whole KiB. The value actually enforced is recorded in the PV's `nfs.io/enforced-limit-bytes` annotation.
 
 ```bash
 # Example: 10GiB (=10485760KiB) hard limit for project 101 on XFS
-xfs_quota -x -c 'project -s -p /export/default/my-pvc 101' /export
 xfs_quota -x -c 'limit -p bhard=10485760k 101' /export
+xfs_quota -x -c 'project -s -p /export/default/my-pvc 101' /export
 ```
 
 Writes beyond the limit are rejected by the kernel. On ext4 this usually surfaces as `EDQUOT` (Disk quota exceeded), on XFS as `ENOSPC` (No space left on device).

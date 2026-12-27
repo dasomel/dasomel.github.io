@@ -4,12 +4,12 @@ description: Local pnpm development, secret bootstrap, and in-cluster live devel
 project: Narwhal Portal
 path: narwhal-portal/getting-started
 order: 1202
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Development Setup
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 The portal source lives in the `portal/` directory of the narwhal repository, and every command below runs from `portal/`. The package manager is pnpm, pinned to `pnpm@10.27.0` by the `packageManager` field in `package.json`.
 
@@ -32,6 +32,7 @@ pnpm dev
 ```
 
 - The repository has no `.env.example` (`portal/.gitignore` excludes `.env*`); `scripts/bootstrap-secrets.sh` creates `.env.local`. The script is idempotent, keeps existing values when re-run, and narrows the file mode to `600`.
+- Calling node tuning apply (`POST /api/nodes/[name]/tuning/apply`) without Valkey answers 503 `approval-store-unavailable` by design (`portal/docs/local-dev.md`).
 - `OIDC_CLIENT_SECRET`, `KEYCLOAK_ADMIN_CLIENT_SECRET` and `OPENBAO_TOKEN` are left as `REPLACE_ME__...` placeholders for you to issue and fill in. The remaining keys and steps are in `portal/docs/security-clean-install.md`.
 
 ## 2. In-Cluster Live Development (Skaffold + HMR)

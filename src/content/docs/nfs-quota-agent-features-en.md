@@ -4,12 +4,12 @@ description: "Guide to NFS Quota Agent's usage status rules, orphan cleanup, usa
 project: "NFS Quota Agent"
 path: nfs-quota-agent/features
 order: 1305
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Optional Features Guide
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 Separate from quota enforcement itself, these are optional features used in day-to-day operations. All are off by default and enabled with a flag (or Helm value). For their Web UI screens, see [Web UI](/oss/en/nfs-quota-agent/web-ui).
 
@@ -31,7 +31,7 @@ For every directory under `--nfs-base-path` that has a quota, the agent computes
 | **Exceeded** | 100% or more |
 | **No Quota** | directory without a quota |
 
-The per-row display of the `status` CLI command is the exception: v0.6.0 checks the 90% condition first, so rows at 100% or more also show `WARNING` (the exceeded count in the bottom summary is correct). See the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).
+Since v0.7.0 the per-row display of the `status` CLI command follows the same thresholds and shows `EXCEEDED` at 100% or more.
 
 ## Orphan Cleanup
 
@@ -41,10 +41,13 @@ This handles directories and quota entries left on the export after their PV was
 
 - The scan covers the directories directly under `--nfs-base-path` and one level below them (for example `<namespace>/<pvc>`). A directory that matches no PV path in the cluster is an orphan. A top-level directory qualifies only when it has no subdirectories, and names starting with `.` as well as `projects` and `projid` are skipped.
 - If listing PVs fails, no orphans are reported.
+- Since v0.7.0 a directory that is a PV's directory, lies inside one or contains one is never listed or deleted, whatever the PV's phase. `lost+found` is skipped too, and PVs are checked again right before deletion.
+- If a PV covers the whole export base path or a parent of it, or a PV cannot be located with certainty (symlink or `..` in its path, a CSI volume of the configured provisioner without `share`), nothing is reported or deleted and a warning is logged. Paths of NFS, `local` and `hostPath` PVs on other servers or nodes are protected as well, so an orphan with a colliding name can be kept.
+- The agent knows only its own cluster's PVs. Before turning dry-run off, confirm `--nfs-server-path` is correct and that no other cluster, PV-less Pod, bind mount or other CSI driver's PV uses the export.
 - Every `--cleanup-interval` (default 1h), the agent looks for directories without a matching PV.
 - A directory becomes eligible only after `--orphan-grace-period` (default 24h) from first detection.
 - With `--cleanup-dry-run` (default `true`) it only logs.
-- With dry-run off, it clears the project file entries and quota and then **deletes the directory itself**. That removes data, so observe the dry-run output first.
+- With dry-run off, it clears the project file entries and quota and **deletes the directory itself**. The directory is first renamed to `.nqa-delete-<id>`, and leftovers of an interrupted removal are deleted by the next real cleanup. That removes data, so observe the dry-run output first.
 - An HA standby instance refuses deletion.
 
 ### CLI `cleanup` command
@@ -55,6 +58,7 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
 ```
 
+- The v0.7.0 protections above apply to the agent auto-cleanup and the Web UI. The CLI `cleanup` code did not change in v0.7.0.
 - It compares the cluster's NFS PVs with the `projects` / `projid` files under `--path` (for example `/data/projects`) and removes **quota entries** with no matching PV. It does not read the agent's `/etc/projects` / `/etc/projid`, so check where the files are when running it on a host. It does not delete directories; the output shows each as `dir missing` or `dir exists (size)`.
 - Removal happens only with `--dry-run=false`. Despite the "Run with --force" hint in the dry-run output, `--force` only skips the confirmation prompt.
 - Ambiguous paths shared by several PVs, or paths that resolve outside `--path`, are skipped as `[SKIP]`, and PVs are listed again right before deletion to exclude anything that became active in the meantime.
@@ -101,7 +105,7 @@ With `--enable-audit`, quota operations are written as JSON lines to `--audit-lo
 - Main fields: `timestamp` (UTC), `action`, `pv_name`, `pvc_name`, `namespace`, `path`, `project_id`, `project_name`, `old_quota_bytes`, `new_quota_bytes`, the actually enforced bytes `enforced_quota_bytes`, `fs_type`, `success`, `error`, `correlation_id`, and applied policy details `policy` (`name`, `uid`, `generation`, `outcome`, `decision_id`)
 - `correlation_id` ties together the audit entries and log lines from one reconcile attempt.
 - The log directory is created with `0750` and the file with `0640` permissions.
-- The code defines 100MB size-based rotation and `node_name` / `agent_id` fields, but the v0.6.0 `run` command does not set them. The audit log is therefore never rotated automatically and those two fields are not written. Manage the file size on the host for long-running setups; since the agent keeps the file open, `copytruncate` is the right mode if you use logrotate.
+- The code defines 100MB size-based rotation and `node_name` / `agent_id` fields, but the v0.7.0 `run` command does not set them. The audit log is therefore never rotated automatically and those two fields are not written. Manage the file size on the host for long-running setups; since the agent keeps the file open, `copytruncate` is the right mode if you use logrotate.
 
 ```bash
 nfs-quota-agent audit --file=/var/log/nfs-quota-agent/audit.log --action=CREATE --fails-only

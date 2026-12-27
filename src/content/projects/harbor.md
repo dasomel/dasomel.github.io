@@ -6,7 +6,7 @@ tags: ["Container Registry", "Multi-Arch", "ARM64", "Security"]
 order: 3
 type: "fork"
 featured: false
-problem: "Harbor가 ARM 아키텍처를 공식 지원하지 않아 ARM 기반 Kubernetes 클러스터에서 사용 불가"
+problem: "fork 당시 Harbor 공식 이미지가 ARM 아키텍처를 지원하지 않아 ARM 기반 Kubernetes 클러스터에서 사용 불가"
 solution: "멀티 아키텍처 빌드 파이프라인을 구성하여 ARM 호환 이미지 생성"
 ---
 
@@ -20,11 +20,11 @@ solution: "멀티 아키텍처 빌드 파이프라인을 구성하여 ARM 호환
 
 ## Fork 배경
 
-공식 Harbor는 AMD64 아키텍처만 공식 지원하고 있어, ARM64 기반 환경(Apple Silicon, AWS Graviton 등)에서 사용하기 어려웠습니다. 이 fork는 다음을 목표로 합니다:
+v2.16.0 이전의 공식 Harbor는 AMD64 아키텍처만 공식 지원해, ARM64 기반 환경(Apple Silicon, AWS Graviton 등)에서 사용하기 어려웠습니다. 이 fork의 목표는 다음과 같았습니다:
 
 - ARM64 네이티브 지원으로 다양한 플랫폼에서 Harbor 실행 가능
 - 최신 보안 표준(SBOM, SLSA, Cosign) 적용
-- 공식 릴리스와 지속적인 동기화 유지
+- 공식 릴리스와 지속적인 동기화 유지 (2026-11-21 종료)
 
 ## 주요 수정 사항
 
@@ -40,7 +40,7 @@ solution: "멀티 아키텍처 빌드 파이프라인을 구성하여 ARM 호환
 
 ### CI/CD 개선
 - **GitHub Actions 워크플로우 최적화**: 릴리스 태그 기반 빌드 트리거
-- **자동 업스트림 동기화**: fork 전용 파일의 머지 충돌 자동 해결
+- **자동 업스트림 동기화**: fork 전용 파일의 머지 충돌 자동 해결 (종료 시 비활성화)
 - **ghcr.io 이미지 레지스트리**: Docker Hub 대신 GitHub Container Registry 사용
 
 ## 빌드 파이프라인
@@ -83,12 +83,14 @@ cosign verify ghcr.io/dasomel/goharbor/harbor-core:latest \
 
 ## 업스트림 동기화
 
-이 fork는 Harbor 공식 저장소와 자동으로 동기화됩니다. 업스트림 변경사항은 자동으로 반영되며, fork 전용 수정 사항은 별도로 관리됩니다.
+이 fork는 종료 전까지 Harbor 공식 저장소와 자동으로 동기화했고, fork 전용 수정 사항은 별도로 관리했습니다. 현재 `Sync Upstream`과 `Sync Release Tags` 워크플로는 비활성화되어 있어 업스트림 변경은 더 이상 반영되지 않습니다.
 
 | 버전 | AMD64 | ARM64 | 업스트림 |
 |------|-------|-------|----------|
 | v2.15.x | ✅ | ✅ | goharbor/harbor v2.15 (v2.15.0~v2.15.4) |
 | v2.16+ | — | — | 공식 Harbor가 amd64·arm64 제공 |
+
+예외로 `harbor-exporter`는 v2.15.x 태그 릴리스에 arm64 빌드가 없습니다(해당 업스트림 소스의 Dockerfile이 `GOARCH=amd64`로 고정되어 있어 빌드에서 제외).
 
 마지막 릴리스는 **v2.15.4**(2026-11-01)입니다. GHCR에서 확인되는 태그는 `v2.15.0`~`v2.15.4`이고, v2.15.2부터 내부 캐시가 Redis에서 Valkey(`valkey-photon`)로 바뀌었습니다. v2.15.5는 2.15 라인의 베이스 이미지(`goharbor/photon:5.0-legacy`)가 amd64 전용이 되어 arm64로 빌드하지 않았습니다.
 

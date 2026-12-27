@@ -4,12 +4,12 @@ description: Change classes A–D, workflow-wide impact analysis, and short-live
 project: OpenForge
 path: openforge/standards/change-management
 order: 1021
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Change Management & Impact Analysis
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge treats an engineering change as a **change to a system contract**, not only to source code. A dependency, runtime, build command, or developer-tool change can alter CI/CD and release workflows, generated artifacts, and operating procedures even when application code stays compatible.
 

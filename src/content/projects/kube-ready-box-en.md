@@ -12,13 +12,13 @@ solution: "Reproducible Vagrant base boxes built with Packer, published via GitH
 
 ## Project Overview
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
 
 **Kube-Ready-Box** provides the operating-system baseline required before Kubernetes is installed on local VMs.
 
 It deliberately does **not** include Kubernetes itself. Instead, it standardizes the repetitive work around kernel modules, networking, storage prerequisites, filesystem choices, diagnostics, time synchronization, and disk expansion so projects such as Narwhal and Beluga can focus on cluster bootstrap.
 
-The core line is Ubuntu **24.04 LTS** (default) and **26.04 LTS**, split into ext4 and XFS variants. A **Rocky Linux 9** box and a declarative **NixOS** box that follow the same readiness contract are published alongside. The latest release (v0.3.8) ships Ubuntu for arm64 (`vmware_desktop`) and amd64 (`virtualbox`), Rocky for arm64 (`vmware_desktop`), and NixOS for arm64 (`libvirt`) (see [Current Status](#current-status)).
+The core line is Ubuntu **24.04 LTS** (default) and **26.04 LTS**, split into ext4 and XFS variants. A **Rocky Linux 9** box and a declarative **NixOS** box that follow the same readiness contract are published alongside. The latest release (v0.3.9) ships Ubuntu for arm64 (`vmware_desktop`) and amd64 (`virtualbox`) and Rocky for arm64 (`vmware_desktop`); the NixOS arm64 (`libvirt`) box remains the v0.3.8 asset (see [Current Status](#current-status)).
 
 > Kube-Ready-Box is not a Kubernetes installer. `kubelet`, `kubeadm`, `kubectl`, the CNI and the container runtime are installed afterwards in the versions you choose (the NixOS box includes containerd, kubectl and similar tools in its declarative configuration).
 
@@ -77,7 +77,6 @@ The boxes include OS-level preparation such as:
 - `chrony` time synchronization — replaces the `systemd-timesyncd` default on Ubuntu 25.10+/26.04, with Korean NTP servers preconfigured (`/etc/chrony/sources.d/kr-ntp.sources`) for etcd's clock-skew sensitivity
 - security hardening: `needrestart` removed (Qualys local-privilege-escalation CVEs), `unattended-upgrades` fully purged (avoids conflicting with kubelet Graceful Node Shutdown), `auditd` installed but disabled by default (CIS-ready, bounded I/O), `apparmor-utils` added
 - Ubuntu 26.04 AppArmor fix: `kernel.apparmor_restrict_unprivileged_unconfined = 0` (since 0.3.6, prevents denied signals inside containers)
-- netplan `dhcp-identifier: mac` (avoids the SSH timeout caused by an IP change after install on 26.04)
 - `jq`, `yq`, network diagnostics (`ipvsadm`, `conntrack`, `tcpdump`, ...), performance tools (`bpfcc-tools`, `bpftrace`, ...)
 - automatic disk/partition/LVM/filesystem expansion: 1 TB thin-provisioned disk; the root LV is 16 GiB in the image and `kube-ready-growroot.service` grows it to the full disk on first boot
 - machine-id and SSH host keys regenerated on first boot; SBOM/package inventory and `k8s-node-preflight` built in
@@ -90,7 +89,7 @@ Ubuntu 26.04 is a cgroup v2-only environment. Kubernetes installations using it 
 
 | Item | Ubuntu 24.04 | Ubuntu 26.04 |
 |---|---|---|
-| Kernel (box 0.3.8) | 6.8 (`6.8.0-155-generic`) | 7.0 (`7.0.0-48-generic`) |
+| Kernel (box 0.3.9) | 6.8 (`6.8.0-155-generic`) | 7.0 (`7.0.0-48-generic`) |
 | init / cgroup | systemd 255, cgroup v2 default | systemd 259, v2-only (cgroup v1 removed) |
 | Distro containerd | 1.7 | 2.2 / runc 1.4 |
 | Focus | Stability (default) | New LTS / newer kernel |
@@ -155,9 +154,9 @@ The goal is to verify OS readiness, not merely whether the VM starts. Results ar
 
 ## Current Status
 
-The latest release is [**v0.3.8**](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.8) (2026-12-08). The daily Box CVE scan had been failing since 2026-12-01, mainly on kernel CRITICAL/HIGH CVEs in Rocky 9 0.1.5, so all boxes were rebuilt. All 11 boxes — Ubuntu 24.04/26.04 0.3.8, Rocky 9 0.1.6 and NixOS 0.2.5 — are assets of this release. Every Ubuntu and Rocky candidate passed the Trivy scan (0 fixable OS-package CVEs) and the boot check; the only remaining finding is Go standard-library CVE-2026-97054 (MEDIUM) in `yq` v4.54.3, which has no fixed upstream release yet. NixOS cannot be scanned by Trivy, so its scan status is `UNKNOWN`.
+The latest release is [**v0.3.9**](https://github.com/dasomel/kube-ready-box/releases/tag/v0.3.9) (2026-12-18). It is a rebuild for findings of the daily Box CVE scan: CVE-2026-97054 in `yq`, shadow CVE-2026-150246 on Ubuntu 24.04, and HIGH/CRITICAL kernel, glibc, expat and dbus fixes on Rocky; `yq` moved to v4.55.1. The 10 Ubuntu 24.04/26.04 0.3.9 and Rocky 9 0.1.7 boxes are assets of this release, while NixOS 0.2.5 from v0.3.8 is still the latest NixOS box. The `ubuntu-26.04-xfs` arm64 0.3.9 box was added on 2026-12-21 after an installer stall ([#142](https://github.com/dasomel/kube-ready-box/issues/142)). According to the release evidence, all 10 passed the Trivy scan (0 fixable CVEs) and the boot check. NixOS cannot be scanned by Trivy, so its scan status is `UNKNOWN`.
 
-There have been nine releases from v0.3.0 (2026-11-01) to v0.3.8, mostly security rebuilds triggered by the daily CVE scan. Functional changes include the daily scan with automatic security issue sync (v0.3.2), standalone-binary scanning and extended readiness checks (v0.3.3), the `tools/release/` release tooling (v0.3.5), and the Ubuntu 26.04 AppArmor fix (v0.3.6). See [Release & Distribution](/oss/en/kube-ready-box/release) for per-release details.
+There have been ten releases from v0.3.0 (2026-11-01) to v0.3.9, mostly security rebuilds triggered by the daily CVE scan. Functional changes include the daily scan with automatic security issue sync (v0.3.2), standalone-binary scanning and extended readiness checks (v0.3.3), the `tools/release/` release tooling (v0.3.5), and the Ubuntu 26.04 AppArmor fix (v0.3.6). See [Release & Distribution](/oss/en/kube-ready-box/release) for per-release details.
 
 HashiCorp is shutting down HCP Vagrant (Vagrant Cloud): new box/registry creation stopped on 2026-10-01, support ended on 2026-11-02, and all hosted boxes are deleted after 2026-12-31 ([announcement](https://developer.hashicorp.com/hcp/docs/vagrant/hcp-vagrant-eol)). Distribution therefore moved to GitHub Releases and GitHub Pages in v0.3.0, and the Ubuntu version line was reset from the Vagrant Cloud-only 1.1.0 to 0.3.x.
 

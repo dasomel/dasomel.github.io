@@ -1,21 +1,29 @@
 ---
 title: ClusterDeck Architecture
-description: Local systems architecture across the Tauri UI, Rust core, OpenSSH, kubeconfig, local DNS, and keychain trust boundaries.
+description: Local systems architecture across the SwiftUI shell, Rust core, OpenSSH, kubeconfig, local DNS, and keychain trust boundaries.
 project: ClusterDeck
 path: clusterdeck/architecture
 order: 1451
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Architecture
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
-ClusterDeck keeps every security-sensitive local systems operation (process execution, file writes, network calls) in the Rust backend, while React presents Profile and connection state. The stack is Tauri 2.12, Rust, React 19, and TypeScript.
+ClusterDeck keeps every security-sensitive local systems operation (process execution, file writes, network calls) in the Rust core, while the SwiftUI shell presents Profile and connection state. v0.10.0 replaced the Tauri 2 + React shell with a native SwiftUI shell ([ADR-0016](https://github.com/dasomel/clusterdeck/blob/v0.10.0/docs/adr/0016-rust-core-swiftui-native-shell.md)). The app no longer embeds a WebView or a Node toolchain, and the connection workflow, privileged operations, and on-disk profile/state formats are unchanged. It requires macOS 14 or later.
+
+| Layer | Location | Role |
+|---|---|---|
+| SwiftUI shell (Swift 6) | `macos/ClusterDeckApp` | Main window and menu bar extra (`MenuBarExtra`), presentation |
+| FFI | `crates/clusterdeck-ffi` | UniFFI bindings: one async `invoke(command, args_json)` plus `startup()` / `shutdown()` |
+| Core | `crates/clusterdeck-core` | All services and command orchestration, with no UI framework dependency |
+
+Command names and argument keys are strings at the boundary; the Swift `ClusterDeckAPI` wrapper is the single typed layer. At launch `startup()` reaps orphaned tunnels, restores tunnels, and runs the local DNS check; on quit `shutdown()` stops the tunnels. A panic inside a command comes back as an error instead of aborting the app.
 
 <Mermaid chart={`flowchart TB
-  UI["Tauri UI (React / TypeScript)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
-  UI -->|Tauri commands| CORE
+  UI["SwiftUI shell (Swift 6)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
+  UI -->|UniFFI: invoke command, JSON| CORE
   subgraph CORE["Rust application core"]
     PROF["Profile store (lossless YAML)"]
     CONN["Connection: SSH · bootstrap · bastion"]
@@ -33,7 +41,7 @@ ClusterDeck keeps every security-sensitive local systems operation (process exec
 
 ## Services
 
-Main modules under `src-tauri/src/services/`:
+Main modules under `crates/clusterdeck-core/src/services/`:
 
 | Area | Modules | Role |
 |---|---|---|
@@ -41,7 +49,7 @@ Main modules under `src-tauri/src/services/`:
 | Connection | `ssh`, `ssh_config`, `discovery`, `verify` | SSH probe and bootstrap, alias generation, `kubectl` verification |
 | kubeconfig | `kubeconfig`, `kube_import` | Fetch and normalize, `~/.kube/config` merge and backups, reading existing contexts |
 | Tunnel | `tunnel` | SSH local forwarding for API servers behind a bastion |
-| Endpoints | `k8s_endpoints`, `ca_trust`, `service_login` | Endpoint discovery, CA trust, revealing logins |
+| Endpoints | `k8s_endpoints`, `endpoint_cache`, `ca_trust`, `service_login` | Endpoint discovery, CA trust, revealing logins |
 | Name resolution | `hosts_file`, `resolver_files`, `local_dns` | `/etc/hosts` block, `/etc/resolver`, DNS responder |
 | Infrastructure | `inventory`, `local_runtime*` | VM inventory, Colima/Lima lifecycle, delete plans |
 | Other | `update_check`, `app_settings`, `clipboard`, `validate`, `process` | Update check, browser/terminal settings, input validation, process execution |

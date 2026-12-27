@@ -4,12 +4,12 @@ description: Classes, defaults, and behaviour of the sensor, inference, routing,
 project: Siqoq
 path: siqoq/adapters
 order: 1704
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq Adapters and Python API
 
-> Based on Siqoq main ce73e0a (2026-12-07) · checked 2026-12-11
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
 
 This page lists which classes in `src/siqoq/` implement each layer of the [architecture](/oss/en/siqoq/architecture), down to constructor defaults and failure behaviour. Classes that need an optional extra defer the import to construction or `open()`, so importing the module always works on a base install.
 

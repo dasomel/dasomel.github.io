@@ -4,12 +4,12 @@ description: 센서·inference·routing·transport·action·GPIO·telemetry 어�
 project: Siqoq
 path: siqoq/adapters
 order: 1704
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq 어댑터와 Python API
 
-> 기준 버전: Siqoq main ce73e0a (2026-12-07) · 2026-12-11 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
 
 [아키텍처](/oss/siqoq/architecture)의 각 계층이 `src/siqoq/`에서 어떤 클래스로 구현되어 있는지, 생성자 기본값과 실패 방식까지 정리합니다. Optional extra가 필요한 클래스는 import를 생성 시점이나 `open()` 시점으로 미뤄서, base install에서도 모듈 import는 항상 됩니다.
 

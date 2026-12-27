@@ -4,12 +4,12 @@ description: Trust boundaries for AI agent inputs, least-privilege agents, promp
 project: OpenForge
 path: openforge/standards/ai-engineering-security
 order: 1028
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # AI-Assisted Engineering Security
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 AI coding agents, LLM tools, and generated instructions are **engineering inputs with execution authority**. They are not trusted merely because they come from an issue, a repository, a document, or a model. The principle is recorded as [ADR-0004](/oss/en/openforge/adr).
 

@@ -12,7 +12,7 @@ solution: "Run the MLOps control plane on K3s/Colima while executing GPU-bound M
 
 ## Project Overview
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-23
 
 **KubeMetal** is a hybrid desktop application that turns an Apple Silicon Mac into a local MLOps workstation.
 

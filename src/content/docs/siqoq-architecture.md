@@ -4,12 +4,12 @@ description: Semantic event와 action contract를 중심으로 한 simulation-to
 project: Siqoq
 path: siqoq/architecture
 order: 1701
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq 아키텍처
 
-> 기준 버전: Siqoq main ce73e0a (2026-12-07) · 2026-12-11 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
 
 <Mermaid chart={`flowchart TB
   INPUT["Frame / Sensor Sample"] --> NORMALIZE["Sensor Adapter"]
@@ -87,7 +87,7 @@ lastModified: 2026-12-11
   POL --> SUM["ScenarioSummary"]
   EV -.-> OUT["events JSONL (optional)"]`} />
 
-`run_scenario()`는 sensor adapter에서 event를 읽어 policy에 통과시키고, event 수·type별 개수·action별 개수·event 순서의 SHA-256 `sequence_hash`·소요 시간을 요약합니다. Catalog runner는 기대 결과가 `error`인 항목에 대해 `FileNotFoundError`, `ValueError`만 허용 목록으로 매칭합니다. 현재 scenario 경로의 adapter는 event를 직접 생성하므로 frame → inference 단계는 이 경로에 포함되지 않습니다.
+`run_scenario()`는 sensor adapter에서 event를 읽어 policy에 통과시키고, event 수·type별 개수·action별 개수·event 순서의 SHA-256 `sequence_hash`·소요 시간을 요약합니다. Catalog runner는 기대 결과가 `error`인 항목에 대해 `FileNotFoundError`, `ValueError`만 허용 목록으로 매칭합니다. 현재 scenario 경로는 mock policy 결정에서 끝납니다. adapter가 event를 직접 생성하므로 frame → inference 단계가 없고, transport와 actuator adapter도 아직 연결되어 있지 않습니다.
 
 ## Fleet / workload 모델
 

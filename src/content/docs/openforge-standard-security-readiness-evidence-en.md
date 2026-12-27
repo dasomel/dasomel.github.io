@@ -4,12 +4,12 @@ description: A contract that normalizes a repository's security and supply-chain
 project: OpenForge
 path: openforge/standards/security-readiness-evidence
 order: 1053
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Security Readiness Evidence
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge defines one tool-neutral record for a repository's security and supply-chain signals. It **normalizes what upstream tools report and does not re-implement them** (OpenSSF Scorecard, SBOM generators, Sigstore, SLSA builders, and so on).
 

@@ -4,12 +4,12 @@ description: "How to enable the NFS Quota Agent's built-in dashboard, its tabs a
 project: "NFS Quota Agent"
 path: nfs-quota-agent/web-ui
 order: 1306
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Web UI
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 The agent binary embeds a single-page HTML dashboard and the `/api/*` endpoints behind it. It runs in the same process as the agent, with no separate frontend deployment.
 
@@ -19,9 +19,31 @@ The agent binary embeds a single-page HTML dashboard and the `/api/*` endpoints 
 - **Helm**: `webUI.enabled=true`, `webUI.addr=":8080"` — the UI port is added to the Service
 - **Standalone**: `nfs-quota-agent ui --path=/data --addr=:8080` — no Kubernetes connection; shows only disk, quota and audit log data. Because the audit log path (`--audit-log`) is always set, the Audit Logs tab is on, while Orphans, Trends, Policies and Quota Policies are off
 
-Open `http://<node-ip>:8080`.
+For the CLI, open `http://<host>:8080`. The chart uses no `hostNetwork` or `hostPort` and exposes the UI only through a `ClusterIP` Service, so port-forward it and open `http://localhost:8080`.
 
-> **Security note**: in v0.6.0 the Web UI has no authentication wired up. The UI server code contains a Bearer-token check middleware, but no CLI flag or Helm value sets it. In Live mode the UI can delete orphan directories, so do not expose the port; narrow access with `networkPolicy.enabled` or use port-forward.
+```bash
+kubectl -n <namespace> port-forward svc/nfs-quota-agent 8080:8080
+```
+
+## Authentication
+
+By default `/api/*` is unauthenticated and the agent logs a warning at startup. With a token set, every `/api/` request needs `Authorization: Bearer <token>` (the page `/` stays public). The token is read only from the `NFS_QUOTA_UI_AUTH_TOKEN` environment variable; there is no flag. Use printable ASCII.
+
+```bash
+openssl rand -hex 32 | tr -d '\n' > token
+kubectl -n <namespace> create secret generic nfs-quota-agent-ui --from-file=token=token
+rm token
+
+helm upgrade --install nfs-quota-agent ./charts/nfs-quota-agent -n <namespace> \
+  --set webUI.enabled=true \
+  --set webUI.auth.existingSecret=nfs-quota-agent-ui
+```
+
+- If the Secret or key (`webUI.auth.secretKey`, default `token`) is missing, the container does not start. If the variable is set but blank, the process exits with an error; with `run --enable-ui` that stops the whole agent, quota enforcement included.
+- The token is read at startup, so restart the DaemonSet after changing it.
+- On `401` the page hides its content and shows a token form. After sign-in it repeats pending reads, but actions such as delete or cleanup must be run again. The token is kept only in that tab's `sessionStorage`.
+- With or without a token, browser write requests from another origin (anything but `GET`, `HEAD`, `OPTIONS`) get 403. Clients without `Origin` / `Sec-Fetch-Site` headers, such as `curl`, are unaffected. A reverse proxy must preserve the `Host` header, and the page cannot be framed.
+- The UI serves plain HTTP. Live mode can delete orphan directories, so narrow access with `networkPolicy.enabled` or port-forward, and put TLS in front of it on untrusted networks.
 
 ## Layout
 
@@ -47,11 +69,11 @@ Tabs appear according to the enabled features.
 ### Orphans tab
 
 - **Scan Now**: run an orphan scan immediately
-- **Clean Up**: shows the dry-run result (scanned and orphan counts) first, then asks for confirmation before bulk cleanup. The button is always shown in the tab, whatever the mode
-- **Delete Selected**: shown with checkboxes only in Live mode (`--cleanup-dry-run=false`); deletes the selected directories after confirmation
+- **Clean Up**: shows the dry-run result (scanned and orphan counts) first, then asks for confirmation before bulk cleanup. The button is shown in the tab whatever the mode, but a real deletion gets 403 when cleanup is disabled or in dry-run, and orphans in their grace period are skipped
+- **Delete Selected**: shown with checkboxes only in Live mode (`--cleanup-dry-run=false`); deletes the selected directories after confirmation. Orphans in their grace period have a disabled checkbox, and the server refuses them with 403
 - Delete requests are refused with 409 on an HA standby instance
 
-> **v0.6.0 behavior note**: the confirmation step of **Clean Up** sends `dryRun: false` to `/api/orphans/cleanup`, and that API checks neither `--cleanup-dry-run` nor `--orphan-grace-period`. So even when the agent runs in dry-run mode, or an orphan is still In Grace Period, confirming **really deletes the listed orphan directories**. **Delete Selected** (`/api/orphans/delete`) checks for Live mode but not the grace period. Only the automatic cleanup loop honors the grace period and dry-run. Where data must be preserved, restrict access to the UI itself.
+> **Upgrade note**: up to v0.6.0, **Clean Up** ignored dry-run and the grace period and could list live data in some layouts. Do not use it on v0.6.0; upgrade first. For the orphan protections and their limits, see the [Optional Features Guide](/oss/en/nfs-quota-agent/features).
 
 ## Conveniences
 
@@ -85,11 +107,12 @@ Tabs appear according to the enabled features.
 curl http://localhost:8080/api/status
 curl "http://localhost:8080/api/audit?limit=100&action=CREATE"
 curl http://localhost:8080/api/quota-policies
+# with a token configured, add -H "Authorization: Bearer $TOKEN" to each command
 ```
 
 ## Endpoint Behavior Details
 
-Based on `internal/ui/server.go` in v0.6.0. All responses are JSON, and errors take the form `{"error": "..."}`.
+Based on `internal/ui/server.go` in v0.7.0. All responses are JSON, and errors take the form `{"error": "..."}`.
 
 | Endpoint | Behavior |
 |---|---|
@@ -99,9 +122,9 @@ Based on `internal/ui/server.go` in v0.6.0. All responses are JSON, and errors t
 | `/api/history/stats` | Entry count, path count, and oldest/newest snapshot times, without a path |
 | `/api/config` | `auditEnabled`, `cleanupEnabled`, `historyEnabled`, `policyEnabled`, `quotaPolicyEnabled` |
 | `/api/orphans/scan` | POST only (405 otherwise). Returns the freshly scanned list and count |
-| `/api/orphans/cleanup` | POST only. Body `{"dryRun": true}` (or `dry_run`); dry-run when omitted. Responds with `scanned`, `orphaned`, `cleaned`. With `dryRun: false` it deletes every detected orphan without checking whether auto-cleanup is enabled, the dry-run setting or the grace period. A real deletion request gets 409 on standby |
-| `/api/orphans/delete` | POST only. Body `{"path": "..."}`. 403 if auto-cleanup is off or in dry-run, 409 on standby, 404 if the path is not in the current orphan list |
+| `/api/orphans/cleanup` | POST only. Body `{"dryRun": true}` (or `dry_run`); dry-run when omitted. Responds with `scanned`, `orphaned`, `eligible`, `skipped`, `cleaned`; orphans in their grace period are `skipped`. `dryRun: false` gets 403 when auto-cleanup is off or in dry-run, and 409 on standby |
+| `/api/orphans/delete` | POST only. Body `{"path": "..."}`. 403 if auto-cleanup is off, in dry-run, or the orphan is in its grace period, 409 on standby, 404 if the path is not in the current orphan list |
 
 - Orphan deletions done from the UI are recorded as `CLEANUP` entries when the audit log is on.
-- Every `/api/*` path except `/` goes through the auth middleware, but with no way to set a token it always passes in v0.6.0.
+- Every `/api/*` path goes through the auth middleware. With a token set, a missing `Bearer ` scheme or wrong value gets `401` (`WWW-Authenticate: Bearer`); without one, requests pass.
 - The UI server uses a 10s read, 5s header-read, 30s write and 120s idle timeout.

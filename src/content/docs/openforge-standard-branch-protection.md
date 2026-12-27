@@ -4,12 +4,12 @@ description: main 병합 전 필수 상태 검사, 프로젝트 등급별 보호
 project: OpenForge
 path: openforge/standards/branch-protection
 order: 1050
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 브랜치 보호 및 정리
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 CI는 정식 브랜치(`main`) 병합이 통과한 상태 검사에 묶여 있을 때만 품질을 보장합니다. 이 표준은 OpenForge 정렬 저장소의 기본 필수 상태 검사를 정하고, [ADR-0003](https://github.com/dasomel/openforge/blob/main/docs/adr/0003-risk-based-oss-security-governance.md)의 리스크 기반 거버넌스에 맞춰 보증과 메인테이너 속도의 균형을 잡습니다.
 
@@ -22,6 +22,9 @@ CI는 정식 브랜치(`main`) 병합이 통과한 상태 검사에 묶여 있�
 | `adr-validation` | `ci.yml` | ADR 쌍, 상태, 날짜, 인덱스 동기화 (ADR 저장소) |
 | `supply-chain` | `ci.yml` | 의존성 인테이크 정책, 불변 action SHA 고정 |
 | `compliance-tests` | `ci.yml` | 준수 감사 엔진의 단위·스모크 테스트 |
+| `rust-quality` | `ci.yml` | Rustfmt, Clippy, 테스트, 릴리스 빌드, 온톨로지 검증, 커밋된 위키 검사 (Rust 저장소) |
+| `portfolio-validation` | `ci.yml` | 포트폴리오 레지스트리, 생성물, 거버넌스 증거 검증 (`openforge`) |
+| `agent-contract` | `ci.yml` | 에이전트 지침·스킬 계약 strict 감사 |
 | `test` / `build` | 프로젝트별 CI | 단위 테스트, 정적 분석, 산출물 빌드 |
 
 ## 프로젝트 등급별 모델
@@ -38,6 +41,10 @@ bash templates/scripts/plan-branch-protection.sh OWNER/REPO main
 # 기준 보호 규칙 적용 (저장소 관리자 권한 필요)
 bash templates/scripts/plan-branch-protection.sh OWNER/REPO main --apply
 ```
+
+계획 스크립트는 브랜치 최신 커밋에서 관측된 검사 이름만 강제합니다. `rust-quality`, `portfolio-validation`, `agent-contract`는 해당 job을 실행하는 저장소에만 적용됩니다.
+
+`--apply`는 이미 필수인 검사를 모두 유지하고 계획한 검사를 추가하며, 기존 보호 설정을 읽을 수 없으면 아무것도 바꾸지 않고 중단합니다. 그 외 보호 설정은 보존하지 않습니다. strict 상태 검사를 설정하고, 관리자 강제를 끄고, PR 리뷰 요구와 push 제한을 제거하며, 지정하지 않은 옵션은 GitHub 기본값으로 둡니다. 이미 보호 중인 브랜치에 적용하기 전에 해당 설정을 확인하세요.
 
 `check-branch-protection.sh`로 현재 보호 상태를 감사할 수 있습니다.
 

@@ -4,12 +4,12 @@ description: BEHAVIOR.md 행동 명세와 구조화된 trace, 결정론적 평�
 project: OpenForge
 path: openforge/standards/agent-evaluation
 order: 1046
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 에이전트 행동 평가
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 행동 **명세**와 행동 **평가**를 분리합니다. `BEHAVIOR.md`는 반복되는 행동 기준을 정의하고, trace 평가는 관찰 가능한 실행 증거가 그 행동을 뒷받침하는지 판단합니다.
 

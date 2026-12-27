@@ -4,12 +4,12 @@ description: 저장소의 보안·공급망 신호를 도구 중립적인 하나
 project: OpenForge
 path: openforge/standards/security-readiness-evidence
 order: 1053
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 보안 준비도 증거
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 저장소의 보안·공급망 신호를 하나의 도구 중립 레코드로 정의합니다. 업스트림 도구(OpenSSF Scorecard, SBOM 생성기, Sigstore, SLSA 빌더 등)가 보고한 결과를 **정규화할 뿐 재구현하지 않습니다**.
 

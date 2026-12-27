@@ -4,12 +4,12 @@ description: Decision records on the monorepo consolidation, the Skaffold-based 
 project: Narwhal Portal
 path: narwhal-portal/adr
 order: 1204
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Architecture Decision Records
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 Architecture decision records (ADRs) relevant to Narwhal Portal. Repository-wide ADRs live in the narwhal repository under `docs/adr/`, and portal-internal ADRs under `portal/docs/`.
 
@@ -33,4 +33,4 @@ Architecture decision records (ADRs) relevant to Narwhal Portal. Repository-wide
 - **Context**: the Cost Insights default rates (`COST_CPU_HOURLY=0.04`, `COST_MEM_GB_HOURLY=0.005`, `COST_STORAGE_GB_HOURLY=0.0001`) were placeholders with no derivation.
 - **Proposal**: define cost display as showback for awareness and comparison, not chargeback, and derive the monthly cost from hardware and storage depreciation (36-month straight line) plus power. The cluster's share of a shared host is set by an allocation ratio β, with CPU and memory weighted 0.65 : 0.35, a 730-hour monthly factor, and KRW as the currency.
 
-The narwhal repository's ADR-0002 (agent execution evidence chain, Proposed) does not cover the portal, so it is not listed here.
+The narwhal repository's ADR-0002 (agent execution evidence chain, Proposed) is not a portal ADR, so it is not listed here. The v1.2.0 node tuning approval ledger does implement its spend-once requirement, although keeping the consumption history across restarts (D-EV-8) is not met yet (`portal/docs/IMPLEMENTATION-STATUS.md`).

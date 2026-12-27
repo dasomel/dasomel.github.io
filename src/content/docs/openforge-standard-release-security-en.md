@@ -4,12 +4,12 @@ description: The trust boundary between build and distribution, artifact freeze,
 project: OpenForge
 path: openforge/standards/release-security
 order: 1034
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Release Security
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Release is **a distinct trust boundary between building software and distributing it**.
 

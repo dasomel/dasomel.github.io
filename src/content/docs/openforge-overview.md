@@ -4,12 +4,12 @@ description: 오픈소스 프로젝트 Blueprint와 엔지니어링 표준, 재�
 project: OpenForge
 path: openforge/overview
 order: 1000
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # OpenForge 문서 개요
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 **OpenForge**는 오픈소스 프로젝트를 일관된 엔지니어링 기준으로 만들고, 발전시키고, 배포하고, 유지보수하기 위한 **Project Blueprint + Engineering Standards**입니다. 프레임워크가 아니며 특정 언어, 클라우드, 런타임, 애플리케이션 아키텍처를 강제하지 않습니다.
 

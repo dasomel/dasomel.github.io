@@ -4,12 +4,12 @@ description: OpenForge core principles, the engineering operating model, evidenc
 project: OpenForge
 path: openforge/concepts
 order: 1001
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Core Concepts
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge treats a repository as an **engineering execution context**, not only as source storage. In the repository's words, the goal is to turn engineering intent into reproducible, testable, reviewable, and recoverable systems.
 

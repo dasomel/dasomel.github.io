@@ -4,12 +4,12 @@ description: PV watch와 reconcile 큐, 파일시스템 quota 백엔드, project
 project: NFS Quota Agent
 path: nfs-quota-agent/architecture
 order: 1301
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 스토리지 아키텍처
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입니다. Kubernetes API에서 PV 상태를 읽고, NFS 서버 노드의 로컬 파일시스템에 quota 명령을 실행합니다. 별도의 gRPC/CSI 인터페이스는 없으며, 외부와의 접점은 Kubernetes API, Prometheus 메트릭 HTTP 서버, 선택적 Web UI HTTP 서버입니다.
 
@@ -36,7 +36,7 @@ NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입
 
 | 패키지 | 역할 |
 |---|---|
-| `internal/agent` | PV watch, reconcile 큐, `ensureQuota`, 주기 full sync, orphan 탐지, HA 게이트, 단계별 타이밍 |
+| `internal/agent` | PV watch, reconcile 큐, `ensureQuota`, 주기 full sync, 강제 상태 확인, 경로 재사용 인계, orphan 탐지, HA 게이트, 단계별 타이밍 |
 | `internal/quota` | 파일시스템 감지, XFS/ext4/Btrfs 적용, `/etc/projects`·`/etc/projid` 관리와 매핑 캐시, 리포트 파싱 |
 | `internal/pvpath` | PV → 로컬 경로 변환 |
 | `internal/quotapolicy` | `QuotaPolicy` 조회·우선순위 결정·유효 quota 계산·status 기록 |
@@ -60,7 +60,7 @@ NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입
   W->>Q: PV key enqueue (중복 합치기)
   Q->>E: worker가 처리
   E->>E: 전역 mutex 획득, HA active 확인
-  E->>E: 경로 · project ID · 크기 결정
+  E->>E: 경로 · limit 강제 여부 · project ID · 크기 결정
   E->>FS: project 파일 갱신 + limit 적용
   FS-->>E: 완료
   E->>FS: read-back 검증
@@ -74,12 +74,15 @@ NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입
 - **주기 full sync**: `--sync-interval`(기본 30s)마다 전체 PV를 다시 조회해 누락·drift를 보정합니다. `QuotaPolicy`도 이 주기에서 다시 해석됩니다.
 - **검증**: 적용 후 quota 도구의 리포트를 다시 읽어 설정된 limit을 확인합니다. 불일치는 `nfs_quota_agent_verification_failures_total`로 집계됩니다. 이 검증은 도구의 기록을 확인하는 것이며, 디렉터리 inode가 실제로 해당 project에 묶였는지까지 증명하지는 않습니다.
 - **축소 가드**: 새 limit이 현재 사용량보다 작아지는 변경(이전 quota 기록이 없는데 이미 데이터가 있는 디렉터리 포함)은 거부되고 이전 limit이 유지됩니다. 사용량을 확인할 수 없을 때도 거부합니다(fail-closed).
+- **강제 상태 확인**(v0.7.0): 시작 시와 매 full sync마다 커널에 강제 여부를 묻습니다(XFS/ext4는 `xfs_quota -x -f -c 'state -p'`, Btrfs는 qgroup 활성 여부). 강제되지 않는 동안에는 quota를 적용하지 않고 PV를 `failed`(`LimitsNotEnforced`)로 표시하며, 켜지면 스스로 복구합니다. HA standby는 확인하지 않습니다.
+- **정책을 읽지 못할 때**(v0.7.0): `QuotaPolicy`나 PVC 라벨 조회가 실패하면 마지막으로 읽은 값을 씁니다. 판단에 필요한 값을 한 번도 읽지 못했으면 이미 걸린 limit은 올리지도 내리지도 않고, 그 값이 요청 크기와 다르거나 읽을 수 없으면 `failed`(`PolicyUnavailable`)로 둡니다.
 
 ## Project ID와 project 파일
 
 - project 이름은 `nfs.io/project-name` annotation 값, 없으면 `pv_` + PV 이름(하이픈은 밑줄, 최대 32자)입니다.
 - project ID는 이름의 FNV 계열 해시에서 시작하고, 이미 다른 이름이 쓰는 ID면 다음 값을 탐색합니다. orphan으로 남은 기존 ID도 사용 중으로 취급합니다.
 - XFS/ext4는 `/etc/projects`(ID:경로)와 `/etc/projid`(이름:ID)를 호스트에서 hostPath로 마운트해 사용합니다. 파일에서 줄을 지우며 고쳐 쓰기 전 `--state-dir`(기본 `/var/lib/nfs-quota-agent`)에 `.bak` 백업을 두고 fsync하며, 에이전트가 다음에 시작할 때 남아 있는 백업이 있으면 그것으로 두 파일을 복구합니다. 이어서 두 파일 중 한쪽에만 있는 project ID를 찾아 로그로 보고하며, 자동으로 고치지는 않습니다. `--state-dir`를 비우면 백업 없이 동작합니다.
+- 삭제된 볼륨과 같은 경로를 새 PV가 쓰면(예: `<namespace>/<pvc>`로 PVC 재생성), XFS/ext4에서는 남아 있는 파일까지 새 PV의 project로 옮기고 새 limit을 겁니다(v0.7.0). 다른 Bound PV가 그 경로나 project를 쓰거나, 남은 데이터가 새 limit보다 크거나, 기존 매핑이 에이전트가 만든 것으로 보이지 않으면(`nfs.io/project-name`을 지정했던 볼륨 포함) 거부하고 `failed`로 둡니다.
 - project 이름은 공백·따옴표·제어 문자·`:`를 포함하거나, `Project`와 같거나, `#`·`-`로 시작하면 거부됩니다. quota 도구는 셸을 거치지 않고 인자 배열로 실행됩니다.
 - v0.6.0부터 두 파일의 파싱 결과를 파일 메타데이터(device, inode, size, mtime, ctime) 기준으로 캐시합니다. PV 수가 늘수록 반복 읽기·파싱 비용이 커지던 부분을 줄이기 위한 것이며, `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 비활성화할 수 있습니다.
 
@@ -89,16 +92,18 @@ NFS Quota Agent는 Go로 작성된 단일 바이너리(`cmd/nfs-quota-agent`)입
 
 | 백엔드 | 적용 명령 | 비고 |
 |---|---|---|
-| XFS | `xfs_quota -x -c 'project -s -p <path> <id>'` → `limit -p bhard=<KiB>k <id>` | `prjquota` 마운트 필요 |
-| ext4 | `chattr -R +P -p <id> <path>` → `setquota -P ...` | 재귀 `chattr` 실패 시 디렉터리별로 재시도 |
+| XFS | `xfs_quota -x -c 'limit -p bhard=<KiB>k <id>'` → `project -s -p <path> <id>` | `prjquota` 마운트 필요 |
+| ext4 | `setquota -P ...` → `chattr -R +P -p <id> <path>` | 재귀 `chattr` 실패 시 디렉터리별로 재시도 |
 | Btrfs | `btrfs qgroup limit <size> <path>` | 대상이 subvolume이 아니면 에러 |
+
+v0.7.0부터는 ID에 limit을 먼저 걸고 디렉터리를 옮깁니다. 중간에 실패해도 limit 없는 디렉터리가 남지 않게 하기 위한 순서입니다.
 
 XFS와 ext4는 도구가 KB 단위로 받기 때문에 요청 바이트를 1KiB 단위로 내림해 적용합니다. 실제 적용된 값은 PV의 `nfs.io/enforced-limit-bytes` annotation에서 확인할 수 있습니다.
 
 ```bash
 # 예: XFS에서 project 101에 10GiB(=10485760KiB) hard limit
-xfs_quota -x -c 'project -s -p /export/default/my-pvc 101' /export
 xfs_quota -x -c 'limit -p bhard=10485760k 101' /export
+xfs_quota -x -c 'project -s -p /export/default/my-pvc 101' /export
 ```
 
 한도를 넘는 쓰기는 커널이 거부합니다. ext4는 보통 `EDQUOT`(Disk quota exceeded), XFS는 `ENOSPC`(No space left on device)로 나타납니다.

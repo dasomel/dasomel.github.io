@@ -3,12 +3,12 @@ title: "사용법"
 description: "Kube-Ready-Box를 활용한 Vagrantfile 작성, Provider 설정 및 K8s 설치 가이드"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # 사용법
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
 
 ## Vagrantfile 설정 및 활용
 
@@ -87,7 +87,7 @@ sudo systemctl restart containerd && sudo systemctl enable containerd
 
 ```bash
 # 원하는 Kubernetes 버전 설정
-K8S_VERSION="v1.31"
+K8S_VERSION="v1.37"
 curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/Release.key" | \
   sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/ /" | \

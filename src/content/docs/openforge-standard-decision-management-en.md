@@ -4,12 +4,12 @@ description: Managing durable cross-project decisions as ADRs — decision layer
 project: OpenForge
 path: openforge/standards/decision-management
 order: 1049
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Decision Management Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge manages durable cross-project engineering decisions as first-class project artifacts. The normative rule is simple: **if a change alters a reusable OpenForge default and future maintainers are likely to ask why, evaluate it for an ADR before merge.**
 
@@ -59,7 +59,7 @@ For non-trivial OpenForge changes, reviewers SHOULD answer:
 
 ## Periodic Audit
 
-Periodically audit for standards with durable rationale but no ADR, ADRs not linked from their standards, accepted ADRs whose implementation has drifted, duplicated or contradictory decisions, stale exceptions or migrations, and English/Korean drift. The repository's decision map (`docs/decision-map.md`) traces ADRs to standards and enforcement and currently covers ADRs 0001–0012. See the [ADR](/oss/en/openforge/adr) page for the full list.
+Periodically audit for standards with durable rationale but no ADR, ADRs not linked from their standards, accepted ADRs whose implementation has drifted, duplicated or contradictory decisions, stale exceptions or migrations, and English/Korean drift. The repository's decision map (`docs/decision-map.md`) traces ADRs to standards and enforcement and currently covers ADRs 0001–0016. See the [ADR](/oss/en/openforge/adr) page for the full list.
 
 ## Canonical Source
 

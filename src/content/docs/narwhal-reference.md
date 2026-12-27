@@ -4,12 +4,12 @@ description: Make 타깃, 운영·유지보수 스크립트, 키 회전, 단일 
 project: Narwhal
 path: narwhal/reference
 order: 1111
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # 운영 도구 레퍼런스
 
-> 기준 버전: narwhal v1.5.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
 
 설치 스크립트(`scripts/cluster/`의 번호 붙은 단계)와 회귀 스위트 외에, 저장소에는 운영자가 직접 실행하는 도구가 있습니다. 이 페이지는 그 도구들의 용도와 인자를 정리합니다. 설치 순서는 [설치 & 구성](/oss/narwhal/installation), 검증 스위트는 [회귀 검증 & 카오스](/oss/narwhal/testing)를 참고하세요.
 
@@ -24,13 +24,14 @@ lastModified: 2026-12-11
 | `make test` | `regression-check-kakao.sh --static`을 JSON 리포트와 함께 실행하고 라이브 클러스터 검증 명령을 안내 |
 | `make e2e` | `regression-check-kakao.sh` 전체(정적 + 런타임, 클러스터 필요) |
 | `make security` | `scripts/`, `gitops/`에서 하드코딩된 `password:` 값과 개인키 블록만 찾는 좁은 grep (시크릿 스캐너 대체 아님) |
-| `make license` | `component-licenses.tsv`를 업스트림 기준으로 재확인(`--check`)하고 라이선스 정책 검사 |
+| `make license-offline` / `make license` | `license-offline`은 라이선스 정책과 SBOM 인벤토리 완전성을 네트워크 없이 검사. `license`는 여기에 `component-licenses.tsv`의 업스트림 재확인(`--check`)을 더함 |
+| `make versions` | `versions/*.yaml`에서 `VERSIONS.md` 표와 Portal의 OSS 버전 JSON을 다시 생성 |
 | `make sbom BUNDLE=<dir>` | 조립된 폐쇄망 번들의 CycloneDX SBOM 생성 |
 | `make clean` | 로컬 `narwhal-airgap-bundle-*` 삭제 (실행 중인 VM은 건드리지 않음) |
 | `make build` / `package` / `release` / `attest` / `fmt` | 단일 빌드 산출물, 자동 태그 푸시, 서명·provenance, 포매터가 없다는 안내만 출력 |
 | `make research-check` | 리서치 증거 기록 검사 |
 
-`make attest`가 안내하듯 v1.5.0 릴리스는 서명이나 빌드 provenance attestation이 없습니다. 릴리스는 `v*` 태그를 푸시하면 워크플로가 CHANGELOG의 해당 절을 릴리스 노트로 씁니다.
+릴리스는 `v*` 태그를 푸시하면 워크플로가 CHANGELOG의 해당 절을 릴리스 노트로 쓰며, 절이 비어 있으면 실패합니다. v1.6.0 릴리스에는 `sbom.cdx.json`, `sbom.spdx.json`, `release-evidence.json`과 각 `.sha256`이 첨부돼 있습니다. `make attest`가 안내하듯 서명과 빌드 provenance attestation은 없습니다.
 
 ## 2. 호스트·노드 점검
 
@@ -49,6 +50,23 @@ lastModified: 2026-12-11
 | `scripts/cluster/nfs-root-squash-align.sh [--apply]` | master-1에서 root로 실행. `root_squash` export에 맞게 각 nfs-csi PV 디렉터리의 root 소유 항목을 워크로드 UID로 바꿈. 기본은 계획만 출력하는 dry run, `/etc/exports`는 건드리지 않음. 종료 코드 0 정상, 1 오류, 3 건너뛴 PV, 4 읽을 수 없는 PV |
 
 재부팅 뒤 자동으로 도는 복구 유닛(boot-heal, cluster-heal)은 [Day-2 운영 & 재해복구](/oss/narwhal/operations)에 정리했습니다.
+
+### 업그레이드와 하드닝 (v1.6.0)
+
+기존 클러스터를 설치 스크립트의 상태에 맞추는 도구입니다. 대부분 dry run이 기본이며 적용 전에 각 런북을 확인합니다.
+
+| 스크립트 (`scripts/ops/`) | 용도 |
+|---|---|
+| `upgrade-k8s.sh` | 게이트가 있는 Kubernetes 업그레이드. 절차는 [호환성 행렬 & 업그레이드](/oss/narwhal/upgrade-compatibility) |
+| `reconcile-cilium-hardening.sh` | 기존 클러스터의 Cilium 하드닝·라우팅 값 정렬. minor 업그레이드는 preflight 확인 인자가 필요 |
+| `apply-control-plane-security-context.sh`, `apply-control-plane-flags.sh`, `apply-apiserver-admission.sh` | 컨트롤 플레인 static Pod 보안 설정, 플래그, admission 설정 적용 |
+| `apply-kubelet-kernel-defaults.sh`, `apply-kubelet-serving-tls.sh` | kubelet `protectKernelDefaults`, CA 서명 서빙 인증서를 단계별 적용 |
+| `apisix-etcd-tls-rollout.sh` | `apisix-etcd` mTLS 전환 (fail-closed, 백업·롤백 포함) |
+| `migrate-pv-ownership.sh` | 워크로드 UID 변경에 맞춰 NFS PV 소유권 이전 |
+| `move-system-addons.sh` | `metrics-server`와 `kubelet-csr-approver`를 `platform-system`으로 이동 |
+| `render-cis-benchmark.py`, `cis-benchmark-recorder.sh` | kube-bench 결과 기록 CronJob 생성·실행 |
+
+`scripts/test/conformance/run-conformance.sh`는 CNCF conformance 실행기이지만 v1.38.0에 대해 실행하거나 제출한 적은 없습니다.
 
 ## 4. 키와 자격 증명 회전
 
@@ -82,6 +100,7 @@ lastModified: 2026-12-11
 | `static-pod-manifest-check.sh --expected FILE` | kubelet static pod 입력 파일을 SHA-256 인벤토리와 대조 |
 | `s3-client-check.py` | SeaweedFS S3 클라이언트별 put·multipart(11MiB)·get·delete, 다른 버킷 쓰기와 익명 list 거부 |
 | `security-db-bundle-check.sh --root DIR` | 오프라인 보안 DB 번들과 provenance 매니페스트 |
+| `tempo-block-version-audit.py` | Tempo 3.x 전환 전에 `tempo` 버킷의 블록 형식(vParquet2 등) 읽기 전용 점검 |
 | `upgrade-bundle-check.py --root DIR` | 업그레이드 번들 내용, 의존성, `docs/common/compatibility-matrix.json`의 지원 버전 |
 
 ## 7. narwhalctl (이벤트 계약 검증기)

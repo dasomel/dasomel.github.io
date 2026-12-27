@@ -10,7 +10,7 @@ problem: "Perception-to-action workflows become difficult to reuse and verify wh
 solution: "Separate sensor, inference, transport, policy, and action implementations behind adapters while keeping semantic event and action contracts stable"
 ---
 
-> Based on Siqoq main ce73e0a (2026-12-07) · checked 2026-12-11
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
 
 ## Project Overview
 
@@ -29,13 +29,13 @@ This direction is inspired by the Microsoft Physical AI Toolchain's T0–T5 grad
 
 ## What Changed Since 2026-09
 
-Since the last docs update (2026-09-14), 74 commits have landed on main. They fall into three periods.
+Since the last docs update (2026-09-14), 78 commits have landed on main. They fall into three periods.
 
 | Period | Main changes |
 |---|---|
 | 2026-09-17 to 09-23 | Versioned semantic event schema and transport abstraction, recorded-video/USB-webcam sensors, ONNX Runtime inference adapter, scenario runner and catalog, mock actuator and GPIO, mock LiDAR/depth/IMU sensors, capability discovery, ARM64 container, workload spec, fleet inventory and placement, local/cloud routing, skill catalog, decision trace, local web dashboard |
 | 2026-09-28 to 09-29 | Dashboard `/guide` page and ko/en switch, `/api/snapshot` made write-free, fix for a device-handle leak when re-opening the webcam, bilingual foundation docs (vision, landscape, research notes) |
-| 2026-10 to 12 | Agent instructions restructured around `AGENTS.md`, re-verification record for the sim-to-edge Agent Skill, OpenForge research evidence recorder/validator scripts, and a weekly GitHub Actions evidence backfill |
+| 2026-10 to 12 | Agent instructions restructured around `AGENTS.md`, re-verification record for the sim-to-edge Agent Skill, OpenForge research evidence recorder/validator scripts, a weekly GitHub Actions evidence backfill, implementation-status/maturity/spec docs checked against the code, and higher dev tool version floors |
 
 The last change under `src/siqoq/` is from 2026-09-29 (#80); later commits cover docs, agent instructions, and research evidence collection.
 
@@ -143,7 +143,7 @@ make container-run-native   # build + run for the host architecture, no emulatio
 
 ## Current Status — Implemented vs. Planned
 
-`docs/testing.md` states plainly that "a passing `make verify` does not prove camera/device, ONNX/TensorRT, NATS/MQTT, ROS 2, Kubernetes/K3s, or real actuator behavior." The split below is based on the code and tests at main `ce73e0a`.
+`docs/testing.md` states plainly that "a passing `make verify` does not prove camera/device, ONNX/TensorRT, NATS/MQTT, ROS 2, Kubernetes/K3s, or real actuator behavior." The split below is based on the code and tests at main `6edac62`.
 
 **Implemented and backed by tests (all at mock/fixture/simulation level):**
 
@@ -185,6 +185,9 @@ Against the S0–S5 model, the software paths for S0 (laptop/synthetic data) and
 | Product boundary and current status | [Overview](/oss/en/siqoq/overview/) |
 | Stable contracts and adapter structure | [Architecture](/oss/en/siqoq/architecture/) |
 | Executable development and verification scope | [Development](/oss/en/siqoq/development/) |
+| CLI commands and options | [CLI Reference](/oss/en/siqoq/cli/) |
+| Adapters and Python API | [Adapters and Python API](/oss/en/siqoq/adapters/) |
+| Local web dashboard | [Dashboard](/oss/en/siqoq/dashboard/) |
 
 ## Project Relationship
 

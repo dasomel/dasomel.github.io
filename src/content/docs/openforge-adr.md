@@ -4,12 +4,12 @@ description: OpenForge ADR 0001–0016 목록, ADR이 필요한 기준, 상태 �
 project: OpenForge
 path: openforge/adr
 order: 1009
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 아키텍처 결정 기록 (ADR)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 표준 저장소이므로 변경 하나가 여러 하위 OSS 프로젝트에 영향을 줍니다. 그래서 중요한 결정은 **현재 규칙이 무엇인지**뿐 아니라 **왜 선택했는지**, 어떤 대안을 기각했는지, 나중에 어떻게 안전하게 대체할 수 있는지를 남깁니다.
 

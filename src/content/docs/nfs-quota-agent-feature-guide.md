@@ -4,12 +4,12 @@ description: QuotaPolicy CRD 사양과 우선순위, PV annotation, Kubernetes E
 project: NFS Quota Agent
 path: nfs-quota-agent/feature-guide
 order: 1302
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 기능 및 CRD 가이드
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 에이전트의 기본 동작은 **PV capacity를 그대로 파일시스템 hard limit으로 적용**하는 것입니다. 이 문서는 그 위에 얹히는 선언적 정책(`QuotaPolicy`), 결과를 확인하는 수단(PV annotation, Events, 메트릭)을 정리합니다.
 
@@ -94,7 +94,8 @@ Web UI의 **Quota Policies** 탭과 `/api/quota-policies`는 CRD를 읽기만 �
 | Annotation | 기록 주체 | 의미 |
 |---|---|---|
 | `nfs.io/project-name` | 사용자(선택) | project 이름 지정. `Project`, `#` 또는 `-`로 시작하는 값은 `repquota -P` 출력과 충돌하므로 거부 |
-| `nfs.io/quota-status` | 에이전트 | `pending`, `applied`, `failed` |
+| `nfs.io/quota-status` | 에이전트 | `applied`(limit을 설정·read-back했고 마지막 확인 때 강제됨), `failed`. 없으면 미처리 |
+| `nfs.io/quota-status-reason` | 에이전트 | `failed`일 때만 설정되는 원인 값(v0.7.0, 아래 표) |
 | `nfs.io/enforced-limit-bytes` | 에이전트 | 파일시스템에 실제 적용된 hard limit(바이트). KiB 내림이나 정책 적용으로 PV capacity와 다를 수 있음 |
 | `nfs.io/policy-decision` | 에이전트 | 적용된 QuotaPolicy 결정. 정책이 없으면 제거 |
 
@@ -102,19 +103,31 @@ Web UI의 **Quota Policies** 탭과 `/api/quota-policies`는 CRD를 읽기만 �
 kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.annotations.nfs\.io/quota-status}{"\t"}{.metadata.annotations.nfs\.io/enforced-limit-bytes}{"\n"}{end}'
 ```
 
+`failed`의 원인 값은 다음과 같습니다. 모르는 값이나 값이 없는 경우는 `EnforcementFailed`처럼 다룹니다.
+
+| Reason | 원인 | limit 적용 여부 |
+|---|---|---|
+| `LimitsNotEnforced` | 파일시스템에 quota가 없거나 강제하지 않음 | 없음 |
+| `UnsafeShrinkRejected` | 새 limit이 사용량보다 작거나 사용량을 읽지 못함 | 이전 limit(있었다면) |
+| `EnforcementFailed` | 설정 또는 read-back 실패 | 알 수 없음 |
+| `FilesystemUnavailable` | 볼륨 디렉터리가 사라짐 | 없음 |
+| `PolicyUnavailable` | 정책·PVC 라벨을 읽지 못해 요청할 크기가 걸린 limit과 다르거나, limit을 읽지 못함 | 기존 값 유지(읽지 못하면 알 수 없음) |
+| `ProjectIDExhausted` | 빈 project ID가 없음 | 이전 limit(있었다면) |
+| `StorageClassBindingPathFallbackRejected` | StorageClass 조건 정책이 걸리는데 PV 경로가 `--nfs-server-path` 밖 | 이전 limit(있었다면) |
+
 ## Kubernetes Events
 
 `--enable-events`(Helm `events.enabled=true`)를 켜면 PV를 대상으로 `events.k8s.io/v1` Event를 발행합니다. reporting controller는 `nfs-quota-agent`이며, 같은 메시지는 일정 시간(sync 주기의 두 배) 안에서 중복 억제됩니다.
 
 | Reason | 상황 |
 |---|---|
-| `QuotaApplied` / `QuotaApplyFailed` | quota 적용 성공 / 실패 |
+| `QuotaApplied` / `QuotaApplyFailed` | quota 적용 성공 / 실패(limit이 강제되지 않는 경우 포함) |
 | `QuotaVerificationFailed` | 적용 후 read-back 불일치 |
 | `PolicyClamped` / `PolicyRejected` | QuotaPolicy가 `maxQuota`로 크기를 줄임 / StorageClass 바인딩 경로에서 적용 거부 |
 | `QuotaShrinkRejected` | 현재 사용량보다 작은 limit으로의 축소 거부(전환 시 한 번) |
 | `QuotaDrifted` | 디스크의 limit이 에이전트가 적용한 값과 달라짐 |
 
-`QuotaNearLimit`, `QuotaExceeded` reason도 코드에 정의되어 있지만 v0.6.0에서는 발행되지 않습니다. 사용량 임계 알림은 메트릭 기반 PrometheusRule로 받습니다.
+`QuotaNearLimit`, `QuotaExceeded` reason도 코드에 정의되어 있지만 v0.7.0에서는 발행되지 않습니다. 사용량 임계 알림은 메트릭 기반 PrometheusRule로 받습니다.
 
 Helm에서 켜면 ClusterRole에 `events.k8s.io` create/patch 권한이 추가됩니다. PV는 클러스터 범위 객체라서, 어느 네임스페이스에서든 events를 읽을 수 있는 사용자는 모든 PV의 quota Event를 볼 수 있습니다. 멀티테넌트 클러스터에서는 이 점을 검토한 뒤 켭니다.
 

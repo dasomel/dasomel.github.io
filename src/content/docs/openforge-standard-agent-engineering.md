@@ -4,12 +4,12 @@ description: 저장소 지침을 엔지니어링 통제로 다루는 계층형 �
 project: OpenForge
 path: openforge/standards/agent-engineering
 order: 1043
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 에이전트 엔지니어링 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 저장소 지침을 모든 코딩 취향을 쌓아 두는 곳이 아니라 **엔지니어링 통제**로 다룹니다. 관련 결정은 [ADR-0008](https://github.com/dasomel/openforge/blob/main/docs/adr/0008-layer-agent-instructions-and-keep-root-context-small.md)(지침 계층화, 작은 루트 컨텍스트)과 [ADR-0009](https://github.com/dasomel/openforge/blob/main/docs/adr/0009-evidence-first-agent-verification-and-convergence.md)(증거 우선 검증과 수렴)입니다.
 
@@ -69,6 +69,10 @@ formatter / linter / tests / policy-as-code / CI
 
 활동은 진척이 아닙니다. 실패한 시도는 문제를 좁히거나 증거를 개선하거나 중단을 정당화할 때만 유용합니다.
 
+## 판단 가이드 (비강제)
+
+[Agent 작업을 위한 엔지니어링 판단 기준](https://github.com/dasomel/openforge/blob/main/docs/engineering-judgment-ko.md)은 pstack(MIT, Lauren Tan)을 정리한 아홉 가지 원칙(최소 변경, 근본 원인, 전제 공격, 재실행 가능한 도구, 검증 가능한 단위, 동작 테스트, 숫자 설명, 공유 상태 분리·멱등, 솔직함)에 증거 보강과 orchestrator 가이드를 더한 문서입니다. 스크립트·테스트·CI로 강제되지 않으며 **측정된 효과는 아직 없습니다.**
+
 ## 컨텍스트 희석 통제와 감사
 
 - 루트 지침을 간결하게 유지하고, 반복 워크플로는 좁게 트리거되는 skill/behavior로 옮깁니다.
@@ -112,3 +116,4 @@ formatter / linter / tests / policy-as-code / CI
 
 - [Agent Engineering Standard](https://github.com/dasomel/openforge/blob/main/docs/agent-engineering.md)
 - [Model-Agnostic Agent Instruction Design](https://github.com/dasomel/openforge/blob/main/docs/model-agnostic-agent-instructions.md)
+- [Engineering Judgment for Agent Work](https://github.com/dasomel/openforge/blob/main/docs/engineering-judgment.md)

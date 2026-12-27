@@ -4,12 +4,12 @@ description: Make targets, operations and maintenance scripts, key rotation, sin
 project: Narwhal
 path: narwhal/reference
 order: 1111
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Operator Tooling Reference
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 Besides the install scripts (the numbered steps in `scripts/cluster/`) and the regression suite, the repo has tools that operators run by hand. This page lists what they do and the arguments they take. See [Installation & Configuration](/oss/narwhal/installation) for the install order and [Regression & Chaos Testing](/oss/narwhal/testing) for the verification suites.
 
@@ -24,13 +24,14 @@ Each `Makefile` target either wraps a check or script that exists, or prints pla
 | `make test` | Runs `regression-check-kakao.sh --static` with a JSON report and prints the live-cluster verification commands |
 | `make e2e` | Full `regression-check-kakao.sh` (static + runtime, needs a cluster) |
 | `make security` | A narrow grep for hardcoded `password:` values and private-key blocks in `scripts/` and `gitops/` (not a secret scanner) |
-| `make license` | Re-checks `component-licenses.tsv` against upstream (`--check`) and enforces the license policy |
+| `make license-offline` / `make license` | `license-offline` checks the license policy and SBOM inventory completeness without a network; `license` adds the upstream re-check of `component-licenses.tsv` (`--check`) |
+| `make versions` | Regenerates the `VERSIONS.md` tables and the Portal OSS version JSON from `versions/*.yaml` |
 | `make sbom BUNDLE=<dir>` | Generates the CycloneDX SBOM for an assembled air-gap bundle |
 | `make clean` | Deletes local `narwhal-airgap-bundle-*` (does not touch running VMs) |
 | `make build` / `package` / `release` / `attest` / `fmt` | Only print that there is no single build artifact, no automatic tag push, no signing or provenance, and no formatter |
 | `make research-check` | Checks the research evidence records |
 
-As `make attest` says, v1.5.0 releases carry no signature or build provenance attestation. A release is cut by pushing a `v*` tag; the workflow uses the matching CHANGELOG section as release notes.
+A release is cut by pushing a `v*` tag; the workflow uses the matching CHANGELOG section as release notes and fails if that section is empty. The v1.6.0 release carries `sbom.cdx.json`, `sbom.spdx.json`, `release-evidence.json`, and a `.sha256` for each. As `make attest` says, there is no signature or build provenance attestation.
 
 ## 2. Host and Node Checks
 
@@ -49,6 +50,23 @@ As `make attest` says, v1.5.0 releases carry no signature or build provenance at
 | `scripts/cluster/nfs-root-squash-align.sh [--apply]` | Run as root on master-1. Re-owns root-owned entries in each nfs-csi PV directory to the workload UID to fit a `root_squash` export. The default is a dry run that prints the plan; `/etc/exports` is never touched. Exit codes: 0 ok, 1 error, 3 PVs skipped, 4 unreadable PV |
 
 The self-healing units that run after a reboot (boot-heal, cluster-heal) are covered in [Day-2 Operations & DR](/oss/narwhal/operations).
+
+### Upgrade and Hardening (v1.6.0)
+
+These bring an existing cluster in line with what the install scripts produce. Most default to a dry run; read the matching runbook before applying.
+
+| Script (`scripts/ops/`) | Purpose |
+|---|---|
+| `upgrade-k8s.sh` | Gated Kubernetes upgrade; see [Compatibility Matrix & Upgrades](/oss/en/narwhal/upgrade-compatibility) |
+| `reconcile-cilium-hardening.sh` | Aligns Cilium hardening and routing values on an existing cluster; a minor upgrade needs the preflight attestation arguments |
+| `apply-control-plane-security-context.sh`, `apply-control-plane-flags.sh`, `apply-apiserver-admission.sh` | Apply control-plane static Pod security settings, flags, and admission configuration |
+| `apply-kubelet-kernel-defaults.sh`, `apply-kubelet-serving-tls.sh` | Staged rollout of kubelet `protectKernelDefaults` and CA-signed serving certificates |
+| `apisix-etcd-tls-rollout.sh` | Moves `apisix-etcd` to mTLS (fail closed, with backup and rollback) |
+| `migrate-pv-ownership.sh` | Migrates NFS PV ownership when a workload UID changes |
+| `move-system-addons.sh` | Moves `metrics-server` and `kubelet-csr-approver` to `platform-system` |
+| `render-cis-benchmark.py`, `cis-benchmark-recorder.sh` | Generate and run the CronJobs that record kube-bench results |
+
+`scripts/test/conformance/run-conformance.sh` is the CNCF conformance runner, but no run was executed or submitted for v1.38.0.
 
 ## 4. Key and Credential Rotation
 
@@ -82,6 +100,7 @@ The self-healing units that run after a reboot (boot-heal, cluster-heal) are cov
 | `static-pod-manifest-check.sh --expected FILE` | Compares kubelet static pod inputs with a SHA-256 inventory |
 | `s3-client-check.py` | Per-client SeaweedFS S3 put, multipart (11MiB), get, delete, and denial of writes to another bucket and anonymous list |
 | `security-db-bundle-check.sh --root DIR` | An offline security DB bundle and its provenance manifest |
+| `tempo-block-version-audit.py` | Read-only audit of block formats (vParquet2 and others) in the `tempo` bucket before moving to Tempo 3.x |
 | `upgrade-bundle-check.py --root DIR` | Upgrade bundle contents, dependencies, and supported versions from `docs/common/compatibility-matrix.json` |
 
 ## 7. narwhalctl (Event Contract Validator)

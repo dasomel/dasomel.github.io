@@ -12,7 +12,7 @@ solution: "Combine shared standards and templates with executable audits, eviden
 
 ## Project Overview
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 **OpenForge** started as a reusable OSS project blueprint and now acts as a **Blueprint + Engineering Standards + Evidence-driven Operating Model + Portfolio Control Plane** for governing the engineering state of multiple open-source projects.
 
@@ -120,9 +120,11 @@ canonical portfolio state
 
 The dashboard represents development/adoption, project relationships and impact, milestones, and maintenance intelligence such as lifecycle stage, blast radius, review cadence, and exit-path readiness.
 
-The canonical portfolio state is structured under `portfolio/` as `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`, `skill-catalog.json`, `external-contributions.json`, `research-evidence-scope.json`, and `security-readiness/`, which `generate-portfolio.py` merges into `dashboard.json`. At the base revision, `dashboard.json` reports 13 registered projects, 35 standard metrics, 96.9% standard maturity, 61.6% portfolio adoption (target 70.0%), and 16 ADRs. beluga-manager and narwhal-portal were folded into their parent projects on 2026-10-15 and left the registry. **Siqoq** is registered in this registry as well, with `category: Physical AI / Edge AI`, `role: experiment`, and `development_status: active`, so portfolio governance applies the same evidence contract to early-stage experimental projects, not only infrastructure projects like kube-ready-box.
+The canonical portfolio state is structured under `portfolio/` as `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`, `skill-catalog.json`, `external-contributions.json`, `research-evidence-scope.json`, `version-matrix.json`, and `security-readiness/`, which `generate-portfolio.py` merges into `dashboard.json`. At the base revision, `dashboard.json` reports 13 registered projects, 35 standard metrics, 96.9% standard maturity, 61.6% portfolio adoption (target 70.0%), and 16 ADRs. beluga-manager and narwhal-portal were folded into their parent projects on 2026-10-15 and left the registry. **Siqoq** is registered in this registry as well, with `category: Physical AI / Edge AI`, `role: experiment`, and `development_status: active`, so portfolio governance applies the same evidence contract to early-stage experimental projects, not only infrastructure projects like kube-ready-box.
 
 The Python `templates/scripts/audit-portfolio.py` compliance audit engine produces a reproducible scorecard, delta comparison, and actionable GitHub gap issues against the shared standards. The repository's [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md) document still shows 70.6% across 14 projects, so read current figures from `dashboard.json`. [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md) defines the 35 standard metrics.
+
+The [Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md) collects each repository's versions and upstream end-of-life (EOL) dates in `portfolio/version-matrix.json`; pull requests only get warnings, while the weekly check fails on a pin past EOL.
 
 ### Security Readiness Evidence and Kubernetes Zero Trust
 
@@ -130,7 +132,7 @@ The [Security Readiness Evidence](/oss/en/openforge/standards/security-readiness
 
 ### Ontology, Skill Registry, Design System
 
-- [Ontology](/oss/en/openforge/ontology): data in `ontology/` and the Rust crate `crates/openforge-ontology` validate the meaning and relations of the portfolio registry (Phases 1-2 implemented, Phases 3-4 on the roadmap).
+- [Ontology](/oss/en/openforge/ontology): data in `ontology/` and the Rust crate `crates/openforge-ontology` validate the meaning and relations of the portfolio registry (Phases 1-2 and the relation axioms implemented, Phases 3-4 on the roadmap). `openforge ontology export` generates the portfolio wiki (`wiki/`), and CI catches drift with `--check`.
 - [Agent Skills](/oss/en/openforge/standards/agent-skills): per ADR-0016, `portfolio/skill-catalog.json` records each skill's canonical copy and scope.
 - [Design System](/oss/en/openforge/standards/design-system): per ADR-0007, it standardizes semantics, not visual identity.
 

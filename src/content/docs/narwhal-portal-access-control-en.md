@@ -4,12 +4,12 @@ description: Keycloak group roles, role-filter.json team mappings and narwhal.io
 project: Narwhal Portal
 path: narwhal-portal/access-control
 order: 1207
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Access Control & Multi-Cluster
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 Portal permissions have two axes. The **role** decides which features a user may use; the **effective scope** decides which namespaces and ArgoCD projects that user may see data from. Both are recomputed by the server routes on every request; hiding menu entries is only a convenience.
 
@@ -40,10 +40,11 @@ Rules from `config/README.md` and `src/lib/scope.ts`:
 
 Further rules:
 
-- **The label is the source of truth**: namespace ownership comes from the `narwhal.io/team` label; `teamMappings[].namespaces` patterns are the migration path for namespaces created before labels. Label changes take effect within the 30-second `k8s:namespaces` Valkey cache window. If the namespace list cannot be read, teams scoped only by label are denied.
+- **The label is the source of truth**: namespace ownership comes from the `narwhal.io/team` label; `teamMappings[].namespaces` patterns are the migration path for namespaces created before labels. Label changes take effect within the 30-second `k8s:namespaces` Valkey cache window. If the namespace list cannot be read, the scope stays closed: a restricted user who gets in through an ArgoCD project receives 503 `namespaces_unread` from namespace-filtered APIs, and users with no access are told it could not be checked. My Apps, the hero and the status view are not refused; they say the namespaces were not read.
 - **Pattern syntax**: a trailing `*` is a prefix match; `*` alone is everything. `argocdProjects` stay in the mapping because projects have no label equivalent.
 - **`roleDefaults` grant nothing**: the shipped `developer`/`viewer` `namespaces: ["*"]` values remain only for compatibility and diagnostics and are not used to compute non-admin visibility.
 - **Per-cluster mappings**: without `teamMappings[].clusters` (a list of cluster ids or `["*"]`) a mapping applies to the default cluster only. A malformed `clusters` value makes only that mapping primary-only and logs an error.
+- **Team identifier validation**: in a namespace request the team must follow the Kubernetes label-value rule (at most 63 characters, alphanumeric at both ends), and the functions that build the Gitea path and the manifest check it again.
 - **Writes are separate**: visibility is never reused as write permission. A `developer` ArgoCD sync needs an allowed project (`ARGOCD_DEVELOPER_PROJECTS` united with the team mapping's projects) and a target namespace in scope, and Rollback is `cluster-admin` only. For non-admins, a silence must use exact `namespace` matchers for namespaces in scope.
 
 ### Migrating a team (`config/README.md`)

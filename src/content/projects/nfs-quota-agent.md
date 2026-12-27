@@ -12,7 +12,7 @@ solution: "NFS 서버 노드에서 PV를 감시하고 파일시스템 Project Qu
 
 ## 프로젝트 소개
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 **NFS Quota Agent**는 Kubernetes의 NFS PersistentVolume에 정의된 저장공간 용량을 실제 NFS 서버 파일시스템에서도 강제하기 위한 경량 Kubernetes 에이전트입니다.
 
@@ -44,7 +44,7 @@ PV 이름을 기반으로 안정적인 project ID를 생성하여 여러 PVC가 
 
 ### 상태 추적
 
-PV annotation을 통해 quota가 `pending`, `applied`, `failed` 중 어떤 상태인지 확인할 수 있어 Kubernetes 리소스 조회만으로도 적용 결과를 파악할 수 있습니다.
+PV annotation을 통해 quota가 `applied`인지 `failed`인지(`failed`면 `nfs.io/quota-status-reason`의 원인까지) 확인할 수 있어 Kubernetes 리소스 조회만으로도 적용 결과를 파악할 수 있습니다.
 
 ## 파일시스템 지원
 
@@ -84,9 +84,10 @@ PV annotation을 통해 quota가 `pending`, `applied`, `failed` 중 어떤 상�
 - `events.k8s.io/v1` Kubernetes Events + retry metrics (opt-in, RBAC 확장 동반)
 - Audit logging
 - Usage history
+- 파일시스템의 limit 강제 여부 확인(강제되지 않으면 Ready 아님)
 - Orphan cleanup과 dry-run
 - Namespace quota policy (advisory) + `QuotaPolicy` CRD 기반 선언적 enforcement
-- Optional Web UI
+- Optional Web UI (선택적 Bearer 토큰 인증)
 - 선택적 NetworkPolicy 템플릿
 - Air-gapped(offline bundle) 설치와 cosign 서명 검증
 - RollingUpdate 기반 DaemonSet 배포
@@ -106,6 +107,7 @@ Namespace 정책 뷰는 LimitRange, Namespace annotation(`nfs.io/default-quota`,
 | `config.syncInterval` | `30s` | quota 동기화 주기 |
 | `kubeAPI.qps` / `kubeAPI.burst` | 미설정 | Kubernetes API 클라이언트 한도, 미설정 시 바이너리 기본값 50/100 |
 | `webUI.enabled` | `false` | Web UI 대시보드 |
+| `webUI.auth.existingSecret` | `""` | 대시보드 API 토큰이 든 기존 Secret, 비우면 인증 없음 |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | 자동 orphan cleanup, 기본은 dry-run |
 | `policy.enabled` | `false` | Web UI의 advisory namespace quota policy 뷰 (informational only) |
 | `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | `QuotaPolicy` CRD 기반 강제 enforcement 활성화, status write-back을 담당할 단일 writer 지정 |
@@ -123,7 +125,7 @@ Namespace 정책 뷰는 LimitRange, Namespace annotation(`nfs.io/default-quota`,
 `QuotaPolicy`(`quota.nfs.io/v1alpha1`, 기본 비활성)는 PVC가 요청한 용량에만 의존하지 않고 filesystem quota 상한/하한을 Kubernetes 객체로 선언하는 강제 계층입니다. `ResourceQuota`/`LimitRange`를 대체하지 않고 그 위에 얹히는 정책입니다.
 
 ```yaml
-# team-a 네임스페이스의 모든 PVC에 기본 5Gi, enforceMax로 20Gi 하드 캡
+# team-a 네임스페이스의 모든 PVC는 요청 용량을 쓰되 20Gi 하드 캡(defaultQuota는 요청 용량이 0 이하일 때만)
 apiVersion: quota.nfs.io/v1alpha1
 kind: QuotaPolicy
 metadata:
@@ -188,8 +190,9 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 
 ## 현재 상태
 
-최신 릴리스는 **v0.6.0**(2026-11-14)이며, 프로젝트는 **Beta** 상태입니다. XFS/ext4/Btrfs quota enforcement 핵심 기능은 완성되어 실제 커널 위에서 CI로 검증되고 릴리스는 서명·재현 가능하지만, `QuotaPolicy` CRD는 아직 `v1alpha1`이라 v1.0 이전에 호환성 없이 바뀔 수 있습니다 — 운영 환경에서는 차트 버전을 고정하세요.
+최신 릴리스는 **v0.7.0**(2026-12-23)이며, 프로젝트는 **Beta** 상태입니다. XFS/ext4/Btrfs quota enforcement 핵심 기능은 완성되어 실제 커널 위에서 CI로 검증되고 릴리스는 서명·재현 가능하지만, `QuotaPolicy` CRD는 아직 `v1alpha1`이라 v1.0 이전에 호환성 없이 바뀔 수 있습니다 — 운영 환경에서는 차트 버전을 고정하세요.
 
+- **v0.7.0**: 강제 상태 정확성과 데이터 안전 — limit이 강제되지 않으면 Ready 아님(`LimitsNotEnforced`), 사용 중인 PV 데이터를 지키는 orphan 정리, 삭제된 볼륨 경로를 다시 쓰는 PV에 quota 적용, `nfs.io/quota-status-reason`, 선택적 대시보드 토큰과 교차 출처 쓰기 거부, Go 1.27.5 빌더.
 - **v0.6.0**: PV가 많은 환경을 위한 성능·관측성 개선 — `/etc/projects`·`/etc/projid` 파싱 결과 캐시(`NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 비활성화), XFS 적용 후 read-back을 단일 project로 축소, `--kube-api-qps`/`--kube-api-burst` 추가와 기본값 50/100 상향, reconcile 단계별 소요 시간 히스토그램 추가, Go 1.27.4 빌더.
 - **v0.5.1**(2026-11-08): `golang.org/x/net`·Go stdlib 보안 업데이트와 CI·E2E 안정화(기능 변경 없음).
 - **v0.5.0**(2026-09-22): Grafana 대시보드 ConfigMap과 메트릭 이름 lint, `events.k8s.io/v1` Events + retry metrics(`events.enabled`), 선택적 NetworkPolicy 템플릿, ext4 repquota 프로젝트 선택자 읽기/검증 수정과 ext4·btrfs 실커널 quota enforcement E2E 매트릭스, OpenSSF Scorecard 워크플로 및 이미지 Trivy 스캔 추가.
@@ -237,4 +240,4 @@ XFS와 ext4는 `setquota`/`xfs_quota`의 KB 단위 한계 때문에 요청 바�
 2. `nfs-server=true` 라벨이 붙은 NFS 서버 노드에만 DaemonSet이 배치되는지 확인합니다.
 3. 컨테이너의 hostPath가 export, `/dev`, `/etc/projects`, `/etc/projid` 등 필요한 범위로 제한되어 있는지 검토합니다.
 4. Btrfs는 각 PV 경로가 subvolume인지, ext4는 커널 quota 모듈과 `root_squash` 설정이 준비됐는지 확인합니다.
-5. 처음에는 cleanup을 비활성화하거나 `dryRun=true`로 운영하고, metrics와 audit log를 먼저 관찰합니다.
+5. 처음에는 cleanup을 비활성화하거나 `dryRun=true`로 운영하고, metrics와 audit log를 먼저 관찰합니다. Web UI를 켜면 토큰을 설정하고 접근을 제한합니다([웹 UI](/oss/nfs-quota-agent/web-ui)).

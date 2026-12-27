@@ -4,12 +4,12 @@ description: Go 포매팅 기준, 언어별 툴체인, 코드 그래프, AI 보�
 project: OpenForge
 path: openforge/standards/tooling
 order: 1015
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 엔지니어링 도구 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 반복 가능한 코드 품질, 코드베이스 이해, 엔지니어링 자동화를 위한 권장 도구를 정의합니다. 도구 기준은 **언어별**입니다. 하나의 스택을 모든 저장소에 강제하지 않고 프로젝트에 맞는 규칙을 적용합니다.
 

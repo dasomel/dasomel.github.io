@@ -4,12 +4,12 @@ description: 활성 dasomel OSS 저장소에서 관찰한 관행을 OpenForge �
 project: OpenForge
 path: openforge/standards/reference-practices
 order: 1039
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 참고 관행 감사 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 이 문서는 활성 `dasomel` OSS 저장소에서 관찰한 관행을 기록하고, 재사용 가능한 패턴을 OpenForge 표준으로 바꾼 근거를 남깁니다. 검토 대상은 Narwhal, Narwhal Portal, nfs-quota-agent, kube-ready-box, KubeMetal, ldapium, Beluga 등입니다.
 

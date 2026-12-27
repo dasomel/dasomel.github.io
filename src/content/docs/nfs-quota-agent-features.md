@@ -4,12 +4,12 @@ description: "NFS Quota Agent의 사용량 상태 판정, orphan 정리, 사용�
 project: "NFS Quota Agent"
 path: nfs-quota-agent/features
 order: 1305
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 부가 기능 가이드
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 quota 적용 자체와 별개로, 운영에 쓰는 선택 기능들입니다. 모두 기본 비활성이며 플래그(또는 Helm 값)로 켭니다. Web UI에서의 화면은 [웹 UI](/oss/nfs-quota-agent/web-ui) 문서를 참고하세요.
 
@@ -31,7 +31,7 @@ quota 적용 자체와 별개로, 운영에 쓰는 선택 기능들입니다. �
 | **Exceeded** | 100% 이상 |
 | **No Quota** | quota가 없는 디렉터리 |
 
-`status` CLI 명령의 행별 표시는 예외입니다. v0.6.0은 90% 조건을 먼저 검사해 100% 이상도 `WARNING`으로 표시합니다(하단 Summary의 초과 개수는 정확함). 자세한 내용은 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
+v0.7.0부터 `status` CLI 명령의 행별 표시도 같은 기준을 따라 100% 이상을 `EXCEEDED`로 보여줍니다.
 
 ## Orphan 정리
 
@@ -41,10 +41,13 @@ PV는 삭제되었지만 export에 남아 있는 디렉터리·quota 항목을 �
 
 - 탐색 범위는 `--nfs-base-path` 바로 아래 디렉터리와 그 한 단계 아래 디렉터리(예: `<namespace>/<pvc>`)입니다. 클러스터의 어떤 PV 경로와도 일치하지 않으면 orphan으로 봅니다. 최상위 디렉터리는 하위 디렉터리가 없을 때만 대상이 되고, `.`으로 시작하는 이름과 `projects`, `projid`는 제외합니다.
 - PV 목록 조회에 실패하면 orphan을 하나도 보고하지 않습니다.
+- v0.7.0부터 PV의 디렉터리이거나 그 안에 있거나 그것을 포함하는 디렉터리는 PV phase와 관계없이 목록에 올리지도 지우지도 않습니다. `lost+found`도 건너뛰며, 삭제 직전에 PV를 다시 확인합니다.
+- 어떤 PV가 export 기준 경로 전체나 그 상위를 덮거나, PV 위치를 확실히 알 수 없으면(경로에 심볼릭 링크·`..`, `share` 없는 대상 CSI 볼륨) 아무것도 보고·삭제하지 않고 경고를 남깁니다. 다른 서버·노드의 NFS·`local`·`hostPath` PV 경로도 보호 대상에 넣으므로, 이름이 겹치는 orphan은 남을 수 있습니다.
+- 에이전트는 자기 클러스터의 PV만 압니다. dry-run을 끄기 전에 `--nfs-server-path`가 정확한지, export를 다른 클러스터·PV 없는 Pod·bind mount·다른 CSI 드라이버 PV가 쓰지 않는지 확인합니다.
 - `--cleanup-interval`(기본 1h)마다 대응하는 PV가 없는 디렉터리를 찾습니다.
 - 처음 발견한 시점부터 `--orphan-grace-period`(기본 24h)가 지나야 삭제 대상이 됩니다.
 - `--cleanup-dry-run`(기본 `true`)이면 로그만 남깁니다.
-- dry-run을 끄면 project 파일 항목과 quota를 정리한 뒤 **디렉터리 자체를 삭제**합니다. 데이터가 지워지므로 처음에는 dry-run으로 결과를 관찰합니다.
+- dry-run을 끄면 project 파일 항목과 quota를 정리하고 **디렉터리 자체를 삭제**합니다. 삭제 대상은 먼저 `.nqa-delete-<id>`로 이름을 바꾸며, 중단된 잔여물은 다음 실삭제 정리에서 지웁니다. 데이터가 지워지므로 처음에는 dry-run으로 결과를 관찰합니다.
 - HA standby 인스턴스는 삭제를 거부합니다.
 
 ### CLI `cleanup` 명령
@@ -55,6 +58,7 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
 ```
 
+- 위의 v0.7.0 보호 규칙은 에이전트 자동 정리와 Web UI에 해당합니다. CLI `cleanup` 코드는 v0.7.0에서 바뀌지 않았습니다.
 - 클러스터의 NFS PV와 `--path` 아래의 `projects`·`projid` 파일(예: `/data/projects`)을 비교해, 대응하는 PV가 없는 **quota 항목**을 제거합니다. 에이전트가 쓰는 `/etc/projects`·`/etc/projid`를 읽는 것이 아니므로 호스트에서 실행할 때 파일 위치를 확인합니다. 디렉터리는 지우지 않으며, 출력에 `dir missing` 또는 `dir exists (크기)`로 상태를 보여줍니다.
 - 실제 삭제는 `--dry-run=false`일 때만 일어납니다. dry-run 출력의 "Run with --force" 안내와 달리 `--force`는 확인 프롬프트만 건너뜁니다.
 - 여러 PV에 걸친 모호한 경로나 `--path` 밖으로 해석되는 경로는 `[SKIP]`으로 건너뛰고, 삭제 직전에 PV를 다시 조회해 그사이 활성화된 항목을 제외합니다.
@@ -101,7 +105,7 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 - 주요 필드: `timestamp`(UTC), `action`, `pv_name`, `pvc_name`, `namespace`, `path`, `project_id`, `project_name`, `old_quota_bytes`, `new_quota_bytes`, 실제 적용 바이트 `enforced_quota_bytes`, `fs_type`, `success`, `error`, `correlation_id`, 적용된 정책 정보 `policy`(`name`, `uid`, `generation`, `outcome`, `decision_id`)
 - `correlation_id`는 한 번의 reconcile 시도에서 나온 감사 항목과 로그 줄을 묶습니다.
 - 로그 디렉터리는 `0750`, 파일은 `0640` 권한으로 만들어집니다.
-- 코드에는 100MB 크기 회전과 `node_name`·`agent_id` 필드가 정의되어 있지만, v0.6.0의 `run` 명령은 이 값들을 설정하지 않습니다. 그래서 감사 로그는 자동으로 회전되지 않고 두 필드도 기록되지 않습니다. 장기 운영 시 호스트에서 파일 크기를 관리해야 하며, 에이전트가 파일을 계속 열어 두므로 logrotate를 쓴다면 `copytruncate` 방식이 맞습니다.
+- 코드에는 100MB 크기 회전과 `node_name`·`agent_id` 필드가 정의되어 있지만, v0.7.0의 `run` 명령은 이 값들을 설정하지 않습니다. 그래서 감사 로그는 자동으로 회전되지 않고 두 필드도 기록되지 않습니다. 장기 운영 시 호스트에서 파일 크기를 관리해야 하며, 에이전트가 파일을 계속 열어 두므로 logrotate를 쓴다면 `copytruncate` 방식이 맞습니다.
 
 ```bash
 nfs-quota-agent audit --file=/var/log/nfs-quota-agent/audit.log --action=CREATE --fails-only

@@ -4,12 +4,12 @@ description: 소스·의존성·툴체인·빌더·산출물 신원을 묶어 �
 project: OpenForge
 path: openforge/standards/reproducible-build
 order: 1020
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 재현 가능한 빌드 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 릴리스에 중요한 빌드는 불변의 소스, 의존성, 툴체인 입력에서 재현 가능해야 합니다(SHOULD).
 

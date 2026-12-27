@@ -4,19 +4,19 @@ description: The OpenForge ontology that gives the portfolio registry shared mea
 project: OpenForge
 path: openforge/ontology
 order: 1042
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Portfolio Ontology
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 The ontology gives the portfolio registry **shared meaning**: which concepts exist, which values each field may take and what they mean, and how registry fields map to concepts. The data lives in `ontology/`, the engine in the Rust crate `crates/openforge-ontology`, and CI validates it.
 
 ## Implementation Status
 
-- **Implemented**: Phase 1 (vocabulary, schema validation, baseline), Phase 2 (relation semantics, graph check, impact query), and relation axioms, data-axiom rules, derived-edge provenance, remedy hints, and external alignment
-- **Not implemented**: Phases 3–4 are a roadmap; for example, the bitemporal model and candidate-term flow are recorded as designs only.
+- **Implemented**: Phase 1 (vocabulary, schema validation, baseline), Phase 2 (relation semantics, graph check, impact query), and relation axioms, data-axiom rules, derived-edge provenance, remedy hints, external alignment, and the portfolio wiki export (`wiki/`) with its freshness check
+- **Not implemented**: Phases 3–4 are a roadmap; for example, the bitemporal model and candidate-term flow are recorded as designs only. The first consumer of Phase 4 (AI/MCP semantic query) is the wiki; querying beyond that has not started.
 - Rust is the only engine; the earlier Python scripts are retired.
 
 ## Boundary
@@ -35,7 +35,7 @@ The ontology gives the portfolio registry **shared meaning**: which concepts exi
 | `ontology/known-issues.json` | baseline of accepted current violations |
 | `ontology/schemas/*.schema.json` | contracts for the four file kinds |
 
-Concepts include Project, Capability, Role, Category, Relationship, Standard, Decision (ADR), SecuritySignal, LegacyEvidence, ExternalContribution, Milestone, ProjectStatus, Maintainer, and more.
+Concepts include Project, Capability, Role, Category, Relationship, Standard, Decision (ADR), SecuritySignal, LegacyEvidence, ExternalContribution, Milestone, ProjectStatus, Maintainer, and more. `Domain` is a topic tag from the controlled `domain` vocabulary, and a value outside it fails as `unknown-term`. `SecuritySignal` is aligned to EARL `TestResult` as `close`.
 
 ## Relation Semantics
 
@@ -47,22 +47,36 @@ Concepts include Project, Capability, Role, Category, Relationship, Standard, De
 | `shared-contract` | portable contract shared without a hard dependency (symmetric) | active |
 | `depends-on`, `implements`, `security-impact`, `control-surface` | reserved, no edges today | reserved |
 
+Among the reserved types, `implements` means the source conforms to a specification, interface or capability contract that the target publishes and builds its own implementation instead of calling it; `control-surface` means a UI, CLI or operator console through which people inspect or change the target. In `relations.json`, `transitive` means an impact path may continue past the edge; it is not an OWL transitive-property claim.
+
 ## Commands
 
 ```bash
 openforge ontology validate --format json
 openforge ontology graph
 openforge ontology impact narwhal --min-impact medium
+openforge ontology export --check
 ```
 
 - `validate`: first checks the definitions for contradictions (`ontology-inconsistent` cannot be baselined), then fails with `unknown-term` when a registry value is not in its vocabulary.
 - `graph`: builds the graph from `relationships.json` edges and `capability-ownership.json` ownership pairs, and checks undefined types, unknown endpoints, ownership-edge gaps, self-loops, asymmetry violations, and transitive cycles. Inverse edges are derived, not stored, and carry provenance (`via`, `premises`).
 - `impact`: lists the projects a change can reach through impact-propagating edges, with the path; a path's strength is its weakest edge impact.
+- `export [--out <dir>] [--check]`: generates the portfolio wiki (next section).
 - Common flags: `--source-root`, `--today YYYY-MM-DD` (reproducible results), `--format text|json`, `--ontology-dir`. Exit codes: 0 pass/query answered, 1 violations, 2 usage error or unusable input.
+
+## Wiki Export
+
+`openforge ontology export` writes a Markdown wiki that agents and people read instead of the JSON files, into `wiki/` (default `--out` is `<source-root>/wiki`). There is one page per project, capability, relation type and concept plus `index.md`; 53 pages are committed, not counting the READMEs.
+
+- Each page has a **facts block** (generated from the registry, `graph` and `impact`; never edited by hand) and a **narrative block** (prose from people and LLM drafts that export preserves). Facts carry no dates, commit hashes or volatile registry fields (`status`, `adoption_percent`).
+- `--check` writes nothing and exits 1 if a page would change. A stale page with no matching entry is reported and never deleted. Exit codes: 0 up to date, 1 drift or a stale page, 2 unusable input.
+- CI (`rust-quality`) runs `export --check`, so a change to `portfolio/` or `ontology/` must regenerate `wiki/` in the same change.
+- The [ontology research workflow](/oss/en/openforge/reference/workflows) can propose project narratives as drafts opening with a `> **Draft (proposed):**` line; a reviewer checks the evidence and deletes that line. Reviewed text is never overwritten.
+- `scripts/ontology/check_wiki_freshness.py` warns when a draft has waited more than 14 days, when facts changed after a reviewed narrative, or when it has been unchanged for more than 180 days (based on git history; warn-only in CI).
 
 ## Certification and Baseline
 
-- Every concept and term starts as `proposed`. Only a maintainer moves an entry to `certified`, in a reviewed PR; no AI lane certifies anything.
+- Every concept and term starts as `proposed`. Only a maintainer moves an entry to `certified`, in a reviewed PR; no AI lane certifies anything. `scripts/ontology/certify_terms.py` fills the certification fields in bulk for a maintainer who has reviewed them; it never commits or opens a PR.
 - Each `known-issues.json` entry has an owner, reason, and `review_by`. CI fails on a new violation, a stale entry, or an expired entry; entries within 14 days of `review_by` only warn.
 
 ## Canonical Source

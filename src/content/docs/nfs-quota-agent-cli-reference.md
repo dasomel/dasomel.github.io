@@ -4,12 +4,12 @@ description: nfs-quota-agent 바이너리의 모든 명령과 플래그, 기본�
 project: NFS Quota Agent
 path: nfs-quota-agent/cli-reference
 order: 1307
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CLI 레퍼런스
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 `nfs-quota-agent`는 하나의 바이너리에 에이전트 데몬과 운영용 명령을 함께 담고 있습니다. 이 문서는 `cmd/nfs-quota-agent/main.go`와 각 명령 구현을 기준으로 플래그와 출력 형식을 정리합니다. 기능 자체의 설명은 [부가 기능 가이드](/oss/nfs-quota-agent/features)를 참고하세요.
 
@@ -67,7 +67,7 @@ NFS 서버 노드에서 PV를 감시해 quota를 적용하는 데몬입니다. H
 | `--enable-events` | `false` | `events.k8s.io/v1` Event 발행. 중복 억제 창은 `--sync-interval`의 2배 |
 | `--ha-active-file` | `""` | 이 경로에 파일이 있을 때만 active로 동작. 빈 값이면 HA 게이트 비활성 |
 
-예전 문서에 있던 `--default-quota`, `--enforce-max-quota`는 읽는 코드가 없어 v0.6.0에서는 존재하지 않습니다. 같은 이름의 플래그를 넘기면 알 수 없는 플래그로 처리됩니다.
+예전 문서에 있던 `--default-quota`, `--enforce-max-quota`는 읽는 코드가 없어 v0.7.0에는 존재하지 않습니다. 같은 이름의 플래그를 넘기면 알 수 없는 플래그로 처리됩니다.
 
 종료는 `SIGINT`/`SIGTERM`으로 하며, 감사 로그 파일과 Event broadcaster는 종료 시 닫힙니다.
 
@@ -76,8 +76,9 @@ NFS 서버 노드에서 PV를 감시해 quota를 적용하는 데몬입니다. H
 | 변수 | 효과 |
 |---|---|
 | `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` | `/etc/projects`·`/etc/projid` 파싱 캐시 비활성 |
+| `NFS_QUOTA_UI_AUTH_TOKEN` | Web UI `/api/*`에 `Authorization: Bearer <token>` 요구(v0.7.0, `run --enable-ui`와 `ui`에 적용). 앞뒤 공백은 잘라내며, 설정했는데 비어 있으면 종료 코드 1로 끝남. 플래그는 없음 |
 
-코드에서 읽는 환경 변수는 이것 하나입니다.
+코드에서 읽는 환경 변수는 이 둘입니다.
 
 ## status
 
@@ -92,9 +93,7 @@ nfs-quota-agent status --path=/data [--all]
 
 파일시스템 종류, 디스크 전체·사용·가용량을 출력한 뒤 `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` 표를 사용량 내림차순으로 보여줍니다. quota 매핑은 `/etc/projects`·`/etc/projid`에서 읽습니다. project quota가 하나도 없으면 `No project quotas configured.`를 출력합니다. 마지막 Summary에는 디렉터리 수, 총 사용량, 총 quota가 나오고, 경고·초과가 있으면 `Warnings (>90% used)`, `Exceeded (>100% used)` 개수가 붙습니다.
 
-> **v0.6.0 동작 주의**: 행별 `STATUS`는 90% 조건을 100% 조건보다 먼저 검사합니다. 그래서 100% 이상인 디렉터리도 표에는 `WARNING`으로 찍히고 `EXCEEDED`는 표시되지 않습니다. 하단 Summary의 `Exceeded` 개수와 `report` 명령, 메트릭은 100% 이상을 올바르게 초과로 셉니다. 초과 여부는 Summary나 `report`로 확인합니다.
-
-행 상태 값은 `OK`, `WARNING`, `no quota`이며, 디렉터리 이름은 40자를 넘으면 잘립니다.
+행 상태 값은 `OK`, `WARNING`(90% 이상), `EXCEEDED`(100% 이상, v0.7.0부터 표시), `no quota`이며, 디렉터리 이름은 40자를 넘으면 잘립니다.
 
 ## top
 
@@ -167,7 +166,7 @@ nfs-quota-agent ui --path=/data --addr=:8080
 | `--audit-log` | `/var/log/nfs-quota-agent/audit.log` | 감사 로그 경로 |
 | `--nfs-server-path` | `/data` | 경로 매핑용 서버 측 접두사 |
 
-Kubernetes 클라이언트와 에이전트 없이 뜨는 단독 모드입니다. 디스크·quota 현황과 감사 로그(경로가 항상 설정되므로 Audit 탭이 켜짐)만 볼 수 있고, Orphans·Trends·Policies·Quota Policies 기능은 비활성입니다.
+Kubernetes 클라이언트와 에이전트 없이 뜨는 단독 모드입니다. `NFS_QUOTA_UI_AUTH_TOKEN`을 설정하면 이 모드의 API도 토큰을 요구합니다. 디스크·quota 현황과 감사 로그(경로가 항상 설정되므로 Audit 탭이 켜짐)만 볼 수 있고, Orphans·Trends·Policies·Quota Policies 기능은 비활성입니다.
 
 ## audit
 
@@ -212,4 +211,4 @@ nfs-quota-agent completion fish | source
 | `make build`, `make build-linux` | 주입 안 함 → `dev` |
 | 컨테이너 이미지(`Dockerfile`) | 주입 안 함 → `dev` |
 
-따라서 v0.6.0 이미지로 배포한 DaemonSet에서는 `version` 출력과 `nfs_quota_agent_info`의 `version` 라벨이 `dev`로 나옵니다. 실행 중인 버전은 이미지 태그나 digest로 확인합니다.
+따라서 v0.7.0 이미지로 배포한 DaemonSet에서는 `version` 출력과 `nfs_quota_agent_info`의 `version` 라벨이 `dev`로 나옵니다. 실행 중인 버전은 이미지 태그나 digest로 확인합니다.

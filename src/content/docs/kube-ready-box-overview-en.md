@@ -4,12 +4,12 @@ description: Scope and design principles of the Vagrant base boxes (Ubuntu 24.04
 project: Kube-Ready-Box
 path: kube-ready-box/overview
 order: 1400
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Box Overview
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
 
 **Kube-Ready-Box** is a set of Vagrant base boxes with the OS-level preparation for Kubernetes already baked into the image, so a local VM can go straight to cluster bootstrap. The core line is Ubuntu 24.04 LTS (default) and 26.04 LTS; a Rocky Linux 9 box and a declarative NixOS box that follow the same readiness contract are published from the same catalog.
 
@@ -20,17 +20,17 @@ lastModified: 2026-12-11
 3. **Multi-Arch & Multi-Provider**: the templates define AMD64/ARM64 and VirtualBox/VMware. Only the combinations that passed a boot test are published (table below).
 4. **Verification shipped with the box**: each release records CVE scan and boot results as release evidence (JSON), and each box carries an SBOM and a preflight baseline.
 
-## Published Boxes (v0.3.8)
+## Published Boxes (v0.3.9)
 
 | Box | Version | Provider (arch) |
 |---|---|---|
-| `dasomel/ubuntu-24.04-ext4`, `dasomel/ubuntu-24.04-xfs` | 0.3.8 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
-| `dasomel/ubuntu-26.04-ext4`, `dasomel/ubuntu-26.04-xfs` | 0.3.8 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
-| `dasomel/rocky-9-ext4`, `dasomel/rocky-9-xfs` | 0.1.6 | `vmware_desktop` (arm64) |
+| `dasomel/ubuntu-24.04-ext4`, `dasomel/ubuntu-24.04-xfs` | 0.3.9 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
+| `dasomel/ubuntu-26.04-ext4`, `dasomel/ubuntu-26.04-xfs` | 0.3.9 | `vmware_desktop` (arm64), `virtualbox` (amd64) |
+| `dasomel/rocky-9-ext4`, `dasomel/rocky-9-xfs` | 0.1.7 | `vmware_desktop` (arm64) |
 | `dasomel/nixos-kube-ready` | 0.2.5 | `libvirt` (arm64; `vagrant-qemu` on macOS) |
 
 - There are no VMware amd64, VirtualBox arm64, or Rocky/NixOS amd64 boxes. The templates exist, but GitHub's x86 runners cannot run VMware and VirtualBox SSH cannot be verified on the arm64 build host.
-- The virtual disk is 1,000,000 MB (about 1 TB), thin-provisioned. The root LV is 16 GiB in the image and grows to the whole disk on first boot. The `.box` downloads are 1.45–1.98 GiB in v0.3.8 (NixOS 0.97 GiB).
+- The virtual disk is 1,000,000 MB (about 1 TB), thin-provisioned. The root LV is 16 GiB in the image and grows to the whole disk on first boot. The `.box` downloads are 1.44–1.99 GiB in v0.3.9 (NixOS 0.2.5 is a v0.3.8 asset at 0.97 GiB).
 
 ## What Is Not Included
 

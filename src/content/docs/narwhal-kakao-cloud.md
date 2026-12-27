@@ -4,12 +4,12 @@ description: OpenTofu로 만드는 Kakao Cloud 인프라, bastion 프록시·레
 project: Narwhal
 path: narwhal/kakao-cloud
 order: 1110
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Kakao Cloud 배포
 
-> 기준 버전: narwhal v1.5.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
 
 Kakao Cloud(AMD64) 배포는 Vagrant와 같은 플랫폼 스크립트를 쓰지만 노드, 로드밸런서, DNS, 이미지 전달 경로가 다릅니다. 인프라는 `csp/kakao-cloud/terraform/`의 OpenTofu 구성이 만들고, 클러스터는 `scripts/cloud/`의 스크립트가 bastion을 거쳐 설치합니다.
 
@@ -70,6 +70,8 @@ README에 기록된 측정값(2026-07-26)으로는 `tofu apply`에 약 45분(리
 ./scripts/cloud/provision-kakao.sh phase2  # 특정 단계만
 ```
 
+노드 OS는 Ubuntu 24.04와 26.04만 지원하며, 첫 노드 변경 전에 모든 노드의 OS를 확인해 하나라도 다르면 중단합니다. v1.6.0 릴리스 검증에서는 Kakao 배포를 실행하지 않았습니다.
+
 `provision-kakao.sh`는 모든 주소를 OpenTofu state에서 읽고, 각 단계를 bastion 경유로 실행합니다. 단계마다 노드의 `/home/vagrant/.narwhal-stage/`에 완료 표식을 남겨 재실행 시 건너뛰며, `FORCE=1`이면 다시 실행합니다.
 
 | 단계 | 내용 |
@@ -83,7 +85,8 @@ README에 기록된 측정값(2026-07-26)으로는 `tofu apply`에 약 45분(리
 | `join` | join 아티팩트 배포 후 control plane을 순차로, 이어서 워커 |
 | `nfs` | `01-nfs-server`만 다시 (kubeadm init 없이 재export) |
 | `phase1` | `04-addons`, `05-nfs-quota-agent` (master-1) |
-| `phase2` | `06-phase2-start` (master-1) + `apply-apiserver-oidc-kakao.sh` |
+| `phase2` | `06-phase2-start` (master-1) + `apply-harbor-ca-kakao.sh` + `apply-apiserver-oidc-kakao.sh` |
+| `harbor-ca` | master-1의 Harbor containerd CA 신뢰를 나머지 노드에 배포 (`apply-harbor-ca-kakao.sh`) |
 | `oidc` | master-1의 CA와 `--oidc-*` 플래그 7개를 나머지 master에 적용 |
 
 | 환경 변수 | 기본값 |

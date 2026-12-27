@@ -4,12 +4,12 @@ description: Minimum pre-merge CI stages, the workflow contract for build comman
 project: OpenForge
 path: openforge/standards/ci-cd
 order: 1017
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CI/CD Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 CI provides repeatable validation before merge; CD provides controlled and reproducible delivery.
 

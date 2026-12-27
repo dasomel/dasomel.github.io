@@ -4,12 +4,12 @@ description: The three host_mapping modes, the managed /etc/hosts block, and a b
 project: ClusterDeck
 path: clusterdeck/local-dns
 order: 1454
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Name Resolution and Local DNS
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
 How the Mac resolves cluster node and ingress host names is chosen per Profile with `host_mapping`. It replaced the old `manage_hosts_file: bool` in v0.5.0; existing files migrate automatically and a one-time backup is kept at `~/.clusterdeck/profiles.yaml.pre-local-dns.bak`.
 
@@ -96,7 +96,7 @@ rm -rf ~/.clusterdeck/dns
 
 ## Responder binary and arguments
 
-`~/.clusterdeck/bin/clusterdeck-dns` is not a separate program but a copy of the ClusterDeck app executable. It is copied again only when its SHA-256 differs, and the same executable runs as the responder instead of the GUI when given these arguments:
+`~/.clusterdeck/bin/clusterdeck-dns` is not a separate program but a copy of the ClusterDeck app executable (the SwiftUI binary), which handles the arguments below before creating any UI. It is copied again only when its SHA-256 differs, and the same executable runs as the responder instead of the GUI when given these arguments:
 
 | Argument | Default | Meaning |
 |---|---|---|

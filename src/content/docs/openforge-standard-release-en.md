@@ -4,12 +4,12 @@ description: Semantic Versioning, a version compatibility inventory, paired Engl
 project: OpenForge
 path: openforge/standards/release
 order: 1033
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Release Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Use a predictable release lifecycle and keep release artifacts traceable.
 

@@ -4,12 +4,12 @@ description: Commands, flags, exit codes, input file formats (rules, policy, cal
 project: OpenForge
 path: openforge/reference/cli
 order: 1056
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CLI Reference
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 This page collects the commands and flags implemented in `src/main.rs`, `src/bin/` and `src/lib.rs` in one reference. For assessment layers and score interpretation see [Maturity Assessment CLI](/oss/en/openforge/assessment); for individual rules see the [Assessment Rule Catalog](/oss/en/openforge/reference/assessment-rules).
 
@@ -156,6 +156,7 @@ openforge baseline check BASELINE CURRENT [--fail-on-regression] [--require-comp
 | `validate` | Validates the ontology files and the registry values they map |
 | `graph` | Checks the typed relationship graph |
 | `impact PROJECT [--min-impact low\|medium\|high]` | Lists projects affected by a change in PROJECT (default `low`) |
+| `export [--out DIR] [--check]` | Generates the portfolio wiki (default `<source-root>/wiki`); `--check` writes nothing and exits 1 on drift or a stale page |
 
 Common flags are `--source-root` (default `.`), `--ontology-dir` (default `<source-root>/ontology`), `--today YYYY-MM-DD` and `--format text|json`. Semantics and exit codes are on [Portfolio Ontology](/oss/en/openforge/ontology).
 

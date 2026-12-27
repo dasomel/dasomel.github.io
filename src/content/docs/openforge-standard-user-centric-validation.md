@@ -4,12 +4,12 @@ description: 자동 테스트와 초록 CI는 필요한 증거이지 사용자 �
 project: OpenForge
 path: openforge/standards/user-centric-validation
 order: 1055
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 사용자 중심 검증
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 자동 테스트와 초록 CI를 필요한 증거로 보지만, 사용자에게 보이는 동작이 맞다는 충분한 증명으로 보지 않습니다. 이 표준은 구현 속도가 실제 사용자 검증의 품질을 앞지르기 쉬운 AI 보조·에이전트 주도 OSS 개발을 대상으로 합니다.
 

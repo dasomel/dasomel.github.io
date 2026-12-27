@@ -4,12 +4,12 @@ description: Dependency adoption flow, immutable inputs, 14-day cooling, build-t
 project: OpenForge
 path: openforge/standards/supply-chain
 order: 1024
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Supply Chain Security Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge defines software supply-chain security as a **portfolio-wide engineering control**. Compatibility is necessary for an upgrade, but compatibility alone is never a trust decision.
 
@@ -48,8 +48,8 @@ The portfolio default for routine third-party dependency adoption is a **14-day 
 
 - `Cargo.lock` is committed, and CI and release builds use `--locked`.
 - Updates arrive as Dependabot PRs with a 14-day `cooldown`; semver-major updates are ignored.
-- `scripts/check-cargo-cooling.py` checks every locked crates.io version against the 14-day minimum. It exits 1 on a violation, a crates.io HTTP error, or an `--allow` that is expired or matches no locked package, and 3 only when crates.io gives no response. It runs in the `rust-quality` job when a PR, or a push to `main`, changes `Cargo.lock`.
-- Exceptions are passed as `--allow NAME@VERSION:YYYY-MM-DD` (the date is the expiry); a `pin-project-lite 0.2.19` exception is currently recorded with expiry 2026-12-16.
+- `scripts/check-cargo-cooling.py` checks every locked crates.io version against the 14-day minimum. It exits 1 on a violation, a crates.io HTTP error, an `--allow` that matches no locked package, or an expired `--allow` whose version is still under 14 days old, and 3 only when crates.io gives no response. An expired allowance whose version has matured only warns to remove it. It runs in the `rust-quality` job when a PR, or a push to `main`, changes `Cargo.lock`.
+- Exceptions are passed as `--allow NAME@VERSION:YYYY-MM-DD` (the date is the expiry); the `pin-project-lite 0.2.19` exception expired on 2026-12-16. The version reached the 14-day minimum that day, so it now only warns; `ci.yml` at this base commit still carries the `--allow` argument.
 
 ## Dependency Update Review
 

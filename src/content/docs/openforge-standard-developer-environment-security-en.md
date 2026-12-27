@@ -4,12 +4,12 @@ description: Workstations, IDE extensions, devcontainers, Git hooks, and reposit
 project: OpenForge
 path: openforge/standards/developer-environment-security
 order: 1027
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Developer Environment Security
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Developer workstations, IDEs and extensions, Git hooks, and repository-local configuration are **part of the OSS supply chain**. The scope covers VS Code-compatible editors, extension marketplaces, devcontainers and local images, Git hooks and repository config, task runners and local scripts, `.vscode`/`.devcontainer`/agent configuration and instruction files, and local credentials and cloud contexts.
 

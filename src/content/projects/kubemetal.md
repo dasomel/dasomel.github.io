@@ -12,7 +12,7 @@ solution: "K3s/Colima는 MLOps control plane으로 사용하고 실제 GPU-bound
 
 ## 프로젝트 소개
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-23 확인
 
 **KubeMetal**은 Apple Silicon Mac을 하나의 로컬 MLOps workstation으로 사용하는 하이브리드 데스크톱 애플리케이션입니다.
 

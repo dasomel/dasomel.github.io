@@ -4,12 +4,12 @@ description: Issue types, pull request expectations, short-lived branches, and C
 project: OpenForge
 path: openforge/standards/github
 order: 1013
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # GitHub Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge projects use GitHub as the primary system for collaboration and change management.
 

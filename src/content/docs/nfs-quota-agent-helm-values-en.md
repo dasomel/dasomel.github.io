@@ -4,14 +4,14 @@ description: Every value of the nfs-quota-agent Helm chart, the container argume
 project: NFS Quota Agent
 path: nfs-quota-agent/helm-values
 order: 1308
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Helm Values Reference
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
-This page lists each value's default and what actually gets rendered, based on `values.yaml` and the templates of `charts/nfs-quota-agent` (version and appVersion 0.6.0). For the install procedure see [Installation & Setup](/oss/en/nfs-quota-agent/getting-started); for the binary flags themselves see the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).
+This page lists each value's default and what actually gets rendered, based on `values.yaml` and the templates of `charts/nfs-quota-agent` (version and appVersion 0.7.0). For the install procedure see [Installation & Setup](/oss/en/nfs-quota-agent/getting-started); for the binary flags themselves see the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).
 
 ## Rendered Resources
 
@@ -42,7 +42,7 @@ These make `helm install` / `template` fail immediately through a template `fail
 | Key | Default | Description |
 |---|---|---|
 | `image.repository` | `ghcr.io/dasomel/nfs-quota-agent` | image repository |
-| `image.tag` | `""` | chart `appVersion` (0.6.0) when empty |
+| `image.tag` | `""` | chart `appVersion` (0.7.0) when empty |
 | `image.digest` | `""` | when set, rendered as `repository@sha256:...` and `tag` is ignored |
 | `image.pullPolicy` | `IfNotPresent` | |
 | `imagePullSecrets` | `[]` | |
@@ -73,6 +73,8 @@ The `metrics` container port number is taken from the digits after `:` in `confi
 | Key | Default | Rendered argument |
 |---|---|---|
 | `webUI.enabled` / `webUI.addr` | `false` / `":8080"` | `--enable-ui --ui-addr=...`, `http` container port, Service UI port |
+| `webUI.auth.existingSecret` | `""` | only when set and `webUI.enabled`: injects env `NFS_QUOTA_UI_AUTH_TOKEN` through `secretKeyRef` (not a flag). The chart does not create the Secret; empty leaves the API unauthenticated |
+| `webUI.auth.secretKey` | `token` | key in that Secret |
 | `audit.enabled` | `false` | `--enable-audit --audit-log-path=...` |
 | `audit.logPath` | `/var/log/nfs-quota-agent/audit.log` | in-container log file path |
 | `audit.hostPath` | `/var/log/nfs-quota-agent` | hostPath mounted at the container's `/var/log/nfs-quota-agent` |
@@ -112,11 +114,13 @@ All probes are rendered only when `config.metricsAddr` is set.
 
 | Probe | Path | Defaults (initialDelay / period / timeout / failureThreshold) |
 |---|---|---|
-| `probes.startup` | `/ready` | 0 / 10 / 5 / 30 (about 5 minutes) |
+| `probes.startup` | `/health` | 0 / 10 / 5 / 30 (about 5 minutes) |
 | `probes.liveness` | `/health` | 0 / 20 / 5 / 3 |
 | `probes.readiness` | `/ready` | 0 / 10 / 5 / 3 |
 
-Each probe can be turned off with `enabled: false`.
+Since v0.7.0 the startup probe uses `/health`: an agent whose limits are not enforced is not Ready but must keep running to report it and recover.
+
+Each probe can be turned off with `enabled: false`. If an install on a non-enforcing node has to become Ready, set `probes.readiness.enabled=false` and accept that every PV is `failed` (`LimitsNotEnforced`).
 
 ## Service
 
@@ -191,6 +195,8 @@ The ClusterRole grows with the feature values. There is no `delete` verb and no 
 | `quota.nfs.io` | `quotapolicies` | get, list, watch | `quotaPolicy.enabled` |
 | `quota.nfs.io` | `quotapolicies/status` | update | `quotaPolicy.enabled` |
 | `events.k8s.io` | `events` | create, patch | `events.enabled` |
+
+The dashboard token adds no Secret RBAC because the kubelet resolves the `secretKeyRef`; `make helm-auth-check` verifies the rendered result.
 
 No StorageClass read permission is rendered under any setting, because `QuotaPolicy`'s `storageClassNames` compares only the PV's `spec.storageClassName`; `make helm-rbac-check` asserts this.
 

@@ -4,12 +4,12 @@ description: Every command and flag of the nfs-quota-agent binary, with defaults
 project: NFS Quota Agent
 path: nfs-quota-agent/cli-reference
 order: 1307
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CLI Reference
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 `nfs-quota-agent` ships the agent daemon and the operator commands in one binary. This page lists flags and output formats from `cmd/nfs-quota-agent/main.go` and each command's implementation. For what the features do, see the [Optional Features Guide](/oss/en/nfs-quota-agent/features).
 
@@ -67,7 +67,7 @@ If `--kube-api-qps` / `--kube-api-burst` fail validation, the agent exits with c
 | `--enable-events` | `false` | emit `events.k8s.io/v1` Events; the dedup window is twice `--sync-interval` |
 | `--ha-active-file` | `""` | act as active only while a file exists at this path; empty disables the HA gate |
 
-The `--default-quota` and `--enforce-max-quota` flags from older docs had no reader and do not exist in v0.6.0. Passing them is treated as an unknown flag.
+The `--default-quota` and `--enforce-max-quota` flags from older docs had no reader and do not exist in v0.7.0. Passing them is treated as an unknown flag.
 
 The agent stops on `SIGINT` / `SIGTERM`; the audit log file and the Event broadcaster are closed on shutdown.
 
@@ -76,8 +76,9 @@ The agent stops on `SIGINT` / `SIGTERM`; the audit log file and the Event broadc
 | Variable | Effect |
 |---|---|
 | `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` | disables the parse cache for `/etc/projects` / `/etc/projid` |
+| `NFS_QUOTA_UI_AUTH_TOKEN` | requires `Authorization: Bearer <token>` on the Web UI's `/api/*` (v0.7.0; applies to `run --enable-ui` and `ui`). Surrounding whitespace is trimmed; set but blank exits with code 1. There is no flag |
 
-This is the only environment variable the code reads.
+These are the two environment variables the code reads.
 
 ## status
 
@@ -92,9 +93,7 @@ nfs-quota-agent status --path=/data [--all]
 
 It prints the filesystem type and the disk total, used and available space, then a `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` table sorted by usage. Quota mappings are read from `/etc/projects` / `/etc/projid`. With no project quotas at all it prints `No project quotas configured.` The closing Summary shows the directory count, total used and total quota, plus `Warnings (>90% used)` and `Exceeded (>100% used)` counts when there are any.
 
-> **v0.6.0 behavior note**: the per-row `STATUS` checks the 90% condition before the 100% condition. Directories at 100% or more are therefore printed as `WARNING`, and `EXCEEDED` is never shown. The `Exceeded` count in the bottom Summary, the `report` command and the metrics do count 100% and above as exceeded. Use the Summary or `report` to check for exceeded quotas.
-
-Row status values are `OK`, `WARNING` and `no quota`; directory names longer than 40 characters are truncated.
+Row status values are `OK`, `WARNING` (90% or more), `EXCEEDED` (100% or more, shown since v0.7.0) and `no quota`; directory names longer than 40 characters are truncated.
 
 ## top
 
@@ -167,7 +166,7 @@ nfs-quota-agent ui --path=/data --addr=:8080
 | `--audit-log` | `/var/log/nfs-quota-agent/audit.log` | audit log path |
 | `--nfs-server-path` | `/data` | server-side prefix for path mapping |
 
-A standalone mode without a Kubernetes client or the agent. Only disk and quota status and the audit log are available (the path is always set, so the Audit tab is on); Orphans, Trends, Policies and Quota Policies are off.
+A standalone mode without a Kubernetes client or the agent. With `NFS_QUOTA_UI_AUTH_TOKEN` set, its API requires the token too. Only disk and quota status and the audit log are available (the path is always set, so the Audit tab is on); Orphans, Trends, Policies and Quota Policies are off.
 
 ## audit
 
@@ -212,4 +211,4 @@ Supports `bash`, `zsh` and `fish`; any other value exits with code 1. Without an
 | `make build`, `make build-linux` | not injected → `dev` |
 | container image (`Dockerfile`) | not injected → `dev` |
 
-So a DaemonSet deployed from the v0.6.0 image reports `dev` both from `version` and in the `version` label of `nfs_quota_agent_info`. Check the running version through the image tag or digest.
+So a DaemonSet deployed from the v0.7.0 image reports `dev` both from `version` and in the `version` label of `nfs_quota_agent_info`. Check the running version through the image tag or digest.

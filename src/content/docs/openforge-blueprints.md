@@ -4,12 +4,12 @@ description: OpenForge 템플릿을 서비스 배포 경로, Kubernetes 보안 �
 project: OpenForge
 path: openforge/blueprints
 order: 1005
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 아키텍처 블루프린트 (Blueprints)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge 저장소에는 하나의 정해진 "서비스 아키텍처"가 있는 것이 아니라, 조합해서 쓰는 템플릿과 표준이 있습니다. 이 페이지는 그 조합 방식을 정리합니다. 각 단계의 실제 파일은 [템플릿 카탈로그](/oss/openforge/templates)를 참고하세요.
 

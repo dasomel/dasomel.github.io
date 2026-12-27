@@ -4,12 +4,12 @@ description: OSS 저장소의 예측 가능한 레이아웃, 영/한 루트 문�
 project: OpenForge
 path: openforge/standards/repository
 order: 1011
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 저장소 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge 기반 프로젝트는 예측 가능하고 유지보수하기 쉬운 저장소 레이아웃에서 시작합니다. 새 기여자는 암묵적 관례를 역추적하지 않고도 빌드, 테스트, 보안, 거버넌스 방법을 알 수 있어야 합니다.
 

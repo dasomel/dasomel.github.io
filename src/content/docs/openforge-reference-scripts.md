@@ -4,12 +4,12 @@ description: templates/scripts와 scripts/ 아래 감사·검증·증거 스크�
 project: OpenForge
 path: openforge/reference/scripts
 order: 1058
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 스크립트 레퍼런스
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장소가 복사하거나 원격으로 불러 쓰는 재사용 스크립트)와 `scripts/`(이 저장소 전용)로 나뉩니다. Python 스크립트는 `python3 <경로> --help`로 같은 인자 목록을 볼 수 있습니다. 각 표준의 의미와 판정 규칙은 링크한 표준 페이지에 있습니다.
 
@@ -26,8 +26,9 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 | `validate-external-contributions.py` | 외부 기여 레지스트리 검증. `path`(기본 `portfolio/external-contributions.json`), `--now`(observed_at 상한, UTC) |
 | `validate-security-readiness.py` | 보안 준비도 레코드 검증. `paths`(기본 `portfolio/security-readiness/*.json`), `--today`(만료 기준), `--now` |
 | `import-scorecard.py` | OpenSSF Scorecard v5 JSON을 보안 준비도 레코드에 반영. `--record`, `--scorecard`, `--write`(없으면 결과만 출력) |
-| `validate-skill-catalog.py` | 스킬 카탈로그 검증. `path`(기본 `portfolio/skill-catalog.json`), `--verify-remote`(`gh`로 고정 commit을 다시 받아 digest 확인, 네트워크 필요), `--compute`(한 스킬의 `skill_md_sha256`/`tree_sha256` 계산, 카탈로그는 손으로 편집) |
+| `validate-skill-catalog.py` | 스킬 카탈로그 검증. `path`(기본 `portfolio/skill-catalog.json`), `--verify-remote`(`gh`로 고정 commit을 다시 받아 digest와 `verified`/`stable` 항목의 증거 내용 확인, 네트워크 필요), `--compute`(한 스킬의 `skill_md_sha256`/`tree_sha256` 계산, 카탈로그는 손으로 편집) |
 | `inventory-legacy-evidence.py` | 저장소 안의 기존 증거 참조를 찾아 레거시 증거 카탈로그와 대조. `--repo`, `--repository`, `--catalog`(별칭 `--config`), `--refresh`(해당 저장소 항목 교체), `--validate` |
+| `check-version-matrix.py` | `portfolio/version-matrix.json`을 오프라인 검증하고 만기 업그레이드를 표시. `--matrix`, `--projects`, `--now YYYY-MM-DD`, `--warn-only`. 종료 코드 0 정상, 1 잘못된 매트릭스나 EOL이 지난 고정 버전, 3 경고만 |
 
 관련 페이지: [포트폴리오 감사 메트릭 카탈로그](/oss/openforge/reference/audit-metrics), [포트폴리오 컨트롤 플레인](/oss/openforge/portfolio), [레퍼런스 구현 메트릭](/oss/openforge/reference/metrics), [보안 준비도 증거](/oss/openforge/standards/security-readiness-evidence), [에이전트 스킬](/oss/openforge/standards/agent-skills)
 
@@ -56,7 +57,7 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 | `check-agent-trace-requirement.py` | 정책상 고위험 경로를 바꾸는 변경에 trace가 같은 diff에 있는지 검사. `--policy`, `--changed-files`(줄 단위 경로 목록), `--report-out` |
 | `check-agent-trace-evidence.py` | 고위험 변경과 trace의 `changeContext.paths`, 범위·타입이 있는 검증 증거를 대조. `--policy`, `--changed-files`, `--trace`(반복), `--report-out` |
 | `compare-agent-harness-runs.py` | 실험적 harness 데이터셋 검증·요약. `datasets`(같은 코호트 파일 여러 개), `--out` |
-| `skill-install.py` | 카탈로그 고정 스킬의 `plan`/`install`/`update`/`rollback`/`verify`/`snapshot`. 공통 `--target`, `--catalog`([에이전트 스킬](/oss/openforge/standards/agent-skills)) |
+| `skill-install.py` | 카탈로그 고정 스킬의 `plan`/`install`/`update`/`rollback`/`verify`/`snapshot`. 공통 `--target`, `--catalog`. 온라인 `plan`/`install`/`update`/`snapshot`은 고정 commit의 증거가 유효하지 않으면 `--allow-untrusted` 없이 거부([에이전트 스킬](/oss/openforge/standards/agent-skills)) |
 
 관련 페이지: [에이전트 행동 평가](/oss/openforge/standards/agent-evaluation)
 
@@ -67,11 +68,11 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 | `check-mutable-inputs.py` | 지정한 파일·디렉터리에서 가변 참조를 거부: commit SHA(40자리)가 아닌 `uses:` ref, `:latest` 이미지 태그, `/releases/latest` 다운로드, toolchain 입력 없이 SHA로 고정한 `dtolnay/rust-toolchain` |
 | `verify-supply-chain.sh` | 공급망 계약 파일(공급망·변경 관리·플러그인 표준, 의존성·플러그인 정책, 신뢰 플러그인 카탈로그, 공급망 워크플로) 존재와 불변 checkout placeholder, `ownership_is_not_trust: true` 확인 |
 | `verify-toolchain.sh` | 생태계별 버전 확인 명령을 채워 쓰는 자리표시 스크립트 |
-| `plan-branch-protection.sh OWNER/REPO [BRANCH] [--apply]` | 대상 브랜치의 check-run을 기준선과 비교해 보호 규칙을 계획. 기본은 dry-run이며 `--apply`일 때만 변경. `gh` 필요 |
+| `plan-branch-protection.sh OWNER/REPO [BRANCH] [--apply]` | 대상 브랜치의 check-run을 기준선과 비교해 보호 규칙을 계획. 브랜치에서 관측된 검사만 강제. 기본은 dry-run이며 `--apply`일 때만 변경하고, 이미 필수인 검사는 유지([브랜치 보호](/oss/openforge/standards/branch-protection)). `gh` 필요 |
 | `check-branch-protection.sh OWNER/REPO [BRANCH]` | 브랜치 보호 여부와 설정 조회. 브랜치 기본값 `main` |
 | `validate-adrs.sh` | ADR 계약 파일(`docs/adr/README*.md`, 의사결정 관리 표준, `templates/ADR*.md`)과 ADR 파일 쌍 검증 |
 | `validate-doc-impact.py` | 변경의 문서/블로그 영향 선언 검증. `declaration`, `--changed`(반복), `--changed-file-list`. 예시는 `templates/documentation-impact.example.json` |
-| `scripts/check-cargo-cooling.py` | `Cargo.lock`의 레지스트리 crate가 게시된 지 N일 미만이면 실패. `--lockfile`(기본 `Cargo.lock`), `--min-age-days`(기본 14), `--today`, `--cache`(crates.io 조회 캐시), `--allow`(정확한 버전 하나와 만료일을 적은 예외, 반복), `--format text\|json` |
+| `scripts/check-cargo-cooling.py` | `Cargo.lock`의 레지스트리 crate가 게시된 지 N일 미만이면 실패. `--lockfile`(기본 `Cargo.lock`), `--min-age-days`(기본 14), `--today`, `--cache`(crates.io 조회 캐시), `--allow`(정확한 버전 하나와 만료일을 적은 예외, 반복), `--format text\|json`. 만료된 `--allow`는 해당 버전이 아직 최소 일수 미만이면 실패하고, 이미 지났으면 제거하라는 경고만 냅니다 |
 
 관련 페이지: [공급망 보안](/oss/openforge/standards/supply-chain), [브랜치 보호](/oss/openforge/standards/branch-protection), [의사결정 관리](/oss/openforge/standards/decision-management), [문서 최신성](/oss/openforge/standards/documentation-freshness)
 
@@ -90,7 +91,10 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 | 스크립트 | 용도와 인자 |
 |---|---|
 | `scripts/verify-claude-wif.py` | GitHub OIDC → Claude 워크로드 신원 연동(WIF) → 읽기 전용 Models API 호출까지 확인하고, 모델 추론은 하지 않음. Claude issue worker의 `auth_only` 단계가 사용 |
-| `scripts/ontology/research.py` | Anthropic Messages API로 포트폴리오 저장소를 읽기 전용 분석해 온톨로지 후보를 제안. `--max-repos`(기본 13), `--output-dir`, `--repo-root`. `ANTHROPIC_API_KEY`가 필요하고, Models API에서 가장 최근의 활성 Sonnet을 고르며 없으면 Opus, Haiku 순으로 대체 |
+| `scripts/ontology/research.py` | Anthropic Messages API로 포트폴리오 저장소를 읽기 전용 분석해 온톨로지 후보를 제안. `--max-repos`(기본 13), `--output-dir`, `--repo-root`, `--wiki-drafts`(프로젝트 narrative 초안 생성). `ANTHROPIC_API_KEY`가 필요하고, Models API에서 가장 최근의 활성 Sonnet을 고르며(`line` 필드가 없으면 id에서 판별) 없으면 Opus, Haiku 순으로 대체 |
+| `scripts/ontology/wiki_narrative.py` | 초안을 비어 있거나 아직 초안인 프로젝트 narrative 블록에만 기록하고, 사람이 리뷰한 본문은 건드리지 않음. `--wiki-dir`, `--drafts-dir`, `--check-changes`(프로젝트 페이지 외 변경 거부), `--repo` |
+| `scripts/ontology/check_wiki_freshness.py` | 방치된 초안, facts보다 뒤처진 리뷰 본문, 오래된 본문을 경고. `--wiki-dir`, `--now`, `--draft-max-age-days`(기본 14), `--review-max-age-days`(기본 180), `--warn-only`. 종료 코드 0, 1(사용할 수 없는 입력·shallow clone), 3(경고) |
+| `scripts/ontology/certify_terms.py` | 리뷰를 마친 메인테이너가 `proposed` 항목을 `certified`로 일괄 기입(commit·PR 없음). `--by`(필수, 봇·AI 이름 거부), `--date`, `--note`, `--hold`, `--expect`(기본 147), `--dry-run`, `--root` |
 | `scripts/orca-loop/orca-loop.py` | 이슈 처리 루프 CLI([워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows) 참고) |
 
 ## 원문 및 권위 소스 (Canonical Source)

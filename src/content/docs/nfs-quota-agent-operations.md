@@ -4,12 +4,12 @@ description: 헬스 체크, 기본 알림 규칙과 Grafana 대시보드, API �
 project: NFS Quota Agent
 path: nfs-quota-agent/operations
 order: 1304
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 운영 및 모니터링
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 NFS Quota Agent를 운영할 때 보는 지표, 알림, 튜닝 포인트, 장애 대응 절차입니다. 메트릭 목록은 [기능 및 CRD 가이드](/oss/nfs-quota-agent/feature-guide)를 참고하세요.
 
@@ -20,10 +20,10 @@ NFS Quota Agent를 운영할 때 보는 지표, 알림, 튜닝 포인트, 장애
 | Endpoint | 용도 | 실패 조건 |
 |---|---|---|
 | `/metrics` | Prometheus scrape | — |
-| `/health` | liveness | 주기 sync의 heartbeat가 `--sync-interval`의 4배 넘게 멈춤 |
-| `/ready` | startup·readiness | 파일시스템 미감지, quota 기능 사용 불가, export 경로 접근 불가, 최초 sync 미완료, sync 3회 연속 실패 |
+| `/health` | startup·liveness | 주기 sync의 heartbeat가 `--sync-interval`의 4배 넘게 멈춤(최초 sync가 끝날 때까지는 최소 5분 허용). heartbeat는 PV마다 갱신 |
+| `/ready` | readiness | 파일시스템 미감지, quota 기능 사용 불가, limit이 강제되지 않음(HA active일 때), export 경로 접근 불가, 최초 sync 미완료, sync 3회 연속 실패 |
 
-startup probe는 기본 약 5분(10s × 30회)의 여유를 두어 느린 NFS 마운트와 최초 sync를 기다립니다. 실패 사유는 응답 본문에 텍스트로 나옵니다.
+startup probe는 기본 약 5분(10s × 30회)의 여유를 두어 에이전트가 `/health`를 제공하기 시작할 때까지 기다립니다. 실패 사유는 응답 본문에 텍스트로 나옵니다.
 
 ## 알림과 대시보드
 
@@ -112,14 +112,16 @@ kubectl get nodes -l nfs-server=true
 
 자세한 권한 요구는 [보안 및 릴리스 검증](/oss/nfs-quota-agent/security)을 참고하세요.
 
-### quota가 적용되지 않음 (`nfs.io/quota-status=failed` 또는 `pending`)
+### quota가 적용되지 않음 (`nfs.io/quota-status=failed` 또는 값 없음)
+
+`failed`라면 `nfs.io/quota-status-reason`부터 확인합니다(값의 의미는 [기능 및 CRD 가이드](/oss/nfs-quota-agent/feature-guide)).
 
 ```bash
 kubectl -n nfs-quota-agent logs -l app.kubernetes.io/name=nfs-quota-agent
 kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}: {.metadata.annotations.nfs\.io/quota-status}{"\n"}{end}'
 
 # 서버에서 quota 상태 확인
-xfs_quota -x -c 'state' /data                # XFS
+xfs_quota -x -f -c 'state -p' /data          # XFS·ext4: "Enforcement: ON" 확인
 quotaon -p /data; tune2fs -l /dev/sdb1 | grep -i project   # ext4
 btrfs qgroup show -re /data                   # Btrfs
 ```
@@ -132,7 +134,7 @@ btrfs qgroup show -re /data                   # Btrfs
 
 ### 파일시스템별 확인 사항
 
-- **XFS**: `prjquota` 없이 마운트되어 있으면 quota가 동작하지 않습니다.
+- **XFS**: `prjquota` 없이 마운트되어 있으면 limit이 강제되지 않아 에이전트가 Ready가 되지 않습니다(`LimitsNotEnforced`). `remount`로는 켜지지 않으므로 에이전트를 먼저 내린 뒤 언마운트·재마운트합니다([설치 및 설정](/oss/nfs-quota-agent/getting-started)).
 - **ext4**: `tune2fs -l`의 features에 `project`가 있어야 하고 `prjquota` 마운트가 필요합니다. 최소 커널에서는 `quota_tree`/`quota_v2` 모듈을 확인합니다. root 워크로드는 hard limit을 우회하므로 `root_squash`를 확인합니다.
 - **Btrfs**: `btrfs quota enable`이 되어 있고 PV 디렉터리가 subvolume이어야 합니다.
 
@@ -143,5 +145,8 @@ btrfs qgroup show -re /data                   # Btrfs
 
 ### 업그레이드 시 유의점
 
+- chart와 이미지는 함께 올립니다.
+- v0.6.0에서 v0.7.0으로 올리기 전에 모든 NFS 서버 노드에서 limit 강제 여부를 확인합니다. 강제되지 않으면 업그레이드 후 Ready가 되지 않습니다.
+- 다른 origin에서 오는 대시보드 쓰기 요청은 403입니다. UI 앞의 reverse proxy는 `Host` 헤더를 유지해야 합니다.
 - `helm upgrade`는 `crds/`의 `QuotaPolicy` CRD를 갱신하지 않습니다. CRD 스키마가 바뀐 릴리스로 올릴 때는 CRD를 별도로 apply합니다.
 - DaemonSet은 노드 단위 RollingUpdate로 교체되며, 교체 중 해당 노드의 quota 적용은 잠시 멈춥니다. 이미 설정된 파일시스템 limit은 그대로 유지됩니다.

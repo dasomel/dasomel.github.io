@@ -4,12 +4,12 @@ description: Verifying package source, publisher, and namespace against typosqua
 project: OpenForge
 path: openforge/standards/package-identity
 order: 1025
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Package & Artifact Identity
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Package names, namespaces, and publisher identities are **part of the supply-chain trust model**.
 

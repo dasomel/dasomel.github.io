@@ -4,12 +4,12 @@ description: Practices observed in active dasomel OSS repositories and how they 
 project: OpenForge
 path: openforge/standards/reference-practices
 order: 1039
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Reference Practices Audit
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 This document records practices observed in active `dasomel` OSS repositories and the rationale for turning reusable patterns into OpenForge standards. The reviewed set includes Narwhal, Narwhal Portal, nfs-quota-agent, kube-ready-box, KubeMetal, ldapium, and Beluga.
 

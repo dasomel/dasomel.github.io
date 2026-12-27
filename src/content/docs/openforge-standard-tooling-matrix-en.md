@@ -4,12 +4,12 @@ description: OpenForge default tools and minimum CI checks per language and area
 project: OpenForge
 path: openforge/standards/tooling-matrix
 order: 1016
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Engineering Tooling Matrix
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 This matrix defines OpenForge **defaults**. A project may choose an alternative when justified by its language, framework, or operational constraints; record significant deviations as an ADR.
 

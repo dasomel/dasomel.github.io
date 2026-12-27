@@ -12,7 +12,7 @@ solution: "A node-local agent that watches NFS PVs and applies filesystem Projec
 
 ## Project Overview
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 **NFS Quota Agent** closes the gap between Kubernetes storage objects and the filesystem that actually stores NFS data.
 
@@ -31,6 +31,22 @@ This makes it a **Kubernetes + Linux filesystem enforcement component**, not mer
   QUOTA --> LIMIT["Actual storage enforcement"]`} />
 
 The agent supports native NFS PVs and CSI NFS PVs, including path mapping based on NFS share/subdirectory metadata.
+
+### PV watching
+
+The agent watches NFS PVs in the `Bound` state and can filter them by the configured provisioner. It handles both native NFS PVs and `nfs.csi.k8s.io` CSI PVs.
+
+### Path mapping
+
+The `share` and `subdir` of CSI NFS, or the `path` of native NFS, are converted into the local NFS export path to determine the directory the quota applies to.
+
+### Project ID
+
+A stable project ID is derived from the PV name, which keeps quota targets apart when many PVCs share one NFS server.
+
+### Status tracking
+
+A PV annotation reports whether the quota is `applied` or `failed` (with the cause in `nfs.io/quota-status-reason`), so the result is visible from the Kubernetes resource alone.
 
 ## Filesystem Support
 
@@ -68,9 +84,10 @@ The project includes optional operational capabilities around the core enforceme
 - `events.k8s.io/v1` Kubernetes Events + retry metrics (opt-in, comes with an RBAC widening)
 - audit logging
 - usage history
+- a check that the filesystem actually enforces limits (not Ready otherwise)
 - orphan cleanup with dry-run support
 - namespace quota policy (advisory) plus a `QuotaPolicy` CRD for declarative enforcement
-- optional web UI
+- optional web UI (optional Bearer token authentication)
 - optional NetworkPolicy template
 - air-gapped (offline bundle) install with cosign signature verification
 - configurable sync interval
@@ -92,6 +109,7 @@ When policy support is enabled, the Web UI shows Kubernetes-native quota default
 | `config.syncInterval` | `30s` | Quota sync interval |
 | `kubeAPI.qps` / `kubeAPI.burst` | unset | Kubernetes API client limits; unset uses the binary defaults of 50/100 |
 | `webUI.enabled` | `false` | Enable the web UI dashboard |
+| `webUI.auth.existingSecret` | `""` | Existing Secret holding the dashboard API token; empty means no authentication |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | Auto orphan cleanup, dry-run by default |
 | `policy.enabled` | `false` | Advisory namespace quota policy/violations views in the web UI (informational only) |
 | `quotaPolicy.enabled` / `quotaPolicy.singleWriter` | `false` / `false` | Enable `QuotaPolicy` CRD enforcement; designate the single writer responsible for status write-back |
@@ -109,7 +127,7 @@ See `charts/nfs-quota-agent/values.yaml` in the repository for the full list.
 `QuotaPolicy` (`quota.nfs.io/v1alpha1`, disabled by default) declares filesystem quota bounds as a Kubernetes object instead of relying only on each PVC's requested capacity. It layers on top of `ResourceQuota`/`LimitRange` rather than replacing them.
 
 ```yaml
-# Every PVC in "team-a" gets a 5Gi default, hard-capped at 20Gi via enforceMax
+# Every PVC in "team-a" uses its requested size, hard-capped at 20Gi (defaultQuota applies only when the requested size is 0 or less)
 apiVersion: quota.nfs.io/v1alpha1
 kind: QuotaPolicy
 metadata:
@@ -172,8 +190,9 @@ Every tagged release also publishes `nfs-quota-agent-<version>-offline.tar.gz` f
 
 ## Current Status
 
-The latest release is **v0.6.0** (2026-11-14), and the project is at **Beta**. Core quota enforcement for XFS, ext4, and Btrfs is complete and exercised against real kernels in CI, and releases are signed and reproducible — but the `QuotaPolicy` CRD is still `v1alpha1` and may change incompatibly before v1.0, so production use should pin a chart version.
+The latest release is **v0.7.0** (2026-12-23), and the project is at **Beta**. Core quota enforcement for XFS, ext4, and Btrfs is complete and exercised against real kernels in CI, and releases are signed and reproducible — but the `QuotaPolicy` CRD is still `v1alpha1` and may change incompatibly before v1.0, so production use should pin a chart version.
 
+- **v0.7.0**: accurate enforcement state and data safety — not Ready when limits are not enforced (`LimitsNotEnforced`), orphan cleanup that protects the data of live PVs, quotas for a new PV reusing a deleted volume's path, `nfs.io/quota-status-reason`, an optional dashboard token and refusal of cross-origin writes, and the Go 1.27.5 builder.
 - **v0.6.0**: performance and observability for clusters with many PVs — cached parsing of `/etc/projects` / `/etc/projid` (disable with `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`), XFS post-apply read-back narrowed to a single project, new `--kube-api-qps` / `--kube-api-burst` flags with defaults raised to 50/100, a per-phase reconcile timing histogram, and the Go 1.27.4 builder.
 - **v0.5.1** (2026-11-08): `golang.org/x/net` and Go stdlib security updates plus CI/E2E stabilization (no functional changes).
 - **v0.5.0** (2026-09-22): Grafana dashboard ConfigMap and a metric-name lint, `events.k8s.io/v1` Events plus retry metrics (`events.enabled`), an opt-in NetworkPolicy template, fixes to ext4 repquota project-selector resolution and validation, a real-kernel ext4/btrfs quota-enforcement E2E matrix, an OpenSSF Scorecard workflow, and Trivy image scanning.
@@ -198,3 +217,25 @@ The latest release is **v0.6.0** (2026-11-14), and the project is at **Beta**. C
   SERVER --> AGENT["nfs-quota-agent"]
   AGENT --> PV["Kubernetes PV / PVC"]
   PV --> NARWHAL["Narwhal"]`} />
+
+## Verification Scope and Filesystem Prerequisites
+
+The core quota paths for XFS, ext4 and Btrfs are verified in CI scenarios that use a real Linux kernel, and general regressions are covered by Go unit tests and air-gapped E2E tests. Unit tests stub out the external quota commands, so they do not stand in for quota enforcement by a real host kernel.
+
+Operating prerequisites also differ per filesystem.
+
+| Filesystem | Mechanism | Prerequisites and cautions |
+|---|---|---|
+| XFS | project quota and `xfs_quota` | Export must be mounted with `pquota`/`prjquota` |
+| ext4 | project quota and `setquota` | Needs the `project,quota` features and `prjquota`; some minimal kernels also need the `quota_tree` and `quota_v2` modules |
+| Btrfs | qgroup quota and `btrfs` | `btrfs quota enable` must be run first and the quota target must be a subvolume |
+
+Because of the KB granularity of `setquota`/`xfs_quota`, XFS and ext4 round the requested bytes down to 1 KiB when setting the hard limit, so account for this when comparing PV capacity with disk reports. On ext4 a root writer holding `CAP_SYS_RESOURCE` can also bypass the hard limit, so the default `root_squash` and non-root workloads are recommended for NFS exports.
+
+## Pre-operation Checklist
+
+1. Confirm the NFS export sits on a quota-capable XFS, ext4 or Btrfs filesystem.
+2. Confirm the DaemonSet is scheduled only on NFS server nodes labelled `nfs-server=true`.
+3. Review that the container hostPaths are limited to what is needed, such as the export, `/dev`, `/etc/projects` and `/etc/projid`.
+4. For Btrfs check that each PV path is a subvolume; for ext4 check that the kernel quota modules and `root_squash` are in place.
+5. Start with cleanup disabled or `dryRun=true`, and watch metrics and the audit log first. If you enable the Web UI, set a token and restrict access ([Web UI](/oss/en/nfs-quota-agent/web-ui)).

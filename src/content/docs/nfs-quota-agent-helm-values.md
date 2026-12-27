@@ -4,14 +4,14 @@ description: nfs-quota-agent Helm chart의 전체 values, 각 값이 만드는 �
 project: NFS Quota Agent
 path: nfs-quota-agent/helm-values
 order: 1308
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Helm 값 레퍼런스
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
-chart `charts/nfs-quota-agent`(version·appVersion 0.6.0)의 `values.yaml`과 템플릿을 기준으로, 각 값의 기본값과 실제로 렌더링되는 결과를 정리합니다. 설치 절차는 [설치 및 설정](/oss/nfs-quota-agent/getting-started), 바이너리 플래그 자체는 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
+chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 템플릿을 기준으로, 각 값의 기본값과 실제로 렌더링되는 결과를 정리합니다. 설치 절차는 [설치 및 설정](/oss/nfs-quota-agent/getting-started), 바이너리 플래그 자체는 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
 
 ## 렌더링되는 리소스
 
@@ -42,7 +42,7 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.6.0)의 `values.yaml`과 �
 | Key | 기본값 | 설명 |
 |---|---|---|
 | `image.repository` | `ghcr.io/dasomel/nfs-quota-agent` | 이미지 저장소 |
-| `image.tag` | `""` | 비우면 chart `appVersion`(0.6.0) |
+| `image.tag` | `""` | 비우면 chart `appVersion`(0.7.0) |
 | `image.digest` | `""` | 설정하면 `repository@sha256:...` 형식으로 렌더링되고 `tag`는 무시 |
 | `image.pullPolicy` | `IfNotPresent` | |
 | `imagePullSecrets` | `[]` | |
@@ -73,6 +73,8 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.6.0)의 `values.yaml`과 �
 | Key | 기본값 | 렌더링되는 인자 |
 |---|---|---|
 | `webUI.enabled` / `webUI.addr` | `false` / `":8080"` | `--enable-ui --ui-addr=...`, `http` 컨테이너 포트, Service UI 포트 |
+| `webUI.auth.existingSecret` | `""` | 값이 있고 `webUI.enabled`일 때만 env `NFS_QUOTA_UI_AUTH_TOKEN`을 `secretKeyRef`로 주입(플래그 아님). chart는 Secret을 만들지 않으며, 비우면 API 인증 없음 |
+| `webUI.auth.secretKey` | `token` | 해당 Secret의 키 |
 | `audit.enabled` | `false` | `--enable-audit --audit-log-path=...` |
 | `audit.logPath` | `/var/log/nfs-quota-agent/audit.log` | 컨테이너 안 로그 파일 경로 |
 | `audit.hostPath` | `/var/log/nfs-quota-agent` | 컨테이너의 `/var/log/nfs-quota-agent`에 마운트되는 hostPath |
@@ -112,11 +114,13 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.6.0)의 `values.yaml`과 �
 
 | Probe | 경로 | 기본값 (initialDelay / period / timeout / failureThreshold) |
 |---|---|---|
-| `probes.startup` | `/ready` | 0 / 10 / 5 / 30 (약 5분) |
+| `probes.startup` | `/health` | 0 / 10 / 5 / 30 (약 5분) |
 | `probes.liveness` | `/health` | 0 / 20 / 5 / 3 |
 | `probes.readiness` | `/ready` | 0 / 10 / 5 / 3 |
 
-각 probe는 `enabled: false`로 끌 수 있습니다.
+v0.7.0부터 startup probe는 `/health`를 씁니다. limit이 강제되지 않는 에이전트는 Ready가 아니지만 계속 실행되어 상태를 보고하고 복구해야 하기 때문입니다.
+
+각 probe는 `enabled: false`로 끌 수 있습니다. 강제되지 않는 노드에서 설치를 Ready로 통과시켜야 하면 `probes.readiness.enabled=false`를 설정하되, 모든 PV가 `failed`(`LimitsNotEnforced`)인 상태를 받아들여야 합니다.
 
 ## Service
 
@@ -191,6 +195,8 @@ ClusterRole은 기능 값에 따라 규칙이 늘어납니다. `delete` 동사�
 | `quota.nfs.io` | `quotapolicies` | get, list, watch | `quotaPolicy.enabled` |
 | `quota.nfs.io` | `quotapolicies/status` | update | `quotaPolicy.enabled` |
 | `events.k8s.io` | `events` | create, patch | `events.enabled` |
+
+dashboard 토큰은 kubelet이 `secretKeyRef`를 해석하므로 Secret RBAC가 추가되지 않으며, `make helm-auth-check`가 렌더 결과를 검사합니다.
 
 StorageClass 읽기 권한은 어떤 설정에서도 렌더링되지 않습니다. `QuotaPolicy`의 `storageClassNames`는 PV의 `spec.storageClassName`만 비교하기 때문이며, `make helm-rbac-check`가 이를 검사합니다.
 

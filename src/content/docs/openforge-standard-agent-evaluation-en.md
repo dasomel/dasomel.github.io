@@ -4,12 +4,12 @@ description: BEHAVIOR.md specifications, structured traces, deterministic evalua
 project: OpenForge
 path: openforge/standards/agent-evaluation
 order: 1046
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Agent Behavior Evaluation
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge separates behavior **specification** from behavior **evaluation**. `BEHAVIOR.md` defines recurring conduct; trace evaluation determines whether observable execution evidence supports that conduct.
 

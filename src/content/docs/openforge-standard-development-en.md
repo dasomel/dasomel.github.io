@@ -4,12 +4,12 @@ description: Architecture boundaries, per-language formatting and static analysi
 project: OpenForge
 path: openforge/standards/development
 order: 1014
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Development Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Implementation changes stay small, testable, and reviewable.
 

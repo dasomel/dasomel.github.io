@@ -4,12 +4,12 @@ description: dasomel OSS 저장소에서 도출한 저장소 성숙도 매트릭
 project: OpenForge
 path: openforge/reference/metrics
 order: 1030
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 레퍼런스 구현 메트릭 (Reference Metrics)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 이 메트릭은 기존 dasomel OSS 저장소에서 쓰이는 패턴을 바탕으로 만든 가벼운 성숙도 점검표입니다. **필수 보편 기준이 아니라 레퍼런스 목표**이며, 해당되지 않는 항목은 N/A로 표시하고 의도적 이탈은 ADR로 기록합니다.
 
@@ -79,7 +79,7 @@ lastModified: 2026-12-11
 
 ## 레퍼런스 저장소
 
-원문은 openforge(교차 프로젝트 ADR 거버넌스), narwhal(플랫폼 아키텍처, 버전, 교훈 기록), narwhal-portal(ADR, 로드맵, 디자인 시스템), nfs-quota-agent(이중 언어 문서), kube-ready-box(이중 언어 README, AI/스킬 지침), kubemetal(Makefile, 릴리스 워크플로, 실수 기록), ldapium(보안/릴리스 파일, `.env.example`, Scorecard 지향 검사), beluga-manager(이중 언어 문서, i18n 우선 UI)를 레퍼런스로 듭니다. 포트폴리오 레지스트리에서는 narwhal-portal과 beluga-manager가 각각 narwhal과 beluga에 통합되었습니다.
+원문은 openforge(교차 프로젝트 ADR 거버넌스), narwhal(플랫폼 아키텍처, 버전, 교훈 기록), nfs-quota-agent(이중 언어 문서), kube-ready-box(이중 언어 README, AI/스킬 지침), kubemetal(Makefile, 릴리스 워크플로, 실수 기록), ldapium(보안/릴리스 파일, `.env.example`, Scorecard 지향 검사), clusterdeck(전용 아키텍처 문서와 ADR), dasomel.github.io(UI 로케일 리소스와 ADR)를 레퍼런스로 듭니다. 아키텍처 문서 목표의 레퍼런스는 ClusterDeck·nfs-quota-agent, ADR 프로세스는 OpenForge·KubeMetal이며, UI i18n 항목은 dasomel.github.io 관행과 OpenForge i18n 표준을 근거로 합니다.
 
 ## 사용 방법
 

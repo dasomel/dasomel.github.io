@@ -4,12 +4,12 @@ description: Environment variables, file-backed credentials, config/ JSON files 
 project: Narwhal Portal
 path: narwhal-portal/configuration
 order: 1206
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Configuration Reference
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 The portal receives runtime configuration from deployment resources (environment variables, mounted files, `config/` JSON), not from the UI bundle. Defaults in the tables below are the values in `portal/src/`; a "dev default" applies only when `NODE_ENV` is not `production`. In production, a dependency URL that has a dev default and is left empty makes `getDependencyUrl` throw at call time.
 
@@ -20,7 +20,7 @@ The portal receives runtime configuration from deployment resources (environment
 - **Required (production)**: `AUTH_SECRET`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`, `AUTH_URL`, and `K8S_API_SERVER` or `KUBERNETES_SERVICE_HOST`. If any is missing, readiness returns 503. `AUTH_MOCK=true` skips the auth-related required checks, but `instrumentation.ts` and `auth.ts` refuse to start with `AUTH_MOCK=true` in production.
 - **https enforced**: in production `KEYCLOAK_ISSUER`, `GITEA_URL`, `OPENBAO_ADDR` and `AUTH_URL` must be `https://`. The check is skipped during `next build` (`NEXT_PHASE=phase-production-build`).
 - **Recommended (reported as `missingOptional`)**: `VALKEY_URL`, `ARGOCD_URL`, `PROMETHEUS_URL`, `ALERTMANAGER_URL`, `GITEA_URL`, `OPENBAO_ADDR`, `LOKI_URL`, `KEYCLOAK_INTERNAL_URL`, `SLO_CHAIN_START`.
-- **Valkey**: in production the client is created only when `VALKEY_TLS=true`, a `rediss://` `VALKEY_URL`, `VALKEY_USERNAME` and `VALKEY_PASSWORD` are all present; a set `VALKEY_INSECURE_PRODUCTION` is rejected as an error.
+- **Valkey**: in production the client is created only when `VALKEY_TLS=true`, a `rediss://` `VALKEY_URL`, `VALKEY_USERNAME` and `VALKEY_PASSWORD` are all present; a set `VALKEY_INSECURE_PRODUCTION` is rejected as an error. Applying node tuning needs Valkey even in development, because of the approval ledger.
 - **Cost prices**: in production, if any of the seven `COST_*` variables below is missing or malformed, the cost API returns a configuration error instead of substituting development placeholder prices.
 
 ## Authentication and session
@@ -36,7 +36,7 @@ The portal receives runtime configuration from deployment resources (environment
 | `SLO_CHAIN_START` | dev: `https://gitea.local.narwhal.internal/apisix/logout` | First redirect after federated logout (start of the single-logout chain) |
 | `AUTH_MOCK`, `NEXT_PUBLIC_AUTH_MOCK` | off | Mock sign-in for development and E2E. Startup fails in production |
 
-`scripts/bootstrap-secrets.sh` writes the portal OIDC secret placeholder under the name `OIDC_CLIENT_SECRET`, but the name `src/` reads at v1.1.43 is `KEYCLOAK_CLIENT_SECRET`. To use a real Keycloak sign-in locally, put `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID` and `KEYCLOAK_CLIENT_SECRET` into `.env.local` yourself.
+`scripts/bootstrap-secrets.sh` writes the portal OIDC secret placeholder under the name `OIDC_CLIENT_SECRET`, but the name `src/` reads at v1.2.2 is `KEYCLOAK_CLIENT_SECRET`. To use a real Keycloak sign-in locally, put `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID` and `KEYCLOAK_CLIENT_SECRET` into `.env.local` yourself.
 
 ## Kubernetes API
 
@@ -56,7 +56,7 @@ The portal receives runtime configuration from deployment resources (environment
 | `ARGOCD_URL` | `http://localhost:8080` | ArgoCD API |
 | `PROMETHEUS_URL` | `http://localhost:9090` | Metrics, service graph, cost |
 | `ALERTMANAGER_URL` | `http://localhost:9093` (the firing/test client uses `http://prometheus-stack-kube-prom-alertmanager.monitoring.svc:9093`) | Alerts, silences, test alert |
-| `LOKI_URL` | `http://loki.monitoring.svc.cluster.local:3100` | Audit evidence, Falco runtime events |
+| `LOKI_URL` | `http://loki.monitoring.svc.cluster.local:3100` | Audit evidence, Falco runtime events. Since v1.2.2 requests carry `X-Scope-OrgID` (`audit` for audit, `fake` for Falco), which a Loki without tenants ignores |
 | `TEMPO_URL` | `http://localhost:3200` | Trace queries |
 | `APISIX_ADMIN_URL` | `http://localhost:9180` | Route settings |
 | `GITEA_URL` | `http://gitea-http.devtools.svc.cluster.local:3000` | Namespace request PRs, DORA commit lookup |
@@ -143,6 +143,8 @@ When all are valid, the response metadata has `configured: true`. In development
 | `OTEL_ENABLED` | off | When `true`, starts the OpenTelemetry NodeSDK in the Node runtime (fs instrumentation disabled) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://tempo.monitoring.svc.cluster.local:4318` | OTLP/HTTP trace endpoint (`/v1/traces` is appended) |
 | `OTEL_SERVICE_NAME` | `idp-portal` | Service name |
+
+The cluster deployment script sets `OTEL_ENABLED="false"`. In v1.2.0 and v1.2.1, resolving `@opentelemetry/api` 1.9.1 broke loading `@opentelemetry/sdk-node`; v1.2.2 adds `@opentelemetry/api` `~1.10.0` as a direct dependency and updates the OpenTelemetry SDK to `3.2.0`/`0.303.0` so `OTEL_ENABLED=true` works again.
 
 ## `config/` files
 

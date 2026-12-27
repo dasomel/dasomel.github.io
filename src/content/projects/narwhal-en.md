@@ -7,10 +7,10 @@ order: 6
 type: "own"
 featured: true
 problem: "Integrating dozens of cloud-native components creates recurring DNS, TLS, identity, networking, startup-order, and version-compatibility failures that must be re-proven after upgrades"
-solution: "Integrate 48 GitOps-managed ArgoCD applications into one reproducible IDP and connect a dated incident log (532 rows) to 400+ static regression checks plus live cluster verification"
+solution: "Integrate 62 GitOps-managed ArgoCD applications into one reproducible IDP and connect a dated incident log (704 rows) to 590+ static regression checks plus live cluster verification"
 ---
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 ## Project Overview
 
@@ -20,71 +20,70 @@ Narwhal is not primarily a Kubernetes installer. Its product boundary is the **i
 
 ## Current Scale
 
-These figures were checked directly against the v1.5.0 source and CHANGELOG. Some numbers in the README body (35 apps, 440 incidents, 51 checks, 104 images, 27 charts) have not been updated and differ from the values below.
+These figures were checked against the v1.6.0 source and CHANGELOG. Verification results are the ones recorded in the upstream CHANGELOG, and numbers in the README body are either as of v1.5.0 or rounded, so they differ from the values below.
 
 | Metric | Current state |
 |---|---|
-| Activity | Developed since 2026-02-08; CHANGELOG covers 0.1.0 to 1.5.0, latest v1.5.0 (2026-11-14) |
-| Integration | 48 ArgoCD applications (47 in `narwhal-apps` + the app-of-apps; 48/48 Synced/Healthy in v1.5.0 verification) |
-| Regression | 400+ checks (R1–R345) in `regression-check-kakao.sh --static`, run in CI on every push and PR |
-| Live verification | `verify-cluster.sh` with 17 sections; `test-sso.sh` passed 160/160 (HA) and 144/144 (single) |
-| Integration knowledge | 532 dated rows in `lessons-log.md` |
+| Activity | Developed since 2026-02-08; CHANGELOG covers 0.1.0 to 1.6.0, latest v1.6.0 (2026-12-21) |
+| Integration | 62 ArgoCD applications (61 in `narwhal-apps` + the app-of-apps; 62/62 Synced/Healthy on the 2026-12-21 single-node fresh install) |
+| Regression | 590+ checks (592 `check`/`check_not` call sites, R1–R499) in `regression-check-kakao.sh --static`, run in CI on every push and PR |
+| Live verification | `verify-cluster.sh` with 17 sections (2026-12-21 single: 133 PASS / 0 FAIL / 3 WARN); `test-sso.sh` 144/144 (single). HA was not exercised for v1.6.0 |
+| Integration knowledge | 704 dated rows in `lessons-log.md` |
 | Deployment | Vagrant ARM64 (HA 3+3 or single-node), Kakao Cloud AMD64, air-gapped |
-| Offline bundle | 108 images in `images.txt` (one list for both architectures), 26 Helm charts, binaries, manifests, and OS packages |
+| Offline bundle | 106 images in `images.txt` (one list for both architectures), Helm charts, binaries, manifests, and OS packages. Air-gap install was not verified for v1.6.0 |
 
 These numbers are engineering evidence of repeated integration and verification, not simply activity metrics.
 
 ## Current Status
 
-The latest release is **v1.5.0** (2026-11-14). It adds a single-node local development profile next to the default HA topology and ships the redesigned Portal 1.1.15 together with notification channels, authentication, and encrypted-backup integration.
+The latest release is [**v1.6.0**](https://github.com/dasomel/narwhal/releases/tag/v1.6.0) (2026-12-21). It makes Kubernetes 1.38.0 the default install and upgrades more than 30 OSS components since v1.5.0.
 
-- **Explicit local topology** (#662, #664): HA (3 control-plane + 3 worker nodes) is the default. `NARWHAL_TOPOLOGY=single ./scripts/up.sh` uses one 10 vCPU / 24GB VM and one CNPG instance, and provides no HA
-- **Notification channels**: channel setup and a firing-alerts view through Portal-managed Alertmanager receivers (#612, #614)
-- **Keycloak**: 30-day retention of user login events and the `view-events` permission for the Portal service account (#648, #652)
-- **Encrypted OpenBao snapshots** (#613): GitOps pins the recipient fingerprint and the private key stays offline; restores must be verified separately with the runbook
-- **Harbor security DB**: bounded retries on transient 5xx from the `trivy-db-refresh` retention and GC calls (#670)
-- **Verification**: on fresh installs, HA reached 48/48 apps Synced/Healthy and `test-sso.sh` 160/160; single reached 48/48 apps and `test-sso.sh` 144/144
-- Components: Kubernetes 1.35.7, nfs-quota-agent 0.5.0, Portal image 1.1.15
+- **Kubernetes 1.38.0 by default**: the 1.36.8 → 1.37.4 → 1.38.0 live upgrade was checked on a local single-node cluster, with `scripts/ops/upgrade-k8s.sh`
+- **Version management**: `versions/*.yaml` manifests generate the `VERSIONS.md` tables and the Portal's OSS version list, and static checks block pin drift and floating revisions
+- **Kyverno 1.20**: policies moved to the `policies.kyverno.io` CEL types
+- **Operations and security**: kube-apiserver audit logs retained in Loki, alerts for certificate expiry, CoreDNS SLIs, admission webhooks and CNPG backups, and hardening with NetworkPolicies, ResourceQuotas and read-only root filesystems
+- **Verification (2026-12-21 single-node fresh install)**: 62/62 apps Synced/Healthy, `verify-cluster.sh` 133 PASS / 0 FAIL / 3 WARN, `test-sso.sh` 144 PASS / 0 FAIL, `verify-backup.sh` 16 PASS / 1 FAIL / 4 WARN (the FAIL is the OpenBao snapshot recipient, which is activated per cluster)
+- Components: Kubernetes 1.38.0, nfs-quota-agent 0.6.0, Portal image 1.2.0
 
-The previous v1.4.0 (2026-11-09) was a stabilization release (8GB worker VMs, a dedicated NFS data disk on master-1, CNPG/Velero/Trivy alerts), and v1.3.0 (2026-10-22) was a hardening release that added the air-gap bundle integrity chain and narrowed trust boundaries.
+Known limitations of v1.6.0: the air-gap bundle build and an `AIRGAP=1` install, the HA (3+3) topology, and CNCF conformance for 1.38 were not run for this release. On a fresh install `trivy-server` stays in CrashLoopBackOff until the Trivy DB is copied into Harbor, and the operator has to set the OpenBao snapshot recipient.
 
-The v1.5.0 known limits still apply: full-backup success is tracked in #657, so `PartiallyFailed` must be treated as a failure; the Keycloak Operator can stay NotReady after an API connectivity outage (#656); and developers without a team mapping get a broad default namespace scope (#659).
+The previous v1.5.0 (2026-11-14) added the single-node development profile (`NARWHAL_TOPOLOGY=single`, 10 vCPU / 24GB, no HA), notification channels and encrypted OpenBao snapshots. The issues listed as its known limits, #657 (full backup), #656 (Keycloak Operator) and #659 (scope of developers without a team mapping), were closed on 2026-11-15.
 
 ## Platform Components
 
 ### Kubernetes and networking
 
-- Kubernetes **v1.35**
-- Cilium **v1.19.x**
-- Hubble **v1.19.x**
-- kube-vip **v1.1.x**
+- Kubernetes **v1.38**
+- Cilium **v1.20.x**
+- Hubble **v1.20.x**
+- kube-vip **v1.3.x**
 - MetalLB **v0.16.x**
-- Apache APISIX **3.15.x**
+- Apache APISIX **3.21.x**
 
 ### GitOps and identity
 
-- Argo CD **v3.4.x**
-- Gitea **v1.26.x**
-- Keycloak **26.5.x**
+- Argo CD **v3.6.x**
+- Gitea **v28.4.x**
+- Keycloak **26.8.x**
 
 ### Observability
 
-- Prometheus Stack **v0.91.x**
+- Prometheus Stack **v0.95.x**
 - Loki **3.7.x**
-- Grafana Alloy **v1.17.x**
-- Tempo **2.9.x**
+- Grafana Alloy **v1.23.x**
+- Tempo **3.1.x**
 - Hubble
 
 ### Platform services
 
-- Harbor **v2.15.x**
-- OpenBao **v2.5.x**
-- Kyverno **v1.18.x**
+- Harbor **v2.16.x**
+- OpenBao **v2.7.x**
+- Kyverno **v1.20.x**
 - Headlamp **v0.46.x**
-- SeaweedFS **v4.34.x**
-- Velero **v1.18.x**
-- CloudNative-PG **v1.29.x**
-- Istio **v1.30.x** in ambient mode
+- SeaweedFS **v4.58.x**
+- Velero **v1.19.x**
+- CloudNative-PG **v1.31.x**
+- Istio **v1.32.x** in ambient mode
 
 ## Integration Seams as Product
 
@@ -120,7 +119,7 @@ Regression Check
 Upgrade Gate
 ```
 
-The incident log records not only what fixed an incident, but also how to distinguish it from similar failures and which tempting fixes do not work. As of v1.5.0 the log holds 532 dated rows and the static suite has more than 400 checks. The two numbers differ because several incidents share one check and incidents only observable live go into the cluster and SSO suites.
+The incident log records not only what fixed an incident, but also how to distinguish it from similar failures and which tempting fixes do not work. As of v1.6.0 the log holds 704 dated rows and the static suite has more than 590 checks. The two numbers differ because several incidents share one check and incidents only observable live go into the cluster and SSO suites.
 
 ## Verification Model
 
@@ -129,8 +128,8 @@ Narwhal validates different layers for different questions.
 | Layer | Scope | Question |
 |---|---:|---|
 | Cluster verification | 17 sections | Is the cluster and platform actually healthy? |
-| SSO verification | 160/160 (HA, v1.5.0) | Does identity work end to end across integrated apps? |
-| Regression | 400+ (static) | Have known integration failures returned? |
+| SSO verification | 144/144 (single, v1.6.0) | Does identity work end to end across integrated apps? |
+| Regression | 590+ (static) | Have known integration failures returned? |
 
 This separation keeps fast CI regression checks independent from deeper live-cluster validation.
 
@@ -154,7 +153,7 @@ The bundle contains the artifacts required to reproduce the platform without rea
 
 ## Management Portal
 
-Narwhal Portal (Next.js 16 + React 19) provides the day-2 user experience for the platform: dashboard, applications, alerts, security, cost, governance, catalog, and architecture views. Under ADR-0001 the portal code was consolidated from the separate `narwhal-portal` repository into the narwhal repository's `portal/` directory (2026-10-15), and releases are tagged `portal/vX.Y.Z` with the image `ghcr.io/dasomel/narwhal-portal`. narwhal v1.5.0 pins Portal image 1.1.15.
+Narwhal Portal (Next.js 16 + React 19) provides the day-2 user experience for the platform: dashboard, applications, alerts, security, cost, governance, catalog, and architecture views. Under ADR-0001 the portal code was consolidated from the separate `narwhal-portal` repository into the narwhal repository's `portal/` directory (2026-10-15), and releases are tagged `portal/vX.Y.Z` with the image `ghcr.io/dasomel/narwhal-portal`. narwhal v1.6.0 pins Portal image 1.2.0.
 
 The product boundary is therefore:
 

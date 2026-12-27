@@ -4,12 +4,12 @@ description: Canonical resolution, capability attenuation, approval binding, san
 project: OpenForge
 path: openforge/standards/agent-execution-security
 order: 1044
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Agent Execution Security Contract
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 This is a reusable security contract for AI/LLM agents, MCP tools, automation workers, and other software actors that can read or mutate external systems. Without prescribing an agent framework, policy engine, sandbox, or attestation product, it standardizes **authorization, capability attenuation, approval binding, sandbox enforcement, verification, and recomputable evidence**. The core decision is [ADR-0013](https://github.com/dasomel/openforge/blob/main/docs/adr/0013-bind-agent-authority-to-canonical-resolved-invocations.md).
 

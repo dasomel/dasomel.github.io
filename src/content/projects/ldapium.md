@@ -10,7 +10,7 @@ problem: "기존 OpenLDAP Kubernetes 이미지와 Helm 선택지의 오래된 �
 solution: "OpenLDAP 2.6.16을 업스트림 tarball에서 직접 빌드(syncrepl 수정 패치 1건 포함)하고 zero-default-password 원칙, multi-arch 이미지, 관리 UI, Helm, backup/restore, offline bundle, SBOM/provenance를 하나의 프로젝트로 묶음"
 ---
 
-> 기준 버전: ldapium v0.3.2 (2026-11-13 릴리스, OpenLDAP 2.6.16) · 2026-12-11 확인
+> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-23 확인
 
 ## 프로젝트 소개
 
@@ -18,7 +18,7 @@ solution: "OpenLDAP 2.6.16을 업스트림 tarball에서 직접 빌드(syncrepl 
 
 핵심은 LDAP 서버 자체를 새로 만드는 것이 아니라 **OpenLDAP upstream을 신뢰 가능한 방식으로 빌드·배포·운영하는 packaging boundary**를 제공하는 것입니다. 현재 OpenLDAP 2.6.16(업스트림 소스 + syncrepl 패치 1건) 기반 서버 이미지, 선택형 Web UI, Helm chart, Docker Compose, backup/restore 및 air-gapped 설치 경로를 함께 제공합니다.
 
-현재 상태는 **prototype**입니다. 프로젝트는 초기부터 실제 실행 상태를 기준으로 문서를 작성하고, `helm test`와 CI를 통해 설치 검증을 자동화하는 방향을 취합니다. 최신 릴리스는 **v0.3.2**(2026-11-13)이며, 프로젝트 README 기준으로 두 이미지와 OCI chart의 GitHub Release/GHCR package가 `0.1.0`부터 `0.3.2`까지 7개 버전에 대해 존재합니다.
+현재 상태는 **prototype**입니다. 프로젝트는 초기부터 실제 실행 상태를 기준으로 문서를 작성하고, `helm test`와 CI를 통해 설치 검증을 자동화하는 방향을 취합니다. 최신 릴리스는 **v0.3.3**(2026-12-15)이며, 프로젝트 README 기준으로 두 이미지와 OCI chart의 GitHub Release/GHCR package가 `0.1.0`부터 `0.3.3`까지 8개 버전에 대해 존재합니다.
 
 ## 왜 ldapium인가
 
@@ -45,11 +45,11 @@ OpenLDAP 서버는 `back-mdb`를 사용하고 `memberof`, `refint`, `ppolicy`, `
 
 ### 이미지 및 레지스트리
 
-v0.3.2 기준 이미지와 Helm chart입니다(README는 설치할 버전을 attestation 명령 등으로 직접 확인하라고 안내합니다).
+v0.3.3 기준 이미지와 Helm chart입니다(README는 설치할 버전을 attestation 명령 등으로 직접 확인하라고 안내합니다).
 
-- `ghcr.io/dasomel/ldapium:0.3.2` — OpenLDAP 2.6.16 서버 (Go 백엔드가 아닌 C/OpenLDAP 데몬)
-- `ghcr.io/dasomel/ldapium-ui:0.3.2` — Go 백엔드 + React 프런트엔드, distroless static 이미지 단일 컨테이너, uid 65532로 실행
-- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.2` — Helm chart
+- `ghcr.io/dasomel/ldapium:0.3.3` — OpenLDAP 2.6.16 서버 (Go 백엔드가 아닌 C/OpenLDAP 데몬)
+- `ghcr.io/dasomel/ldapium-ui:0.3.3` — Go 백엔드 + React 프런트엔드, distroless static 이미지 단일 컨테이너, uid 65532로 실행
+- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.3` — Helm chart
 
 두 이미지 모두 `linux/amd64`, `linux/arm64`를 각각 **네이티브 러너**에서 빌드합니다. OpenLDAP의 `configure`가 에뮬레이션에서는 신뢰할 수 없는 런타임 프로브를 사용하기 때문입니다.
 
@@ -90,7 +90,7 @@ Helm chart는 StatefulSet 기반으로 replica마다 별도 PVC, headless Servic
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.2 \
+  --version 0.3.3 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -103,7 +103,7 @@ helm test directory --namespace directory --logs
 ### 주요 Helm values
 
 - `auth.adminPassword` / `auth.existingSecret` — 기본값이 없습니다. 둘 다 비어 있으면 실제 `helm install`은 64자 비밀번호를 `<release>-ldapium-admin` Secret에 생성해 재사용하고, `helm template` 같은 오프라인 렌더는 실패합니다(fail closed).
-- `tls.enabled` (기본 `false`) — Secret으로 `tls.crt`/`tls.key`/선택적 `ca.crt`를 마운트해 LDAPS와 TLS 기반 replication을 켭니다. v0.3.2 기준 `e2e.yml`의 `tls` job이 단독·3노드 설치에서 인증서 검증, `ldaps://` 복제, 인증서 교체와 2단계 CA 교체를 검증합니다.
+- `tls.enabled` (기본 `false`) — Secret으로 `tls.crt`/`tls.key`/선택적 `ca.crt`를 마운트해 LDAPS와 TLS 기반 replication을 켭니다. v0.3.3 기준 `e2e.yml`의 `tls` job이 단독·3노드 설치에서 인증서 검증, `ldaps://` 복제, 인증서 교체와 2단계 CA 교체를 검증합니다.
 - `replication.*` — `retry`, `interval`, replication bind DN, 별도 replication Secret을 설정합니다.
 - `seed.enabled` (기본 `false`) — LDIF를 ConfigMap으로 마운트해 최초 부팅 시에만 주입합니다. 프로젝트 원칙상 기본은 항상 off입니다.
 - `backup.enabled` — data tree와 `cn=config`를 덤프하는 CronJob을 켜고, retention에 따라 정리하며 각 실행 기록을 `ou=operations`에 남깁니다.
@@ -135,24 +135,25 @@ ldapium은 image, Helm chart, SBOM, checksum을 `scripts/offline-bundle.sh`로 �
 
 프로젝트는 Go modules의 checksum verification(`go.sum` 기반 `-mod=readonly`, 변조 탐지 테스트 포함), GitHub Actions SHA pinning, tool digest pinning(`syft`, `govulncheck` 등 `latest`로 뜨던 항목을 digest로 고정), base 이미지 digest pinning, Trivy, CodeQL, license allow-list(`scripts/licenses.sh --check`), SPDX/CycloneDX SBOM, provenance attestation을 release 경계에 포함합니다.
 
-README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `supply-chain.yml`이 `manifest.json`과 `SHA256SUMS`를 release에 올립니다. 이미지의 build provenance attestation은 `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.2 --repo dasomel/ldapium`으로 검증할 수 있습니다.
+README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `supply-chain.yml`이 `manifest.json`과 `SHA256SUMS`를 release에 올립니다. 이미지의 build provenance attestation은 `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.3 --repo dasomel/ldapium`으로 검증할 수 있습니다.
 
 특히 OpenLDAP 자체와 프로젝트 원본 코드를 라이선스 관점에서 분리하고, published image의 third-party license inventory와 NOTICE를 별도로 관리합니다.
 
 ## 알려진 제한사항
 
-첫 릴리스 v0.1.0의 CHANGELOG가 명시한 제한사항과 v0.3.2 시점의 상태입니다.
+첫 릴리스 v0.1.0의 CHANGELOG가 명시한 제한사항과 v0.3.3 시점의 상태입니다.
 
-- **TLS end-to-end 미검증(v0.1.0)** → 해소. v0.3.2 README 기준 `e2e.yml`이 TLS와 인증서 교체를 검증합니다.
-- **업그레이드 경로 없음(v0.1.0)** → 해소. `upgrade-e2e.yml`이 rolling 업그레이드와 롤백(단독/복제)을 검증하며, 0.3.1 → 0.3.2는 이미지/chart 버전만 올리면 됩니다. 2.5.x → 2.6.x와 이미지 다운그레이드는 검증 대상이 아니므로 백업 복원으로 처리합니다.
+- **TLS end-to-end 미검증(v0.1.0)** → 해소. v0.3.3 README 기준 `e2e.yml`이 TLS와 인증서 교체를 검증합니다.
+- **업그레이드 경로 없음(v0.1.0)** → 해소. `upgrade-e2e.yml`이 rolling 업그레이드와 롤백(단독/복제)을 검증하며, 0.3.1 → 0.3.2와 0.3.2 → 0.3.3은 설정 변경 없이 이미지/chart 버전만 올리면 됩니다. 2.5.x → 2.6.x와 이미지 다운그레이드는 검증 대상이 아니므로 백업 복원으로 처리합니다.
 - **e2e 워크플로가 CI에서 실행된 적 없음(v0.1.0)** → 해소. README 기준 e2e 워크플로는 pull request와 `main` push에서 실제 kind 클러스터를 대상으로 실행됩니다.
 - **UI 설정 페이지의 모듈/overlay 목록은 실행 중인 서버가 아니라 `image/Dockerfile`과 수작업으로 동기화된 값입니다(v0.1.0).** 이후 릴리스에서 이 항목이 바뀌었는지는 확인하지 않았습니다.
 - 프로젝트 README의 상태 표기는 여전히 **prototype**이며, 작성자 외에는 아직 실행해 본 사람이 없다고 밝힙니다.
 
 ## 현재 상태
 
-최신 릴리스는 **v0.3.2**(2026-11-13)입니다. CHANGELOG 기준 릴리스 이력은 v0.1.0(2026-08-18), v0.1.1(09-24), v0.2.0(10-14), v0.2.1(10-16), v0.3.0(10-18), v0.3.1(11-09), v0.3.2(11-13)입니다.
+최신 릴리스는 **v0.3.3**(2026-12-15)입니다. CHANGELOG 기준 릴리스 이력은 v0.1.0(2026-08-18), v0.1.1(09-24), v0.2.0(10-14), v0.2.1(10-16), v0.3.0(10-18), v0.3.1(11-09), v0.3.2(11-13), v0.3.3(12-15)입니다.
 
+- **v0.3.3**: 보안·유지보수 릴리스. UI backend에서 도달 가능한 Go 표준 라이브러리 권고 5건을 Go 툴체인(`golang:1.27.5`, `go 1.26.12`)과 `golang.org/x/net` v0.64.0으로 수정하고, 문제 해결·업그레이드 가이드를 추가했습니다. 설정 변경은 없고 `appVersion`은 `2.6.16` 그대로입니다.
 - **v0.3.2**: OpenLDAP 2.6.16(이전 2.6.15). 2.6.16의 `syncrepl.c`가 바뀌지 않아 `retry_diff` 패치를 계속 적용하며 업스트림에는 ITS#10664로 보고했습니다. Go 툴체인 보안 수정(`golang:1.27.4`), Debian `trixie-slim` 베이스 재고정, 설정 변경 없음.
 - **v0.3.1**: opt-in UI 컨텍스트 경로(`ui.basePath`), Go 툴체인·Echo 보안 수정.
 - **v0.3.0**: 두 provider가 같은 항목을 수 ms 안에 쓰면 속성이 지워지거나 `entryCSN`이 빠진 채 복구되지 않던 데이터 손실 race 수정(#432). CHANGELOG 측정값은 Password Modify 경쟁 패치 전 46/3000 → 패치 후 0/3000, 일반 replace 9/8400 → 0/12600 발산. 서버 바이너리는 이때부터 패치된 수정본입니다. opt-in 발산 감지기 추가.
@@ -168,6 +169,8 @@ README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `
 | Air-Gap | [오프라인 배포](/oss/ldapium/air-gap) | bundle / verification / disconnected install |
 | Operations | [운영 가이드](/oss/ldapium/operations) | TLS, backup/restore, replication |
 | Deployment | [배포 가이드](/oss/ldapium/deployment) | 배포 전 점검 목록 |
+| Upgrading | [업그레이드](/oss/ldapium/upgrading) | 절차, 사전 점검, 롤백, 버전별 조치 |
+| Troubleshooting | [문제 해결](/oss/ldapium/troubleshooting) | 증상별 원인·확인·조치 |
 
 ## 프로젝트 관계
 
