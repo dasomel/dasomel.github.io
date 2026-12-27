@@ -4,12 +4,12 @@ description: Treating suspected compromised dependencies, artifacts, credentials
 project: OpenForge
 path: openforge/standards/incident-response
 order: 1032
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Security & Incident Response
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 A suspected compromised dependency, artifact, credential, workflow, or maintainer account is handled as a **supply-chain incident** until disproven.
 

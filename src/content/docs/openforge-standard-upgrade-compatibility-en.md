@@ -4,12 +4,12 @@ description: Treating upgrades as engineering changes — classification, workfl
 project: OpenForge
 path: openforge/standards/upgrade-compatibility
 order: 1022
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Upgrade & Compatibility Engineering Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Upgrades are **engineering changes**, not version substitutions. Compatibility is necessary but is not sufficient evidence for adoption.
 

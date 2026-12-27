@@ -4,19 +4,19 @@ description: Architecture boundaries, per-language formatting and static analysi
 project: OpenForge
 path: openforge/standards/development
 order: 1014
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Development Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Implementation changes stay small, testable, and reviewable.
 
 ## Core Rules
 
 - **Architecture**: define boundaries before implementation and record important decisions as ADRs. Prefer stable domain models over UI-specific APIs, and keep architecture information reproducible from source and configuration.
-- **Code quality**: apply language formatters consistently in local development and CI. For Go, `gofumpt` is the baseline rather than direct `gofmt`. Treat generated code and generated analysis artifacts as derived outputs, and add a deterministic command entry point such as a Makefile when the project benefits from one.
+- **Code quality**: apply language formatters consistently in local development and CI. For Go, prefer `gofumpt` over direct `gofmt`. Treat generated code and generated analysis artifacts as derived outputs, and add a deterministic command entry point such as a Makefile when the project benefits from one.
 - **Code intelligence**: medium and large repositories may use tools such as `codegraph` or `graphify` for architecture understanding and change-impact analysis, but a generated graph never replaces source code or ADRs as the authoritative record.
 - **AI-assisted development**: version concise repository guidance such as `AGENTS.md`. AI-generated changes follow the same test, review, security, and license requirements as human changes. The instruction structure is defined in the [Agent Engineering Standard](/oss/en/openforge/standards/agent-engineering).
 - **Testing**: use the lowest appropriate level of `Unit → Component → Integration → E2E`, and add E2E tests for critical user journeys. Infrastructure projects keep reproducible regression checks for known integration failures.

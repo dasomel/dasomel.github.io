@@ -4,12 +4,12 @@ description: templates/scripts와 scripts/ 아래 감사·검증·증거 스크�
 project: OpenForge
 path: openforge/reference/scripts
 order: 1058
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 스크립트 레퍼런스
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장소가 복사하거나 원격으로 불러 쓰는 재사용 스크립트)와 `scripts/`(이 저장소 전용)로 나뉩니다. Python 스크립트는 `python3 <경로> --help`로 같은 인자 목록을 볼 수 있습니다. 각 표준의 의미와 판정 규칙은 링크한 표준 페이지에 있습니다.
 
@@ -23,8 +23,8 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 | `generate-portfolio.py` | `portfolio/*.json`에서 대시보드·아키텍처·영향 뷰를 생성하고 검증. `--check`(생성물이 낡으면 실패), `--validate-only`, `--validate-status FILE`(상태 게시 payload 하나 검증), `--check-freshness`(상태·보안 증거 경과일 검사: 낡음 1, 곧 만료만 있으면 3), `--today YYYY-MM-DD`, `--warn-only`(경고만 출력하고 0) |
 | `apply-portfolio-status.py` | 검증된 `openforge-project-status/v1` payload 하나를 레지스트리에 반영. `--allow-non-passing-ci`(기본적으로 `evidence.ci`가 pass가 아니면 거부), `--report PATH`(revision 변화, 증거·기능 하향, 변하지 않은 주장 표시를 Markdown으로 기록) |
 | `validate-portfolio-maintenance.py` | 유지보수·생명주기 거버넌스 메타데이터 검증(인자 없음) |
-| `validate-external-contributions.py` | 외부 기여 레지스트리 검증. `path`(기본 `portfolio/external-contributions.json`), `--now`(observed_at 상한, UTC) |
-| `validate-security-readiness.py` | 보안 준비도 레코드 검증. `paths`(기본 `portfolio/security-readiness/*.json`), `--today`(만료 기준), `--now` |
+| `validate-external-contributions.py` | 외부 기여 레지스트리 검증. `path`(기본 `portfolio/external-contributions.json`), `--now`(observed_at 상한, UTC), `--validate`(기본 동작) |
+| `validate-security-readiness.py` | 보안 준비도 레코드 검증. `paths`(기본 `portfolio/security-readiness/*.json`), `--today`(만료 기준), `--now`, `--validate`(기본 동작) |
 | `import-scorecard.py` | OpenSSF Scorecard v5 JSON을 보안 준비도 레코드에 반영. `--record`, `--scorecard`, `--write`(없으면 결과만 출력) |
 | `validate-skill-catalog.py` | 스킬 카탈로그 검증. `path`(기본 `portfolio/skill-catalog.json`), `--verify-remote`(`gh`로 고정 commit을 다시 받아 digest와 `verified`/`stable` 항목의 증거 내용 확인, 네트워크 필요), `--compute`(한 스킬의 `skill_md_sha256`/`tree_sha256` 계산, 카탈로그는 손으로 편집) |
 | `inventory-legacy-evidence.py` | 저장소 안의 기존 증거 참조를 찾아 레거시 증거 카탈로그와 대조. `--repo`, `--repository`, `--catalog`(별칭 `--config`), `--refresh`(해당 저장소 항목 교체), `--validate` |
@@ -57,7 +57,7 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 | `check-agent-trace-requirement.py` | 정책상 고위험 경로를 바꾸는 변경에 trace가 같은 diff에 있는지 검사. `--policy`, `--changed-files`(줄 단위 경로 목록), `--report-out` |
 | `check-agent-trace-evidence.py` | 고위험 변경과 trace의 `changeContext.paths`, 범위·타입이 있는 검증 증거를 대조. `--policy`, `--changed-files`, `--trace`(반복), `--report-out` |
 | `compare-agent-harness-runs.py` | 실험적 harness 데이터셋 검증·요약. `datasets`(같은 코호트 파일 여러 개), `--out` |
-| `skill-install.py` | 카탈로그 고정 스킬의 `plan`/`install`/`update`/`rollback`/`verify`/`snapshot`. 공통 `--target`, `--catalog`. 온라인 `plan`/`install`/`update`/`snapshot`은 고정 commit의 증거가 유효하지 않으면 `--allow-untrusted` 없이 거부([에이전트 스킬](/oss/openforge/standards/agent-skills)) |
+| `skill-install.py` | 카탈로그 고정 스킬의 `plan`/`install`/`update`/`rollback`/`verify`/`snapshot`. 공통 `--target`, `--catalog`. `--id`(`verify` 제외 필수, `snapshot`은 반복), `install --yes`, `update --approve-commit SHA`(없으면 dry run), `plan`/`install`/`update`의 `--from-snapshot PATH`, `snapshot --out`. 온라인 `plan`/`install`/`update`/`snapshot`은 고정 commit의 증거가 유효하지 않으면 `--allow-untrusted` 없이 거부([에이전트 스킬](/oss/openforge/standards/agent-skills)) |
 
 관련 페이지: [에이전트 행동 평가](/oss/openforge/standards/agent-evaluation)
 
@@ -80,7 +80,7 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 
 | 스크립트 | 용도와 인자 |
 |---|---|
-| `record-evidence.py` | 명령을 실행하고 스키마에 맞는 연구 증거 레코드 하나를 추가. `--task`, `--event-type`(`build`, `test`, `install`, `deploy`, `runtime`, `recovery`, `agent_task`, `release`, `benchmark`, `verification`), `--environment`, `--attempt`(기본 1), `--human-interventions`, `--review-corrections`, `--ci-retries`(기본 0), 그 뒤에 명령 |
+| `record-evidence.py` | 명령을 실행하고 스키마에 맞는 연구 증거 레코드 하나를 추가. `--task`, `--event-type`(`build`, `test`, `install`, `deploy`, `runtime`, `recovery`, `agent_task`, `release`, `benchmark`, `verification`), `--environment`, `--attempt`(기본 1), `--human-interventions`, `--review-corrections`, `--ci-retries`(기본 0), 선택 메타데이터(`--pass-count`, `--fail-count`, `--skip-count`, `--warning-count`, `--cpu-time-ms`, `--peak-memory-mib`, `--storage-bytes`, `--artifact-digest`, `--failure-stage`, `--recovery-result`), 그 뒤에 명령 |
 | `check-research-evidence.py` | append-only 연구 증거 검증. `--root` |
 | `backfill-actions-evidence.py` | 실제 GitHub Actions 실행 이력에서 증거 레코드 보강. `--repo-root`, `--output-dir`(기본 `<repo-root>/research/evidence`), `--since YYYY-MM-DD`, `--exclude-path`(워크플로 파일, 반복), `--dry-run` |
 
@@ -90,7 +90,8 @@ OpenForge의 실행 도구는 Rust CLI 외에 `templates/scripts/`(하위 저장
 
 | 스크립트 | 용도와 인자 |
 |---|---|
-| `scripts/verify-claude-wif.py` | GitHub OIDC → Claude 워크로드 신원 연동(WIF) → 읽기 전용 Models API 호출까지 확인하고, 모델 추론은 하지 않음. Claude issue worker의 `auth_only` 단계가 사용 |
+| `scripts/verify-claude-wif.py` | GitHub OIDC → Claude 워크로드 신원 연동(WIF) → 읽기 전용 Models API 호출까지 확인하고, 모델 추론은 하지 않음. Claude issue worker의 `auth` job이 사용. 인자 없음 |
+| `scripts/publish-automation-pr.py` | 생성 파일을 자동화 PR 하나로 게시(열린 PR이 있으면 갱신, 없으면 새로 생성). `--repo`, `--prefix`, `--suffix`, `--title`, `--message`, `--body-file`, 그 뒤에 게시할 경로. push 대상은 환경 변수 `PUSH_REMOTE`(기본 `origin`). 종료 코드 0 완료·할 일 없음, 3 브랜치는 push됐으나 PR 생성 실패 |
 | `scripts/ontology/research.py` | Anthropic Messages API로 포트폴리오 저장소를 읽기 전용 분석해 온톨로지 후보를 제안. `--max-repos`(기본 13), `--output-dir`, `--repo-root`, `--wiki-drafts`(프로젝트 narrative 초안 생성). `ANTHROPIC_API_KEY`가 필요하고, Models API에서 가장 최근의 활성 Sonnet을 고르며(`line` 필드가 없으면 id에서 판별) 없으면 Opus, Haiku 순으로 대체 |
 | `scripts/ontology/wiki_narrative.py` | 초안을 비어 있거나 아직 초안인 프로젝트 narrative 블록에만 기록하고, 사람이 리뷰한 본문은 건드리지 않음. `--wiki-dir`, `--drafts-dir`, `--check-changes`(프로젝트 페이지 외 변경 거부), `--repo` |
 | `scripts/ontology/check_wiki_freshness.py` | 방치된 초안, facts보다 뒤처진 리뷰 본문, 오래된 본문을 경고. `--wiki-dir`, `--now`, `--draft-max-age-days`(기본 14), `--review-max-age-days`(기본 180), `--warn-only`. 종료 코드 0, 1(사용할 수 없는 입력·shallow clone), 3(경고) |

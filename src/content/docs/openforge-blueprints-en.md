@@ -4,12 +4,12 @@ description: Composing OpenForge templates into a service delivery path, a Kuber
 project: OpenForge
 path: openforge/blueprints
 order: 1005
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Architecture Blueprints
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 The OpenForge repository does not ship one fixed "service architecture"; it ships templates and standards that are composed together. This page summarizes how they fit. See the [Template Catalog](/oss/en/openforge/templates) for the actual files.
 
@@ -55,7 +55,7 @@ The cluster itself follows the `kubernetes/bootstrap/README.md` checklist (prefl
 
 ## 3. Offline / Air-Gap Bundles
 
-`templates/offline/bundle-manifest.yml` lists images, charts, SBOM, provenance, and checksums with digests and records source and build revisions. Bundles must be independently verifiable without contacting the public internet, and missing or unverified inputs fail closed ([Supply Chain Security](/oss/en/openforge/standards/supply-chain)). Plugins in air-gapped environments follow `trusted-plugin-catalog.yml` and [Plugin Supply-Chain Intake](/oss/en/openforge/standards/plugin-supply-chain).
+`templates/offline/bundle-manifest.yml` lists images, charts, SBOM, provenance, and checksums with digests and records source and build revisions. Bundles must be independently verifiable without contacting the public internet, and missing or unverified inputs SHOULD fail closed ([Supply Chain Security](/oss/en/openforge/standards/supply-chain)). Plugins in air-gapped environments follow `trusted-plugin-catalog.yml` and [Plugin Supply-Chain Intake](/oss/en/openforge/standards/plugin-supply-chain).
 
 ## 4. OSS Documentation Portal
 

@@ -4,12 +4,12 @@ description: Repository maturity matrix derived from dasomel OSS repositories, 2
 project: OpenForge
 path: openforge/reference/metrics
 order: 1030
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Reference Implementation Metrics
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 These metrics are a lightweight maturity checklist based on patterns already used in dasomel OSS repositories. They are **reference targets, not mandatory universal thresholds**: mark an item N/A when it does not apply and record intentional deviations in an ADR.
 

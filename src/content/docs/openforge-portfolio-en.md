@@ -4,12 +4,12 @@ description: The OpenForge registry that turns verified status published by down
 project: OpenForge
 path: openforge/portfolio
 order: 1041
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Portfolio Control Plane
 
-> Based on OpenForge main a192156 (2026-12-27) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge manages the engineering state of the OSS portfolio as a **reviewable, evidence-backed control plane**. Each repository remains the source of truth for its own implementation; OpenForge records the **official cross-project state** after a status update is reviewed and merged.
 

@@ -4,12 +4,12 @@ description: Start from the smallest useful adoption, apply OpenForge standards 
 project: OpenForge
 path: openforge/getting-started
 order: 1002
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Getting Started
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 The OpenForge adoption guide opens with: **"OpenForge succeeds when one repository can adopt one engineering standard, verify it, and understand the gap — not when every template is copied at once."**
 

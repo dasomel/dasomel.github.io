@@ -4,12 +4,12 @@ description: 가장 작은 유용한 채택부터 시작해 OpenForge 표준을 
 project: OpenForge
 path: openforge/getting-started
 order: 1002
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 시작하기 (Getting Started)
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge 채택 가이드의 첫 문장은 다음과 같습니다. **"모든 템플릿을 한 번에 복사할 때가 아니라, 한 저장소가 표준 하나를 채택하고 검증하고 격차를 이해할 때 OpenForge가 성공한다."**
 

@@ -4,12 +4,12 @@ description: 저장소의 보안·공급망 신호를 도구 중립적인 하나
 project: OpenForge
 path: openforge/standards/security-readiness-evidence
 order: 1053
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 보안 준비도 증거
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 저장소의 보안·공급망 신호를 하나의 도구 중립 레코드로 정의합니다. 업스트림 도구(OpenSSF Scorecard, SBOM 생성기, Sigstore, SLSA 빌더 등)가 보고한 결과를 **정규화할 뿐 재구현하지 않습니다**.
 
@@ -60,7 +60,7 @@ upstream check -> normalized evidence -> gap/remediation or exception -> re-scan
 
 ## Scorecard 어댑터
 
-`import-scorecard.py`는 Scorecard v5 원본 출력을 기존 레코드에 반영하는 update 모드로 동작합니다. 전체 점수가 10/10이고 10 미만인 검사가 없을 때만 `pass`, 0이면 `fail`, 그 밖에는 `partial`이며, 10 미만인 각 검사는 하나의 finding이 됩니다. `Security-Policy`, `Pinned-Dependencies`, `Signed-Releases`, `SBOM` 검사는 해당 신호가 없거나 `not-run`일 때만 채웁니다. 점수 `-1`(결정 불가)은 `not-run`이며 `pass`가 되지 않습니다. `provenance`에는 Scorecard 대응 항목이 없어 채우지 않습니다. 잘못된 입력(Scorecard JSON이 아님, 메이저 버전이 5가 아님, 점수 범위 밖 등)이면 아무것도 쓰지 않고 0이 아닌 코드로 종료합니다.
+`import-scorecard.py`는 Scorecard v5 원본 출력을 기존 레코드에 반영하는 update 모드로 동작합니다. 전체 점수가 10/10이고 10 미만인 검사가 없을 때만 `pass`, 0이면 `fail`, 그 밖에는 `partial`이며, 결론이 난(`-1`이 아닌) 10 미만 검사는 각각 하나의 finding이 됩니다. `Security-Policy`, `Pinned-Dependencies`, `Signed-Releases`, `SBOM` 검사는 해당 신호가 없거나 `not-run`일 때만 채웁니다. 점수 `-1`(결정 불가)은 `not-run`이며 `pass`가 되지 않습니다. `provenance`에는 Scorecard 대응 항목이 없어 채우지 않습니다. 잘못된 입력(Scorecard JSON이 아님, 메이저 버전이 5가 아님, 점수 범위 밖 등)이면 아무것도 쓰지 않고 0이 아닌 코드로 종료합니다.
 
 ```bash
 python3 templates/scripts/validate-security-readiness.py

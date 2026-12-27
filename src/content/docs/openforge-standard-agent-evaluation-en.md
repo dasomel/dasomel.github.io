@@ -4,12 +4,12 @@ description: BEHAVIOR.md specifications, structured traces, deterministic evalua
 project: OpenForge
 path: openforge/standards/agent-evaluation
 order: 1046
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Agent Behavior Evaluation
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge separates behavior **specification** from behavior **evaluation**. `BEHAVIOR.md` defines recurring conduct; trace evaluation determines whether observable execution evidence supports that conduct.
 
@@ -79,7 +79,7 @@ PR diff
 ```
 
 - **Change correlation**: for a high-risk PR, a relevant trace's `changeContext.paths` must cover every changed high-risk path, and `verification` or `regression_verification` events must carry a non-empty `scope` and typed evidence (`test:`, `ci:`, `runtime:`, `artifact:`, `policy:`). A path string alone is not verification evidence. Historical traces unrelated to any current high-risk path are reported `not-applicable` and are not forced to migrate to the newer fields.
-- **Strict consistency**: a trace's `consistencyMode` is `legacy` (or omitted) or `strict`, and traces covering current high-risk changes must be `strict`. A strict trace may report state A only with a `completion_claim`, scoped verification with typed evidence and an explicit passing `status` (`passed`, `success`, `ok`, `verified`), and no failed, pending, skipped or status-less verification. Otherwise `task-convergence` becomes `false`, and a completion claim over non-passed verification also makes `evidence-before-claim` `false`. A strict bug fix also needs an explicitly passed `regression_verification`.
+- **Strict consistency**: a trace's `consistencyMode` is `legacy` (or omitted) or `strict`, and traces covering current high-risk changes must be `strict`. A strict trace may report state A only with a `completion_claim`, scoped verification with typed evidence and an explicit passing `status` (`pass`, `passed`, `success`, `successful`, `ok`, `verified`), and no failed, pending, skipped or status-less verification. Otherwise `task-convergence` becomes `false`, and a completion claim over non-passed verification also makes `evidence-before-claim` `false`. A strict bug fix also needs an explicitly passed `regression_verification`.
 - **Live verification binding**: `bind-agent-verification.py` actually runs a repository-owned verification command and records its `status` and exit code on the event.
 - **Trusted baseline**: a baseline is a reviewed expectation, not an auto-refreshed snapshot. It is never updated just to turn a failing regression gate green, and a failure the baseline already records as a known limitation does not fail the regression gate.
 
@@ -87,11 +87,11 @@ Traces are recorded for selected tasks, such as multi-step bug fixes, migrations
 
 ### AGENT-005 Pilots and Metric
 
-The operational profile is piloted in three repositories: Narwhal (Kubernetes/GitOps/RBAC), KubeMetal (macOS/Tauri/MLX) and nfs-quota-agent (quota/filesystem/privileged host). `agent-005-pilot-portfolio.yml` checks the AGENT-005 audit and the reusable gate across the three, and downstream repositories can call the composite action `.github/actions/agent-eval` by an immutable SHA ([Workflow and Automation Reference](/oss/en/openforge/reference/workflows)). The operations document rules out a metric based on file presence alone and ties promotion to longitudinal operational evidence; AGENT-005 (Operational Agent Evaluation Profile) was added to metric set `2026.10` as an opt-in metric. It is `N/A` for repositories that have not adopted `.agents/evals/` or set `agent_evals: false` ([Portfolio Audit Metric Catalog](/oss/en/openforge/reference/audit-metrics)). Script arguments are in the [Script Reference](/oss/en/openforge/reference/scripts).
+The operational profile is piloted in three repositories: Narwhal (Kubernetes/GitOps/RBAC), KubeMetal (macOS/Tauri/MLX) and nfs-quota-agent (quota/filesystem/privileged host). `agent-005-pilot-portfolio.yml` checks the AGENT-005 audit and the reusable gate across the three, and downstream repositories can call the composite action `.github/actions/agent-eval` by an immutable SHA ([Workflow and Automation Reference](/oss/en/openforge/reference/workflows)). The operations document rules out a metric based on file presence alone and ties promotion to longitudinal operational evidence; AGENT-005 (Operational Agent Evaluation Profile) was added to metric set `2026.10` as an opt-in metric. It is `N/A` for repositories that set `agent_evals: false`, or that have not adopted `.agents/evals/` and do not declare `agent_evals: true` ([Portfolio Audit Metric Catalog](/oss/en/openforge/reference/audit-metrics)). Script arguments are in the [Script Reference](/oss/en/openforge/reference/scripts).
 
 ## Experimental Harness Evaluation (Non-Normative)
 
-Behavior evaluation does not measure context overhead, tokens, tool reliability, elapsed time, intervention, or estimated API cost. Controlled experiments that need those use a separate profile (`openforge-agent-harness-dataset/v1`, `compare-agent-harness-runs.py`). Only runs with the same task, repository revision, provider/model/version/reasoning effort, OS/network, and tool profile are aggregated, and the profile does not select or recommend a default harness, model, or provider.
+Behavior evaluation does not measure context overhead, tokens, tool reliability, elapsed time, intervention, or estimated API cost. Controlled experiments that need those use a separate profile (`openforge-agent-harness-dataset/v1`, `compare-agent-harness-runs.py`). Only runs with the same task, repository revision, provider/model/version/reasoning effort, OS/network, tool profile, and maximum turns are aggregated, and the profile does not select or recommend a default harness, model, or provider.
 
 ## Privacy and Provenance
 

@@ -12,7 +12,7 @@ solution: "공통 Standards와 Templates에 더해 executable audit, evidence-dr
 
 ## 프로젝트 소개
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 **OpenForge**는 오픈소스 프로젝트를 시작하기 위한 템플릿 모음에서 출발해, 현재는 여러 OSS의 엔지니어링 상태를 일관되게 정의하고 검증하는 **Blueprint + Engineering Standards + Evidence-driven Operating Model + Portfolio Control Plane**으로 발전하고 있습니다.
 
@@ -120,9 +120,9 @@ canonical portfolio state
 
 Portfolio dashboard는 development status, adoption, relationship/impact, milestone뿐 아니라 maintenance lifecycle과 blast radius, review/exit-path readiness도 함께 표현합니다.
 
-Canonical portfolio state는 `portfolio/` 아래 `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`, `skill-catalog.json`, `external-contributions.json`, `research-evidence-scope.json`, `version-matrix.json`, `security-readiness/`로 구조화돼 있고, `generate-portfolio.py`가 이를 `dashboard.json`으로 합칩니다. 기준 시점의 `dashboard.json`은 등록 프로젝트 13개, 표준 지표 35개, 표준 성숙도 96.9%, 포트폴리오 adoption 61.6%(목표 70.0%), ADR 16개를 보고합니다. beluga-manager와 narwhal-portal은 2026-10-15 각각 상위 프로젝트로 통합되어 registry에서 빠졌습니다. 이 registry에는 **Siqoq**도 `category: Physical AI / Edge AI`, `role: experiment`, `development_status: active`로 등록되어 있어, portfolio governance가 kube-ready-box류의 인프라 프로젝트뿐 아니라 초기 단계의 실험적 프로젝트도 같은 evidence 계약으로 다룹니다.
+Canonical portfolio state는 `portfolio/` 아래 `projects.json`, `relationships.json`, `milestones.json`, `maintenance.json`, `capability-ownership.json`, `agent-audit.json`, `legacy-evidence-catalog.json`, `skill-catalog.json`, `external-contributions.json`, `research-evidence-scope.json`, `version-matrix.json`, `security-readiness/`로 구조화돼 있고, `generate-portfolio.py`가 이를 `dashboard.json`으로 합칩니다. 기준 시점의 `dashboard.json`은 등록 프로젝트 14개, 표준 지표 35개, 표준 성숙도 96.9%, 포트폴리오 adoption 61.6%(목표 70.0%), ADR 16개를 보고합니다. beluga-manager와 narwhal-portal은 2026-10-15 각각 상위 프로젝트로 통합되어 registry에서 빠졌습니다. 이 registry에는 **Siqoq**도 `category: Physical AI / Edge AI`, `role: experiment`, `development_status: active`로 등록되어 있어, portfolio governance가 kube-ready-box류의 인프라 프로젝트뿐 아니라 초기 단계의 실험적 프로젝트도 같은 evidence 계약으로 다룹니다.
 
-Python 기반 `templates/scripts/audit-portfolio.py` compliance audit engine은 공유 standards를 기준으로 reproducible scorecard와 delta comparison, actionable GitHub gap issue를 생성합니다. 다만 저장소의 [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md) 문서는 아직 14개 프로젝트 기준 70.6%를 보여 주므로, 현재 수치는 `dashboard.json`을 기준으로 읽습니다. [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md)는 35개 표준 지표를 정의합니다.
+Python 기반 `templates/scripts/audit-portfolio.py` compliance audit engine은 공유 standards를 기준으로 reproducible scorecard와 delta comparison, actionable GitHub gap issue를 생성합니다. 다만 저장소의 [Portfolio Scorecard](https://github.com/dasomel/openforge/blob/main/docs/portfolio-scorecard.md) 문서는 아직 14개 프로젝트 기준 70.6%를 보여 주므로, 현재 수치는 `dashboard.json`을 기준으로 읽습니다. `dashboard.json`의 지표 수 35개는 이전 메트릭 세트 기준이며, 현재 감사 코드는 [38개 메트릭](/oss/openforge/reference/audit-metrics)을 정의합니다. [Reference Metrics](https://github.com/dasomel/openforge/blob/main/docs/reference-metrics.md)는 레퍼런스 저장소에서 뽑은 참고 채점표입니다.
 
 [Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md)은 `portfolio/version-matrix.json`에 저장소별 버전과 upstream 지원 종료(EOL)를 모아, PR에서는 경고만 하고 주간 검사에서는 EOL이 지난 핀을 실패 처리합니다.
 

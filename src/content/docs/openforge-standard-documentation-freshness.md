@@ -4,12 +4,12 @@ description: 문서 최신성을 구현 증거의 일부로 다루는 기준 —
 project: OpenForge
 path: openforge/standards/documentation-freshness
 order: 1051
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 문서 최신성 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 문서 최신성을 나중에 하는 게시 작업이 아니라 **구현 증거의 일부**로 다룹니다.
 

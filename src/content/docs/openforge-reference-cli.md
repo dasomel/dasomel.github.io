@@ -4,12 +4,12 @@ description: openforge, openforge-cli, openforge-baseline 바이너리의 명령
 project: OpenForge
 path: openforge/reference/cli
 order: 1056
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # CLI 레퍼런스
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 이 페이지는 `src/main.rs`, `src/bin/`, `src/lib.rs`에 구현된 명령과 플래그를 한곳에 모은 참조표입니다. 평가 계층과 점수 해석은 [성숙도 평가 CLI](/oss/openforge/assessment), 규칙별 내용은 [평가 규칙 카탈로그](/oss/openforge/reference/assessment-rules)를 참고하세요.
 
@@ -44,7 +44,7 @@ CI(`rust.yml`)와 릴리스 워크플로(`release-rust.yml`)가 빌드하는 대
 | `--web-cache-url URL` | — | `WEB-008`: 지정한 이미지 URL에 HEAD 요청 1회 |
 | `--web-cache-effectiveness-url URL` | — | `WEB-009`: 지정한 이미지 URL에 HEAD 요청 2회 |
 
-- 종료 코드: 0 정상, 2 `--fail-under` 미달, 1 입력·실행 오류.
+- 종료 코드: 0 정상, 2 `--fail-under` 미달, 1 입력·실행 오류. 알 수 없는 플래그나 잘못된 값 같은 인자 파싱 오류는 인자 파서(clap)가 2로 종료합니다.
 - 파일 수집 시 `.git`, `target`, `node_modules`, `vendor` 디렉터리는 건너뜁니다.
 - 텍스트 출력은 전체 점수·등급·수준, 실행/런타임 증거 활성 여부, 정책 요약(`not-applicable`, `waived`, `expired`, `invalid` 개수), 카테고리 점수를 보여 주고 `FAIL`, `SKIP`, `WAIVED`, `NOT_APPLICABLE` 판정만 나열합니다. `FAIL`에는 remediation 문구가 붙습니다.
 
@@ -113,7 +113,7 @@ CI(`rust.yml`)와 릴리스 워크플로(`release-rust.yml`)가 빌드하는 대
 }
 ```
 
-각 프로브는 `kubectl get --raw /api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy<path>`로 GET만 수행합니다. `expect_contains`는 선택이며 지정하면 응답 본문에 그 문자열이 있어야 합니다. 모든 프로브가 성공해야 `PASS`이고 점수는 성공 비율에 비례하며(가중치 10), 요청 실패나 기대 문자열 누락은 해당 프로브의 실패로 기록됩니다. `--runtime`이 없거나 명세가 없거나 비어 있으면 `RT-021`은 `SKIP`입니다. 예시는 `examples/post-restore-verification.json`에 있습니다.
+각 프로브는 `kubectl get --raw /api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy<path>`로 GET만 수행합니다. `expect_contains`는 선택이며 지정하면 응답 본문에 그 문자열이 있어야 합니다. 모든 프로브가 성공해야 `PASS`이고 점수는 성공 비율에 비례하며(가중치 10), 요청 실패나 기대 문자열 누락은 해당 프로브의 실패로 기록됩니다. `--runtime`이 없거나, 명세가 없거나 비어 있거나 읽을 수 없거나 JSON이 잘못됐으면 `RT-021`은 `SKIP`입니다. 예시는 `examples/post-restore-verification.json`에 있습니다.
 
 ## `openforge compare BEFORE AFTER`
 

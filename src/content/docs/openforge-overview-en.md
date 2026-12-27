@@ -4,16 +4,16 @@ description: Guide to the OSS project blueprint, engineering standards, reusable
 project: OpenForge
 path: openforge/overview
 order: 1000
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # OpenForge Documentation Overview
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 **OpenForge** is a **Project Blueprint + Engineering Standards** foundation for creating, evolving, deploying, and maintaining open-source projects on a consistent engineering baseline. It is not a framework and does not prescribe a language, cloud, runtime, or application architecture.
 
-The repository is designed to be used in five forms:
+The repository provides these five things:
 
 - **Repository blueprint**: directory layout, documentation pairs, GitHub operating rules
 - **Engineering standards**: documentation, CI/CD, security and supply chain, release, agent engineering, design system, and more

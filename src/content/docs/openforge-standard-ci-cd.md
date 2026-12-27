@@ -4,12 +4,12 @@ description: 병합 전 최소 CI 단계, 빌드 명령의 워크플로 계약 �
 project: OpenForge
 path: openforge/standards/ci-cd
 order: 1017
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # CI/CD 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 CI는 병합 전에 반복 가능한 검증을, CD는 통제되고 재현 가능한 전달을 제공해야 합니다.
 

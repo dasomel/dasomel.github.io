@@ -4,12 +4,12 @@ description: OpenForge templates/ 디렉터리의 실제 구조와 프로젝트 
 project: OpenForge
 path: openforge/templates
 order: 1004
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 템플릿 카탈로그 (Templates)
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 템플릿은 의도적으로 **보수적인 시작점**입니다. 버전, 권한, 경로, 명령, 도메인, 이미지, 신원, 생태계별 통제를 프로젝트에 맞게 조정해야 하며, 범용 drop-in 설정으로 다루지 않습니다([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
 

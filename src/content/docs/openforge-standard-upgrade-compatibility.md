@@ -4,12 +4,12 @@ description: 업그레이드를 엔지니어링 변경으로 다루기 위한 �
 project: OpenForge
 path: openforge/standards/upgrade-compatibility
 order: 1022
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 업그레이드 및 호환성 엔지니어링 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 업그레이드는 버전 치환이 아니라 **엔지니어링 변경**입니다. 호환성은 필요조건이지만 채택의 충분한 증거는 아닙니다.
 

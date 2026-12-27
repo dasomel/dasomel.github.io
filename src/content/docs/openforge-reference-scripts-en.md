@@ -4,12 +4,12 @@ description: Purpose and arguments of the audit, validation and evidence scripts
 project: OpenForge
 path: openforge/reference/scripts
 order: 1058
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Script Reference
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 Besides the Rust CLI, OpenForge's tooling is split between `templates/scripts/` (reusable scripts that downstream repositories copy or call remotely) and `scripts/` (specific to this repository). Python scripts print the same argument list with `python3 <path> --help`. The meaning and verdict rules behind each script are on the linked standard pages.
 
@@ -23,8 +23,8 @@ Besides the Rust CLI, OpenForge's tooling is split between `templates/scripts/` 
 | `generate-portfolio.py` | Generates and validates the dashboard, architecture and impact views from `portfolio/*.json`. `--check` (fail if outputs are stale), `--validate-only`, `--validate-status FILE` (validate one status payload), `--check-freshness` (age-check status and security evidence: 1 stale, 3 only expiring), `--today YYYY-MM-DD`, `--warn-only` (warnings only, exit 0) |
 | `apply-portfolio-status.py` | Applies one verified `openforge-project-status/v1` payload to the registry. `--allow-non-passing-ci` (payloads whose `evidence.ci` is not pass are rejected by default), `--report PATH` (Markdown report of the revision transition, evidence/capability downgrades and unchanged-claim flags) |
 | `validate-portfolio-maintenance.py` | Validates maintenance and lifecycle governance metadata (no arguments) |
-| `validate-external-contributions.py` | Validates the external-contributions registry. `path` (default `portfolio/external-contributions.json`), `--now` (upper bound for observed_at, UTC) |
-| `validate-security-readiness.py` | Validates security-readiness records. `paths` (default `portfolio/security-readiness/*.json`), `--today` (expiry reference), `--now` |
+| `validate-external-contributions.py` | Validates the external-contributions registry. `path` (default `portfolio/external-contributions.json`), `--now` (upper bound for observed_at, UTC), `--validate` (the default behavior) |
+| `validate-security-readiness.py` | Validates security-readiness records. `paths` (default `portfolio/security-readiness/*.json`), `--today` (expiry reference), `--now`, `--validate` (the default behavior) |
 | `import-scorecard.py` | Applies OpenSSF Scorecard v5 JSON to a security-readiness record. `--record`, `--scorecard`, `--write` (otherwise only prints the result) |
 | `validate-skill-catalog.py` | Validates the skill catalog. `path` (default `portfolio/skill-catalog.json`), `--verify-remote` (re-fetch pinned commits with `gh`, check digests and the evidence content of `verified`/`stable` entries; needs network), `--compute` (compute `skill_md_sha256`/`tree_sha256` for one skill; the catalog is edited by hand) |
 | `inventory-legacy-evidence.py` | Finds references to existing evidence in a repository and reconciles them with the legacy evidence catalog. `--repo`, `--repository`, `--catalog` (alias `--config`), `--refresh` (replace that repository's entries), `--validate` |
@@ -57,7 +57,7 @@ The detector does not report cases such as `grep ... || true`, where a non-zero 
 | `check-agent-trace-requirement.py` | Checks that a change touching policy-defined high-risk paths adds a trace in the same diff. `--policy`, `--changed-files` (newline-delimited paths), `--report-out` |
 | `check-agent-trace-evidence.py` | Correlates high-risk changes with the trace's `changeContext.paths` and scoped, typed verification evidence. `--policy`, `--changed-files`, `--trace` (repeatable), `--report-out` |
 | `compare-agent-harness-runs.py` | Validates and summarizes experimental harness datasets. `datasets` (several files from the same cohort), `--out` |
-| `skill-install.py` | `plan`/`install`/`update`/`rollback`/`verify`/`snapshot` for catalog-pinned skills. Common `--target`, `--catalog`. Online `plan`/`install`/`update`/`snapshot` refuse invalid evidence at the pinned commit without `--allow-untrusted` ([Agent Skills](/oss/en/openforge/standards/agent-skills)) |
+| `skill-install.py` | `plan`/`install`/`update`/`rollback`/`verify`/`snapshot` for catalog-pinned skills. Common `--target`, `--catalog`. `--id` (required except for `verify`; repeatable for `snapshot`), `install --yes`, `update --approve-commit SHA` (dry run without it), `--from-snapshot PATH` for `plan`/`install`/`update`, `snapshot --out`. Online `plan`/`install`/`update`/`snapshot` refuse invalid evidence at the pinned commit without `--allow-untrusted` ([Agent Skills](/oss/en/openforge/standards/agent-skills)) |
 
 Related page: [Agent Behavior Evaluation](/oss/en/openforge/standards/agent-evaluation)
 
@@ -80,7 +80,7 @@ Related pages: [Supply Chain Security](/oss/en/openforge/standards/supply-chain)
 
 | Script | Purpose and arguments |
 |---|---|
-| `record-evidence.py` | Runs a command and appends one schema-conformant research evidence record. `--task`, `--event-type` (`build`, `test`, `install`, `deploy`, `runtime`, `recovery`, `agent_task`, `release`, `benchmark`, `verification`), `--environment`, `--attempt` (default 1), `--human-interventions`, `--review-corrections`, `--ci-retries` (default 0), then the command |
+| `record-evidence.py` | Runs a command and appends one schema-conformant research evidence record. `--task`, `--event-type` (`build`, `test`, `install`, `deploy`, `runtime`, `recovery`, `agent_task`, `release`, `benchmark`, `verification`), `--environment`, `--attempt` (default 1), `--human-interventions`, `--review-corrections`, `--ci-retries` (default 0), optional metadata (`--pass-count`, `--fail-count`, `--skip-count`, `--warning-count`, `--cpu-time-ms`, `--peak-memory-mib`, `--storage-bytes`, `--artifact-digest`, `--failure-stage`, `--recovery-result`), then the command |
 | `check-research-evidence.py` | Validates append-only research evidence. `--root` |
 | `backfill-actions-evidence.py` | Backfills evidence records from real GitHub Actions run history. `--repo-root`, `--output-dir` (default `<repo-root>/research/evidence`), `--since YYYY-MM-DD`, `--exclude-path` (workflow file, repeatable), `--dry-run` |
 
@@ -90,7 +90,8 @@ The three scripts exist with the same content in `templates/scripts/` and `scrip
 
 | Script | Purpose and arguments |
 |---|---|
-| `scripts/verify-claude-wif.py` | Verifies GitHub OIDC → Claude workload identity federation (WIF) → a read-only Models API call, without model inference. Used by the `auth_only` step of the Claude issue worker |
+| `scripts/verify-claude-wif.py` | Verifies GitHub OIDC → Claude workload identity federation (WIF) → a read-only Models API call, without model inference. Used by the `auth` job of the Claude issue worker. No arguments |
+| `scripts/publish-automation-pr.py` | Publishes generated files as one automation PR (updates the open one, otherwise opens a new one). `--repo`, `--prefix`, `--suffix`, `--title`, `--message`, `--body-file`, then the paths to publish. The push target is the `PUSH_REMOTE` environment variable (default `origin`). Exit codes: 0 done or nothing to do, 3 branch pushed but PR creation failed |
 | `scripts/ontology/research.py` | Read-only analysis of portfolio repositories through the Anthropic Messages API, proposing ontology candidates. `--max-repos` (default 13), `--output-dir`, `--repo-root`, `--wiki-drafts` (draft project narratives). Needs `ANTHROPIC_API_KEY`; picks the newest active Sonnet from the Models API (read from the id when there is no `line` field), falling back to Opus and then Haiku |
 | `scripts/ontology/wiki_narrative.py` | Writes drafts only into empty or still-draft project narrative blocks and never touches reviewed text. `--wiki-dir`, `--drafts-dir`, `--check-changes` (reject changes outside project pages), `--repo` |
 | `scripts/ontology/check_wiki_freshness.py` | Warns about waiting drafts, reviewed text older than its facts, and long-unchanged text. `--wiki-dir`, `--now`, `--draft-max-age-days` (default 14), `--review-max-age-days` (default 180), `--warn-only`. Exit codes: 0, 1 (unusable input or shallow clone), 3 (warnings) |

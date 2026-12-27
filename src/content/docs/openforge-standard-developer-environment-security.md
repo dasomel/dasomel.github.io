@@ -4,12 +4,12 @@ description: 워크스테이션, IDE 확장, devcontainer, Git hook, 저장소 �
 project: OpenForge
 path: openforge/standards/developer-environment-security
 order: 1027
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 개발 환경 보안 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 개발자 워크스테이션, IDE와 확장, Git hook, 저장소 로컬 설정은 **OSS 공급망의 일부**입니다. 범위에는 VS Code 계열 에디터, 확장 마켓플레이스, devcontainer와 로컬 이미지, Git hook과 저장소 설정, task runner와 로컬 스크립트, `.vscode`·`.devcontainer`·에이전트 설정과 지침 파일, 로컬 자격증명과 클라우드 컨텍스트가 포함됩니다.
 

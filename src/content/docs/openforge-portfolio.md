@@ -4,12 +4,12 @@ description: 하위 저장소가 PR로 게시한 검증 상태를 공식 포트�
 project: OpenForge
 path: openforge/portfolio
 order: 1041
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 포트폴리오 컨트롤 플레인
 
-> 기준 버전: OpenForge main a192156 (2026-12-27) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 OSS 포트폴리오의 엔지니어링 상태를 **리뷰 가능하고 증거에 기반한 컨트롤 플레인**으로 관리합니다. 각 저장소는 자신의 구현에 대한 권위 소스로 남고, OpenForge는 상태 업데이트가 리뷰·병합된 뒤의 **공식 교차 프로젝트 상태**를 기록합니다.
 

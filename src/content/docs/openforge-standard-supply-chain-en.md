@@ -4,12 +4,12 @@ description: Dependency adoption flow, immutable inputs, 14-day cooling, build-t
 project: OpenForge
 path: openforge/standards/supply-chain
 order: 1024
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Supply Chain Security Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge defines software supply-chain security as a **portfolio-wide engineering control**. Compatibility is necessary for an upgrade, but compatibility alone is never a trust decision.
 
@@ -48,7 +48,7 @@ The portfolio default for routine third-party dependency adoption is a **14-day 
 
 - `Cargo.lock` is committed, and CI and release builds use `--locked`.
 - Updates arrive as Dependabot PRs with a 14-day `cooldown`; semver-major updates are ignored.
-- `scripts/check-cargo-cooling.py` checks every locked crates.io version against the 14-day minimum. It exits 1 on a violation, a crates.io HTTP error, an `--allow` that matches no locked package, or an expired `--allow` whose version is still under 14 days old, and 3 only when crates.io gives no response. An expired allowance whose version has matured only warns to remove it. It runs in the `rust-quality` job when a PR, or a push to `main`, changes `Cargo.lock`.
+- `scripts/check-cargo-cooling.py` checks every locked crates.io version against the 14-day minimum. It exits 1 on a violation, a crates.io HTTP error, an unparseable timestamp, an `--allow` that matches no locked package, or an expired `--allow` whose version is still under 14 days old, and 3 only when crates.io gives no response. An expired allowance whose version has matured only warns to remove it. It runs in the `rust-quality` job when a PR, or a push to `main`, changes `Cargo.lock`.
 - Exceptions are passed as `--allow NAME@VERSION:YYYY-MM-DD` (the date is the expiry); the `pin-project-lite 0.2.19` exception expired on 2026-12-16. The version reached the 14-day minimum that day, so it now only warns; `ci.yml` at this base commit still carries the `--allow` argument.
 
 ## Dependency Update Review
@@ -102,7 +102,7 @@ Rollback MUST NOT depend on whatever the upstream registry currently resolves.
 
 ## Offline and Air-Gapped Verification
 
-Offline release profiles MUST be reproducible from an approved dependency/artifact/cache bundle without live external resolution. Bundles should contain exact manifests/lockfiles, package artifacts, checksums/signatures, tool versions, base-image or OCI references, and SBOM/provenance evidence; missing or unverified inputs fail closed.
+Offline release profiles MUST be reproducible from an approved dependency/artifact/cache bundle without live external resolution. Bundles SHOULD contain exact manifests/lockfiles, package artifacts, checksums/signatures, tool versions, base-image or OCI references, and SBOM/provenance evidence, and missing or unverified inputs SHOULD fail closed.
 
 ## Emergency Updates
 

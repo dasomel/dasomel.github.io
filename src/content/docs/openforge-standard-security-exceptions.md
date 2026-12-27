@@ -4,12 +4,12 @@ description: 보안·공급망 예외의 필수 기록 항목, 만료와 재승�
 project: OpenForge
 path: openforge/standards/security-exceptions
 order: 1035
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 보안 예외 및 유예 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 예외는 **통제된 리스크 결정**이지 영구적인 우회가 아닙니다.
 

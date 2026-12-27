@@ -4,12 +4,12 @@ description: A contract that normalizes a repository's security and supply-chain
 project: OpenForge
 path: openforge/standards/security-readiness-evidence
 order: 1053
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Security Readiness Evidence
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge defines one tool-neutral record for a repository's security and supply-chain signals. It **normalizes what upstream tools report and does not re-implement them** (OpenSSF Scorecard, SBOM generators, Sigstore, SLSA builders, and so on).
 
@@ -60,7 +60,7 @@ upstream check -> normalized evidence -> gap/remediation or exception -> re-scan
 
 ## Scorecard Adapter
 
-`import-scorecard.py` applies raw Scorecard v5 output to an existing record in update mode. The `scorecard` signal is `pass` only at 10/10 with no check below 10, `fail` at 0, and `partial` otherwise; each check below 10 becomes one finding. The `Security-Policy`, `Pinned-Dependencies`, `Signed-Releases`, and `SBOM` checks fill their signal only if that signal is absent or `not-run`. A score of `-1` (inconclusive) is `not-run`, never `pass`. `provenance` has no Scorecard equivalent and is never fed. On invalid input (not Scorecard JSON, a major version other than 5, out-of-range scores, and so on) it exits non-zero and writes nothing.
+`import-scorecard.py` applies raw Scorecard v5 output to an existing record in update mode. The `scorecard` signal is `pass` only at 10/10 with no check below 10, `fail` at 0, and `partial` otherwise; each conclusive (not `-1`) check below 10 becomes one finding. The `Security-Policy`, `Pinned-Dependencies`, `Signed-Releases`, and `SBOM` checks fill their signal only if that signal is absent or `not-run`. A score of `-1` (inconclusive) is `not-run`, never `pass`. `provenance` has no Scorecard equivalent and is never fed. On invalid input (not Scorecard JSON, a major version other than 5, out-of-range scores, and so on) it exits non-zero and writes nothing.
 
 ```bash
 python3 templates/scripts/validate-security-readiness.py

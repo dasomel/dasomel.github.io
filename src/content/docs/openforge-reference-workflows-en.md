@@ -4,12 +4,12 @@ description: GitHub Actions workflows of the OpenForge repository, reusable work
 project: OpenForge
 path: openforge/reference/workflows
 order: 1059
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Workflow and Automation Reference
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 This page covers the automation in `.github/workflows/` and `.github/actions/`. Workflow templates that downstream repositories copy (`templates/workflows/`, `templates/github/`) are on the [Template Catalog](/oss/en/openforge/templates). This repository's workflows pin external actions to commit SHAs. Most have `contents: read` as top-level permission, and only workflows that need to write, such as release and audit refresh, declare those permissions.
 
@@ -17,7 +17,7 @@ This page covers the automation in `.github/workflows/` and `.github/actions/`. 
 
 ### `agent-contract-gate.yml` (`workflow_call`)
 
-Runs `audit-agent-skills.py` on PRs that change agent instruction or skill contracts. Downstream repositories copy `templates/github/agent-contract-gate.yml`, which calls `dasomel/openforge/.github/workflows/agent-contract-gate.yml`.
+Runs `audit-agent-skills.py` on PRs and `main` pushes (the template's triggers) that change agent instruction or skill contracts. Downstream repositories copy `templates/github/agent-contract-gate.yml`, which calls `dasomel/openforge/.github/workflows/agent-contract-gate.yml`.
 
 | Input | Default | Description |
 |---|---|---|
@@ -53,7 +53,7 @@ It requires the secret `OPENFORGE_STATUS_TOKEN`, a narrowly scoped token that ca
 | `ci.yml` | push, PR | Required files and the Korean filename convention, ADR validation, supply-chain contracts and SHA-pinned actions, Rust fmt, clippy, ontology validate/graph, wiki `export --check`, tests, release build and 14-day `Cargo.lock` cooling, audit engine unit tests and a fixture smoke test, agent contract, and validation of the portfolio registry, generated outputs, evidence age (warn only), status example, maintenance, audit matrix, legacy evidence, security readiness, external contributions and skill catalog (offline, plus remote digests and evidence on pushes to `main` and on PRs changing the catalog or its rules), plus warn-only version matrix and wiki narrative freshness checks (with full git history) |
 | `markdown.yml` | push, PR | Markdown filename convention and language pairs for root user-facing documents |
 | `rust.yml` | PRs touching Rust paths, main push | `cargo fmt --check`, clippy `-D warnings`, tests (`--locked`), static and L2 self-assessment of this repository (`--fail-under 1`), native builds for four targets |
-| `release-rust.yml` | tag push | Publishes `openforge` binary tarballs and `.sha256` files for four targets to a GitHub release |
+| `release-rust.yml` | `v*` tag push | Publishes `openforge` binary tarballs and `.sha256` files for four targets to a GitHub release |
 | `research-evidence.yml` | changes to `research/` or research scripts | Validates research evidence |
 | `agent-005-pilot-portfolio.yml` | PRs changing the related scripts or `templates/agent-eval/`, manual | Checks out Narwhal, KubeMetal and nfs-quota-agent, audits AGENT-005, and runs the reusable gate on a KubeMetal trace |
 
@@ -85,7 +85,7 @@ With the input `propose_wiki` (default `false`) it also drafts [wiki](/oss/en/op
 
 ### Claude issue worker (`claude-issue-worker.yml`, Class D draft)
 
-`workflow_dispatch` only, with empty default permissions. With the input `auth_only` (default `true`) it only exchanges GitHub OIDC and Claude WIF tokens and checks the read-only Models API (`scripts/verify-claude-wif.py`), with no model generation or issue writes. With `false` it picks the oldest open issue labeled `ai-ready` (skipping it if a `claude/issue-<number>` proposal already exists) and asks for one narrow fix, tests and one draft PR within a 25-minute timeout, `--max-turns 20` and `--max-budget-usd 2`. Changes to workflows, credentials and auth/RBAC boundaries are forbidden, and merging stays with a human. It needs the variables `ANTHROPIC_FEDERATION_RULE_ID` and `ANTHROPIC_ORGANIZATION_ID`.
+`workflow_dispatch` only, with empty default permissions. With the input `auth_only` (default `true`) it only exchanges GitHub OIDC and Claude WIF tokens and checks the read-only Models API (`scripts/verify-claude-wif.py`), with no model generation or issue writes. With `false` it picks the oldest open issue labeled `ai-ready` (if that issue already has a `claude/issue-<number>` PR, the run does no work instead of moving on to the next issue) and asks for one narrow fix, tests and one draft PR within a 25-minute timeout, `--max-turns 20` and `--max-budget-usd 2`. Changes to workflows, credentials and auth/RBAC boundaries are forbidden, and merging stays with a human. It needs the variables `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and `ANTHROPIC_WORKSPACE_ID` (the `auth` check fails if any of the four is missing).
 
 ### ORCA issue loop (`scripts/orca-loop/`, Class C draft)
 

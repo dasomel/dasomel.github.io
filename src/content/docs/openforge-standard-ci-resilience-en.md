@@ -4,12 +4,12 @@ description: Keeping state intact and security gates in place during CI platform
 project: OpenForge
 path: openforge/standards/ci-resilience
 order: 1019
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # CI/CD Resilience Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 CI/CD is an operational dependency for OSS. A temporary platform, registry, or network failure must not corrupt state or create unsafe release behavior. The principle is recorded as [ADR-0011](/oss/en/openforge/adr) (CI resilience must not encourage security bypass).
 

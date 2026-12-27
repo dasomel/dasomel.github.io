@@ -4,12 +4,12 @@ description: 손상 의심 의존성·산출물·자격증명·워크플로를 �
 project: OpenForge
 path: openforge/standards/incident-response
 order: 1032
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 보안 및 장애 대응 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 손상이 의심되는 의존성, 산출물, 자격증명, 워크플로, 메인테이너 계정은 반증될 때까지 **공급망 사고(supply-chain incident)** 로 다룹니다.
 

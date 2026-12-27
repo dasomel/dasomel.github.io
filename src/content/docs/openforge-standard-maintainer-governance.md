@@ -4,12 +4,12 @@ description: 1인 및 다수 메인테이너 프로젝트를 위한 위험 기�
 project: OpenForge
 path: openforge/standards/maintainer-governance
 order: 1036
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 메인테이너 거버넌스 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 OpenForge는 1인 메인테이너와 다수 메인테이너 프로젝트를 모두 지원합니다. 사람 수 요건이 작은 OSS의 장벽이 되어서는 안 되며, **1인 메인테이너는 정상적인 프로젝트 상태**입니다. 이 원칙은 [ADR-0003](/oss/openforge/adr)(위험 기반 OSS 보안 거버넌스)에 기록되어 있습니다.
 

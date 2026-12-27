@@ -4,12 +4,12 @@ description: 프로젝트 라이선스 선택, 서드파티 라이선스 추적,
 project: OpenForge
 path: openforge/standards/oss-compliance
 order: 1038
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 오픈소스 컴플라이언스 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 라이선스, 저작자 표시, 서드파티 컴포넌트를 엔지니어링 작업의 일부로 다룹니다. 표준은 특정 라이선스를 강제하지 않습니다(OpenForge 저장소 자체는 Apache License 2.0을 사용합니다).
 

@@ -4,12 +4,12 @@ description: 안전한 개발·운영을 위한 기본 보안 규칙, Kubernetes
 project: OpenForge
 path: openforge/standards/security
 order: 1023
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 보안 표준
 
-> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 보안은 릴리스 직전 활동이 아니라 **기본 프로젝트 요건**입니다.
 
@@ -24,7 +24,7 @@ lastModified: 2026-12-27
 
 ## Kubernetes와 클러스터 런타임
 
-Kubernetes를 빌드·운영·배포 대상으로 하는 프로젝트는 소유 경계와 환경에 맞는 프로필로 [Kubernetes Zero Trust 보안 베이스라인](/oss/openforge/standards/kubernetes-zero-trust)을 채택합니다. 베이스라인은 다음을 서로 보완하는 별도 통제 계층으로 봅니다.
+Kubernetes를 빌드·운영·배포 대상으로 하는 프로젝트는 소유 경계와 환경에 맞는 프로필로 [Kubernetes Zero Trust 보안 베이스라인](/oss/openforge/standards/kubernetes-zero-trust)을 채택하는 것이 좋습니다. 베이스라인은 다음을 서로 보완하는 별도 통제 계층으로 봅니다.
 
 - External/Public과 Internal/Private 노출 분리
 - OS 네이티브 방화벽과 Kubernetes-aware 노드 방화벽

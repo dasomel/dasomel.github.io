@@ -4,12 +4,12 @@ description: 포트폴리오 레지스트리에 공유 의미를 부여하는 Op
 project: OpenForge
 path: openforge/ontology
 order: 1042
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 포트폴리오 온톨로지
 
-> 기준 버전: OpenForge main a192156 (2026-12-27) · 2026-12-27 확인
+> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
 
 온톨로지는 포트폴리오 레지스트리에 **공유된 의미**를 부여합니다. 어떤 개념이 있는지, 각 필드가 어떤 값을 가질 수 있고 그 값이 무엇을 뜻하는지, 레지스트리 필드가 어떤 개념에 대응하는지를 정의합니다. 데이터는 `ontology/`에, 엔진은 Rust 크레이트 `crates/openforge-ontology`에 있고 CI에서 검증됩니다.
 
@@ -76,7 +76,7 @@ openforge ontology export --check
 
 ## 인증과 baseline
 
-- 모든 개념과 용어는 `proposed`로 시작합니다. `certified`로 바꾸는 것은 리뷰된 PR을 통해 메인테이너만 할 수 있고, AI가 인증하지 않습니다. `scripts/ontology/certify_terms.py`는 검토를 마친 메인테이너가 인증 필드를 일괄 기입하는 도구이며, commit이나 PR 생성은 하지 않습니다.
+- 모든 개념과 용어는 `proposed`로 시작합니다. `certified`로 바꾸는 것은 리뷰된 PR을 통해 메인테이너만 할 수 있고, AI가 인증하지 않습니다. `scripts/ontology/certify_terms.py`는 검토를 마친 메인테이너가 인증 필드를 일괄 기입하는 도구이며, commit이나 PR 생성은 하지 않습니다. 2026-12-27 커밋 `69c4f59`로 검토 대상 147개 항목이 `certified`(인증 일자 2026-12-22)가 되었고, 예약 관계 유형 4종은 `relations.json`과 `relationship-type` 어휘에서 `proposed`로 남아 있습니다.
 - `known-issues.json`의 각 항목은 소유자, 사유, `review_by`를 가집니다. CI는 새 위반, 더 이상 재현되지 않는 항목, 만료된 항목에서 실패하고, `review_by` 14일 이내는 경고만 냅니다.
 
 ## 원문 및 권위 소스 (Canonical Source)

@@ -4,12 +4,12 @@ description: A standard for preserving reproducible engineering evidence during 
 project: OpenForge
 path: openforge/standards/research-evidence
 order: 1054
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Research Evidence Collection
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge projects preserve reproducible engineering evidence during normal development, so later empirical analysis, technical reports, and papers can be built from historical data instead of being reconstructed after the fact.
 
@@ -32,7 +32,7 @@ Every implementation, bug-fix, verification, release, experiment, and documentat
 1. **New evidence**: capture measurements and results produced by the current task when practical.
 2. **Legacy evidence on discovery**: when a task meets an existing QA report, test output, benchmark, CI result, lessons log, compatibility matrix, and so on, preserve the original and register and classify it for later analysis.
 
-The portfolio-level legacy catalog is `portfolio/legacy-evidence-catalog.json` (schema `openforge-legacy-evidence-catalog/v1`). At the base revision it has 204 entries and an empty `pending_repositories` list. Each entry has `repository`, `path`, `evidence_date`, `evidence_class`, `evidence_strength`, `environment_scope`, `metrics_or_facts`, `limitations`, `future_paper_use`, `privacy_review`, and `availability`. Candidates come from `templates/scripts/inventory-legacy-evidence.py`, which also validates the catalog with `--validate`. Source artifacts are never moved or rewritten, and values that were never recorded (duration, resource use, agent intervention, token use, and so on) are never backfilled.
+The portfolio-level legacy catalog is `portfolio/legacy-evidence-catalog.json` (schema `openforge-legacy-evidence-catalog/v1`). At the base revision it has 331 entries and an empty `pending_repositories` list. Each entry has `repository`, `path`, `evidence_date`, `evidence_class`, `evidence_strength`, `environment_scope`, `metrics_or_facts`, `limitations`, `future_paper_use`, `privacy_review`, and `availability`. Candidates come from `templates/scripts/inventory-legacy-evidence.py`, which also validates the catalog with `--validate`. Source artifacts are never moved or rewritten, and values that were never recorded (duration, resource use, agent intervention, token use, and so on) are never backfilled.
 
 ## Recording Rules
 

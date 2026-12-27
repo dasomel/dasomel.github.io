@@ -4,12 +4,12 @@ description: Treating repository instructions as an engineering control — the 
 project: OpenForge
 path: openforge/standards/agent-engineering
 order: 1043
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Agent Engineering Standard
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 OpenForge treats repository instructions as an **engineering control**, not a dumping ground for every coding preference. The related decisions are [ADR-0008](https://github.com/dasomel/openforge/blob/main/docs/adr/0008-layer-agent-instructions-and-keep-root-context-small.md) (layered instructions, small root context) and [ADR-0009](https://github.com/dasomel/openforge/blob/main/docs/adr/0009-evidence-first-agent-verification-and-convergence.md) (evidence-first verification and convergence).
 
@@ -87,9 +87,9 @@ Tool-specific files such as `CLAUDE.md` and `GEMINI.md` are thin adapters for ru
 `audit-agent-engineering.py` collects a repository's instruction files, canonical commands (verify/build/test/lint), deterministic controls (formatting, lint, tests, static analysis, security policy, generated files), Agent Skills and repository-local CI gate into an `openforge-agent-audit/v1` report. It reports two classes of false-green.
 
 - **Missing owner**: instructions exist but no deterministic control is detected, instructions mention lint or tests with no matching owner, the Agent Skills audit reports errors, or agent contract changes have no local CI gate.
-- **Owner present but verdict discarded**: `swallowed_failure_detector.py` finds validators whose exit status is unconditionally thrown away. The patterns are a trailing `|| true`, `|| :` or `|| exit 0`, make's `-` recipe prefix, `continue-on-error: true`, `set +e` whose status is never read, and `&& echo ... || echo ...` branches that print a verdict but always exit 0. It classifies the program, not the idiom, so `grep ... || true`, where a non-zero exit is data, is not reported, and neither is an unrecognized program. A false positive can be excluded with the comment `# openforge: allow-swallow`.
+- **Owner present but verdict discarded**: `swallowed_failure_detector.py` finds validators whose exit status is unconditionally thrown away. The patterns are a trailing `|| true`, `|| :` or `|| exit 0`, make's `-` recipe prefix, `continue-on-error: true`, `set +e` whose status is never read, and `|| echo ...`, `&& echo ... || echo ...`, or `if/then/else` `echo` branches that print a verdict but always exit 0. It classifies the program, not the idiom, so `grep ... || true`, where a non-zero exit is data, is not reported, and neither is an unrecognized program. A false positive can be excluded with the comment `# openforge: allow-swallow`.
 
-The detector reads `.github/workflows/*.yml`, the scripts of a root `package.json`, Makefiles and `.mk` files, `.sh` and `.bash` files, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `CODING_STANDARDS.md`, `SKILL.md` under `.agents/skills/` and `.claude/skills/`, and markdown under `.claude/commands/` and `.agents/commands/`. In markdown it scans fenced code blocks only, so prose that describes these patterns does not report itself. High-risk paths, bug reproduction automation, duplicated or obsolete prompt rules and architecture boundary guidance remain manual review items (`review-required`).
+The detector reads `*.yml` and `*.yaml` under `.github/workflows/`, the scripts of a root `package.json`, Makefiles and `.mk` files, `.sh` and `.bash` files, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `CODING_STANDARDS.md`, `SKILL.md` under `.agents/skills/` and `.claude/skills/`, and markdown under `.claude/commands/` and `.agents/commands/`. In markdown it scans fenced code blocks only, so prose that describes these patterns does not report itself. High-risk paths, bug reproduction automation, duplicated or obsolete prompt rules and architecture boundary guidance remain manual review items (`review-required`).
 
 `generate-agent-audit-matrix.py` turns the per-repository audits into a table (`docs/agent-audit-matrix.md`) with Repository, Revision, Instructions, Verify/Build/Test/Lint, Deterministic controls, Local gate, Swallowed, False-green and Manual review columns. Arguments are in the [Script Reference](/oss/en/openforge/reference/scripts).
 

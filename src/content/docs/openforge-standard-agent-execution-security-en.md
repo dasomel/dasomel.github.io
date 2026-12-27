@@ -4,12 +4,12 @@ description: Canonical resolution, capability attenuation, approval binding, san
 project: OpenForge
 path: openforge/standards/agent-execution-security
 order: 1044
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Agent Execution Security Contract
 
-> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
+> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
 
 This is a reusable security contract for AI/LLM agents, MCP tools, automation workers, and other software actors that can read or mutate external systems. Without prescribing an agent framework, policy engine, sandbox, or attestation product, it standardizes **authorization, capability attenuation, approval binding, sandbox enforcement, verification, and recomputable evidence**. The core decision is [ADR-0013](https://github.com/dasomel/openforge/blob/main/docs/adr/0013-bind-agent-authority-to-canonical-resolved-invocations.md).
 
@@ -43,7 +43,7 @@ Keep human identity, agent identity, workload/service identity, policy decision,
 
 - **Canonical resolution artifact**: a canonical representation of the exact operation that could reach the executor.
 - **Session grant and invocation/phase grant**: per-invocation, scoped, expiring authority issued under a session authority ceiling.
-- **Human approval**: a first-class authorization object, not an `approved=true` flag. High-risk approval binds to the exact invocation through a digest covering agent identity, session, policy version, tool and contract version, resolved target, and normalized arguments; the digest and expiry/revocation state are revalidated right before the side effect.
+- **Human approval**: a first-class authorization object, not an `approved=true` flag. High-risk approval SHOULD bind to the exact invocation through a digest covering agent identity, session, policy version, tool and contract version, resolved target, and normalized arguments, and the digest and expiry/revocation state SHOULD be revalidated right before the side effect.
 - **Grant vs evidence boundary**: anything the executor must enforce at execution time belongs in the grant or its bound resolution artifact; anything needed only to explain, verify, correlate, or audit belongs in evidence. Evidence does not substitute for enforcement.
 
 ## Minimum Risk Classes
