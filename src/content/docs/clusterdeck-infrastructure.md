@@ -35,7 +35,7 @@ v0.5.0에서 별도 저장소였던 InfraDeck이 ClusterDeck에 흡수되었습�
 
 ## Kubernetes 감지
 
-인벤토리의 감지는 credential을 읽지 않고 증거만으로 판단합니다. 로컬 kubeconfig의 server 호스트와 비교하고, IP가 있는 VM에는 6443 포트로 500 ms TCP probe를 보냅니다. 결과는 `kubeconfig server`, `API server reachable (6443)`, `not detected`, IP가 없으면 `unknown`입니다.
+인벤토리의 감지는 credential을 읽지 않고 증거만으로 판단합니다. 로컬 kubeconfig의 server 호스트와 비교하고, kubeconfig와 일치하지 않는 실행 중 VM에 IP가 있으면 6443 포트로 500 ms TCP probe를 보냅니다. 결과는 `kubeconfig server`, `API server reachable (6443)`, `not detected`이며, IP가 없거나 실행 중이 아니어서 probe하지 않은 VM은 `unknown`입니다.
 
 별도로 Profile을 위한 감지(편집기의 **Detect local VM**, Set up cluster)는 v1.0.1부터 key 인증 SSH로 실행 중 guest에 kubeconfig 파일이 있는지만 확인합니다. Lima·Vagrant는 k3s·RKE2·kubeadm·k0s를, Colima는 k3s를 봅니다(Set up cluster의 Colima는 k3s 경로를 그대로 씀). 감지 명령에는 시간 제한이 있습니다.
 
@@ -57,7 +57,7 @@ Infrastructure 화면의 Local Runtime 패널은 Colima·Lima·Vagrant 인스턴
 - Start / Stop / Restart (인스턴스별 잠금으로 동시 실행 거부, Stop·Restart는 확인 모달)
 - VM shell 열기
 - 인스턴스의 Docker/kube context로 범위를 좁힌 host shell 열기 — 전역 `docker context use`나 `kubectl config use-context`를 실행하지 않음
-- 런타임 정보를 텍스트로 복사
+- 런타임 정보를 텍스트로 복사(이 동작은 Vagrant 인스턴스에도 있음)
 
 모든 동작 전에 인스턴스 이름을 새 탐색 결과와 다시 대조하므로, UI에서 온 임의의 이름이 CLI argv에 닿지 않습니다. Colima/Lima VM이 재시작으로 SSH 포트가 바뀌면 저장된 host와 `~/.clusterdeck/ssh/<id>.conf`를 함께 갱신하고, VM이 꺼져 있으면 Connect·Test·SSH 세션이 바로 "start it first" 오류로 끝납니다(v0.8.3).
 

@@ -35,7 +35,7 @@ The top of the screen shows provider status (available / not-installed / error) 
 
 ## Kubernetes detection
 
-Inventory detection uses evidence only and never reads credentials. It compares against server hosts in local kubeconfigs and, for VMs with an IP, sends a 500 ms TCP probe to port 6443. Results are `kubeconfig server`, `API server reachable (6443)`, `not detected`, or `unknown` without an IP.
+Inventory detection uses evidence only and never reads credentials. It compares against server hosts in local kubeconfigs and, for running VMs with an IP that do not match, sends a 500 ms TCP probe to port 6443. Results are `kubeconfig server`, `API server reachable (6443)`, `not detected`, or `unknown` for VMs that are not probed because they have no IP or are not running.
 
 Separately, detection for a Profile (the editor's **Detect local VM** and Set up cluster) since v1.0.1 uses key-auth SSH into running guests only to check whether a kubeconfig file exists: k3s, RKE2, kubeadm, and k0s for Lima and Vagrant, k3s for Colima (Set up cluster uses the k3s path for Colima as is). Detection commands are time-bounded.
 
@@ -57,7 +57,7 @@ The Local Runtime panel on the Infrastructure screen lists Colima, Lima, and Vag
 - Start / Stop / Restart (a per-instance lock rejects concurrent operations; Stop and Restart ask for confirmation)
 - Open a VM shell
 - Open a host shell scoped to the instance's Docker/kube context — without running a global `docker context use` or `kubectl config use-context`
-- Copy runtime info as plain text
+- Copy runtime info as plain text (this one is also offered for Vagrant instances)
 
 Every action re-checks the instance name against a fresh discovery listing, so an arbitrary name from the UI never reaches CLI argv. When a Colima/Lima restart changes the SSH port, the stored host and `~/.clusterdeck/ssh/<id>.conf` are updated together, and with the VM stopped, Connect, Test, and SSH session fail fast with a "start it first" error (v0.8.3).
 

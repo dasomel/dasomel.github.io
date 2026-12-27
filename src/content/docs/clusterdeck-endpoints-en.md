@@ -21,13 +21,13 @@ Connect or **Scan Endpoints** queries these resources with the Profile's kubecon
 
 Each endpoint records its host and IP together with its backend Service (`<ns>/<service>`). When an APISIX upstream points at a Service in another namespace, ClusterDeck follows it and attaches a cross-namespace warning. Results feed the `/etc/hosts` block or local DNS records, and when only some resource kinds fail, those kinds keep their last results ([Name resolution and local DNS](/oss/en/clusterdeck/local-dns)).
 
-If `kubectl` fails (for example under macOS Local Network Privacy), ClusterDeck retries once through `/usr/bin/curl`, verifying TLS against the kubeconfig's CA and never using `-k`. Authoritative answers such as 401/403/404 are not retried. Endpoint URLs open in the browser chosen in Settings.
+If `kubectl` fails (for example under macOS Local Network Privacy), ClusterDeck retries once through `/usr/bin/curl`, verifying TLS against the kubeconfig's CA and never using `-k`. A NotFound answer from `kubectl` is not retried, and the service login and ApisixUpstream lookups do not retry authoritative answers such as 401/403 either. Endpoint URLs open in the browser chosen in Settings.
 
 ## Private CA trust (ADR-0006)
 
 Recreated clusters often come with a new self-signed CA, so browser warnings keep coming back.
 
-- ClusterDeck fetches only `ca.crt` from the TLS Secret behind an Ingress or ApisixTls endpoint. `tls.key` and every other field are dropped in the backend and never reach the UI.
+- From the TLS Secret behind an Ingress or ApisixTls endpoint, ClusterDeck reads only the public certificates: `ca.crt`, plus `tls.crt` for the leaf checks. `tls.key` and every other field are dropped in the backend and never reach the UI.
 - SHA-256/SHA-1 fingerprints are compared with the Profile's `trusted_cas` record to mark each CA `New` / `Trusted` / `Rotated`. The Trust tab labels these **CA Untrusted** / **CA Trusted** / **CA Changed**.
 - Trust, replace (untrust then trust, for a Rotated CA), and remove go through `security(1)` against the **login keychain** (never System), scoped to the SSL policy, each behind a macOS auth prompt.
 - Manage them on the Trust tab and on the Kubeconfig screen's Trusted CAs tab (across all Profiles).

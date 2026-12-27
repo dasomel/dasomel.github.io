@@ -68,7 +68,7 @@ v0.7.0 (2026-12-23) focuses on reporting enforcement accurately and on data safe
 - New PV annotation `nfs.io/quota-status-reason`, an optional dashboard API token (`webUI.auth.existingSecret`), and refusal of cross-origin write requests
 - Go builder 1.27.5, `golang.org/x/net` 0.64.0, `k8s.io` 0.37.4
 
-The previous release, v0.6.0 (2026-11-14), was about performance and observability: mapping cache, API limit flags (default 50/100) and the per-phase reconcile histogram.
+The previous release, v0.6.0 (2026-11-13), was about performance and observability: mapping cache, API limit flags (default 50/100) and the per-phase reconcile histogram.
 
 ## Documentation Map
 

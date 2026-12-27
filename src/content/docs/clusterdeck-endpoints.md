@@ -21,13 +21,13 @@ Connect 또는 **Scan Endpoints**는 Profile의 kubeconfig로 다음 리소스�
 
 각 엔드포인트는 호스트·IP와 함께 연결된 backend Service(`<ns>/<service>`)를 기록합니다. APISIX upstream이 다른 namespace의 Service를 가리키면 그대로 따라가되 cross-namespace 경고를 붙입니다. 발견 결과는 `/etc/hosts` 블록이나 로컬 DNS 레코드로 이어지며, 일부 종류만 실패하면 그 종류의 마지막 결과를 유지합니다([이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns)).
 
-`kubectl`이 macOS Local Network Privacy 등으로 실패하면 `/usr/bin/curl`로 한 번 더 시도하며, kubeconfig의 CA로 TLS를 검증하고 `-k`는 쓰지 않습니다. 401/403/404 같은 확정 응답은 재시도하지 않습니다. 엔드포인트 URL은 Settings에서 고른 브라우저로 엽니다.
+`kubectl`이 macOS Local Network Privacy 등으로 실패하면 `/usr/bin/curl`로 한 번 더 시도하며, kubeconfig의 CA로 TLS를 검증하고 `-k`는 쓰지 않습니다. `kubectl`이 NotFound로 답하면 재시도하지 않으며, 서비스 로그인과 ApisixUpstream 조회는 401/403 같은 확정 응답도 재시도하지 않습니다. 엔드포인트 URL은 Settings에서 고른 브라우저로 엽니다.
 
 ## 사설 CA 신뢰 (ADR-0006)
 
 재생성되는 클러스터는 새 self-signed CA를 갖는 경우가 많아 브라우저 경고가 반복됩니다.
 
-- Ingress·ApisixTls 엔드포인트의 TLS Secret에서 `ca.crt`만 가져옵니다. `tls.key`와 다른 필드는 backend에서 버리고 UI로 넘기지 않습니다.
+- Ingress·ApisixTls 엔드포인트의 TLS Secret에서 공개 인증서인 `ca.crt`와 leaf 점검용 `tls.crt`만 읽습니다. `tls.key`와 다른 필드는 backend에서 버리고 UI로 넘기지 않습니다.
 - SHA-256/SHA-1 지문을 Profile의 `trusted_cas` 기록과 비교해 CA마다 `New` / `Trusted` / `Rotated` 상태를 붙입니다(Trust 탭 표시는 **CA Untrusted** / **CA Trusted** / **CA Changed**).
 - 신뢰·교체(Rotated일 때 해지 후 신뢰)·해지는 `security(1)`로 **로그인 키체인**(System 아님)에 SSL 정책 범위로만 적용하며, 매번 macOS 인증 프롬프트가 뜹니다.
 - Trust 탭과 Kubeconfig 화면의 Trusted CAs 탭(전체 Profile)에서 관리합니다.

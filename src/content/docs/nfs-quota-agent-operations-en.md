@@ -64,7 +64,7 @@ The dashboard is titled "NFS Quota Agent" (uid `nfs-quota-agent`) and takes its 
 
 | Row | Panels |
 |---|---|
-| Overview & Health | Agent status per node, exceeded quotas, quotas above 80%, total quota directories |
+| Overview & Health | Agent status per node, exceeded quotas, quotas above 80%, total directories |
 | PV Quota Usage | Per-PV used vs limit, per-PV usage %, table of used / limit / % |
 | Reconcile & Controller Health | Average reconcile duration, reconcile error and verification failure rates, queue depth, retries by reason and average backoff |
 | Policy & Host Storage | StorageClass binding rejections by reason, NFS server disk usage |

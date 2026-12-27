@@ -22,7 +22,7 @@ quota 적용 자체와 별개로, 운영에 쓰는 선택 기능들입니다. �
 
 ## 사용량 상태 판정
 
-`--nfs-base-path` 아래 quota가 설정된 디렉터리마다 사용률을 계산해 상태를 붙입니다. 이 기준은 메트릭, Web UI, `report` 명령이 공통으로 사용합니다.
+`--nfs-base-path` 아래 디렉터리마다 사용률을 계산해 상태를 붙입니다. 이 기준은 메트릭, Web UI, `report` 명령이 공통으로 사용합니다.
 
 | 상태 | 조건 |
 |---|---|
@@ -47,15 +47,15 @@ PV는 삭제되었지만 export에 남아 있는 디렉터리·quota 항목을 �
 - `--cleanup-interval`(기본 1h)마다 대응하는 PV가 없는 디렉터리를 찾습니다.
 - 처음 발견한 시점부터 `--orphan-grace-period`(기본 24h)가 지나야 삭제 대상이 됩니다.
 - `--cleanup-dry-run`(기본 `true`)이면 로그만 남깁니다.
-- dry-run을 끄면 project 파일 항목과 quota를 정리하고 **디렉터리 자체를 삭제**합니다. 삭제 대상은 먼저 `.nqa-delete-<id>`로 이름을 바꾸며, 중단된 잔여물은 다음 실삭제 정리에서 지웁니다. 데이터가 지워지므로 처음에는 dry-run으로 결과를 관찰합니다.
+- dry-run을 끄면 project 파일 항목을 지우고 **디렉터리 자체를 삭제**합니다(파일시스템의 project limit 값은 따로 해제하지 않습니다). 삭제 대상은 먼저 `.nqa-delete-<id>`로 이름을 바꾸며, 중단된 잔여물은 다음 실삭제 정리에서 지웁니다. 데이터가 지워지므로 처음에는 dry-run으로 결과를 관찰합니다.
 - HA standby 인스턴스는 삭제를 거부합니다.
 
 ### CLI `cleanup` 명령
 
 ```bash
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config                  # dry-run (기본)
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false  # 확인 프롬프트 후 삭제
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config"                  # dry-run (기본)
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" --dry-run=false  # 확인 프롬프트 후 삭제
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" --dry-run=false --force
 ```
 
 - 위의 v0.7.0 보호 규칙은 에이전트 자동 정리와 Web UI에 해당합니다. CLI `cleanup` 코드는 v0.7.0에서 바뀌지 않았습니다.
@@ -101,7 +101,7 @@ nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false
 
 `--enable-audit`를 켜면 quota 작업을 JSON 라인으로 `--audit-log-path`(기본 `/var/log/nfs-quota-agent/audit.log`)에 기록합니다. Helm은 호스트의 `/var/log/nfs-quota-agent`를 마운트해 로그를 보존합니다.
 
-- 주요 action: `CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, 그리고 QuotaPolicy 관련 `binding_rejected`, `decision_updated`
+- 주요 action: `CREATE`, `UPDATE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, 그리고 QuotaPolicy 관련 `binding_rejected`, `decision_updated`. `DELETE`는 코드에 정의만 있고 v0.7.0에서는 기록되지 않습니다.
 - 주요 필드: `timestamp`(UTC), `action`, `pv_name`, `pvc_name`, `namespace`, `path`, `project_id`, `project_name`, `old_quota_bytes`, `new_quota_bytes`, 실제 적용 바이트 `enforced_quota_bytes`, `fs_type`, `success`, `error`, `correlation_id`, 적용된 정책 정보 `policy`(`name`, `uid`, `generation`, `outcome`, `decision_id`)
 - `correlation_id`는 한 번의 reconcile 시도에서 나온 감사 항목과 로그 줄을 묶습니다.
 - 로그 디렉터리는 `0750`, 파일은 `0640` 권한으로 만들어집니다.

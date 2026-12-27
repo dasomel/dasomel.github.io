@@ -40,7 +40,7 @@ The daemon that watches PVs on the NFS server node and applies quotas. The Helm 
 | `--nfs-base-path` | `/export` | local mount path of the export as the agent sees it |
 | `--nfs-server-path` | `/data` | path the NFS server exports (prefix of the paths recorded in PVs) |
 | `--provisioner-name` | `cluster.local/nfs-subdir-external-provisioner` | provisioner of the PVs to process; the Helm default is `nfs.csi.k8s.io` |
-| `--process-all-nfs` | `false` | process every NFS PV regardless of provisioner |
+| `--process-all-nfs` | `false` | process every NFS PV regardless of provisioner (a CSI PV still needs a driver equal to `--provisioner-name`) |
 | `--sync-interval` | `30s` | periodic full sync interval |
 | `--metrics-addr` | `:9090` | metrics and health server address; no server when empty |
 | `--state-dir` | `/var/lib/nfs-quota-agent` | host directory for backups taken before rewriting `/etc/projects` / `/etc/projid`; empty disables the backup |
@@ -91,7 +91,7 @@ nfs-quota-agent status --path=/data [--all]
 | `--path` | `/data` | export path to inspect |
 | `--all` | `false` | show every directory (top 20 by usage otherwise) |
 
-It prints the filesystem type and the disk total, used and available space, then a `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` table sorted by usage. Quota mappings are read from `/etc/projects` / `/etc/projid`. With no project quotas at all it prints `No project quotas configured.` The closing Summary shows the directory count, total used and total quota, plus `Warnings (>90% used)` and `Exceeded (>100% used)` counts when there are any.
+It prints the filesystem type and the disk total, used and available space, then a `DIRECTORY`, `USED`, `QUOTA`, `USED%`, `STATUS` table sorted by usage. Quota mappings are read from `/etc/projects` / `/etc/projid`. Directories without a quota are listed too, as `no quota`; `No project quotas configured.` is printed only when no directory is found at all. The closing Summary shows the directory count, total used and total quota, plus `Warnings (>90% used)` and `Exceeded (>100% used)` counts when there are any.
 
 Row status values are `OK`, `WARNING` (90% or more), `EXCEEDED` (100% or more, shown since v0.7.0) and `no quota`; directory names longer than 40 characters are truncated.
 
@@ -135,7 +135,7 @@ In JSON, `quotas[]` entries hold `directory`, `path`, `used_bytes`, `used`, `quo
 ## cleanup
 
 ```bash
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config [--dry-run=false] [--force]
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" [--dry-run=false] [--force]
 ```
 
 | Flag | Default | Description |
@@ -177,7 +177,7 @@ nfs-quota-agent audit --action=CREATE --fails-only --format=json --limit=50
 | Flag | Default | Description |
 |---|---|---|
 | `--file` | `/var/log/nfs-quota-agent/audit.log` | audit log file |
-| `--action` | `""` | exact action match (`CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, `binding_rejected`, `decision_updated`) |
+| `--action` | `""` | exact action match (`CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, `binding_rejected`, `decision_updated`). `DELETE` is defined but never recorded in v0.7.0 |
 | `--pv` | `""` | exact PV name |
 | `--namespace` | `""` | exact namespace |
 | `--start` / `--end` | `""` | RFC3339 time range; a malformed value exits with code 1 |
@@ -189,7 +189,7 @@ nfs-quota-agent audit --action=CREATE --fails-only --format=json --limit=50
 - `json`: one JSON line per entry
 - text (`text` and others): `[time] ACTION: PV -> path (success=true|false)`
 
-Lines that do not parse as JSON are skipped. With no matches it prints `No audit entries found matching the filter.`
+A line with only a wrong field type is skipped, but in v0.7.0 a line with broken JSON syntax (for example one cut off mid-write) keeps the query from ever finishing. Point `--file` at a copy with that line removed. With no matches it prints `No audit entries found matching the filter.`
 
 ## completion
 

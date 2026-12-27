@@ -22,7 +22,7 @@ Separate from quota enforcement itself, these are optional features used in day-
 
 ## Usage Status Rules
 
-For every directory under `--nfs-base-path` that has a quota, the agent computes the usage ratio and assigns a status. Metrics, the Web UI and the `report` command share these thresholds.
+For every directory under `--nfs-base-path`, the agent computes the usage ratio and assigns a status. Metrics, the Web UI and the `report` command share these thresholds.
 
 | Status | Condition |
 |---|---|
@@ -47,15 +47,15 @@ This handles directories and quota entries left on the export after their PV was
 - Every `--cleanup-interval` (default 1h), the agent looks for directories without a matching PV.
 - A directory becomes eligible only after `--orphan-grace-period` (default 24h) from first detection.
 - With `--cleanup-dry-run` (default `true`) it only logs.
-- With dry-run off, it clears the project file entries and quota and **deletes the directory itself**. The directory is first renamed to `.nqa-delete-<id>`, and leftovers of an interrupted removal are deleted by the next real cleanup. That removes data, so observe the dry-run output first.
+- With dry-run off, it removes the project file entries and **deletes the directory itself** (it does not separately lift the filesystem project limit). The directory is first renamed to `.nqa-delete-<id>`, and leftovers of an interrupted removal are deleted by the next real cleanup. That removes data, so observe the dry-run output first.
 - An HA standby instance refuses deletion.
 
 ### CLI `cleanup` command
 
 ```bash
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config                  # dry-run (default)
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false  # delete after a prompt
-nfs-quota-agent cleanup --path=/data --kubeconfig=~/.kube/config --dry-run=false --force
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config"                  # dry-run (default)
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" --dry-run=false  # delete after a prompt
+nfs-quota-agent cleanup --path=/data --kubeconfig="$HOME/.kube/config" --dry-run=false --force
 ```
 
 - The v0.7.0 protections above apply to the agent auto-cleanup and the Web UI. The CLI `cleanup` code did not change in v0.7.0.
@@ -101,7 +101,7 @@ With `--enable-history`, the agent writes a directory usage snapshot every `--hi
 
 With `--enable-audit`, quota operations are written as JSON lines to `--audit-log-path` (default `/var/log/nfs-quota-agent/audit.log`). The Helm chart mounts the host's `/var/log/nfs-quota-agent` so the log survives restarts.
 
-- Main actions: `CREATE`, `UPDATE`, `DELETE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, plus the QuotaPolicy-related `binding_rejected` and `decision_updated`
+- Main actions: `CREATE`, `UPDATE`, `CLEANUP`, `ALLOCATE`, `VERIFY_FAILED`, plus the QuotaPolicy-related `binding_rejected` and `decision_updated`. `DELETE` is defined in the code but never recorded in v0.7.0.
 - Main fields: `timestamp` (UTC), `action`, `pv_name`, `pvc_name`, `namespace`, `path`, `project_id`, `project_name`, `old_quota_bytes`, `new_quota_bytes`, the actually enforced bytes `enforced_quota_bytes`, `fs_type`, `success`, `error`, `correlation_id`, and applied policy details `policy` (`name`, `uid`, `generation`, `outcome`, `decision_id`)
 - `correlation_id` ties together the audit entries and log lines from one reconcile attempt.
 - The log directory is created with `0750` and the file with `0640` permissions.

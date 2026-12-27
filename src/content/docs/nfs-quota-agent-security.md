@@ -157,4 +157,4 @@ python3 /tmp/nqa-verify/hack/verify-release.py ./downloaded-release --source /tm
 | `release-manifest-local` | 로컬 작업 트리로 schemaVersion 4 manifest를 만들어 형식 확인(서명 없음) |
 | `verify` | `fmt-check` + `vet` + `test` + `ci-selftest` |
 
-`release-bundle`은 고정된 파일 순서와 0으로 맞춘 mtime·소유자로 tar를 만들기 때문에, 같은 입력과 `SOURCE_DATE_EPOCH`면 바이트 단위로 같은 번들이 나옵니다.
+`release-bundle`은 고정된 파일 순서, `SOURCE_DATE_EPOCH`(기본 마지막 커밋 시각) mtime, 0으로 맞춘 소유자로 tar를 만들기 때문에, 같은 입력과 `SOURCE_DATE_EPOCH`면 바이트 단위로 같은 번들이 나옵니다.

@@ -47,7 +47,7 @@ helm upgrade --install nfs-quota-agent ./charts/nfs-quota-agent -n <namespace> \
 
 ## Layout
 
-Summary cards at the top (disk total, used, remaining capacity, number of directories with quotas) sit next to a per-namespace usage panel. A disk usage donut chart and a bar chart of the top 8 directories by usage (the rest folded into "Other") follow; clicking a bar filters the search to that directory.
+Summary cards at the top (disk total, used, remaining capacity, number of directories) sit next to a per-namespace usage panel. A disk usage donut chart and a bar chart of the top 8 directories by usage (the rest folded into "Other") follow; clicking a bar filters the search to that directory.
 
 Tabs appear according to the enabled features.
 
