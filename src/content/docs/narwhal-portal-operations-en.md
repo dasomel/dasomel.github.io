@@ -4,12 +4,12 @@ description: Multi-stage production container build, health probes, and the Kube
 project: Narwhal Portal
 path: narwhal-portal/operations
 order: 1203
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Deployment & Operations
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 Production deployment and operating guidelines for Narwhal Portal. The deployment manifest lives in the narwhal repository at `gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml` and is synced by ArgoCD.
 
@@ -22,7 +22,7 @@ Production deployment and operating guidelines for Narwhal Portal. The deploymen
 
 ## Kubernetes Deployment
 
-Key fields of the `narwhal-portal` Deployment in the chart at the `portal/v1.1.43` tag (abridged).
+Key fields of the `narwhal-portal` Deployment in the chart at the `portal/v1.2.2` tag (abridged).
 
 ```yaml
 apiVersion: apps/v1
@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: narwhal-portal
-          image: ghcr.io/dasomel/narwhal-portal:1.1.42
+          image: ghcr.io/dasomel/narwhal-portal:1.2.1
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -78,13 +78,15 @@ spec:
 ```
 
 - **Service and routing**: the `narwhal-portal` Service exposes port 3000, and an APISIX `ApisixRoute` maps the `portal.<baseDomain>` host to it (by default `https://portal.local.narwhal.internal`).
-- **Cache**: `narwhal-portal-valkey` (`valkey/valkey:8-alpine`, 1 replica) runs in the same `devtools` namespace with TLS and an ACL user, and a NetworkPolicy allows only the portal workload to reach port 6379.
+- **Cache**: `narwhal-portal-valkey` (`valkey/valkey:9.2.2-alpine`, pinned by tag and digest, 1 replica) runs in the same `devtools` namespace with TLS and an ACL user, and a NetworkPolicy allows only the portal workload to reach port 6379.
 - **Credential mounts**: projected SA tokens for the Kubernetes API (audience `https://kubernetes.default.svc.cluster.local`) and for OpenBao (audience `vault`) are mounted with a 1-hour expiry each, and provider credentials are mounted read-only at `/var/run/secrets/narwhal-portal/providers`.
-- **Upgrades**: committing an image tag bump to the GitOps repository makes ArgoCD roll it out. A chart comment records that `:latest` would produce no manifest diff and would not be redeployed.
+- **Upgrades**: committing an image tag bump to the GitOps repository makes ArgoCD roll it out. A chart comment records that `:latest` would produce no manifest diff and would not be redeployed. The chart at `portal/v1.2.2` pins `1.2.1`; pinning `1.2.2` is a separate deployment change.
+- **RBAC (v1.2.0 and later)**: the portal ClusterRole needs `get`/`list`/`watch` on the six `policies.kyverno.io` policy types and `list` on `policyexceptions`. The chart includes them; without them the CEL policy reads are reported as failed.
+- **Valkey dependency**: node tuning apply is refused with 503 when the Valkey approval ledger cannot be used.
 
 ## Observability and diagnostics
 
-- **Distributed tracing**: with `OTEL_ENABLED=true` the portal starts the OpenTelemetry NodeSDK in the Node runtime and exports auto-instrumented traces (fs excluded) over OTLP/HTTP. The default endpoint is `http://tempo.monitoring.svc.cluster.local:4318` and the default service name is `idp-portal`.
+- **Distributed tracing**: with `OTEL_ENABLED=true` the portal starts the OpenTelemetry NodeSDK in the Node runtime and exports auto-instrumented traces (fs excluded) over OTLP/HTTP. The default endpoint is `http://tempo.monitoring.svc.cluster.local:4318` and the default service name is `idp-portal`. The cluster deployment keeps `OTEL_ENABLED="false"` (v1.2.2 added `@opentelemetry/api` `~1.10.0` as a direct dependency, resolving the startup failure when `OTEL_ENABLED=true`).
 - **Config diagnostics**: the cluster-admin-only `/api/health/status` shows missing production variables, `https://` violations, unset recommended dependency URLs and whether each dependency answers. Use it to find a readiness failure without reading pod logs.
 - **Event intake metrics**: `GET /api/events/ingest` (session or `X-Ingest-Secret`) returns accepted/rejected/rate_limited counts for external producer events.
 

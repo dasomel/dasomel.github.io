@@ -4,12 +4,12 @@ description: en-US/ko-KR initial locales, translation keys, locale detection and
 project: OpenForge
 path: openforge/standards/i18n
 order: 1037
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Internationalization Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Applications with a user interface design for internationalization from the beginning.
 

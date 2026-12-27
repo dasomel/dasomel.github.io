@@ -1,21 +1,29 @@
 ---
 title: ClusterDeck 아키텍처
-description: Tauri UI, Rust core, OpenSSH, kubeconfig, 로컬 DNS·키체인 신뢰 경계가 나뉘는 로컬 시스템 도구 아키텍처.
+description: SwiftUI 셸, Rust core, OpenSSH, kubeconfig, 로컬 DNS·키체인 신뢰 경계가 나뉘는 로컬 시스템 도구 아키텍처.
 project: ClusterDeck
 path: clusterdeck/architecture
 order: 1451
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck 아키텍처
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
-ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, 파일 쓰기, 네트워크 호출)을 전부 Rust backend에 두고, React UI는 Profile과 상태를 표현하는 구조입니다. 스택은 Tauri 2.12, Rust, React 19, TypeScript입니다.
+ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, 파일 쓰기, 네트워크 호출)을 전부 Rust core에 두고, SwiftUI 셸은 Profile과 상태를 표시하는 구조입니다. v0.10.0에서 Tauri 2 + React 셸을 네이티브 SwiftUI 셸로 바꿨습니다([ADR-0016](https://github.com/dasomel/clusterdeck/blob/v0.10.0/docs/adr/0016-rust-core-swiftui-native-shell.md)). WebView와 Node 도구 체인은 더 이상 없고, 연결 흐름·특권 작업·디스크의 Profile/상태 형식은 그대로입니다. macOS 14 이상이 필요합니다.
+
+| 계층 | 위치 | 역할 |
+|---|---|---|
+| SwiftUI 셸 (Swift 6) | `macos/ClusterDeckApp` | 메인 창과 메뉴 막대(`MenuBarExtra`), 화면 표시 |
+| FFI | `crates/clusterdeck-ffi` | UniFFI 바인딩. 비동기 `invoke(command, args_json)` 하나와 `startup()` / `shutdown()` |
+| Core | `crates/clusterdeck-core` | 모든 서비스와 command orchestration. UI 프레임워크 의존 없음 |
+
+명령 이름과 인자 키는 문자열이고, Swift의 `ClusterDeckAPI` wrapper가 유일한 타입 계층입니다. 앱 시작 시 `startup()`이 고아 터널 정리·터널 복원·로컬 DNS 점검을 하고, 종료 시 `shutdown()`이 터널을 멈춥니다. command 안의 panic은 앱을 종료시키지 않고 오류로 돌려줍니다.
 
 <Mermaid chart={`flowchart TB
-  UI["Tauri UI (React / TypeScript)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
-  UI -->|Tauri commands| CORE
+  UI["SwiftUI shell (Swift 6)<br/>Overview · Infrastructure · Clusters · Kubeconfig · Settings"]
+  UI -->|UniFFI: invoke command, JSON| CORE
   subgraph CORE["Rust application core"]
     PROF["Profile store (lossless YAML)"]
     CONN["Connection: SSH · bootstrap · bastion"]
@@ -33,7 +41,7 @@ ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, �
 
 ## 서비스 구성
 
-`src-tauri/src/services/` 아래 주요 모듈입니다.
+`crates/clusterdeck-core/src/services/` 아래 주요 모듈입니다.
 
 | 영역 | 모듈 | 역할 |
 |---|---|---|
@@ -41,7 +49,7 @@ ClusterDeck은 local systems tool의 보안 민감 작업(프로세스 실행, �
 | 연결 | `ssh`, `ssh_config`, `discovery`, `verify` | SSH probe·bootstrap, alias 생성, `kubectl` 검증 |
 | kubeconfig | `kubeconfig`, `kube_import` | fetch·normalize, `~/.kube/config` 병합·백업, 기존 context 읽기 |
 | 터널 | `tunnel` | bastion 뒤 API server용 SSH 로컬 포워딩 |
-| 엔드포인트 | `k8s_endpoints`, `ca_trust`, `service_login` | 엔드포인트 발견, CA 신뢰, 로그인 정보 Reveal |
+| 엔드포인트 | `k8s_endpoints`, `endpoint_cache`, `ca_trust`, `service_login` | 엔드포인트 발견, CA 신뢰, 로그인 정보 Reveal |
 | 이름 해석 | `hosts_file`, `resolver_files`, `local_dns` | `/etc/hosts` 블록, `/etc/resolver`, DNS 응답기 |
 | 인프라 | `inventory`, `local_runtime*` | VM 인벤토리, Colima/Lima 수명주기, 삭제 계획 |
 | 기타 | `update_check`, `app_settings`, `clipboard`, `validate`, `process` | 업데이트 확인, 브라우저·터미널 설정, 입력 검증, 프로세스 실행 |

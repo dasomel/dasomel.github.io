@@ -4,12 +4,12 @@ description: Keycloak 그룹 기반 역할, role-filter.json 팀 매핑과 narwh
 project: Narwhal Portal
 path: narwhal-portal/access-control
 order: 1207
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 접근 제어와 멀티 클러스터
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
 
 포털의 권한은 두 축으로 나뉩니다. **역할**은 사용자가 어떤 기능을 쓸 수 있는지, **유효 범위(effective scope)**는 그 기능에서 어떤 네임스페이스·ArgoCD 프로젝트의 데이터를 볼 수 있는지를 정합니다. 둘 다 서버 라우트에서 매 요청 다시 계산하며, 화면 메뉴 숨김은 편의 기능일 뿐입니다.
 
@@ -40,10 +40,11 @@ lastModified: 2026-12-11
 
 추가 규칙은 다음과 같습니다.
 
-- **라벨이 원본**: 네임스페이스 소유는 `narwhal.io/team` 라벨이 원본(source of truth)이고, `teamMappings[].namespaces` 패턴은 라벨 이전에 만든 네임스페이스를 위한 이전 경로입니다. 라벨 변경은 `k8s:namespaces` Valkey 캐시(30초) 안에 반영됩니다. 네임스페이스 목록을 읽지 못하면 라벨로만 범위가 정해지는 팀은 거부됩니다.
+- **라벨이 원본**: 네임스페이스 소유는 `narwhal.io/team` 라벨이 원본(source of truth)이고, `teamMappings[].namespaces` 패턴은 라벨 이전에 만든 네임스페이스를 위한 이전 경로입니다. 라벨 변경은 `k8s:namespaces` Valkey 캐시(30초) 안에 반영됩니다. 네임스페이스 목록을 읽지 못하면 범위는 닫힌 상태로 유지되며, ArgoCD 프로젝트로 진입한 제한된 사용자는 네임스페이스 필터 API에서 503 `namespaces_unread`를 받고 아무 접근 권한이 없는 사용자는 확인 불가 안내를 받습니다. 내 앱·hero·상태 화면은 거부하지 않고 네임스페이스를 읽지 못했다고 표시합니다.
 - **패턴 문법**: 끝의 `*`는 접두사 일치, `*` 하나는 전체입니다. `argocdProjects`는 라벨에 대응하는 개념이 없어 매핑에 계속 둡니다.
 - **`roleDefaults`는 권한을 주지 않음**: 저장소의 `developer`/`viewer` `namespaces: ["*"]` 값은 호환·진단용으로만 남아 있으며, 비관리자 가시 범위 계산에는 쓰이지 않습니다.
 - **클러스터별 매핑**: `teamMappings[].clusters`(클러스터 id 목록 또는 `["*"]`)가 없으면 그 매핑은 기본 클러스터에만 적용됩니다. 형식이 틀린 `clusters`는 해당 매핑만 primary 전용으로 취급하고 오류를 기록합니다.
+- **팀 식별자 검증**: 네임스페이스 요청에서 팀 값은 Kubernetes 라벨 값 규칙(63자 이하, 양 끝 영숫자)에 맞아야 하며, Gitea 경로와 매니페스트를 만드는 함수도 같은 검사를 다시 합니다.
 - **쓰기 권한은 별도**: 가시 범위를 쓰기 권한으로 재사용하지 않습니다. `developer`의 ArgoCD Sync는 허용 프로젝트(`ARGOCD_DEVELOPER_PROJECTS` 합집합 팀 매핑 프로젝트)이면서 대상 네임스페이스도 범위 안이어야 하고, Rollback은 `cluster-admin`만 가능합니다. Silence는 비관리자의 경우 범위 안 네임스페이스에 대한 정확 일치 `namespace` 매처만 허용합니다.
 
 ### 팀 이전 절차 (`config/README.md`)

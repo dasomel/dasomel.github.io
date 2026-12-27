@@ -4,12 +4,12 @@ description: 파일 존재가 곧 외부 준비도는 아니다 — 링크 해�
 project: OpenForge
 path: openforge/standards/oss-release-readiness
 order: 1052
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # OSS 공개 준비도
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 **파일이 있다고 외부에 공개할 준비가 된 것은 아닙니다.** 저장소가 기존 OpenForge 메트릭(이중 언어 문서, 초록 CI, LICENSE)을 모두 통과해도 처음 방문한 사람이나 처음 기여하는 사람에게는 실패할 수 있습니다. 이 표준은 그 격차를 다룹니다. 원문에 따르면 `dasomel/nfs-quota-agent`(기존 메트릭 81.8%)를 여러 모델(Claude, Codex/GPT, Gemini/agy)로 독립 교차 리뷰했고, 세 리뷰가 같은 격차로 수렴했으며 각 격차는 실제 저장소에서 확인했습니다.
 

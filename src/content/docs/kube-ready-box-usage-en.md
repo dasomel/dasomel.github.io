@@ -3,12 +3,12 @@ title: "Usage"
 description: "Vagrantfile configuration, provider selection, and K8s post-installation guide for Kube-Ready-Box"
 project: "Kube-Ready-Box"
 order: 302
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Usage
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
 
 ## Vagrantfile Configuration and Usage
 
@@ -87,7 +87,7 @@ After installing, `sudo containerd config dump | grep -i SystemdCgroup` shows th
 
 ```bash
 # Set your desired Kubernetes version
-K8S_VERSION="v1.31"
+K8S_VERSION="v1.37"
 curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/Release.key" | \
   sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${K8S_VERSION}/deb/ /" | \

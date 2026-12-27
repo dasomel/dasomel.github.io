@@ -4,12 +4,12 @@ description: IDs, titles, weights and verdict criteria of the L1 repository (DOC
 project: OpenForge
 path: openforge/reference/assessment-rules
 order: 1057
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Assessment Rule Catalog
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 This page lists every rule that `openforge assess` evaluates, by layer. L1 rules live in `rules/maturity-v0.1.json`; the rest are in the binary's code (`src/web_*.rs`, `src/execution.rs`, `src/runtime*.rs`). For commands and flags see the [CLI Reference](/oss/en/openforge/reference/cli); for scores and grades see [Maturity Assessment CLI](/oss/en/openforge/assessment).
 

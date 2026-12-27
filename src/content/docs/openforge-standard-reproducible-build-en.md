@@ -4,12 +4,12 @@ description: Binding source, dependency, toolchain, builder, and artifact identi
 project: OpenForge
 path: openforge/standards/reproducible-build
 order: 1020
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Reproducible Build Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Release-critical builds SHOULD be reproducible from immutable source, dependency, and toolchain inputs.
 

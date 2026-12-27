@@ -4,12 +4,12 @@ description: CI trust boundaries, permissions, action pinning, runner/cache isol
 project: OpenForge
 path: openforge/standards/ci-security
 order: 1018
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CI/CD Security Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 CI/CD is a **security boundary**, not only a build mechanism. Workflows, runners, caches, credentials, artifacts, and triggers are security-sensitive infrastructure.
 

@@ -4,12 +4,12 @@ description: 제품 정체성이 아니라 의미를 표준화하는 OpenForge �
 project: OpenForge
 path: openforge/standards/design-system
 order: 1047
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # OSS 디자인 시스템 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge 디자인 시스템은 모든 제품을 똑같이 보이게 만들지 않으면서 일관된 엔지니어링 품질 기준을 공유하기 위한 UI/UX 계약입니다. [ADR-0007](https://github.com/dasomel/openforge/blob/main/docs/adr/0007-design-system-standardizes-semantics-not-identity.md)에 따라 **의미는 표준화하고 제품 정체성은 표준화하지 않습니다**. 원본은 [Figma 파일](https://www.figma.com/design/Y1JpRSOwctAKSwPjDNbe1g)이고, 프로젝트별 계약은 `DESIGN.md`(`templates/DESIGN.md`)에 둡니다.
 

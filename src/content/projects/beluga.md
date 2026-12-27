@@ -10,7 +10,7 @@ problem: "모던 데이터 플랫폼의 핵심 컴포넌트는 각각 쉽게 설
 solution: "Vagrant와 k3s 위에 Helm·Argo CD GitOps로 전체 데이터 플랫폼을 재현하고, synthetic clickstream과 PostgreSQL CDC 두 가지 end-to-end 시나리오로 실제 동작을 검증"
 ---
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-23 확인
 
 ## 프로젝트 소개
 

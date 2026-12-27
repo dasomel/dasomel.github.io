@@ -4,12 +4,12 @@ description: Authoritative sources by directory in the OpenForge repository, the
 project: OpenForge
 path: openforge/reference
 order: 1007
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Reference & Source Map
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge does not copy every asset into one place; it keeps an **authoritative original** for each kind of asset. This portal explains and links to the originals and does not replace them.
 
@@ -28,8 +28,9 @@ OpenForge does not copy every asset into one place; it keeps an **authoritative 
 | `prompts/` | optional AI analysis prompt | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
 | `examples/` | assessment policy, calibration, post-restore verification, runtime fixture examples | [Maturity Assessment CLI](/oss/en/openforge/assessment) |
 | `research/` | research evidence records | [Research Evidence](/oss/en/openforge/standards/research-evidence) |
+| `wiki/` | portfolio wiki generated from the registry and ontology (facts block plus narrative) | [Ontology](/oss/en/openforge/ontology) |
 | `.agents/behaviors/` | the repository's own seven agent behavior definitions | [Agent Engineering](/oss/en/openforge/standards/agent-engineering) |
-| `scripts/` | repository-only scripts: Cargo cooling, research evidence, ontology research, Claude WIF check, ORCA issue loop | [Script Reference](/oss/en/openforge/reference/scripts) |
+| `scripts/` | repository-only scripts: Cargo cooling, research evidence, ontology research, wiki and certification tools, Claude WIF check, ORCA issue loop | [Script Reference](/oss/en/openforge/reference/scripts) |
 | `.github/workflows/`, `.github/actions/` | CI, reusable workflows (agent contract gate, status publishing), the agent-eval action, calibration and scheduled jobs | [Workflow and Automation Reference](/oss/en/openforge/reference/workflows) |
 | `tests/` | Rust integration tests, Python unit tests for the audit and validation scripts, compliance audit fixtures | — |
 | `Makefile` | `make research-check` (research evidence validation) | [Script Reference](/oss/en/openforge/reference/scripts) |

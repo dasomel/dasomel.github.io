@@ -4,12 +4,12 @@ description: 안전한 개발·운영을 위한 기본 보안 규칙, Kubernetes
 project: OpenForge
 path: openforge/standards/security
 order: 1023
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 보안 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 보안은 릴리스 직전 활동이 아니라 **기본 프로젝트 요건**입니다.
 

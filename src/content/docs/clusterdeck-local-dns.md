@@ -4,12 +4,12 @@ description: host_mapping 세 가지 모드, /etc/hosts 관리 블록, Safari까
 project: ClusterDeck
 path: clusterdeck/local-dns
 order: 1454
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck 이름 해석과 로컬 DNS
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
 클러스터 노드와 ingress 호스트 이름을 Mac에서 해석하는 방법은 Profile의 `host_mapping`으로 고릅니다. v0.5.0에서 예전 `manage_hosts_file: bool`을 대체했으며, 기존 파일은 자동 마이그레이션되고 `~/.clusterdeck/profiles.yaml.pre-local-dns.bak` 백업이 한 번 남습니다.
 
@@ -96,7 +96,7 @@ rm -rf ~/.clusterdeck/dns
 
 ## 응답기 바이너리와 실행 인자
 
-`~/.clusterdeck/bin/clusterdeck-dns`는 별도 프로그램이 아니라 ClusterDeck 앱 실행 파일의 복사본입니다. SHA-256이 달라졌을 때만 다시 복사하며, 같은 실행 파일이 다음 인자를 받으면 GUI 대신 응답기로 동작합니다.
+`~/.clusterdeck/bin/clusterdeck-dns`는 별도 프로그램이 아니라 ClusterDeck 앱 실행 파일(SwiftUI 바이너리)의 복사본입니다. UI를 만들기 전에 아래 인자를 먼저 처리합니다. SHA-256이 달라졌을 때만 다시 복사하며, 같은 실행 파일이 다음 인자를 받으면 GUI 대신 응답기로 동작합니다.
 
 | 인자 | 기본값 | 설명 |
 |---|---|---|

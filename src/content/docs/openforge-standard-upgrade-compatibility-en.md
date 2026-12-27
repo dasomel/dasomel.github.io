@@ -4,12 +4,12 @@ description: Treating upgrades as engineering changes — classification, workfl
 project: OpenForge
 path: openforge/standards/upgrade-compatibility
 order: 1022
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Upgrade & Compatibility Engineering Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Upgrades are **engineering changes**, not version substitutions. Compatibility is necessary but is not sufficient evidence for adoption.
 
@@ -45,6 +45,16 @@ previous version
 → rollback reference
 ```
 
+## Portfolio Upgrade System
+
+[Portfolio Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md) turns this standard into a repeatable cross-repository process.
+
+- `portfolio/version-matrix.json` indexes each repository's pinned versions, tested Kubernetes minors, declared support ranges and gaps. Each repository's own matrix stays authoritative; on disagreement, fix the portfolio entry.
+- On pull requests `check-version-matrix.py --warn-only` only annotates; the weekly `version-matrix-freshness.yml` (Mondays 03:41 UTC) is strict. A pinned version past EOL, or a project with neither a matrix entry nor an `excluded` reason, is an error; EOL within 60 days, a missing declared range or an `as_of` older than 45 days is a warning.
+- Cadence: weekly check and Dependabot PRs, monthly upstream lifecycle refresh, and a procedure after cooling on each Kubernetes minor release.
+- Cascade order follows dependencies in `portfolio/relationships.json`: `kube-ready-box` → `nfs-quota-agent` and `ldapium` → `narwhal` → `beluga`, `kubemetal`, `clusterdeck` → independent repositories. Merges, tags and releases stay with the owner.
+
 ## Canonical Source
 
 - [Upgrade and Compatibility Engineering Standard](https://github.com/dasomel/openforge/blob/main/docs/upgrade-compatibility.md)
+- [Portfolio Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md)

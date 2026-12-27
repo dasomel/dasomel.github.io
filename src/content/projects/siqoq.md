@@ -10,7 +10,7 @@ problem: "시뮬레이터, 노트북, 실제 센서와 actuator가 서로 다른
 solution: "Sensor·inference·transport·policy·action 구현을 adapter로 분리하고 semantic event/action contract를 안정적인 중심 경계로 유지"
 ---
 
-> 기준 버전: Siqoq main ce73e0a (2026-12-07) · 2026-12-11 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
 
 ## 프로젝트 소개
 
@@ -29,13 +29,13 @@ solution: "Sensor·inference·transport·policy·action 구현을 adapter로 분
 
 ## 2026-09 이후 변화 요약
 
-지난 문서 갱신(2026-09-14) 이후 main에 74개 커밋이 들어왔습니다. 크게 세 시기로 나뉩니다.
+지난 문서 갱신(2026-09-14) 이후 main에 78개 커밋이 들어왔습니다. 크게 세 시기로 나뉩니다.
 
 | 시기 | 주요 변화 |
 |---|---|
 | 2026-09-17 ~ 09-23 | semantic event schema 버전 관리와 transport 추상화, recorded video/USB webcam 센서, ONNX Runtime inference adapter, scenario runner와 catalog, mock actuator·GPIO, LiDAR/depth/IMU mock 센서, capability discovery, ARM64 컨테이너, workload spec·fleet inventory·placement, local/cloud routing, skill catalog, decision trace, 로컬 웹 대시보드 |
 | 2026-09-28 ~ 09-29 | 대시보드 `/guide` 페이지와 ko/en 전환, `/api/snapshot`의 쓰기 제거, webcam 재오픈 시 장치 핸들 누수 수정, 한/영 기초 문서(vision, landscape, research notes) |
-| 2026-10 ~ 12 | `AGENTS.md` 중심의 agent 지침 재구성, sim-to-edge Agent Skill 재검증 기록, OpenForge research evidence 수집·검증 스크립트와 주간 GitHub Actions evidence backfill |
+| 2026-10 ~ 12 | `AGENTS.md` 중심의 agent 지침 재구성, sim-to-edge Agent Skill 재검증 기록, OpenForge research evidence 수집·검증 스크립트와 주간 GitHub Actions evidence backfill, 구현 상태·성숙도·spec 문서의 코드 대조, dev 도구 버전 하한 상향 |
 
 `src/siqoq/` 코드의 마지막 변경은 2026-09-29(#80)이고, 그 뒤의 커밋은 문서·agent 지침·연구 evidence 수집에 해당합니다.
 
@@ -143,7 +143,7 @@ make container-run-native   # 호스트 아키텍처로 에뮬레이션 없이 b
 
 ## 현재 상태 — 구현된 것과 계획인 것
 
-`docs/testing.md`는 "`make verify`가 통과했다고 해서 카메라·디바이스, ONNX/TensorRT, NATS/MQTT, ROS 2, Kubernetes/K3s, 실제 actuator 동작이 증명되는 것은 아니다"라고 명시합니다. 아래 구분은 main `ce73e0a`의 코드와 테스트를 근거로 합니다.
+`docs/testing.md`는 "`make verify`가 통과했다고 해서 카메라·디바이스, ONNX/TensorRT, NATS/MQTT, ROS 2, Kubernetes/K3s, 실제 actuator 동작이 증명되는 것은 아니다"라고 명시합니다. 아래 구분은 main `6edac62`의 코드와 테스트를 근거로 합니다.
 
 **구현되어 테스트로 뒷받침되는 것 (모두 mock/fixture/simulation 수준):**
 
@@ -185,6 +185,9 @@ S0–S5 모델 기준으로는 S0(랩톱/synthetic data)와 S2(시뮬레이션/�
 | 제품 경계와 현재 상태 | [Overview](/oss/siqoq/overview/) |
 | 안정적인 contract와 adapter 구조 | [Architecture](/oss/siqoq/architecture/) |
 | 실제 개발 및 검증 범위 | [Development](/oss/siqoq/development/) |
+| CLI 명령과 옵션 | [CLI 레퍼런스](/oss/siqoq/cli/) |
+| 어댑터와 Python API | [어댑터와 Python API](/oss/siqoq/adapters/) |
+| 로컬 웹 대시보드 | [대시보드](/oss/siqoq/dashboard/) |
 
 ## 프로젝트 관계
 

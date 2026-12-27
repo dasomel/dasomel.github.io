@@ -4,12 +4,12 @@ description: Purpose and arguments of the audit, validation and evidence scripts
 project: OpenForge
 path: openforge/reference/scripts
 order: 1058
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Script Reference
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Besides the Rust CLI, OpenForge's tooling is split between `templates/scripts/` (reusable scripts that downstream repositories copy or call remotely) and `scripts/` (specific to this repository). Python scripts print the same argument list with `python3 <path> --help`. The meaning and verdict rules behind each script are on the linked standard pages.
 
@@ -26,8 +26,9 @@ Besides the Rust CLI, OpenForge's tooling is split between `templates/scripts/` 
 | `validate-external-contributions.py` | Validates the external-contributions registry. `path` (default `portfolio/external-contributions.json`), `--now` (upper bound for observed_at, UTC) |
 | `validate-security-readiness.py` | Validates security-readiness records. `paths` (default `portfolio/security-readiness/*.json`), `--today` (expiry reference), `--now` |
 | `import-scorecard.py` | Applies OpenSSF Scorecard v5 JSON to a security-readiness record. `--record`, `--scorecard`, `--write` (otherwise only prints the result) |
-| `validate-skill-catalog.py` | Validates the skill catalog. `path` (default `portfolio/skill-catalog.json`), `--verify-remote` (re-fetch pinned commits with `gh` and check digests; needs network), `--compute` (compute `skill_md_sha256`/`tree_sha256` for one skill; the catalog is edited by hand) |
+| `validate-skill-catalog.py` | Validates the skill catalog. `path` (default `portfolio/skill-catalog.json`), `--verify-remote` (re-fetch pinned commits with `gh`, check digests and the evidence content of `verified`/`stable` entries; needs network), `--compute` (compute `skill_md_sha256`/`tree_sha256` for one skill; the catalog is edited by hand) |
 | `inventory-legacy-evidence.py` | Finds references to existing evidence in a repository and reconciles them with the legacy evidence catalog. `--repo`, `--repository`, `--catalog` (alias `--config`), `--refresh` (replace that repository's entries), `--validate` |
+| `check-version-matrix.py` | Validates `portfolio/version-matrix.json` offline and flags due upgrades. `--matrix`, `--projects`, `--now YYYY-MM-DD`, `--warn-only`. Exit codes: 0 clean, 1 invalid matrix or a pinned version past EOL, 3 warnings only |
 
 Related pages: [Portfolio Audit Metric Catalog](/oss/en/openforge/reference/audit-metrics), [Portfolio Control Plane](/oss/en/openforge/portfolio), [Reference Implementation Metrics](/oss/en/openforge/reference/metrics), [Security Readiness Evidence](/oss/en/openforge/standards/security-readiness-evidence), [Agent Skills](/oss/en/openforge/standards/agent-skills)
 
@@ -56,7 +57,7 @@ The detector does not report cases such as `grep ... || true`, where a non-zero 
 | `check-agent-trace-requirement.py` | Checks that a change touching policy-defined high-risk paths adds a trace in the same diff. `--policy`, `--changed-files` (newline-delimited paths), `--report-out` |
 | `check-agent-trace-evidence.py` | Correlates high-risk changes with the trace's `changeContext.paths` and scoped, typed verification evidence. `--policy`, `--changed-files`, `--trace` (repeatable), `--report-out` |
 | `compare-agent-harness-runs.py` | Validates and summarizes experimental harness datasets. `datasets` (several files from the same cohort), `--out` |
-| `skill-install.py` | `plan`/`install`/`update`/`rollback`/`verify`/`snapshot` for catalog-pinned skills. Common `--target`, `--catalog` ([Agent Skills](/oss/en/openforge/standards/agent-skills)) |
+| `skill-install.py` | `plan`/`install`/`update`/`rollback`/`verify`/`snapshot` for catalog-pinned skills. Common `--target`, `--catalog`. Online `plan`/`install`/`update`/`snapshot` refuse invalid evidence at the pinned commit without `--allow-untrusted` ([Agent Skills](/oss/en/openforge/standards/agent-skills)) |
 
 Related page: [Agent Behavior Evaluation](/oss/en/openforge/standards/agent-evaluation)
 
@@ -67,11 +68,11 @@ Related page: [Agent Behavior Evaluation](/oss/en/openforge/standards/agent-eval
 | `check-mutable-inputs.py` | Rejects mutable references in the given files or directories: `uses:` refs that are not 40-character commit SHAs, `:latest` image tags, `/releases/latest` downloads, and a SHA-pinned `dtolnay/rust-toolchain` without a toolchain input |
 | `verify-supply-chain.sh` | Checks that the supply-chain contract files exist (supply-chain, change-management and plugin standards, dependency and plugin policies, trusted plugin catalog, supply-chain workflow), the immutable checkout placeholder, and `ownership_is_not_trust: true` |
 | `verify-toolchain.sh` | Placeholder script to fill with ecosystem-specific version checks |
-| `plan-branch-protection.sh OWNER/REPO [BRANCH] [--apply]` | Compares the branch's check-runs with the baseline and plans protection rules. Dry-run by default; changes only with `--apply`. Needs `gh` |
+| `plan-branch-protection.sh OWNER/REPO [BRANCH] [--apply]` | Compares the branch's check-runs with the baseline and plans protection rules. Enforces only checks observed on the branch. Dry-run by default; changes only with `--apply`, keeping checks already required ([Branch Protection](/oss/en/openforge/standards/branch-protection)). Needs `gh` |
 | `check-branch-protection.sh OWNER/REPO [BRANCH]` | Shows whether the branch is protected and its settings. Branch defaults to `main` |
 | `validate-adrs.sh` | Validates the ADR contract files (`docs/adr/README*.md`, the decision-management standard, `templates/ADR*.md`) and ADR file pairs |
 | `validate-doc-impact.py` | Validates a documentation/blog impact declaration for a change. `declaration`, `--changed` (repeatable), `--changed-file-list`. Example: `templates/documentation-impact.example.json` |
-| `scripts/check-cargo-cooling.py` | Fails when a registry crate in `Cargo.lock` was published less than N days ago. `--lockfile` (default `Cargo.lock`), `--min-age-days` (default 14), `--today`, `--cache` (crates.io lookup cache), `--allow` (exception for one exact version with an expiry date, repeatable), `--format text\|json` |
+| `scripts/check-cargo-cooling.py` | Fails when a registry crate in `Cargo.lock` was published less than N days ago. `--lockfile` (default `Cargo.lock`), `--min-age-days` (default 14), `--today`, `--cache` (crates.io lookup cache), `--allow` (exception for one exact version with an expiry date, repeatable), `--format text\|json`. An expired `--allow` fails only while its version is still below the minimum age; once it has matured it only warns to remove it |
 
 Related pages: [Supply Chain Security](/oss/en/openforge/standards/supply-chain), [Branch Protection](/oss/en/openforge/standards/branch-protection), [Decision Management](/oss/en/openforge/standards/decision-management), [Documentation Freshness](/oss/en/openforge/standards/documentation-freshness)
 
@@ -90,7 +91,10 @@ The three scripts exist with the same content in `templates/scripts/` and `scrip
 | Script | Purpose and arguments |
 |---|---|
 | `scripts/verify-claude-wif.py` | Verifies GitHub OIDC → Claude workload identity federation (WIF) → a read-only Models API call, without model inference. Used by the `auth_only` step of the Claude issue worker |
-| `scripts/ontology/research.py` | Read-only analysis of portfolio repositories through the Anthropic Messages API, proposing ontology candidates. `--max-repos` (default 13), `--output-dir`, `--repo-root`. Needs `ANTHROPIC_API_KEY`; picks the newest active Sonnet from the Models API, falling back to Opus and then Haiku |
+| `scripts/ontology/research.py` | Read-only analysis of portfolio repositories through the Anthropic Messages API, proposing ontology candidates. `--max-repos` (default 13), `--output-dir`, `--repo-root`, `--wiki-drafts` (draft project narratives). Needs `ANTHROPIC_API_KEY`; picks the newest active Sonnet from the Models API (read from the id when there is no `line` field), falling back to Opus and then Haiku |
+| `scripts/ontology/wiki_narrative.py` | Writes drafts only into empty or still-draft project narrative blocks and never touches reviewed text. `--wiki-dir`, `--drafts-dir`, `--check-changes` (reject changes outside project pages), `--repo` |
+| `scripts/ontology/check_wiki_freshness.py` | Warns about waiting drafts, reviewed text older than its facts, and long-unchanged text. `--wiki-dir`, `--now`, `--draft-max-age-days` (default 14), `--review-max-age-days` (default 180), `--warn-only`. Exit codes: 0, 1 (unusable input or shallow clone), 3 (warnings) |
+| `scripts/ontology/certify_terms.py` | Lets a maintainer who has reviewed them mark `proposed` entries `certified` in bulk (no commit or PR). `--by` (required; bot and AI names refused), `--date`, `--note`, `--hold`, `--expect` (default 147), `--dry-run`, `--root` |
 | `scripts/orca-loop/orca-loop.py` | Issue-processing loop CLI (see [Workflow and Automation Reference](/oss/en/openforge/reference/workflows)) |
 
 ## Canonical Source

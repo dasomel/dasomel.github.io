@@ -4,12 +4,12 @@ description: QuotaPolicy CRD spec and precedence, PV annotations, Kubernetes Eve
 project: NFS Quota Agent
 path: nfs-quota-agent/feature-guide
 order: 1302
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Features & CRD Guide
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 By default the agent **applies the PV capacity as the filesystem hard limit**. This page covers the declarative policy layered on top of that (`QuotaPolicy`) and the ways to observe results (PV annotations, Events, metrics).
 
@@ -94,7 +94,8 @@ The Web UI's **Quota Policies** tab and `/api/quota-policies` only read the CRD.
 | Annotation | Written by | Meaning |
 |---|---|---|
 | `nfs.io/project-name` | User (optional) | Project name override. Values equal to `Project` or starting with `#` or `-` collide with `repquota -P` output and are rejected |
-| `nfs.io/quota-status` | Agent | `pending`, `applied`, `failed` |
+| `nfs.io/quota-status` | Agent | `applied` (limit set, read back, and enforced at the last check), `failed`. Absent means not processed |
+| `nfs.io/quota-status-reason` | Agent | Cause, set only while `failed` (v0.7.0, table below) |
 | `nfs.io/enforced-limit-bytes` | Agent | Hard limit actually enforced on the filesystem, in bytes; may differ from PV capacity because of KiB flooring or a policy |
 | `nfs.io/policy-decision` | Agent | The applied QuotaPolicy decision; removed when no policy applies |
 
@@ -102,19 +103,31 @@ The Web UI's **Quota Policies** tab and `/api/quota-policies` only read the CRD.
 kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.annotations.nfs\.io/quota-status}{"\t"}{.metadata.annotations.nfs\.io/enforced-limit-bytes}{"\n"}{end}'
 ```
 
+The causes of `failed` are listed below. Treat an unknown or missing value like `EnforcementFailed`.
+
+| Reason | Cause | Is a limit in force? |
+|---|---|---|
+| `LimitsNotEnforced` | The filesystem has no quota or does not enforce it | No |
+| `UnsafeShrinkRejected` | The new limit is below usage, or usage could not be read | The previous one, if any |
+| `EnforcementFailed` | Setting the limit or reading it back failed | Unknown |
+| `FilesystemUnavailable` | The volume directory is gone | No |
+| `PolicyUnavailable` | Policies or PVC labels could not be read and the requested size differs from the limit in force, or that limit could not be read | The existing one (unknown if unreadable) |
+| `ProjectIDExhausted` | No free project ID | The previous one, if any |
+| `StorageClassBindingPathFallbackRejected` | A StorageClass-restricted policy applies but the PV path is outside `--nfs-server-path` | The previous one, if any |
+
 ## Kubernetes Events
 
 With `--enable-events` (Helm `events.enabled=true`) the agent emits `events.k8s.io/v1` Events on PVs. The reporting controller is `nfs-quota-agent`, and identical messages are de-duplicated within a window of twice the sync interval.
 
 | Reason | When |
 |---|---|
-| `QuotaApplied` / `QuotaApplyFailed` | Quota apply succeeded / failed |
+| `QuotaApplied` / `QuotaApplyFailed` | Quota apply succeeded / failed (including limits not enforced) |
 | `QuotaVerificationFailed` | Read-back after apply did not match |
 | `PolicyClamped` / `PolicyRejected` | A QuotaPolicy clamped the size to `maxQuota` / rejected on the StorageClass binding path |
 | `QuotaShrinkRejected` | A shrink below current usage was refused (once per transition) |
 | `QuotaDrifted` | The on-disk limit no longer matches what the agent applied |
 
-`QuotaNearLimit` and `QuotaExceeded` reasons are also defined in code but are not emitted in v0.6.0. Use the metric-based PrometheusRule for usage threshold alerts.
+`QuotaNearLimit` and `QuotaExceeded` reasons are also defined in code but are not emitted in v0.7.0. Use the metric-based PrometheusRule for usage threshold alerts.
 
 Enabling this in Helm adds an `events.k8s.io` create/patch rule to the ClusterRole. Because PVs are cluster-scoped, anyone who can read events in any namespace can see quota Events for every PV. Review this before enabling it on a multi-tenant cluster.
 

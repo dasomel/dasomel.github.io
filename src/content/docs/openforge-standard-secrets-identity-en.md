@@ -4,12 +4,12 @@ description: Short-lived credentials and OIDC, narrowly scoped credentials, and 
 project: OpenForge
 path: openforge/standards/secrets-identity
 order: 1030
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Secrets & Machine Identity
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Credentials used by development, CI, release, and deployment are **supply-chain assets**.
 

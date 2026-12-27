@@ -4,12 +4,12 @@ description: File presence is not external readiness — resolving links, discov
 project: OpenForge
 path: openforge/standards/oss-release-readiness
 order: 1052
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # OSS Release Readiness
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 **File presence is not the same as external readiness.** A repository can pass every existing OpenForge metric (bilingual docs, green CI, LICENSE) and still fail a first-time visitor or contributor. This standard closes that gap. According to the source, `dasomel/nfs-quota-agent` (81.8% under the existing metrics) was reviewed independently by multiple models (Claude, Codex/GPT, Gemini/agy); all three converged on the same gaps, and each was confirmed against the live repository.
 

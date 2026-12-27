@@ -3,10 +3,10 @@ title: "Portal Deployment & Security"
 description: "Pinned GHCR image deployment for the Narwhal IDP Portal and clean-install secret and security hardening procedures"
 project: "Narwhal Portal"
 order: 203
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
-> Based on Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal repo portal/) · checked 2026-12-11
+> Based on Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal repo portal/) · checked 2026-12-27
 
 ## Deployment Strategy
 
@@ -49,10 +49,10 @@ The portal is deployed by ArgoCD syncing a **pinned-tag image** that GitHub Acti
   style HAR fill:#f9fafb,stroke:#d1d5db,color:#111
 `} />
 
-- **Deployment image**: at the `portal/v1.1.43` tag, the GitOps chart (`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`) pins `ghcr.io/dasomel/narwhal-portal:1.1.42`. An upgrade is a commit that bumps this tag; `:latest` is not used because it produces no manifest diff, so ArgoCD would not redeploy.
+- **Deployment image**: at the `portal/v1.2.2` tag, the GitOps chart (`gitops/charts/narwhal-platform/templates/narwhal-portal-k8s.yaml`) pins `ghcr.io/dasomel/narwhal-portal:1.2.1` (pinning `1.2.2` is a separate deployment change). An upgrade is a commit that bumps this tag; `:latest` is not used because it produces no manifest diff, so ArgoCD would not redeploy.
 - **No in-cluster build required**: the cluster install script (`scripts/cluster/15-narwhal-portal.sh`) builds nothing and only waits for the Deployment ArgoCD creates to become ready.
-- **Base image pinning**: `portal/Dockerfile` pins `node:22-alpine` and `oven/bun:1.3.13-alpine` by `@sha256:` digest, and `Dockerfile.dev` pins `node:22-slim` the same way. `scripts/kaniko-build.sh` checks the digest pins on the Job and the `Dockerfile` before applying.
-- **Signature policy**: the Kyverno `verify-image-signatures` policy checks the Cosign signature and CycloneDX SBOM attestation of `ghcr.io/dasomel/narwhal-portal`; it currently runs in Audit mode (logs, does not block).
+- **Base image pinning**: `portal/Dockerfile` pins `node:22-alpine` (Node 22.24.0) by `@sha256:` digest (v1.2.0 removed the unused Bun install branch and the `oven/bun` base, leaving pnpm only), and `Dockerfile.dev` pins `node:22-slim` the same way. `scripts/kaniko-build.sh` checks the digest pins on the Job and the `Dockerfile` before applying.
+- **Signature policy**: the Kyverno `verify-image-signatures` `ImageValidatingPolicy` checks the Cosign signature and CycloneDX SBOM attestation of `ghcr.io/dasomel/narwhal-portal`; it currently runs in Audit mode (logs, does not block).
 
 ## Secret Bootstrap (Clean Install)
 
@@ -75,12 +75,12 @@ bash scripts/bootstrap-secrets.sh
 
 ## Security Hardening and Operational Configuration
 
-Key security settings per `portal/docs/security-clean-install.md` and the v1.1.43 code.
+Key security settings per `portal/docs/security-clean-install.md` and the v1.2.2 code.
 
 ### 1. Keycloak OIDC and API Authentication
 - **OIDC client**: portal login uses the `narwhal-portal` client in realm `narwhal` (redirect `/api/auth/callback/keycloak`) with scopes `openid email profile groups`, and the `groups` claim exposes only the four roles `cluster-admin`, `developer`, `viewer` and `guest`.
 - **Admin API integration (Service Account)**: Keycloak admin API calls such as listing users use the `client_credentials` grant of a Service Account client (`narwhal-portal-admin` in the cluster scripts). ROPC grants are not used, per the security audit.
-- **AUTH_URL**: in production a missing or `http://` `AUTH_URL` makes `auth.ts` fail at load and `/api/health/ready` return 503 (v1.1.43).
+- **AUTH_URL**: in production a missing or `http://` `AUTH_URL` makes `auth.ts` fail at load and `/api/health/ready` return 503 (since v1.1.43).
 
 ### 2. Communication Encryption (Forced TLS & HTTPS)
 - **Valkey (cache)**: in production the Valkey client initializes only when `VALKEY_TLS=true`, `VALKEY_URL` uses the `rediss://` scheme, and the `portal` ACL user (`VALKEY_USERNAME`) and `VALKEY_PASSWORD` are all valid. The bypass variable `VALKEY_INSECURE_PRODUCTION` is not supported.
@@ -90,5 +90,5 @@ Key security settings per `portal/docs/security-clean-install.md` and the v1.1.4
 ### 3. Resource Control and Principle of Least Privilege
 - **ArgoCD project allowlist**: a comma-separated `ARGOCD_DEVELOPER_PROJECTS` (together with the projects of `role-filter.json` team mappings) limits which projects users with the `developer` role can Sync from the portal, and the target namespace must also be in the developer's scope. The Rollback API (`/api/catalog/[name]/rollback`) is `cluster-admin` only. `cluster-admin` may use every project; `viewer`/`guest` cannot Sync or Roll back.
 - **Short-lived tokens (TokenRequest API)**: Kubernetes API calls use a projected token (`K8S_SA_TOKEN_FILE`) with `expirationSeconds: 3600` and audience `https://kubernetes.default.svc.cluster.local`; the portal caches the file for at most 60 seconds and re-reads it immediately on a 401. In production the `K8S_SA_TOKEN` environment variable is ignored and a missing file raises `K8sTokenError`. A token issued with `kubectl create token` is a development-only fallback.
-- **Provider credential file rotation**: Keycloak admin, Gitea, ArgoCD and APISIX credentials are mounted from `narwhal-portal-secrets` read-only (`defaultMode 0440`) at `/var/run/secrets/narwhal-portal/providers`, with paths passed through `*_FILE` environment variables. A changed file is picked up on the next call, so rotation needs no pod restart (v1.1.43).
+- **Provider credential file rotation**: Keycloak admin, Gitea, ArgoCD and APISIX credentials are mounted from `narwhal-portal-secrets` read-only (`defaultMode 0440`) at `/var/run/secrets/narwhal-portal/providers`, with paths passed through `*_FILE` environment variables. A changed file is picked up on the next call, so rotation needs no pod restart (since v1.1.43).
 - **Tuning Job digest verification**: the privileged node-tuning Job image must be given as `TUNING_JOB_IMAGE=...@sha256:<64hex>`; a tag-only reference is rejected by the check in `k8s-job-runner.ts`.

@@ -4,12 +4,12 @@ description: Health checks, built-in alert rules and Grafana dashboard, API limi
 project: NFS Quota Agent
 path: nfs-quota-agent/operations
 order: 1304
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Operations & Monitoring
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 Signals, alerts, tuning points and troubleshooting steps for running NFS Quota Agent. For the full metric list, see [Features & CRD Guide](/oss/en/nfs-quota-agent/feature-guide).
 
@@ -20,10 +20,10 @@ The metrics server (default `:9090`) serves three endpoints, and the Helm chart 
 | Endpoint | Purpose | Fails when |
 |---|---|---|
 | `/metrics` | Prometheus scrape | — |
-| `/health` | liveness | The periodic sync heartbeat has stalled for more than 4× `--sync-interval` |
-| `/ready` | startup, readiness | Filesystem not detected, quota subsystem unavailable, export path not accessible, initial sync not done, or 3 consecutive sync failures |
+| `/health` | startup, liveness | The periodic sync heartbeat has stalled for more than 4× `--sync-interval` (at least 5 minutes is allowed until the first sync ends). The heartbeat is recorded per PV |
+| `/ready` | readiness | Filesystem not detected, quota subsystem unavailable, limits not enforced (when HA active), export path not accessible, initial sync not done, or 3 consecutive sync failures |
 
-The startup probe allows about 5 minutes by default (10s × 30) for a slow NFS mount and the initial sync. The failure reason is returned as plain text in the response body.
+The startup probe allows about 5 minutes by default (10s × 30) for the agent to start serving `/health`. The failure reason is returned as plain text in the response body.
 
 ## Alerts and Dashboard
 
@@ -112,14 +112,16 @@ kubectl get nodes -l nfs-server=true
 
 For the full privilege requirements, see [Security & Release Verification](/oss/en/nfs-quota-agent/security).
 
-### Quota not applied (`nfs.io/quota-status=failed` or `pending`)
+### Quota not applied (`nfs.io/quota-status=failed` or absent)
+
+For `failed`, check `nfs.io/quota-status-reason` first (values are explained in the [Features & CRD Guide](/oss/en/nfs-quota-agent/feature-guide)).
 
 ```bash
 kubectl -n nfs-quota-agent logs -l app.kubernetes.io/name=nfs-quota-agent
 kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}: {.metadata.annotations.nfs\.io/quota-status}{"\n"}{end}'
 
 # Check quota state on the server
-xfs_quota -x -c 'state' /data                # XFS
+xfs_quota -x -f -c 'state -p' /data          # XFS and ext4: expect "Enforcement: ON"
 quotaon -p /data; tune2fs -l /dev/sdb1 | grep -i project   # ext4
 btrfs qgroup show -re /data                   # Btrfs
 ```
@@ -132,7 +134,7 @@ btrfs qgroup show -re /data                   # Btrfs
 
 ### Per-filesystem checks
 
-- **XFS**: without a `prjquota` mount, quotas do not work.
+- **XFS**: without a `prjquota` mount limits are not enforced and the agent does not become Ready (`LimitsNotEnforced`). A remount does not turn it on; stop the agent first, then unmount and mount again ([Installation & Setup](/oss/en/nfs-quota-agent/getting-started)).
 - **ext4**: `tune2fs -l` features must include `project`, and a `prjquota` mount is required. On minimal kernels check the `quota_tree` / `quota_v2` modules. Root workloads bypass the hard limit, so confirm `root_squash`.
 - **Btrfs**: `btrfs quota enable` must be done and each PV directory must be a subvolume.
 
@@ -143,5 +145,8 @@ btrfs qgroup show -re /data                   # Btrfs
 
 ### Upgrade notes
 
+- Upgrade the chart and the image together.
+- Before moving from v0.6.0 to v0.7.0, confirm limits are enforced on every NFS server node; otherwise the agent will not become Ready after the upgrade.
+- Dashboard write requests from another origin get 403. A reverse proxy in front of the UI must preserve the `Host` header.
 - `helm upgrade` does not update the `QuotaPolicy` CRD under `crds/`. When moving to a release that changes the CRD schema, apply the CRD separately.
 - The DaemonSet is replaced node by node with RollingUpdate; quota application on that node pauses briefly during the swap. Limits already set on the filesystem stay in place.

@@ -4,12 +4,12 @@ description: 표준을 결정론적 증거 기반 결과로 바꾸는 openforge 
 project: OpenForge
 path: openforge/assessment
 order: 1040
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 성숙도 평가 CLI
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge Maturity Assessment는 **재현 가능한 규칙과 관찰 가능한 증거**로 OSS·플랫폼 엔지니어링 성숙도를 측정합니다. 결정론적 평가는 AI 모델, 외부 SaaS, 주관적 채점에 의존하지 않으며, 같은 입력과 같은 버전의 규칙 세트에서는 같은 결과가 나와야 합니다.
 

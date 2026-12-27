@@ -4,12 +4,12 @@ description: 보안·공급망 예외의 필수 기록 항목, 만료와 재승�
 project: OpenForge
 path: openforge/standards/security-exceptions
 order: 1035
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 보안 예외 및 유예 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 예외는 **통제된 리스크 결정**이지 영구적인 우회가 아닙니다.
 
@@ -42,7 +42,7 @@ lastModified: 2026-12-11
 
 ## OpenForge 자체 사례
 
-OpenForge 저장소는 Rust 의존성 cooling 검사(`scripts/check-cargo-cooling.py`)에 대해 `pin-project-lite 0.2.19` 예외를 공급망 문서에 기록하고 있습니다. 사유(0.2.7~0.2.18이 모두 yank되어 0.2.19만 해석 가능), 영향 범위, 승인자, 롤백 대상, 재검토/만료일 2026-12-16이 함께 적혀 있고, CI의 `--allow` 인자에도 같은 만료일이 걸려 있습니다. 문서화된 예외와 시한은 [ADR-0012](https://github.com/dasomel/openforge/blob/main/docs/adr/0012-document-and-time-bound-intentional-exceptions.md)의 결정입니다.
+OpenForge 저장소는 Rust 의존성 cooling 검사(`scripts/check-cargo-cooling.py`)에 대해 `pin-project-lite 0.2.19` 예외를 공급망 문서에 기록하고 있습니다. 사유(0.2.7~0.2.18이 모두 yank되어 0.2.19만 해석 가능), 영향 범위, 승인자, 롤백 대상, 재검토/만료일 2026-12-16이 함께 적혀 있고, CI의 `--allow` 인자에도 같은 만료일이 걸려 있습니다. 0.2.19는 만료일에 14일 기준을 넘겨, 만료 후에는 검사가 실패하지 않고 `ci.yml`에서 제거하라는 경고만 냅니다. 문서화된 예외와 시한은 [ADR-0012](https://github.com/dasomel/openforge/blob/main/docs/adr/0012-document-and-time-bound-intentional-exceptions.md)의 결정입니다.
 
 ## 원문 및 권위 소스 (Canonical Source)
 

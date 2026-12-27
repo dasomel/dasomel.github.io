@@ -4,12 +4,12 @@ description: Observing Colima, VirtualBox, VMware Fusion, and Vagrant VM invento
 project: ClusterDeck
 path: clusterdeck/infrastructure
 order: 1453
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Infrastructure and Local VMs
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
 In v0.5.0 the formerly separate InfraDeck was absorbed into ClusterDeck (ADR-0008). The Infrastructure screen (`⌘2`) observes local VMs on the Mac per provider and lets you create a Profile straight from an observed environment. No standalone `infradeck` CLI ships, to avoid widening the public Rust library API.
 
@@ -55,7 +55,7 @@ The Local Runtime panel on the Infrastructure screen lists Colima, Lima, and Vag
 - Open a host shell scoped to the instance's Docker/kube context — without running a global `docker context use` or `kubectl config use-context`
 - Copy runtime info as plain text
 
-Every action re-checks the instance name against a fresh discovery listing, so an arbitrary name from the frontend never reaches CLI argv. When a Colima/Lima restart changes the SSH port, the stored host and `~/.clusterdeck/ssh/<id>.conf` are updated together, and with the VM stopped, Connect, Test, and SSH session fail fast with a "start it first" error (v0.8.3).
+Every action re-checks the instance name against a fresh discovery listing, so an arbitrary name from the UI never reaches CLI argv. When a Colima/Lima restart changes the SSH port, the stored host and `~/.clusterdeck/ssh/<id>.conf` are updated together, and with the VM stopped, Connect, Test, and SSH session fail fast with a "start it first" error (v0.8.3).
 
 ## Delete (v0.9.0)
 

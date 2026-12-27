@@ -4,12 +4,12 @@ description: The actual structure of OpenForge's templates/ directory — projec
 project: OpenForge
 path: openforge/templates
 order: 1004
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Template Catalog
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Templates are deliberately **conservative starting points**. Adapt versions, permissions, paths, commands, domains, images, identities, and ecosystem-specific controls rather than treating them as universal drop-in configuration ([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
 
@@ -82,7 +82,7 @@ Issue templates are not included in `templates/github/`.
 | Supply chain and toolchain | `verify-supply-chain.sh`, `verify-toolchain.sh`, `check-mutable-inputs.py` |
 | Branch protection | `plan-branch-protection.sh`, `check-branch-protection.sh` |
 | ADRs and docs | `validate-adrs.sh`, `validate-doc-impact.py` |
-| Portfolio | `audit-portfolio.py`, `generate-portfolio.py`, `apply-portfolio-status.py`, `validate-portfolio-maintenance.py`, `validate-external-contributions.py` |
+| Portfolio | `audit-portfolio.py`, `generate-portfolio.py`, `apply-portfolio-status.py`, `validate-portfolio-maintenance.py`, `validate-external-contributions.py`, `check-version-matrix.py` |
 | Agent contract audits | `audit-agent-engineering.py`, `audit-agent-skills.py`, `audit-instruction-debt.py`, `swallowed_failure_detector.py`, `generate-agent-audit-matrix.py`, `validate-behaviors.sh`, `audit-agent-behaviors.py` (deprecated compatibility entry point) |
 | Agent traces and evaluation | `record-agent-event.py`, `evaluate-agent-trace.py`, `compare-agent-evals.py`, `agent-eval-gate.py`, `bind-agent-verification.py`, `check-agent-trace-requirement.py`, `check-agent-trace-evidence.py`, `compare-agent-harness-runs.py`, `agent_behavior_metric.py`/`agent_operational_metric.py` (modules for the audit engine) |
 | Skills | `skill-install.py`, `validate-skill-catalog.py` |

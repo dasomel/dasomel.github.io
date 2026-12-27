@@ -4,12 +4,12 @@ description: Colima·VirtualBox·VMware Fusion·Vagrant VM 인벤토리 관찰, 
 project: ClusterDeck
 path: clusterdeck/infrastructure
 order: 1453
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck 인프라와 로컬 VM
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
 v0.5.0에서 별도 저장소였던 InfraDeck이 ClusterDeck에 흡수되었습니다(ADR-0008). Infrastructure 화면(`⌘2`)은 Mac 위의 로컬 VM을 provider별로 관찰하고, 관찰한 환경에서 바로 Profile을 만들 수 있게 합니다. 독립 `infradeck` CLI는 공개 Rust 라이브러리 API를 넓히지 않으려고 만들지 않았습니다.
 
@@ -55,7 +55,7 @@ Infrastructure 화면의 Local Runtime 패널은 Colima·Lima·Vagrant 인스턴
 - 인스턴스의 Docker/kube context로 범위를 좁힌 host shell 열기 — 전역 `docker context use`나 `kubectl config use-context`를 실행하지 않음
 - 런타임 정보를 텍스트로 복사
 
-모든 동작 전에 인스턴스 이름을 새 탐색 결과와 다시 대조하므로, 프론트엔드에서 온 임의의 이름이 CLI argv에 닿지 않습니다. Colima/Lima VM이 재시작으로 SSH 포트가 바뀌면 저장된 host와 `~/.clusterdeck/ssh/<id>.conf`를 함께 갱신하고, VM이 꺼져 있으면 Connect·Test·SSH 세션이 바로 "start it first" 오류로 끝납니다(v0.8.3).
+모든 동작 전에 인스턴스 이름을 새 탐색 결과와 다시 대조하므로, UI에서 온 임의의 이름이 CLI argv에 닿지 않습니다. Colima/Lima VM이 재시작으로 SSH 포트가 바뀌면 저장된 host와 `~/.clusterdeck/ssh/<id>.conf`를 함께 갱신하고, VM이 꺼져 있으면 Connect·Test·SSH 세션이 바로 "start it first" 오류로 끝납니다(v0.8.3).
 
 ## 삭제 (v0.9.0)
 

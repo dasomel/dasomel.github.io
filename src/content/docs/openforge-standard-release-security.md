@@ -4,12 +4,12 @@ description: 빌드와 배포 사이의 신뢰 경계, 산출물 고정, publish
 project: OpenForge
 path: openforge/standards/release-security
 order: 1034
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 릴리스 보안 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 릴리스는 소프트웨어를 **빌드하는 것과 배포하는 것 사이의 별도 신뢰 경계**입니다.
 

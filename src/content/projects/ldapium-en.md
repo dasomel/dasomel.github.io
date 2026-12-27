@@ -10,7 +10,7 @@ problem: "OpenLDAP deployment options often combine stale images, inconsistent p
 solution: "Build OpenLDAP 2.6.16 from the upstream tarball (plus one carried syncrepl patch) and package it with zero-default-passwords, multi-architecture images, a management UI, Helm, backup/restore, offline bundles, and release evidence"
 ---
 
-> Based on ldapium v0.3.2 (released 2026-11-13, OpenLDAP 2.6.16) · checked 2026-12-11
+> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-23
 
 ## Project Overview
 
@@ -18,7 +18,7 @@ solution: "Build OpenLDAP 2.6.16 from the upstream tarball (plus one carried syn
 
 The project is not a replacement LDAP implementation. It is a **supply-chain and operational packaging boundary around upstream OpenLDAP**: server image, optional web UI, Helm chart, Compose workflow, backups, replication, TLS, and air-gapped delivery. It currently ships an OpenLDAP 2.6.16-based server image (upstream source plus one syncrepl patch).
 
-The current project status is **prototype**, with installation behavior documented from actual runtime verification and `helm test` used as a post-install check. The latest release is **v0.3.2** (2026-11-13); per the project README, GitHub Releases and GHCR packages for both images and the OCI chart exist for seven versions, `0.1.0` through `0.3.2`.
+The current project status is **prototype**, with installation behavior documented from actual runtime verification and `helm test` used as a post-install check. The latest release is **v0.3.3** (2026-12-15); per the project README, GitHub Releases and GHCR packages for both images and the OCI chart exist for eight versions, `0.1.0` through `0.3.3`.
 
 ## Why ldapium Exists
 
@@ -45,11 +45,11 @@ The server uses the MDB backend with `memberof`, `refint`, `ppolicy`, `unique`, 
 
 ### Images and registries
 
-As of v0.3.2 (the README asks you to verify the version you install, for example with the attestation command):
+As of v0.3.3 (the README asks you to verify the version you install, for example with the attestation command):
 
-- `ghcr.io/dasomel/ldapium:0.3.2` — the OpenLDAP 2.6.16 server (the C/OpenLDAP daemon, not a Go binary)
-- `ghcr.io/dasomel/ldapium-ui:0.3.2` — Go backend + React frontend, one distroless static image running as uid 65532
-- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.2` — the Helm chart
+- `ghcr.io/dasomel/ldapium:0.3.3` — the OpenLDAP 2.6.16 server (the C/OpenLDAP daemon, not a Go binary)
+- `ghcr.io/dasomel/ldapium-ui:0.3.3` — Go backend + React frontend, one distroless static image running as uid 65532
+- `oci://ghcr.io/dasomel/charts/ldapium` `--version 0.3.3` — the Helm chart
 
 Both images are built for `linux/amd64` and `linux/arm64`, each on a **native runner**, because OpenLDAP's `configure` uses runtime probes that are not reliable under emulation.
 
@@ -90,7 +90,7 @@ Install the chart with an explicit version and credential:
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.2 \
+  --version 0.3.3 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -103,7 +103,7 @@ The chart test exercises an admin bind and scratch-entry create/delete, checks t
 ### Key Helm values
 
 - `auth.adminPassword` / `auth.existingSecret` — neither has a default. With both empty, a live `helm install` generates a 64-character password into the `<release>-ldapium-admin` Secret and reuses it; offline renders such as `helm template` fail closed.
-- `tls.enabled` (default `false`) — mounts a Secret's `tls.crt`/`tls.key`/optional `ca.crt` to enable LDAPS and TLS-based replication. As of v0.3.2 the `tls` job in `e2e.yml` verifies certificate checking, `ldaps://` replication, certificate rotation and two-step CA rotation on standalone and 3-node installs.
+- `tls.enabled` (default `false`) — mounts a Secret's `tls.crt`/`tls.key`/optional `ca.crt` to enable LDAPS and TLS-based replication. As of v0.3.3 the `tls` job in `e2e.yml` verifies certificate checking, `ldaps://` replication, certificate rotation and two-step CA rotation on standalone and 3-node installs.
 - `replication.*` — `retry`, `interval`, the replication bind DN, and a separate replication Secret.
 - `seed.enabled` (default `false`) — mounts LDIF as a ConfigMap, applied on first boot only. Off by default on principle.
 - `backup.enabled` — turns on a CronJob that dumps the data tree and `cn=config`, prunes by retention, and records each run into `ou=operations`.
@@ -133,24 +133,25 @@ On a replicated install, restore into ordinal `-0` only, empty the other ordinal
 
 The project uses checksum verification for Go modules (`go.sum`-based `-mod=readonly`, including a tamper-detection test), SHA-pinned Actions, pinned tool digests (`syft`, `govulncheck`, and others that used to float on `latest` are now pinned by digest), pinned base-image digests, Trivy, CodeQL, license allow-list checks (`scripts/licenses.sh --check`), SPDX/CycloneDX SBOMs, and provenance attestations around release artifacts.
 
-Per the README, SPDX/CycloneDX SBOMs are attached to each GitHub Release, and `supply-chain.yml` uploads `manifest.json` and `SHA256SUMS` to the release. Image build provenance attestations can be verified with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.2 --repo dasomel/ldapium`.
+Per the README, SPDX/CycloneDX SBOMs are attached to each GitHub Release, and `supply-chain.yml` uploads `manifest.json` and `SHA256SUMS` to the release. Image build provenance attestations can be verified with `gh attestation verify oci://ghcr.io/dasomel/ldapium:0.3.3 --repo dasomel/ldapium`.
 
 License handling separates the project's Apache-2.0 work from OpenLDAP's own licensing and inventories third-party components in generated notices.
 
 ## Known Limitations
 
-The limitations stated in the first release's (v0.1.0) CHANGELOG, and where they stand at v0.3.2:
+The limitations stated in the first release's (v0.1.0) CHANGELOG, and where they stand at v0.3.3:
 
-- **TLS unverified end to end (v0.1.0)** → resolved. Per the v0.3.2 README, `e2e.yml` verifies TLS and certificate rotation.
-- **No upgrade path (v0.1.0)** → resolved. `upgrade-e2e.yml` verifies rolling upgrade and rollback (standalone and replicated), and 0.3.1 → 0.3.2 is only an image/chart version bump. 2.5.x → 2.6.x and image downgrades are not tested; treat them as a backup restore.
+- **TLS unverified end to end (v0.1.0)** → resolved. Per the v0.3.3 README, `e2e.yml` verifies TLS and certificate rotation.
+- **No upgrade path (v0.1.0)** → resolved. `upgrade-e2e.yml` verifies rolling upgrade and rollback (standalone and replicated), and 0.3.1 → 0.3.2 and 0.3.2 → 0.3.3 need no configuration change, only the image/chart version bump. 2.5.x → 2.6.x and image downgrades are not tested; treat them as a backup restore.
 - **The e2e workflow had never run in CI (v0.1.0)** → resolved. Per the README, the e2e workflows run on pull requests and `main` pushes against real kind clusters.
 - **The UI settings page lists modules and overlays kept in sync with `image/Dockerfile` by hand, not read from the running server (v0.1.0).** Whether later releases changed this was not checked here.
 - The project README still labels the status **prototype** and says nobody other than the author has run it yet.
 
 ## Current Status
 
-The latest release is **v0.3.2** (2026-11-13). Per the CHANGELOG, the release history is v0.1.0 (2026-08-18), v0.1.1 (09-24), v0.2.0 (10-14), v0.2.1 (10-16), v0.3.0 (10-18), v0.3.1 (11-09) and v0.3.2 (11-13).
+The latest release is **v0.3.3** (2026-12-15). Per the CHANGELOG, the release history is v0.1.0 (2026-08-18), v0.1.1 (09-24), v0.2.0 (10-14), v0.2.1 (10-16), v0.3.0 (10-18), v0.3.1 (11-09), v0.3.2 (11-13) and v0.3.3 (12-15).
 
+- **v0.3.3**: a security and maintenance release. The Go toolchain (`golang:1.27.5`, `go 1.26.12`) and `golang.org/x/net` v0.64.0 fix five standard-library advisories reachable from the UI backend, and troubleshooting and upgrading guides were added. No configuration change; `appVersion` stays `2.6.16`.
 - **v0.3.2**: OpenLDAP 2.6.16 (was 2.6.15). `syncrepl.c` did not change in 2.6.16, so the `retry_diff` patch is still carried; it is reported upstream as ITS#10664. Go toolchain security fix (`golang:1.27.4`), Debian `trixie-slim` base re-pinned, no configuration change.
 - **v0.3.1**: opt-in UI context path (`ui.basePath`), Go toolchain and Echo security fixes.
 - **v0.3.0**: fixes the data-loss race where two providers writing the same entry within milliseconds could leave an attribute deleted or `entryCSN` missing, never healing (#432). CHANGELOG measurements: Password Modify races 46/3000 diverged before the patch and 0/3000 after; plain replaces 9/8400 before and 0/12600 after. From here the server binaries are a patched build. Adds the opt-in divergence detector.
@@ -166,6 +167,8 @@ The latest release is **v0.3.2** (2026-11-13). Per the CHANGELOG, the release hi
 | Air-Gap | [Air-Gap Deployment](/oss/en/ldapium/air-gap) | Offline bundle and verification |
 | Operations | [Operations & Backup](/oss/en/ldapium/operations) | TLS, replication, backup/restore |
 | Deployment | [Deployment Guide](/oss/en/ldapium/deployment) | Pre-deployment checklist |
+| Upgrading | [Upgrading](/oss/en/ldapium/upgrading) | Procedure, preflight, rollback, per-release actions |
+| Troubleshooting | [Troubleshooting](/oss/en/ldapium/troubleshooting) | Cause, check and fix by symptom |
 
 ## Project Relationship
 

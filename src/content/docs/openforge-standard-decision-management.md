@@ -4,12 +4,12 @@ description: 장기적인 교차 프로젝트 결정을 ADR로 관리하는 기�
 project: OpenForge
 path: openforge/standards/decision-management
 order: 1049
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 의사결정 관리 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 장기적인 교차 프로젝트 엔지니어링 결정을 1급 프로젝트 산출물로 관리합니다. 규범은 단순합니다. **재사용되는 OpenForge 기본값을 바꾸고 나중에 누군가 이유를 물을 가능성이 높다면, 병합 전에 ADR 필요 여부를 판단합니다.**
 
@@ -59,7 +59,7 @@ ADR이 보통 필요 없는 경우: 오타나 문구만 고치는 변경, 승인
 
 ## 주기적 감사
 
-근거는 있지만 ADR이 없는 표준, 표준에서 링크되지 않은 ADR, 구현이 표류한 승인 ADR, 중복되거나 모순되는 결정, 낡은 예외나 마이그레이션, 영어/한국어 드리프트를 주기적으로 감사합니다. 저장소의 결정 지도(`docs/decision-map.md`)는 ADR과 표준·강제 수단의 추적성을 보여주며, 현재는 ADR 0001–0012까지를 다룹니다. ADR 목록은 [ADR](/oss/openforge/adr) 페이지를 참고하세요.
+근거는 있지만 ADR이 없는 표준, 표준에서 링크되지 않은 ADR, 구현이 표류한 승인 ADR, 중복되거나 모순되는 결정, 낡은 예외나 마이그레이션, 영어/한국어 드리프트를 주기적으로 감사합니다. 저장소의 결정 지도(`docs/decision-map.md`)는 ADR과 표준·강제 수단의 추적성을 보여주며, 현재는 ADR 0001–0016까지를 다룹니다. ADR 목록은 [ADR](/oss/openforge/adr) 페이지를 참고하세요.
 
 ## 원문 및 권위 소스 (Canonical Source)
 

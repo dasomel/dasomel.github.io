@@ -1,17 +1,17 @@
 ---
 title: Regression & Chaos Testing
-description: Static regression checks drawn from the incident log, live cluster, SSO, and backup verification with script options, Chaos Mesh experiments, k6 load tests, and the v1.5.0 verification results.
+description: Static regression checks drawn from the incident log, live cluster, SSO, and backup verification with script options, Chaos Mesh experiments, k6 load tests, and the v1.6.0 verification results.
 project: Narwhal
 path: narwhal/testing
 order: 1108
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Regression & Chaos Testing
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
-Narwhal records integration failures by date in `docs/common/lessons-log.md` and turns their discriminators into regression checks. In the v1.5.0 source the lessons log holds 532 dated rows.
+Narwhal records integration failures by date in `docs/common/lessons-log.md` and turns their discriminators into regression checks. In the v1.6.0 source the lessons log holds 704 dated rows.
 
 <Mermaid chart={`flowchart LR
   INC["Incident"] --> LES["Lesson · discriminator\nlessons-log.md"]
@@ -29,7 +29,7 @@ Narwhal records integration failures by date in `docs/common/lessons-log.md` and
 | Backup verification | `scripts/test/verify-backup.sh` | Velero, SeaweedFS, CNPG WAL; a restore simulation with `--restore` |
 | Isolation verification | `scripts/test/verify-isolation.sh` | Routes, direct egress, and APT sources on an air-gapped install |
 
-`.github/workflows/lint.yml` runs the static half on every push to main and every PR. The v1.5.0 script holds more than 400 static checks numbered R1–R345 (suffixed variants such as R211b counted separately). Each check maps to a dated lessons-log row; incident and check counts differ because several incidents share one check and incidents only observable live go into the cluster and SSO suites.
+`.github/workflows/lint.yml` runs the static half on every push to main and every PR. The v1.6.0 script holds more than 590 static checks numbered R1–R499 (suffixed variants such as R211b counted separately). Each check maps to a dated lessons-log row; incident and check counts differ because several incidents share one check and incidents only observable live go into the cluster and SSO suites.
 
 ### Script Options
 
@@ -38,27 +38,29 @@ Narwhal records integration failures by date in `docs/common/lessons-log.md` and
 | `regression-check-kakao.sh` | `--static`, `--runtime`, `--all` (default). `--json-report <path>` and `--md-report <path>` also write a report with check ID, result, time, run ID, and the repo commit |
 | `verify-cluster.sh` | `--stage=phase1` (nodes, kube-vip, etcd, cilium, core), `--stage=phase2-infra` (nodes, network, tls, dns), `--stage=phase2-apps` (nodes, database, keycloak, monitoring, platform, istio, gitops, routes, podhealth), `--section=<name>`, `--quick`. Exits 1 on any failure |
 | `test-sso.sh` | `--section=`: `tls`, `keycloak`, `scopes`, `clients`, `token`, `apps`, `rbac`, `acl`, `endpoints` |
-| `verify-backup.sh` | `--section=`: `velero`, `seaweedfs`, `cnpg`, `restore`. `--restore` runs the restore simulation |
+| `verify-backup.sh` | `--section=`: `velero`, `seaweedfs`, `cnpg`, `openbao`, `restore`. `--restore` runs the restore simulation |
 | `verify-isolation.sh` | `local` or `kakao`. Per node it checks the route, the networkd drop-in, direct egress, the mirror, APT sources, and (kakao) the metadata route. With `EXPECT=open` direct egress must succeed. The exit code is the number of failing nodes |
 
 On a Kakao cluster, pass `PROVIDER=kakao DOMAIN=kakao.narwhal.internal` to `verify-cluster.sh` and `DOMAIN=kakao.narwhal.internal` to `regression-check-kakao.sh`. The same checks also run through `make test` (static + JSON report) and `make e2e` (full). Single-item check scripts (`scripts/verify/`) are listed in the [Operator Tooling Reference](/oss/narwhal/reference).
 
-## 2. v1.5.0 Verification Results
+## 2. v1.6.0 Verification Results
 
-Fresh installs on local Vagrant (2026-11-14, per the CHANGELOG):
+Results recorded in the CHANGELOG, on the local single topology:
 
-| Topology | ArgoCD apps | `verify-cluster.sh` | `test-sso.sh` |
+| Run | ArgoCD apps | `verify-cluster.sh` | `test-sso.sh` |
 |---|---|---|---|
-| HA 3+3 | 48/48 Synced/Healthy | FAIL 0 | 160/160 |
-| single | 48/48 Synced/Healthy | FAIL 0 | 144/144 |
+| Live upgrade (2026-12-17, v1.36.8 → v1.37.4 → v1.38.0) | 62/62 Synced/Healthy | not recorded | FAIL 0 |
+| Fresh-install rehearsal (2026-12-21) | 62/62 Synced/Healthy | 133 PASS / 0 FAIL / 3 WARN | 144/144 |
 
-- HA needed manual recovery during provisioning (apt lists locks, a duplicate NAT address on master-2). The Trivy Secret was restored by hand before #670.
-- single installed with one unattended `up.sh` run (about 38 minutes); `test-sso.sh` passed after re-running the fixed `12-gitea.sh` (#671). The #671 fix itself has not yet been verified by a full fresh install.
-- On both topologies `verify-cluster.sh` reported 1 WARN (the VIP API check reads admin.conf as the `vagrant` user) while VIP `/healthz` returned 200.
+- The rehearsal installed a disposable single-node VM (60GB NFS disk) with `up.sh` in under an hour. Portal 1.2.0 answered `/api/health/ready` with 200.
+- The `verify-cluster.sh` result is after copying the Trivy DB into Harbor; before that, `trivy-server` causes 2 FAILs.
+- `verify-backup.sh` reported 16 PASS / 1 FAIL / 4 WARN; the FAIL is the OpenBao snapshot recipient, activated separately per cluster.
+- `make test` was 604 PASS / 0 FAIL on the pre-merge commit and was not repeated on the merge commit.
+- HA (3+3), an air-gapped install, and CNCF conformance were not run.
 
 ## 3. Chaos Mesh Experiments
 
-Chaos Mesh (chart 2.8.3) is deployed as an ArgoCD application, and `tests/chaos/experiments/` holds 7 experiments.
+Chaos Mesh (chart 2.8.10) is deployed as an ArgoCD application, and `tests/chaos/experiments/` holds 7 experiments.
 
 | Experiment | Kind | Target |
 |---|---|---|

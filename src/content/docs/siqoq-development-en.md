@@ -4,12 +4,12 @@ description: Current executable Python foundation, CI and scenario verification 
 project: Siqoq
 path: siqoq/development
 order: 1702
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq Development and Verification
 
-> Based on Siqoq main ce73e0a (2026-12-07) · checked 2026-12-11
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
 
 ```bash
 git clone https://github.com/dasomel/siqoq.git
@@ -21,6 +21,8 @@ make verify    # ruff check . && pytest && python -m build
 ```
 
 Python 3.12 or newer is required, and the base install has no runtime dependencies. New runtimes or devices should connect through adapters rather than changing the existing event/action contracts, and the same fixtures should be reusable across simulation and physical devices.
+
+The `dev` extra requires at least `build>=1.6.1`, `pytest>=9.2`, and `ruff>=0.17.6`, and the build backend is `hatchling>=1.33`.
 
 ## Makefile targets
 

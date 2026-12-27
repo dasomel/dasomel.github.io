@@ -4,12 +4,12 @@ description: How NFS PersistentVolume capacity is enforced as filesystem Project
 project: NFS Quota Agent
 path: nfs-quota-agent/overview
 order: 1300
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Quota Agent Overview
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 **NFS Quota Agent** is a Go agent that enforces the capacity of Kubernetes NFS PersistentVolumes (PVs) **at the NFS server's local filesystem level**. It runs on NFS server nodes as a DaemonSet (or as a single binary on the host) and supports XFS, ext4 and Btrfs. The project status is **Beta**.
 
@@ -34,8 +34,8 @@ Quota commands do not work through an NFS client mount, so the agent must run on
 1. Only `Bound` NFS PVs from the configured provisioner (or all NFS PVs with `--process-all-nfs`) are processed. Both native NFS PVs (`pv.Spec.NFS`) and `nfs.csi.k8s.io` CSI PVs are supported.
 2. The CSI `share` + `subdir`, or the native NFS `path`, is translated to a local path inside the container (`--nfs-base-path`).
 3. A project ID is derived from the project name (based on the PV name by default, overridable with `nfs.io/project-name`) with an FNV-style hash; on collision the next ID is probed.
-4. The hard limit is set with the filesystem's own tool, then the quota tool's report is read back to confirm the value.
-5. The result is written to PV annotations (`nfs.io/quota-status`, `nfs.io/enforced-limit-bytes`).
+4. The hard limit is set with the filesystem's own tool, then the quota tool's report is read back to confirm the value. Nothing is applied on a filesystem whose kernel does not enforce limits.
+5. The result is written to PV annotations (`nfs.io/quota-status`, `nfs.io/quota-status-reason` when `failed`, `nfs.io/enforced-limit-bytes`).
 
 ## Supported Filesystems
 
@@ -53,20 +53,22 @@ The repository's `hack/compatibility-matrix.json` records all three backends as 
 - **QuotaPolicy CRD** (`quota.nfs.io/v1alpha1`, optional): declare default/min/max quotas per namespace, label, PVC name or StorageClass
 - **Status tracking**: PV annotations and optional `events.k8s.io/v1` Kubernetes Events
 - **Observability**: Prometheus metrics (`:9090/metrics`), ServiceMonitor, PrometheusRule, Grafana dashboard ConfigMap
-- **Operations tooling**: built-in Web UI, audit log, usage history, orphan cleanup (dry-run by default), advisory namespace policy view
+- **Operations tooling**: built-in Web UI (optional Bearer token authentication), audit log, usage history, orphan cleanup (dry-run by default), advisory namespace policy view
 - **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
 - **HA gate**: a file managed by an external HA tool marks a node active or standby, and a standby node refuses quota mutation
 - **Delivery and supply chain**: Helm chart (DaemonSet), multi-arch image (amd64, arm64, arm/v7), cosign-signed releases with SBOM, offline verification script, air-gapped offline bundle
 
-## What Changed in v0.6.0
+## What Changed in v0.7.0
 
-v0.5.1 (2026-11-08) and v0.6.0 (2026-11-14) followed v0.5.0. Rather than new user-facing features, they focus on performance and observability for clusters with many PVs.
+v0.7.0 (2026-12-23) focuses on reporting enforcement accurately and on data safety. Upgrade the chart and the image together.
 
-- Parsed `/etc/projects` / `/etc/projid` mappings are cached and validated against file metadata (device, inode, size, mtime, ctime); `NFS_QUOTA_DISABLE_MAPPING_CACHE=1` turns this off
-- XFS post-apply read-back verification is narrowed to the single project
-- New `--kube-api-qps` / `--kube-api-burst` flags, with defaults raised from client-go's 5/10 to 50/100
-- New per-phase watch reconcile histogram `nfs_quota_agent_reconcile_phase_duration_seconds{phase}`
-- Go builder 1.27.4 and security updates such as `golang.org/x/net`
+- When the filesystem does not enforce limits (mounted without `prjquota`, qgroups not enabled), the agent is not Ready and PVs are `failed` (`LimitsNotEnforced`) — check this before upgrading
+- Orphan cleanup no longer lists or deletes the data of a live volume it can identify from the cluster's PVs. Clean-up and delete in the Web UI now follow dry-run and the grace period too
+- A new PV reusing a deleted volume's path gets its quota, and existing limits are kept when `QuotaPolicy` cannot be read
+- New PV annotation `nfs.io/quota-status-reason`, an optional dashboard API token (`webUI.auth.existingSecret`), and refusal of cross-origin write requests
+- Go builder 1.27.5, `golang.org/x/net` 0.64.0, `k8s.io` 0.37.4
+
+The previous release, v0.6.0 (2026-11-14), was about performance and observability: mapping cache, API limit flags (default 50/100) and the per-phase reconcile histogram.
 
 ## Documentation Map
 

@@ -4,12 +4,12 @@ description: GitHub Actions workflows of the OpenForge repository, reusable work
 project: OpenForge
 path: openforge/reference/workflows
 order: 1059
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Workflow and Automation Reference
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 This page covers the automation in `.github/workflows/` and `.github/actions/`. Workflow templates that downstream repositories copy (`templates/workflows/`, `templates/github/`) are on the [Template Catalog](/oss/en/openforge/templates). This repository's workflows pin external actions to commit SHAs. Most have `contents: read` as top-level permission, and only workflows that need to write, such as release and audit refresh, declare those permissions.
 
@@ -28,7 +28,7 @@ Runs `audit-agent-skills.py` on PRs that change agent instruction or skill contr
 
 ### `publish-project-status.yml` (`workflow_call`)
 
-Lets a downstream repository publish verified status to OpenForge as a reviewable PR. It fails if the calling repository differs from the `repository` input, then builds the payload, validates, applies and regenerates portfolio state, pushes a status branch and opens a PR.
+Lets a downstream repository publish verified status to OpenForge as a reviewable PR. It fails if the calling repository differs from the `repository` input, then builds the payload, validates, applies and regenerates portfolio state, pushes a status branch and opens a PR. If a project already has an open automation PR, it is updated with a fast-forward commit and a new body instead (`scripts/publish-automation-pr.py`). A new PR is opened when none is open or the branch carries commits not made by the bot, an older run publishes nothing, and nothing is force-pushed, closed or deleted. Because a `development_status` change alters the wiki page and `index.md`, it installs Rust, regenerates `wiki/` and commits it too.
 
 | Input | Required | Description |
 |---|---|---|
@@ -40,7 +40,7 @@ Lets a downstream repository publish verified status to OpenForge as a reviewabl
 | `revision`, `evidence_workflow_url` | no | Verified revision (defaults to the calling workflow SHA), URL of the verification run |
 | `security_evidence`, `runtime_evidence` | no | `pass`/`fail`/`partial`/`not-run`/`not-applicable`, only when freshly verified for this revision |
 
-It requires the secret `OPENFORGE_STATUS_TOKEN`, a narrowly scoped token that can push a branch and open a PR in OpenForge.
+It requires the secret `OPENFORGE_STATUS_TOKEN`, a narrowly scoped token that can push a branch and open a PR in OpenForge. The token is kept away from third-party build code: the `build` job, which runs `cargo`, has no token and hands over only a patch and the status report as a one-day artifact; the `publish` job accepts the patch only for the published paths (the two portfolio JSON files, the three generated `docs/portfolio-*.md` files and `wiki/` pages), runs the publisher script from the workflow's own commit (`job.workflow_sha`) and gives the token to its last step alone. The PR body has mentions and issue references broken and fails above 60000 bytes. The artifact content is produced by unprivileged code, so review the PR before merging. Callers pinned to an older SHA stay exposed, and keep opening a new PR per run, until they bump the pin.
 
 ### `.github/actions/agent-eval` (composite action)
 
@@ -50,7 +50,7 @@ It requires the secret `OPENFORGE_STATUS_TOKEN`, a narrowly scoped token that ca
 
 | Workflow | Trigger | Content |
 |---|---|---|
-| `ci.yml` | push, PR | Required files and the Korean filename convention, ADR validation, supply-chain contracts and SHA-pinned actions, Rust fmt, clippy, ontology validate/graph, tests, release build and 14-day `Cargo.lock` cooling, audit engine unit tests and a fixture smoke test, agent contract, and validation of the portfolio registry, generated outputs, evidence age (warn only), status example, maintenance, audit matrix, legacy evidence, security readiness, external contributions and skill catalog (offline) |
+| `ci.yml` | push, PR | Required files and the Korean filename convention, ADR validation, supply-chain contracts and SHA-pinned actions, Rust fmt, clippy, ontology validate/graph, wiki `export --check`, tests, release build and 14-day `Cargo.lock` cooling, audit engine unit tests and a fixture smoke test, agent contract, and validation of the portfolio registry, generated outputs, evidence age (warn only), status example, maintenance, audit matrix, legacy evidence, security readiness, external contributions and skill catalog (offline, plus remote digests and evidence on pushes to `main` and on PRs changing the catalog or its rules), plus warn-only version matrix and wiki narrative freshness checks (with full git history) |
 | `markdown.yml` | push, PR | Markdown filename convention and language pairs for root user-facing documents |
 | `rust.yml` | PRs touching Rust paths, main push | `cargo fmt --check`, clippy `-D warnings`, tests (`--locked`), static and L2 self-assessment of this repository (`--fail-under 1`), native builds for four targets |
 | `release-rust.yml` | tag push | Publishes `openforge` binary tarballs and `.sha256` files for four targets to a GitHub release |
@@ -72,13 +72,16 @@ Runtime calibration jobs put `examples/runtime-fixtures/<fixture>/kubectl` first
 |---|---|---|
 | `portfolio-freshness.yml` | Mondays 03:23 | `generate-portfolio.py --check-freshness`; stale evidence fails, evidence that is only expiring is annotated |
 | `research-evidence-backfill.yml` | Mondays 00:17 | Backfills research evidence from Actions history, validates it and delivers it as a PR from the fixed bot branch `bot/research-evidence-backfill`; runs only on the default branch |
-| `refresh-agent-audit.yml` | 1st of each month 03:23, pushes changing the audit scripts, manual | Clones priority repositories, regenerates the revision-bound audit matrix and opens a review PR when the state changed |
+| `refresh-agent-audit.yml` | 1st of each month 03:23, pushes changing the audit scripts, manual | Clones priority repositories, regenerates the revision-bound audit matrix and opens a review PR when the state changed (or updates the open refresh PR) |
+| `version-matrix-freshness.yml` | Mondays 03:41, manual | Runs `check-version-matrix.py` in strict mode: a pinned version past EOL or an invalid matrix fails, warnings alone pass. Read-only permissions |
 
 ## Manually dispatched automation
 
 ### Ontology research (`ontology-research.yml`)
 
-`workflow_dispatch` only. It runs `scripts/ontology/research.py` for read-only analysis of `max_repos` portfolio repositories (a choice of 1, 5, 8 or 13; default 1) and uploads the result as an artifact kept for 14 days. It needs the `ANTHROPIC_API_KEY` secret, and its findings are proposals for human review, not approved ontology changes.
+`workflow_dispatch` only. It runs `scripts/ontology/research.py` for read-only analysis of `max_repos` portfolio repositories (a choice of 1, 5, 8 or 13; default 1) and uploads the result as an artifact kept for 14 days. It needs the `ANTHROPIC_API_KEY` secret and every run is billed; its findings are proposals for human review, not approved ontology changes.
+
+With the input `propose_wiki` (default `false`) it also drafts [wiki](/oss/en/openforge/ontology) narratives for the analyzed projects. A separate `propose-wiki` job that never receives the API key (`contents` and `pull-requests` write) applies the drafts, checks that only `wiki/projects/*.md` changed and runs `ontology export --check`, then opens a draft PR. Without `OPENFORGE_STATUS_TOKEN` it uses `github.token`, and CI does not start automatically.
 
 ### Claude issue worker (`claude-issue-worker.yml`, Class D draft)
 

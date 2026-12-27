@@ -4,12 +4,12 @@ description: 변하는 VM·Kubernetes 환경을 Profile 중심으로 연결하�
 project: ClusterDeck
 path: clusterdeck/overview
 order: 1450
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck 개요
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
 ClusterDeck은 자주 재생성되는 VM과 Kubernetes 환경의 **접속 경로를 안정화**하는 macOS 중심 데스크톱 도구입니다. 저장소 README는 스스로를 아직 **early MVP / source-first** 프로젝트로 소개합니다.
 
@@ -38,7 +38,7 @@ SSH만 성공하고 Kubernetes API가 실패하면 부분 연결일 뿐 성공�
 
 ## 화면 구성
 
-v0.9.2 UI는 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다.
+v0.10.0 UI는 네이티브 SwiftUI 앱이며, 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다. 별도로 macOS 메뉴 막대 항목에서 클러스터별 빠른 동작을 열 수 있습니다.
 
 | 화면 | 단축키 | 하는 일 |
 |---|---|---|
@@ -48,7 +48,7 @@ v0.9.2 UI는 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다.
 | Kubeconfig | `⌘4` | `~/.kube/config` context·백업, ClusterDeck 관리 kubeconfig, Trusted CAs |
 | Settings | `⌘,` | URL을 열 브라우저, SSH 세션·VM shell을 열 터미널 선택 |
 
-## 현재 범위 (v0.9.2)
+## 현재 범위 (v0.10.0)
 
 연결 흐름(초기 MVP 범위):
 
@@ -64,13 +64,17 @@ v0.9.2 UI는 왼쪽 내비게이션 레일의 다섯 화면으로 나뉩니다.
 - **로컬 VM 인벤토리** — 네 provider 관찰, 리소스 합계, 증거 기반 Kubernetes 감지, 원클릭 Set up cluster, Colima/Lima 수명주기(Start/Stop/Restart·shell), 확인 절차를 거친 삭제. → [인프라와 로컬 VM](/oss/clusterdeck/infrastructure)
 - **이름 해석** — `/etc/hosts` 관리 블록, 또는 Safari·URLSession까지 동작하는 내장 로컬 DNS(`host_mapping: local_dns`). → [이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns)
 - **엔드포인트 접근** — APISIX·Ingress·Istio·Gateway API·Service 엔드포인트 발견, 사설 CA를 로그인 키체인에 신뢰, 알려진 서비스의 초기 로그인 정보 Reveal. → [엔드포인트, CA 신뢰, 서비스 로그인](/oss/clusterdeck/endpoints)
-- **앱 편의** — 실행 시 업데이트 확인과 메뉴바 **Check for Updates…**(설치는 수동), 브라우저·터미널 선택, 패널 카드 접기/펼치기, 라이트/다크 테마 전환, Overview의 주의 항목과 내비게이션 배지.
+- **앱 편의** — 실행 시 업데이트 확인과 앱 메뉴·메뉴 막대의 **Check for Updates…**(설치는 수동), 클러스터 상태 점과 Connect를 제공하는 메뉴 막대 항목, 브라우저·터미널 선택, 패널 카드 접기/펼치기, 라이트/다크 테마 전환, Overview의 주의 항목과 내비게이션 배지.
 
 레퍼런스: [Profile 설정 레퍼런스](/oss/clusterdeck/configuration)(`profiles.yaml` 필드·검증 규칙·환경 변수), [화면과 단축키 레퍼런스](/oss/clusterdeck/ui-reference)(단축키·탭별 동작·kubeconfig 백업 규칙).
+
+## v0.10.0의 네이티브 전환
+
+v0.10.0에서 셸이 Tauri 2 + React에서 Rust core + SwiftUI로 바뀌었고 macOS 14 이상이 필요합니다. 연결 흐름과 디스크의 Profile/상태 형식은 같으므로 기존 Profile을 그대로 씁니다. 릴리스 노트에 따르면 같은 Apple Silicon Mac에서 각 6회 측정한 A/B 실행의 중앙값이 0.9.2 대비 실행 10초 후 메모리 66 MB(기존 135 MB), 최대 99 MB(기존 228 MB), 유휴 CPU 0.06%(기존 0.34%)였습니다. 측정 방법과 주의점은 저장소의 `docs/benchmarks/2026-12-17-tauri-vs-swiftui/`에 있습니다. 구조는 [아키텍처](/oss/clusterdeck/architecture)를 봅니다.
 
 ## 범위 밖
 
 - 일반 Kubernetes 관리 콘솔, 대규모 fleet 관리
 - VirtualBox·VMware Fusion VM의 수명주기 조작 (관찰만 함)
 - 자동 업데이트 설치
-- macOS 이외 플랫폼 (Rust/React 코드가 이식 가능하다고 해서 지원한다고 보지 않음)
+- macOS 이외 플랫폼 (Rust core가 이식 가능하다고 해서 지원한다고 보지 않음)

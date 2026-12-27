@@ -4,12 +4,12 @@ description: Automated tests and green CI are necessary evidence, not sufficient
 project: OpenForge
 path: openforge/standards/user-centric-validation
 order: 1055
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # User-Centric Validation
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge treats automated tests and green CI as necessary evidence, not sufficient proof of user-visible correctness. The standard targets AI-assisted and agent-driven OSS development, where implementation speed can exceed the quality of real-user verification.
 

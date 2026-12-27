@@ -4,12 +4,12 @@ description: A macOS workstation access layer that keeps frequently recreated VM
 project: ClusterDeck
 path: clusterdeck/overview
 order: 1450
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Overview
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
 ClusterDeck stabilizes local access to frequently recreated VM and Kubernetes environments. The repository README still describes it as an **early MVP / source-first** project.
 
@@ -38,7 +38,7 @@ SSH succeeding while the Kubernetes API fails counts as a partial connection, no
 
 ## Screens
 
-The v0.9.2 UI has five screens in the left navigation rail.
+The v0.10.0 UI is a native SwiftUI app with five screens in the left navigation rail. A macOS menu bar extra also offers quick per-cluster actions.
 
 | Screen | Shortcut | What it does |
 |---|---|---|
@@ -48,7 +48,7 @@ The v0.9.2 UI has five screens in the left navigation rail.
 | Kubeconfig | `⌘4` | `~/.kube/config` contexts and backups, ClusterDeck-managed kubeconfigs, Trusted CAs |
 | Settings | `⌘,` | Choose the browser that opens URLs and the terminal for SSH sessions and VM shells |
 
-## Current scope (v0.9.2)
+## Current scope (v0.10.0)
 
 Connection flow (the original MVP scope):
 
@@ -64,13 +64,17 @@ Added since:
 - **Local VM inventory** — four observed providers, resource totals, evidence-based Kubernetes detection, one-click Set up cluster, Colima/Lima lifecycle (Start/Stop/Restart, shells), and confirmed deletes. → [Infrastructure and local VMs](/oss/en/clusterdeck/infrastructure)
 - **Name resolution** — a managed `/etc/hosts` block, or built-in local DNS (`host_mapping: local_dns`) that also works for Safari and URLSession. → [Name resolution and local DNS](/oss/en/clusterdeck/local-dns)
 - **Endpoint access** — APISIX, Ingress, Istio, Gateway API, and Service endpoint discovery, trusting private CAs in the login keychain, and revealing initial logins for known services. → [Endpoints, CA trust, and service login](/oss/en/clusterdeck/endpoints)
-- **App conveniences** — a launch update check and **Check for Updates…** in the menu bar (installation stays manual), browser and terminal choice, collapsible panel cards, a light/dark theme switch, and Overview attention items with navigation badges.
+- **App conveniences** — a launch update check and **Check for Updates…** in the app menu and menu bar extra (installation stays manual), a menu bar extra with cluster status dots and Connect, browser and terminal choice, collapsible panel cards, a light/dark theme switch, and Overview attention items with navigation badges.
 
 References: [Profile configuration reference](/oss/en/clusterdeck/configuration) (`profiles.yaml` fields, validation rules, environment variables) and [Screens and keyboard reference](/oss/en/clusterdeck/ui-reference) (shortcuts, per-tab actions, kubeconfig backup rules).
+
+## The native rewrite in v0.10.0
+
+v0.10.0 replaced the Tauri 2 + React shell with a Rust core plus SwiftUI and requires macOS 14 or later. The connection workflow and on-disk profile/state formats are the same, so existing Profiles keep working. Per the release notes, median figures from a same-machine A/B run on Apple Silicon (6 measured launches each) were 66 MB memory 10 s after launch (0.9.2: 135 MB), 99 MB peak (228 MB), and 0.06% idle CPU (0.34%). Method and caveats are in the repository's `docs/benchmarks/2026-12-17-tauri-vs-swiftui/`. For the structure see [Architecture](/oss/en/clusterdeck/architecture).
 
 ## Out of scope
 
 - A general Kubernetes administration console or broad fleet management
 - Lifecycle actions on VirtualBox and VMware Fusion VMs (observed only)
 - Automatic update installation
-- Platforms other than macOS (portable Rust/React code is not taken as platform support)
+- Platforms other than macOS (a portable Rust core is not taken as platform support)

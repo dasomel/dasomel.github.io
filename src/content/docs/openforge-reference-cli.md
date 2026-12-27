@@ -4,12 +4,12 @@ description: openforge, openforge-cli, openforge-baseline 바이너리의 명령
 project: OpenForge
 path: openforge/reference/cli
 order: 1056
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # CLI 레퍼런스
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 이 페이지는 `src/main.rs`, `src/bin/`, `src/lib.rs`에 구현된 명령과 플래그를 한곳에 모은 참조표입니다. 평가 계층과 점수 해석은 [성숙도 평가 CLI](/oss/openforge/assessment), 규칙별 내용은 [평가 규칙 카탈로그](/oss/openforge/reference/assessment-rules)를 참고하세요.
 
@@ -156,6 +156,7 @@ openforge baseline check BASELINE CURRENT [--fail-on-regression] [--require-comp
 | `validate` | 온톨로지 파일과 레지스트리 값 검증 |
 | `graph` | 타입이 있는 관계 그래프 검사 |
 | `impact PROJECT [--min-impact low\|medium\|high]` | PROJECT 변경이 닿는 프로젝트 나열 (기본 `low`) |
+| `export [--out DIR] [--check]` | 포트폴리오 위키 생성(기본 `<source-root>/wiki`). `--check`는 쓰지 않고 drift·낡은 페이지면 종료 코드 1 |
 
 공통 플래그는 `--source-root`(기본 `.`), `--ontology-dir`(기본 `<source-root>/ontology`), `--today YYYY-MM-DD`, `--format text|json`입니다. 의미와 종료 코드는 [포트폴리오 온톨로지](/oss/openforge/ontology)를 참고하세요.
 

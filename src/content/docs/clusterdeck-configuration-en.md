@@ -4,12 +4,12 @@ description: profiles.yaml fields and defaults, validation rules, kubeconfig can
 project: ClusterDeck
 path: clusterdeck/configuration
 order: 1456
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Profile Configuration Reference
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
 Profiles are usually created in the Clusters screen editor or with Infrastructure's Set up cluster, but the store itself is one file, `~/.clusterdeck/profiles.yaml`. This page lists that file's fields, the defaults and validation rules the app applies, and the surrounding files a Profile touches, as the code defines them.
 
@@ -109,6 +109,22 @@ Values ClusterDeck records when it adds trust; not meant for hand-editing: `secr
 
 `provider` (`colima` or `lima`) and `instance` (the instance name). When present, the VM's current SSH address and port are re-resolved before every Connect and Test. Filling a Colima/Lima host with the editor's **Detect local VM** records it on save.
 
+## Editor sections and fields
+
+In v0.10.0 the editor opens as a sheet from the Clusters screen, and each section maps to these fields.
+
+| Section | Inputs | Field |
+|---|---|---|
+| Profile Identity | Profile name, Profile ID (fixed after creation) | `name`, map key |
+| Hosts | Name, Address, Port, User, Identity file (disabled for Password auth), Auth | `hosts[]` |
+| Bastion | **Use a bastion host** | `bastion` |
+| Bootstrap | **Enable password bootstrap**, Retries, Retry delay (seconds) | `bootstrap` |
+| Kubeconfig | **Fetch kubeconfig from this profile**, Remote path (default `/etc/kubernetes/admin.conf`), Control plane host, Context name | `kubeconfig` |
+| Networking | Host name mapping (Off / Manage /etc/hosts file entries / Local DNS), Gateway public address | `host_mapping`, `gateway_address` |
+| Single sign-on | SSO username template | `sso_username_template` |
+
+Closing with unsaved changes asks whether to discard them. The core re-validates on save and its error text is shown as is.
+
 ## Validation rules
 
 These rules apply on save (and when the file is read).
@@ -162,7 +178,7 @@ Contexts already merged into `~/.kube/config` and CAs trusted in the login keych
 
 ## Upgrades and downgrades
 
-Per `docs/COMPATIBILITY.md`, upgrades never wipe `~/.clusterdeck/`, and new fields carry defaults so older files keep loading.
+Per `docs/COMPATIBILITY.md`, upgrades never wipe `~/.clusterdeck/`, and new fields carry defaults so older files keep loading. The SwiftUI move in v0.10.0 did not change the on-disk profile or state formats.
 
 - **Going back below 0.5.0**: older versions do not know `host_mapping`. Because ClusterDeck keeps writing `manage_hosts_file`, Hosts-mode Profiles keep working, but Local DNS mode is treated as Off. The `~/.clusterdeck/profiles.yaml.pre-local-dns.bak` kept by the 0.5.0 migration can be restored.
 - **Going back below 0.4.0**: isolated kubeconfigs (`~/.clusterdeck/kubeconfigs/`) are not used, so you may need to press Connect again to fetch the kubeconfig.

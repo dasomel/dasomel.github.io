@@ -4,12 +4,12 @@ description: Narwhal Portal이 읽는 환경 변수, 파일 기반 자격 증명
 project: Narwhal Portal
 path: narwhal-portal/configuration
 order: 1206
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 설정 레퍼런스
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
 
 포털은 런타임 설정을 UI 번들이 아니라 배포 리소스(환경 변수, 마운트된 파일, `config/` JSON)로 받습니다. 아래 표의 기본값은 `portal/src/` 코드에 있는 값이며, "dev 기본값"은 `NODE_ENV`가 `production`이 아닐 때만 쓰입니다. production에서 dev 기본값이 있는 의존성 URL이 비어 있으면 `getDependencyUrl`이 호출 시점에 오류를 냅니다.
 
@@ -20,7 +20,7 @@ lastModified: 2026-12-11
 - **필수(production)**: `AUTH_SECRET`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`, `AUTH_URL`, 그리고 `K8S_API_SERVER` 또는 `KUBERNETES_SERVICE_HOST`. 빠지면 readiness가 503입니다. `AUTH_MOCK=true`이면 인증 관련 필수 검사는 건너뛰지만, production에서 `AUTH_MOCK=true`는 `instrumentation.ts`와 `auth.ts`가 기동 자체를 막습니다.
 - **https 강제**: production에서 `KEYCLOAK_ISSUER`, `GITEA_URL`, `OPENBAO_ADDR`, `AUTH_URL`은 `https://`여야 합니다. `next build` 단계(`NEXT_PHASE=phase-production-build`)에서는 이 검사를 건너뜁니다.
 - **권장(없으면 `missingOptional`)**: `VALKEY_URL`, `ARGOCD_URL`, `PROMETHEUS_URL`, `ALERTMANAGER_URL`, `GITEA_URL`, `OPENBAO_ADDR`, `LOKI_URL`, `KEYCLOAK_INTERNAL_URL`, `SLO_CHAIN_START`.
-- **Valkey**: production에서는 `VALKEY_TLS=true`, `rediss://` 스킴의 `VALKEY_URL`, `VALKEY_USERNAME`, `VALKEY_PASSWORD`가 모두 있어야 클라이언트를 만들며, `VALKEY_INSECURE_PRODUCTION`이 설정돼 있으면 오류로 거부합니다.
+- **Valkey**: production에서는 `VALKEY_TLS=true`, `rediss://` 스킴의 `VALKEY_URL`, `VALKEY_USERNAME`, `VALKEY_PASSWORD`가 모두 있어야 클라이언트를 만들며, `VALKEY_INSECURE_PRODUCTION`이 설정돼 있으면 오류로 거부합니다. 노드 튜닝 적용은 승인 원장 때문에 개발 환경에서도 Valkey가 있어야 합니다.
 - **비용 단가**: production에서 아래 `COST_*` 7개 중 하나라도 없거나 형식이 틀리면 비용 API가 설정 오류를 돌려주며, 개발용 placeholder 단가로 대체하지 않습니다.
 
 ## 인증과 세션
@@ -36,7 +36,7 @@ lastModified: 2026-12-11
 | `SLO_CHAIN_START` | dev: `https://gitea.local.narwhal.internal/apisix/logout` | 연동 로그아웃 후 처음 이동할 주소(단일 로그아웃 체인의 시작점) |
 | `AUTH_MOCK`, `NEXT_PUBLIC_AUTH_MOCK` | 꺼짐 | 개발·E2E용 mock 로그인. production에서는 기동 실패 |
 
-`scripts/bootstrap-secrets.sh`는 포털 OIDC 시크릿 placeholder를 `OIDC_CLIENT_SECRET`이라는 이름으로 쓰지만, v1.1.43 `src/`가 읽는 이름은 `KEYCLOAK_CLIENT_SECRET`입니다. 로컬에서 실제 Keycloak 로그인을 쓰려면 `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`을 `.env.local`에 직접 넣어야 합니다.
+`scripts/bootstrap-secrets.sh`는 포털 OIDC 시크릿 placeholder를 `OIDC_CLIENT_SECRET`이라는 이름으로 쓰지만, v1.2.2 `src/`가 읽는 이름은 `KEYCLOAK_CLIENT_SECRET`입니다. 로컬에서 실제 Keycloak 로그인을 쓰려면 `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`을 `.env.local`에 직접 넣어야 합니다.
 
 ## Kubernetes API
 
@@ -56,7 +56,7 @@ lastModified: 2026-12-11
 | `ARGOCD_URL` | `http://localhost:8080` | ArgoCD API |
 | `PROMETHEUS_URL` | `http://localhost:9090` | 메트릭·서비스 그래프·비용 |
 | `ALERTMANAGER_URL` | `http://localhost:9093` (발생 알림·테스트 클라이언트는 `http://prometheus-stack-kube-prom-alertmanager.monitoring.svc:9093`) | 알림, Silence, 테스트 알림 |
-| `LOKI_URL` | `http://loki.monitoring.svc.cluster.local:3100` | 감사 증거, Falco 런타임 이벤트 |
+| `LOKI_URL` | `http://loki.monitoring.svc.cluster.local:3100` | 감사 증거, Falco 런타임 이벤트. v1.2.2부터 `X-Scope-OrgID`(감사 `audit`, Falco `fake`)를 보내며, 테넌트 없는 Loki는 이를 무시 |
 | `TEMPO_URL` | `http://localhost:3200` | 트레이스 조회 |
 | `APISIX_ADMIN_URL` | `http://localhost:9180` | 라우트 설정 |
 | `GITEA_URL` | `http://gitea-http.devtools.svc.cluster.local:3000` | 네임스페이스 요청 PR, DORA 커밋 조회 |
@@ -143,6 +143,8 @@ lastModified: 2026-12-11
 | `OTEL_ENABLED` | 꺼짐 | `true`이면 Node 런타임에서 OpenTelemetry NodeSDK를 시작(fs 계측 제외) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://tempo.monitoring.svc.cluster.local:4318` | OTLP/HTTP 트레이스 전송 주소(`/v1/traces`를 붙임) |
 | `OTEL_SERVICE_NAME` | `idp-portal` | 서비스 이름 |
+
+클러스터 배포 스크립트는 `OTEL_ENABLED="false"`를 넣습니다. v1.2.0·v1.2.1에서는 `@opentelemetry/api` 1.9.1 해석으로 `@opentelemetry/sdk-node` 로드가 실패했으나, v1.2.2에서 `@opentelemetry/api` `~1.10.0`을 직접 의존성으로 추가하고 OpenTelemetry SDK를 `3.2.0`/`0.303.0`으로 올려 `OTEL_ENABLED=true`가 다시 동작합니다.
 
 ## `config/` 파일
 

@@ -4,12 +4,12 @@ description: OpenForge 저장소의 GitHub Actions 워크플로, 하위 저장�
 project: OpenForge
 path: openforge/reference/workflows
 order: 1059
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 워크플로·자동화 레퍼런스
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 이 페이지는 `.github/workflows/`와 `.github/actions/`에 있는 자동화를 정리합니다. 하위 저장소가 복사해서 쓰는 워크플로 템플릿(`templates/workflows/`, `templates/github/`)은 [템플릿 카탈로그](/oss/openforge/templates)에 있습니다. 이 저장소의 워크플로는 외부 action을 commit SHA로 고정합니다. 대부분 최상위 권한이 `contents: read`이고, 릴리스·감사 갱신처럼 쓰기가 필요한 워크플로만 해당 권한을 선언합니다.
 
@@ -28,7 +28,7 @@ lastModified: 2026-12-11
 
 ### `publish-project-status.yml` (`workflow_call`)
 
-하위 저장소가 검증된 상태를 OpenForge에 리뷰 가능한 PR로 게시합니다. 호출자 저장소가 `repository` 입력과 다르면 실패하고, payload를 만들어 검증·반영·재생성한 뒤 상태 브랜치를 push하고 PR을 엽니다.
+하위 저장소가 검증된 상태를 OpenForge에 리뷰 가능한 PR로 게시합니다. 호출자 저장소가 `repository` 입력과 다르면 실패하고, payload를 만들어 검증·반영·재생성한 뒤 상태 브랜치를 push하고 PR을 엽니다. 프로젝트별로 열린 자동화 PR이 있으면 새로 만들지 않고 fast-forward commit과 새 본문으로 갱신합니다(`scripts/publish-automation-pr.py`). 열린 PR이 없거나 브랜치에 bot이 만들지 않은 commit이 있으면 새 PR을 열고, 더 오래된 실행은 게시하지 않으며, force-push·PR 자동 종료·브랜치 삭제는 하지 않습니다. `development_status` 변경은 위키 페이지와 `index.md`를 바꾸므로 Rust를 설치해 `wiki/`도 다시 생성해 커밋에 포함합니다.
 
 | 입력 | 필수 | 설명 |
 |---|---|---|
@@ -40,7 +40,7 @@ lastModified: 2026-12-11
 | `revision`, `evidence_workflow_url` | 아니오 | 검증한 revision(기본 호출 워크플로 SHA), 검증 실행 URL |
 | `security_evidence`, `runtime_evidence` | 아니오 | 이 revision에서 새로 검증한 경우만 `pass`/`fail`/`partial`/`not-run`/`not-applicable` |
 
-시크릿 `OPENFORGE_STATUS_TOKEN`(OpenForge에 브랜치를 push하고 PR을 열 수 있는 좁은 범위 토큰)이 필요합니다.
+시크릿 `OPENFORGE_STATUS_TOKEN`(OpenForge에 브랜치를 push하고 PR을 열 수 있는 좁은 범위 토큰)이 필요합니다. 이 토큰은 third-party 빌드 코드와 분리됩니다. `cargo`를 실행하는 `build` job에는 토큰이 없고 patch와 상태 보고서만 1일 보관 아티팩트로 넘기며, `publish` job은 게시 대상 경로(portfolio JSON 2개, 생성 `docs/portfolio-*.md` 3개, `wiki/` 페이지)의 patch만 받아 워크플로 자체 commit(`job.workflow_sha`)의 게시 스크립트를 실행하고 마지막 step에만 토큰을 전달합니다. PR 본문은 멘션·이슈 참조를 무력화하고 60000바이트를 넘으면 실패합니다. 아티팩트 내용은 권한 없는 코드가 만든 것이므로 병합 전에 PR을 검토해야 하며, 이전 SHA를 고정한 호출자는 고정 값을 올릴 때까지 노출 상태와 기존 동작(실행마다 새 PR)이 유지됩니다.
 
 ### `.github/actions/agent-eval` (composite action)
 
@@ -50,7 +50,7 @@ lastModified: 2026-12-11
 
 | 워크플로 | 트리거 | 내용 |
 |---|---|---|
-| `ci.yml` | push, PR | 필수 파일과 한국어 파일명 규칙, ADR 검증, 공급망 계약과 action SHA 고정, Rust fmt·clippy·온톨로지 validate/graph·테스트·릴리스 빌드·`Cargo.lock` 14일 cooling, 감사 엔진 단위 테스트와 fixture 스모크, 에이전트 계약, 포트폴리오 레지스트리·생성물 최신성·증거 경과(경고만)·상태 예시·유지보수·감사 매트릭스·레거시 증거·보안 준비도·외부 기여·스킬 카탈로그(오프라인) 검증 |
+| `ci.yml` | push, PR | 필수 파일과 한국어 파일명 규칙, ADR 검증, 공급망 계약과 action SHA 고정, Rust fmt·clippy·온톨로지 validate/graph·위키 `export --check`·테스트·릴리스 빌드·`Cargo.lock` 14일 cooling, 감사 엔진 단위 테스트와 fixture 스모크, 에이전트 계약, 포트폴리오 레지스트리·생성물 최신성·증거 경과(경고만)·상태 예시·유지보수·감사 매트릭스·레거시 증거·보안 준비도·외부 기여·스킬 카탈로그(오프라인, 그리고 `main` push와 카탈로그·규칙을 바꾸는 PR에서는 원격 digest·증거) 검증, 버전 매트릭스와 위키 narrative 신선도 검사(둘 다 경고 전용, 전체 git 이력 체크아웃) |
 | `markdown.yml` | push, PR | Markdown 파일명 규칙, 루트 사용자 문서의 언어 쌍 |
 | `rust.yml` | Rust 관련 경로의 PR, main push | `cargo fmt --check`, clippy `-D warnings`, 테스트(`--locked`), 저장소 자체에 대한 정적·L2 자기 평가(`--fail-under 1`), 네 대상 네이티브 빌드 |
 | `release-rust.yml` | 태그 push | 네 대상의 `openforge` 바이너리 tarball과 `.sha256`을 GitHub 릴리스에 게시 |
@@ -72,13 +72,16 @@ lastModified: 2026-12-11
 |---|---|---|
 | `portfolio-freshness.yml` | 매주 월요일 03:23 | `generate-portfolio.py --check-freshness`. 낡은 증거는 실패, 곧 만료되는 증거만 있으면 주석만 남김 |
 | `research-evidence-backfill.yml` | 매주 월요일 00:17 | Actions 이력에서 연구 증거를 보강하고 검증한 뒤, 고정 봇 브랜치 `bot/research-evidence-backfill`로 PR 전달. 기본 브랜치에서만 실행 |
-| `refresh-agent-audit.yml` | 매월 1일 03:23, 감사 스크립트 변경 push, 수동 | 우선순위 저장소를 clone해 revision에 묶인 감사 매트릭스를 재생성하고, 상태가 바뀌면 리뷰용 PR을 엶 |
+| `refresh-agent-audit.yml` | 매월 1일 03:23, 감사 스크립트 변경 push, 수동 | 우선순위 저장소를 clone해 revision에 묶인 감사 매트릭스를 재생성하고, 상태가 바뀌면 리뷰용 PR을 엶(열린 refresh PR이 있으면 갱신) |
+| `version-matrix-freshness.yml` | 매주 월요일 03:41, 수동 | `check-version-matrix.py` strict 실행. EOL이 지난 고정 버전이나 잘못된 매트릭스는 실패, 경고만 있으면 통과. 읽기 권한만 사용 |
 
 ## 수동 실행 자동화
 
 ### 온톨로지 연구 (`ontology-research.yml`)
 
-`workflow_dispatch` 전용입니다. 입력 `max_repos`(1, 5, 8, 13 중 선택, 기본 1)만큼 포트폴리오 저장소를 읽기 전용으로 분석하는 `scripts/ontology/research.py`를 실행하고 결과를 14일 보존 아티팩트로 올립니다. `ANTHROPIC_API_KEY` 시크릿이 필요하며, 결과는 승인된 온톨로지 변경이 아니라 사람이 검증할 제안입니다.
+`workflow_dispatch` 전용입니다. 입력 `max_repos`(1, 5, 8, 13 중 선택, 기본 1)만큼 포트폴리오 저장소를 읽기 전용으로 분석하는 `scripts/ontology/research.py`를 실행하고 결과를 14일 보존 아티팩트로 올립니다. `ANTHROPIC_API_KEY` 시크릿이 필요하고 실행마다 비용이 청구되며, 결과는 승인된 온톨로지 변경이 아니라 사람이 검증할 제안입니다.
+
+입력 `propose_wiki`(기본 `false`)를 켜면 분석한 프로젝트의 [위키](/oss/openforge/ontology) narrative 초안도 만듭니다. API 키를 받지 않는 별도 `propose-wiki` job(`contents`·`pull-requests` write)이 초안을 적용하고, `wiki/projects/*.md`만 바뀌었는지와 `ontology export --check`를 확인한 뒤 draft PR을 엽니다. `OPENFORGE_STATUS_TOKEN`이 없으면 `github.token`을 쓰며 이때는 CI가 자동으로 시작되지 않습니다.
 
 ### Claude issue worker (`claude-issue-worker.yml`, Class D 초안)
 

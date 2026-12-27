@@ -4,12 +4,12 @@ description: Repository maturity matrix derived from dasomel OSS repositories, 2
 project: OpenForge
 path: openforge/reference/metrics
 order: 1030
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Reference Implementation Metrics
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 These metrics are a lightweight maturity checklist based on patterns already used in dasomel OSS repositories. They are **reference targets, not mandatory universal thresholds**: mark an item N/A when it does not apply and record intentional deviations in an ADR.
 
@@ -79,7 +79,7 @@ Score each applicable metric as follows and compute the percentage over applicab
 
 ## Reference Repositories
 
-The source document cites openforge (cross-project ADR governance), narwhal (platform architecture, versions, lessons), narwhal-portal (ADRs, roadmap, design system), nfs-quota-agent (bilingual documentation), kube-ready-box (bilingual README, AI/skill guidance), kubemetal (Makefile, release workflow, mistakes log), ldapium (security/release files, `.env.example`, Scorecard-oriented checks), and beluga-manager (bilingual documentation, i18n-first UI). In the portfolio registry, narwhal-portal and beluga-manager have since been folded into narwhal and beluga.
+The source document cites openforge (cross-project ADR governance), narwhal (platform architecture, versions, lessons), nfs-quota-agent (bilingual documentation), kube-ready-box (bilingual README, AI/skill guidance), kubemetal (Makefile, release workflow, mistakes log), ldapium (security/release files, `.env.example`, Scorecard-oriented checks), clusterdeck (dedicated architecture document and ADRs), and dasomel.github.io (UI locale resources and ADRs). The architecture-document target now cites ClusterDeck and nfs-quota-agent, the ADR process cites OpenForge and KubeMetal, and the UI i18n rows rest on dasomel.github.io practice and the OpenForge i18n standard.
 
 ## How to Use
 

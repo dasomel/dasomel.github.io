@@ -4,12 +4,12 @@ description: 외부 시스템을 읽거나 바꾸는 에이전트·자동화를 
 project: OpenForge
 path: openforge/standards/agent-execution-security
 order: 1044
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 에이전트 실행 보안 계약
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 이 계약은 AI/LLM 에이전트, MCP 도구, 자동화 워커 등 외부 시스템을 읽거나 바꿀 수 있는 소프트웨어 행위자를 위한 재사용 보안 계약입니다. 특정 에이전트 프레임워크, 정책 엔진, 샌드박스, 증명(attestation) 제품을 지정하지 않고 **인가, 권한 축소(capability attenuation), 승인 결속, 샌드박스 강제, 검증, 재계산 가능한 증거**를 표준화합니다. 핵심 결정은 [ADR-0013](https://github.com/dasomel/openforge/blob/main/docs/adr/0013-bind-agent-authority-to-canonical-resolved-invocations.md)입니다.
 

@@ -4,12 +4,12 @@ description: Privileges and host mounts nfs-quota-agent needs, Pod Security sett
 project: NFS Quota Agent
 path: nfs-quota-agent/security
 order: 1309
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Security & Release Verification
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 The agent changes filesystem quotas on the NFS server directly, so it is a high-privilege workload. This page covers which privileges it needs and why, what to open up when admitting it to a cluster, and how to verify a downloaded release, based on the repository's chart, code and `docs/security.md`. The RBAC rule table is in the [Helm Values Reference](/oss/en/nfs-quota-agent/helm-values).
 
@@ -26,7 +26,7 @@ The agent changes filesystem quotas on the NFS server directly, so it is a high-
 
 - `hostPID` defaults to `false`. The code never looks at host processes, so there is no reason to enable it.
 - The container image is based on Alpine 3.24 (pinned by digest) and includes `xfsprogs-extra`, `quota-tools`, `e2fsprogs`, `util-linux` and `btrfs-progs`.
-- The repository docs evaluate the `SYS_ADMIN`, `DAC_OVERRIDE`, `FOWNER`, `SYS_RESOURCE` capability set as a candidate replacement for `privileged`, but record it as not verified on real hosts. The v0.6.0 chart default is `privileged: true`.
+- The repository docs evaluate the `SYS_ADMIN`, `DAC_OVERRIDE`, `FOWNER`, `SYS_RESOURCE` capability set as a candidate replacement for `privileged`, but record it as not verified on real hosts. The v0.7.0 chart default is `privileged: true`.
 
 ## Pod Security Admission
 
@@ -63,15 +63,26 @@ PVs are input that users can influence, so it helps to know what the agent valid
 
 - **Command arguments**: all quota tools are executed without a shell, as `exec.Command(name, args...)`. Name and path arguments are rejected if empty or if they contain whitespace, quotes or control characters.
 - **Project names** (`nfs.io/project-name`): on top of that, a name is rejected if it contains `:`, equals `Project`, or starts with `#` or `-`.
-- **Path scope**: the v0.6.0 reconcile path does not separately check that the local path derived from a PV stays inside `--nfs-base-path`. The repository's `docs/security.md` records this as a known gap and recommends blocking PVs whose `spec.nfs.path` or CSI `subDir` contain `..` with an admission policy (webhook, Kyverno and the like). The CLI `cleanup` and the Web UI's file listing API refuse paths that leave their base directory.
+- **Path scope**: the v0.7.0 reconcile path does not separately check that the local path derived from a PV stays inside `--nfs-base-path`. The repository's `docs/security.md` records this as a known gap and recommends blocking PVs whose `spec.nfs.path` or CSI `subDir` contain `..` with an admission policy (webhook, Kyverno and the like). The CLI `cleanup` and the Web UI's file listing API refuse paths that leave their base directory.
 - **PV creation rights**: the repository recommends that regular users cannot create or modify PVs directly, leaving PV creation to CSI provisioners.
 
 ## Web UI and Logs
 
-- The v0.6.0 Web UI has no authentication wired in. The code contains a Bearer token check (constant-time comparison), but no flag or Helm value sets the token, so it always passes. The orphan deletion APIs are open too, so restrict exposure with a NetworkPolicy or port-forward. For per-endpoint behavior, see [Web UI](/oss/en/nfs-quota-agent/web-ui).
+- The Web UI API is unauthenticated by default and the agent logs a warning at startup. Since v0.7.0, setting `NFS_QUOTA_UI_AUTH_TOKEN` (Helm `webUI.auth.existingSecret`) requires a Bearer token on `/api/*` (constant-time comparison; rejections logged at most once per 10s). With or without a token, browser write requests from another origin get 403 and the page cannot be framed. The UI serves plain HTTP and has APIs that delete directories, so set the token, narrow access with a NetworkPolicy, and put TLS in front of it on untrusted networks. For per-endpoint behavior, see [Web UI](/oss/en/nfs-quota-agent/web-ui).
 - The UI and metrics HTTP servers use a 10s read, 5s header-read, 30s write and 120s idle timeout.
 - The audit log directory is created with `0750` and the file with `0640`, so other users cannot read it.
 - The repository recommends watching `/etc/projects` / `/etc/projid` for out-of-band changes with host `auditd`.
+
+## NFS Host Exposure Check (`nfs-quota-security-check`)
+
+The v0.7.0 source adds a read-only command that reports indicators of exposure to NFS2ROOT (CVE-2026-99362) in the Linux in-kernel NFS server (nfsd). It is not a flaw in the quota controller, and the tool changes no setting and patches no kernel. The release ships no binary or image for it, so build it from source and run it on the NFS server host.
+
+```bash
+go build -o nfs-quota-security-check ./cmd/nfs-quota-security-check
+sudo ./nfs-quota-security-check          # --json; use --proc-root inside a container
+```
+
+It reports, among other things, whether NFSv4.1/4.2 is enabled and whether TCP/2049 is listening. The exit code does not reflect findings, and even `NO_INDICATOR` is not patch verification; check your distribution's advisory. See `docs/nfs2root-security.md` in the repository.
 
 ## Release Artifacts
 
@@ -87,7 +98,7 @@ Each tagged release publishes the following on GitHub Release.
 | `compatibility-matrix.json` | verification status record |
 | `nfs-quota-agent-<tag>-offline.tar.gz` (+`.sha256`, `.bundle`) | air-gapped install bundle and signature |
 
-The container image `ghcr.io/dasomel/nfs-quota-agent` is built multi-arch for linux/amd64, linux/arm64 and linux/arm/v7, with a keyless cosign signature and buildx SBOM and provenance attestations. The offline bundle file name contains the tag as is, so for v0.6.0 it is `nfs-quota-agent-v0.6.0-offline.tar.gz`.
+The container image `ghcr.io/dasomel/nfs-quota-agent` is built multi-arch for linux/amd64, linux/arm64 and linux/arm/v7, with a keyless cosign signature and buildx SBOM and provenance attestations. The offline bundle file name contains the tag as is, so for v0.7.0 it is `nfs-quota-agent-v0.7.0-offline.tar.gz`.
 
 ### verify-release.py
 
@@ -103,7 +114,7 @@ The container image `ghcr.io/dasomel/nfs-quota-agent` is built multi-arch for li
 | `--require-signatures` | treat signature checks skipped because cosign or a signature is missing as failures |
 
 ```bash
-git clone --depth 1 --branch v0.6.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
+git clone --depth 1 --branch v0.7.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
 
 # verify a release directory (Makefile wrapper: make verify-release RELEASE_DIR=...)
 python3 /tmp/nqa-verify/hack/verify-release.py ./downloaded-release --require-signatures
@@ -113,18 +124,18 @@ python3 /tmp/nqa-verify/hack/verify-release.py ./downloaded-release --source /tm
 ```
 
 - By default, signature checks that cannot run are shown as `SKIP` and do not affect the exit code. Use `--require-signatures` when authenticity must be guaranteed.
-- Verifying the image itself needs registry access, so the script only prints the command for it. To compare the registry digests with the manifest, run `make verify-published-digests TAG=v0.6.0` (needs the GitHub CLI) where network is available.
+- Verifying the image itself needs registry access, so the script only prints the command for it. To compare the registry digests with the manifest, run `make verify-published-digests TAG=v0.7.0` (needs the GitHub CLI) where network is available.
 - Verify a bundle with the script from a separately obtained checkout, not the one inside the bundle: whoever can swap the bundle can swap its verifier too.
 
 ## Compatibility Record
 
 `hack/compatibility-matrix.json` records what was actually observed, not what should work. Status values are `verified` (confirmed on a real cluster or host, with evidence links), `build-verified` (build and stubbed unit tests only), `unverified` and `known-gap`.
 
-| Area | v0.6.0 record |
+| Area | v0.7.0 record |
 |---|---|
 | Filesystems | XFS, ext4, Btrfs: `verified` |
 | Architectures | linux/amd64, linux/arm64: `verified` / linux/arm/v7: `build-verified` |
-| Kubernetes | k3s 1.35, 1.36 (v1.36.3+k3s1): `verified` |
+| Kubernetes | kind 1.32, kind 1.37 (XFS only), k3s 1.34, 1.35, 1.36 (v1.36.3+k3s1): `verified` |
 | Known limitation | DaemonSet-backed PDB blocking all Eviction API calls (k3s v1.36.3) |
 
 ## Make Targets for Operators
@@ -137,6 +148,7 @@ Targets in a repository checkout related to building, deploying and verifying (`
 | `docker-build`, `docker-buildx`, `docker-buildx-local` | image build (`PLATFORMS` defaults to amd64, arm64, arm/v7) |
 | `helm-lint`, `helm-package`, `helm-install`, `helm-uninstall` | chart lint, packaging, install, uninstall |
 | `helm-rbac-check` | ensure the rendered chart has no StorageClass RBAC |
+| `helm-auth-check` | ensure the dashboard token env renders only when configured, and only as a `secretKeyRef` |
 | `update-chart-digest` | pin `image.digest` in values (`DIGEST=` or `IMAGE=`) |
 | `sbom` | SPDX and CycloneDX SBOM via trivy (`sbom/`) |
 | `compat-matrix`, `compat-matrix-validate` | schema checks for the compatibility record |

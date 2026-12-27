@@ -4,12 +4,12 @@ description: 현재 실행 가능한 Python 기반, CI·scenario 검증 경로�
 project: Siqoq
 path: siqoq/development
 order: 1702
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq 개발 및 검증
 
-> 기준 버전: Siqoq main ce73e0a (2026-12-07) · 2026-12-11 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
 
 ```bash
 git clone https://github.com/dasomel/siqoq.git
@@ -21,6 +21,8 @@ make verify    # ruff check . && pytest && python -m build
 ```
 
 Python 3.12 이상이 필요하고, base install은 런타임 의존성이 없습니다. 새 runtime이나 device를 추가할 때는 기존 event/action contract를 변경하기보다 adapter로 연결하고, simulation과 실제 장치에서 같은 fixture를 재사용할 수 있어야 합니다.
+
+`dev` extra의 도구 하한은 `build>=1.6.1`, `pytest>=9.2`, `ruff>=0.17.6`이고 build backend는 `hatchling>=1.33`입니다.
 
 ## Makefile 대상
 

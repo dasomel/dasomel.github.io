@@ -4,12 +4,12 @@ description: Goals and current implementation boundary of simulation-to-edge Phy
 project: Siqoq
 path: siqoq/overview
 order: 1700
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq Overview
 
-> Based on Siqoq main ce73e0a (2026-12-07) · checked 2026-12-11
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
 
 Siqoq does not replace model-training frameworks, robot SDKs, ROS 2, or Kubernetes. It connects them where useful while stabilizing contracts between simulation and real edge runtimes. The README labels the current state "Early bootstrap / architecture validation"; the package version is `0.1.0.dev0` and there are no release tags.
 
@@ -30,7 +30,7 @@ Many items that the 2026-09 docs listed as "next validation" or "planned" have s
 | Code exists, not verified in a real environment | `UsbWebcamFrameSensor` (real USB device), `OnnxCvInferenceAdapter` (model output parsing not implemented), `NatsTransport`/`MqttTransport` (real brokers), running the arm64 image on real hardware |
 | Planned or evaluation documents only | Isaac Sim/Gazebo, Jetson/TensorRT, ROS 2 bridge, MCU and real GPIO, K3s/Kubernetes and GitOps, execution sandbox (smolvm), digital twin, LeRobot and MCP bridge, Windows support |
 
-The last change under `src/siqoq/` is from 2026-09-29; later commits cover docs, agent instructions, and research evidence collection.
+The last change under `src/siqoq/` is from 2026-09-29; later commits cover docs, agent instructions, dev tool version floors, and research evidence collection. The repository's `docs/IMPLEMENTATION-STATUS.md` records the implemented scope against the code; it was refreshed on 2026-12-11 against `ce73e0a`.
 
 ## Position on the maturity tiers
 

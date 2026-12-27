@@ -4,12 +4,12 @@ description: Narwhal HA (3M+3W) and single topologies, kube-vip/etcd control pla
 project: Narwhal
 path: narwhal/architecture
 order: 1101
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Cluster Architecture
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 Narwhal's local (Vagrant) cluster comes in two topologies. The default is **HA**, with three control-plane nodes and three workers; v1.5.0 adds a **single** development profile that does not provide HA. The topology is chosen with `NARWHAL_TOPOLOGY` (`ha` or `single`) and recorded for the created cluster, so switching requires destroying all existing VMs first.
 
@@ -49,7 +49,7 @@ kube-vip provides **continuity of the API endpoint**; the 3-member etcd provides
 
 Every node boots from **Kube-Ready-Box (`dasomel/ubuntu-26.04-xfs` 0.3.1)**. Since v1.4.0, master-1's NFS export (`/srv/nfs/k8s`) lives on a **dedicated virtual disk** (sparse, 200GB by default, `NARWHAL_NFS_DISK_GB`) rather than the root disk, formatted XFS with `prjquota`. It was split out after an NFS write burst on 2026-11-08 delayed etcd WAL fsync on the shared disk past 8 seconds, causing API timeouts and a CNPG failover. Both disk files still sit on the same host SSD, so this reduces coupling inside the guest but does not isolate host I/O. Per-PV capacity limits are enforced by `nfs-quota-agent`, which sets a project quota on each directory.
 
-## Known Limits in v1.5.0
+## Known Limits in v1.6.0
 
-- The Keycloak Operator can stay NotReady after an API connectivity outage (#656).
-- Host CPU contention is suspected as the cause of local etcd leader changes (#660). Avoid running heavy host workloads during provisioning.
+- The HA (3+3) topology was not exercised in the v1.6.0 release cycle; the live upgraded cluster and the fresh-install rehearsal were both single-node.
+- Local etcd leader changes (#660) were traced to host storage latency stalling etcd commits, and the issue is closed. Limit heavy work on the host while the local cluster is running.

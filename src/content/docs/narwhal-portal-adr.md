@@ -4,12 +4,12 @@ description: 모노레포 통합, Skaffold 기반 클러스터 내 개발 워크
 project: Narwhal Portal
 path: narwhal-portal/adr
 order: 1204
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 아키텍처 결정 기록 (ADR)
 
-> 기준 버전: Narwhal Portal portal/v1.1.43 (2026-12-06, narwhal 저장소 portal/) · 2026-12-11 확인
+> 기준 버전: Narwhal Portal portal/v1.2.2 (2026-12-25, narwhal 저장소 portal/) · 2026-12-27 확인
 
 Narwhal Portal과 관련된 아키텍처 결정 기록(ADR)입니다. 저장소 전체 ADR은 narwhal 저장소 `docs/adr/`에, 포털 내부 ADR은 `portal/docs/`에 있습니다.
 
@@ -33,4 +33,4 @@ Narwhal Portal과 관련된 아키텍처 결정 기록(ADR)입니다. 저장소 
 - **배경**: Cost Insights의 기본 단가(`COST_CPU_HOURLY=0.04`, `COST_MEM_GB_HOURLY=0.005`, `COST_STORAGE_GB_HOURLY=0.0001`)는 산출 근거가 없는 placeholder였습니다.
 - **제안**: 비용 표시는 청구(chargeback)가 아닌 인식·비교용 showback으로 정의하고, 하드웨어·스토리지 감가상각(36개월 정액법)과 전력비로 월 원가를 구합니다. 공유 호스트의 클러스터 귀속분은 할당 비율 β로 나누고, CPU와 메모리 가중치는 0.65 : 0.35, 월 환산 계수는 730시간, 통화는 KRW로 둡니다.
 
-narwhal 저장소의 ADR-0002(에이전트 실행 증거 체인, Proposed)는 포털을 다루지 않으므로 이 목록에 포함하지 않았습니다.
+narwhal 저장소의 ADR-0002(에이전트 실행 증거 체인, Proposed)는 포털 ADR이 아니므로 이 목록에 포함하지 않았습니다. 다만 v1.2.0의 노드 튜닝 승인 원장은 이 ADR의 일회성 사용 요구를 구현하며, 재시작 후 소비 이력 유지(D-EV-8)는 아직 충족하지 않습니다(`portal/docs/IMPLEMENTATION-STATUS.md`).

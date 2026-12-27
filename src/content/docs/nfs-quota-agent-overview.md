@@ -4,12 +4,12 @@ description: Kubernetes NFS PersistentVolume 용량을 NFS 서버 파일시스�
 project: NFS Quota Agent
 path: nfs-quota-agent/overview
 order: 1300
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 스토리지 쿼터 개요
 
-> 기준 버전: nfs-quota-agent v0.6.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
 
 **NFS Quota Agent**는 Kubernetes 클러스터의 NFS PersistentVolume(PV)에 대해 **NFS 서버의 로컬 파일시스템 수준에서** 용량 제한을 강제하는 Go 기반 에이전트입니다. NFS 서버 노드에서 DaemonSet(또는 호스트의 단일 바이너리)으로 실행되며 XFS·ext4·Btrfs를 지원합니다. 프로젝트 상태는 **Beta**입니다.
 
@@ -34,8 +34,8 @@ quota 명령은 NFS client 마운트를 통해서는 동작하지 않으므로, 
 1. `Bound` 상태의 NFS PV 중 설정한 provisioner(또는 `--process-all-nfs`)에 해당하는 것만 처리합니다. Native NFS PV(`pv.Spec.NFS`)와 `nfs.csi.k8s.io` CSI PV를 모두 지원합니다.
 2. CSI의 `share` + `subdir`, Native NFS의 `path`를 컨테이너 안의 로컬 경로(`--nfs-base-path`)로 변환합니다.
 3. project 이름(기본은 PV 이름 기반, `nfs.io/project-name`으로 지정 가능)에서 FNV 계열 해시로 project ID를 만들고, 충돌하면 다음 ID를 탐색합니다.
-4. 파일시스템별 도구로 hard limit을 설정한 뒤, quota 도구의 리포트를 다시 읽어 설정값을 확인합니다.
-5. 결과를 PV annotation(`nfs.io/quota-status`, `nfs.io/enforced-limit-bytes`)에 기록합니다.
+4. 파일시스템별 도구로 hard limit을 설정한 뒤, quota 도구의 리포트를 다시 읽어 설정값을 확인합니다. 커널이 limit을 강제하지 않는 파일시스템에는 적용하지 않습니다.
+5. 결과를 PV annotation(`nfs.io/quota-status`, `failed`일 때 `nfs.io/quota-status-reason`, `nfs.io/enforced-limit-bytes`)에 기록합니다.
 
 ## 지원 파일시스템
 
@@ -53,20 +53,22 @@ quota 명령은 NFS client 마운트를 통해서는 동작하지 않으므로, 
 - **QuotaPolicy CRD** (`quota.nfs.io/v1alpha1`, 선택): 네임스페이스 전체·라벨·PVC 이름·StorageClass 기준으로 기본값/최소/최대 quota를 선언
 - **상태 추적**: PV annotation, 선택적 `events.k8s.io/v1` Kubernetes Events
 - **관측성**: Prometheus 메트릭(`:9090/metrics`), ServiceMonitor, PrometheusRule, Grafana 대시보드 ConfigMap
-- **운영 도구**: 내장 Web UI, 감사 로그, 사용량 이력, orphan 정리(dry-run 기본), advisory namespace 정책 뷰
+- **운영 도구**: 내장 Web UI(선택적 Bearer 토큰 인증), 감사 로그, 사용량 이력, orphan 정리(dry-run 기본), advisory namespace 정책 뷰
 - **CLI**: `run`, `status`, `top`, `report`, `cleanup`, `ui`, `audit`, `completion`, `version`
 - **HA 게이트**: 외부 HA 도구가 관리하는 파일로 active/standby를 구분해 standby 노드의 quota 변경을 차단
 - **배포·공급망**: Helm chart(DaemonSet), 멀티아치 이미지(amd64·arm64·arm/v7), cosign 서명 릴리스와 SBOM, 오프라인 검증 스크립트, air-gapped offline bundle
 
-## v0.6.0에서 달라진 점
+## v0.7.0에서 달라진 점
 
-v0.5.0 이후 v0.5.1(2026-11-08)과 v0.6.0(2026-11-14)이 릴리스되었습니다. 새 사용자 기능보다는 PV가 많은 환경의 성능과 관측성에 집중했습니다.
+v0.7.0(2026-12-23)은 quota 강제 상태의 정확성과 데이터 안전에 집중했습니다. chart와 이미지는 함께 올립니다.
 
-- `/etc/projects`·`/etc/projid` 파싱 결과를 파일 메타데이터(device, inode, size, mtime, ctime) 기준으로 캐시 — `NFS_QUOTA_DISABLE_MAPPING_CACHE=1`로 끌 수 있음
-- XFS 적용 후 read-back 검증을 해당 project 하나로 좁힘
-- Kubernetes API 클라이언트 한도 플래그 `--kube-api-qps`/`--kube-api-burst` 추가, 기본값을 client-go 기본(5/10)에서 50/100으로 상향
-- watch reconcile 단계별 소요 시간 히스토그램 `nfs_quota_agent_reconcile_phase_duration_seconds{phase}` 추가
-- Go 빌더 1.27.4, `golang.org/x/net` 등 보안 업데이트
+- 파일시스템이 limit을 강제하지 않으면(`prjquota` 없는 마운트, qgroup 미활성) 에이전트가 Ready가 되지 않고 PV는 `failed`(`LimitsNotEnforced`) — 업그레이드 전에 확인
+- orphan 정리가 클러스터의 PV로 식별되는 사용 중인 볼륨 데이터를 목록에 올리거나 지우지 않음. Web UI의 정리·삭제도 dry-run과 유예 기간을 따름
+- 삭제된 볼륨의 경로를 다시 쓰는 새 PV에 quota 적용, `QuotaPolicy` 조회 실패 시 기존 limit 유지
+- PV annotation `nfs.io/quota-status-reason`, 선택적 대시보드 API 토큰(`webUI.auth.existingSecret`), 교차 출처 쓰기 요청 거부
+- Go 빌더 1.27.5, `golang.org/x/net` 0.64.0, `k8s.io` 0.37.4
+
+직전 v0.6.0(2026-11-14)은 매핑 캐시, API 한도 플래그(기본 50/100), reconcile 단계별 히스토그램 등 성능·관측성 개선 릴리스였습니다.
 
 ## 문서 구성
 

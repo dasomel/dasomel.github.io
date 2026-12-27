@@ -4,12 +4,12 @@ description: Simulation-to-reality architecture centered on semantic event and a
 project: Siqoq
 path: siqoq/architecture
 order: 1701
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq Architecture
 
-> Based on Siqoq main ce73e0a (2026-12-07) · checked 2026-12-11
+> Based on Siqoq main 6edac62 (2026-12-21) · checked 2026-12-23
 
 <Mermaid chart={`flowchart TB
   INPUT["Frame / Sensor Sample"] --> NORMALIZE["Sensor Adapter"]
@@ -87,7 +87,7 @@ Per-class defaults and failure behaviour are listed in [Adapters and Python API]
   POL --> SUM["ScenarioSummary"]
   EV -.-> OUT["events JSONL (optional)"]`} />
 
-`run_scenario()` reads events from a sensor adapter, passes them through the policy, and summarizes the event count, counts per type and per action, a SHA-256 `sequence_hash` over the event order, and the elapsed time. For entries whose expected outcome is `error`, the catalog runner matches only an allowlist of `FileNotFoundError` and `ValueError`. The adapters on this path generate events directly, so the frame → inference step is not part of it today.
+`run_scenario()` reads events from a sensor adapter, passes them through the policy, and summarizes the event count, counts per type and per action, a SHA-256 `sequence_hash` over the event order, and the elapsed time. For entries whose expected outcome is `error`, the catalog runner matches only an allowlist of `FileNotFoundError` and `ValueError`. Today the scenario path stops at the mock policy decision. Its adapters generate events directly, so there is no frame → inference step, and transports and the actuator adapter are not wired in yet.
 
 ## Fleet / workload model
 

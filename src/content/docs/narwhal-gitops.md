@@ -4,39 +4,39 @@ description: Argo CD + Gitea 3단계 App-of-Apps 구조, 실제 sync-wave 순서
 project: Narwhal
 path: narwhal/gitops
 order: 1102
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # GitOps 워크플로
 
-> 기준 버전: narwhal v1.5.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: narwhal v1.6.0 (2026-12-21 릴리스) · 2026-12-23 확인
 
-Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.4.4**가 클러스터 안의 **Gitea 1.26.2** 저장소(`gitea-admin/narwhal-gitops`)를 바라보며 선언적으로 동기화합니다. 저장소 `gitops/` 디렉터리의 내용이 곧 이 Gitea 저장소의 루트입니다. 루트와 자식 Application은 `automated` 동기화에 `prune`과 `selfHeal`이 켜져 있습니다(`argocd-projects`만 `prune` 없이 `selfHeal`).
+Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.6.7**이 클러스터 안의 **Gitea 28.4.0** 저장소(`gitea-admin/narwhal-gitops`)를 바라보며 선언적으로 동기화합니다. 저장소 `gitops/` 디렉터리의 내용이 곧 이 Gitea 저장소의 루트입니다. 루트와 자식 Application은 `automated` 동기화에 `prune`과 `selfHeal`이 켜져 있습니다(`argocd-projects`만 `prune` 없이 `selfHeal`).
 
 ## 3단계 App-of-Apps 구조
 
-`14-gitops-bootstrap.sh`가 Gitea 소스를 검증한 뒤 루트 Application **`idp-apps`**(`devtools` 네임스페이스, AppProject `platform`)를 만듭니다. 루트는 `charts/narwhal-apps` Helm 차트를 렌더링해 컴포넌트별 자식 Application 47개를 만들고, 그중 메타 앱 `narwhal-platform`이 Narwhal이 직접 작성한 매니페스트(Keycloak CR·테마, Portal, APISIX 라우트·인프라, 메시 정책, Argo CD 설정)를 다시 렌더링합니다. Vagrant에서는 루트를 포함해 Application 48개가 되며, v1.5.0 검증에서 HA·single 모두 48/48 Synced/Healthy였습니다.
+`14-gitops-bootstrap.sh`가 Gitea 소스를 검증한 뒤 루트 Application **`idp-apps`**(`devtools` 네임스페이스, AppProject `platform`)를 만듭니다. 루트는 `charts/narwhal-apps` Helm 차트를 렌더링해 컴포넌트별 자식 Application 61개를 만들고, 그중 메타 앱 `narwhal-platform`이 Narwhal이 직접 작성한 매니페스트(Keycloak CR·테마, Portal, APISIX 라우트·인프라, 메시 정책, Argo CD 설정)를 다시 렌더링합니다. Vagrant에서는 루트를 포함해 Application 62개가 되며, v1.6.0 검증(single)에서 업그레이드 클러스터와 신규 설치 리허설 모두 62/62 Synced/Healthy였습니다. HA는 이번 릴리스에서 실행하지 않았습니다.
 
 <Mermaid chart={`flowchart TB
-  ROOT["idp-apps\n루트 Application · devtools"] --> APPS["charts/narwhal-apps\n자식 Application 47개"]
+  ROOT["idp-apps\n루트 Application · devtools"] --> APPS["charts/narwhal-apps\n자식 Application 61개"]
   APPS --> MESH["wave -10 ~ -4\nistio-base · istiod · istiod-pdb"]
   APPS --> PRE["wave -1\nargocd-projects"]
   APPS --> BASE["wave 0 (기본)\ncert-manager · metallb · prometheus-stack · loki · tempo\nharbor · openbao · kyverno · seaweedfs · istio-cni ..."]
-  APPS --> MID["wave 1 ~ 3\nrbac-policies · velero · apisix · kyverno-policies · tenants"]
-  APPS --> LATE["wave 4 ~ 6\nfalco · trivy-operator · ztunnel · velero-ui\nnarwhal-platform · notification-channels"]
+  APPS --> MID["wave 1 ~ 3\nrbac-policies · velero · apisix · kyverno-policies · ingress 정책 · tenants"]
+  APPS --> LATE["wave 4 ~ 6\nfalco · trivy-operator · ztunnel · velero-ui\nnarwhal-platform · notification-channels · cis-benchmark"]
   LATE --> PLAT["charts/narwhal-platform\nkeycloak-cr · narwhal-portal-k8s · apisix-routes\napisix-infra · istio-ambient-policies · argocd-config"]`} />
 
 ## Sync Wave 순서
 
-자식 Application에는 `argocd.argoproj.io/sync-wave` 어노테이션이 붙어 있습니다. v1.5.0 `gitops/charts/narwhal-apps/templates/` 기준 주요 값은 다음과 같습니다.
+자식 Application에는 `argocd.argoproj.io/sync-wave` 어노테이션이 붙어 있습니다. v1.6.0 `gitops/charts/narwhal-apps/templates/` 기준 주요 값은 다음과 같습니다.
 
 - **-10 / -5 / -4**: `istio-base`, `istiod`, `istiod-pdb` (Istio CRD가 가장 먼저)
 - **-1**: `argocd-projects` (다른 Application이 참조하는 AppProject)
-- **0 (어노테이션 없음 포함)**: cert-manager, MetalLB, Prometheus 스택, Loki, Tempo, Harbor, OpenBao, Kyverno, SeaweedFS, istio-cni 등 대부분의 차트
-- **1 / 2 / 3**: `rbac-policies`·`velero` → `apisix`·`kyverno-policies`·일부 ingress 정책 앱 → `tenants`
-- **4 / 5 / 6**: `falco`·`trivy-operator` → `narwhal-platform`·`ztunnel`·`velero-ui`·`openbao-backup` → `notification-channels`·`istio-telemetry-monitors`
+- **0 (어노테이션 없음 포함)**: cert-manager, MetalLB, Prometheus 스택, Loki, Tempo, Harbor, OpenBao, Kyverno, SeaweedFS, istio-cni 등 대부분의 차트와 `velero-crds`·`velero-server-rbac`·`namespace-quotas`
+- **1 / 2 / 3**: `rbac-policies`·`velero` → `apisix`·`kyverno-policies`·`kisa-compliance`·대부분의 ingress 정책 앱 → `tenants`
+- **4 / 5 / 6**: `falco`·`trivy-operator` → `narwhal-platform`·`ztunnel`·`velero-ui`·`openbao-backup`·`openbao-unseal`·`ghost-pod-reaper`·`pss-compliance`·`trivy-db-refresh` → `notification-channels`·`istio-telemetry-monitors`·`cis-benchmark`
 
-`metallb`는 Kakao 프로바이더에서, `trivy-db-refresh`는 Kakao이거나 자동 갱신이 꺼져 있으면 렌더링되지 않습니다.
+`metallb`는 Kakao 프로바이더에서, `trivy-db-refresh`는 Kakao이거나 자동 갱신이 꺼져 있으면 렌더링되지 않습니다. `kubelet-csr-approver`는 `kubeletCsrNodes`가 채워져야 렌더링되며 `kakao`에서 비어 있으면 렌더링이 실패합니다.
 
 ## `narwhal-apps` 차트 values
 
@@ -46,6 +46,7 @@ Narwhal의 플랫폼 애플리케이션은 **Argo CD 3.4.4**가 클러스터 안
 |---|---|---|
 | `baseDomain` | `local.narwhal.internal` | 서비스 호스트 이름의 도메인 |
 | `provider` | `vagrant` | `vagrant` 또는 `kakao`. `kakao`면 MetalLB를 렌더링하지 않고 APISIX를 NodePort로 노출 |
+| `kubeletCsrTopology`, `kubeletCsrNodes` | `single`, `{}` | kubelet 서빙 인증서 승인기에 넘기는 노드 이름·IP 목록. 프로비저닝이 Vagrantfile 또는 Kakao OpenTofu state에서 채움 |
 | `podNetworkCidr` | `10.244.0.0/16` | APISIX Admin API 접근을 허용할 Pod CIDR (CNI 실제 풀과 같아야 함) |
 | `apisixNodePorts.http`, `apisixNodePorts.tls` | `31080`, `31443` | Kakao 워커 LB 대상 NodePort (`provider: kakao`일 때만 사용) |
 | `repoURL` | `http://gitea-http.devtools.svc.cluster.local:3000/gitea-admin/narwhal-gitops.git` | GitOps 저장소를 소스로 쓰는 Application의 Gitea 주소 |

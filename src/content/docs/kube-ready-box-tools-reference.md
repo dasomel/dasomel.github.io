@@ -4,12 +4,12 @@ description: Makefile 타깃, packer/build.sh 옵션과 Packer 변수, 릴리스
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # 빌드·릴리스 도구 레퍼런스
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
 
 저장소에 있는 사용자·운영자용 명령을 한곳에 모았습니다. 빌드와 릴리스 흐름 자체는 [Packer 빌드 & 릴리스](/oss/kube-ready-box/operations), 노드 쪽 검증기는 [Readiness 모듈 & Evidence 계약](/oss/kube-ready-box/readiness-modules)에 있습니다.
 
@@ -70,7 +70,7 @@ lastModified: 2026-12-11
 | `restrict_build_egress` | `0` | `1`이면 `00-egress-restrict.sh`가 빌드 egress 제한 |
 | `commit_sha`, `build_id`, `workflow_run`, `box_version` | `unknown`, `local`, `local`, `0.2.3` | 출처 정보(보통 `build.sh`가 `PKR_VAR_*`로 덮어씀) |
 
-`build.sh`에는 sandbox·egress 옵션이 없으므로 `PKR_VAR_sandbox_profile=1`처럼 환경변수로 줍니다. `10-sandbox-runtime.sh`는 gVisor `20261026.0`의 x86_64/aarch64 SHA-256만 코드에 고정하고, 그 밖의 릴리스는 `GVISOR_SHA256`이 없으면 설치 전에 중단합니다. 그래서 sandbox 빌드에서는 `PKR_VAR_gvisor_release=20261026.0`을 함께 지정해야 합니다(기본 `latest`에는 고정 해시가 없음).
+`build.sh`에는 sandbox·egress 옵션이 없으므로 `PKR_VAR_sandbox_profile=1`처럼 환경변수로 줍니다. `10-sandbox-runtime.sh`는 gVisor `20261123.2`(스크립트 기본값)와 rollback 대상 `20261026.0`의 x86_64/aarch64 SHA-256을 코드에 고정하고, 그 밖의 릴리스는 `GVISOR_SHA256`이 없으면 설치 전에 중단합니다. Packer 변수 `gvisor_release`의 기본값 `latest`가 스크립트로 그대로 전달되므로 sandbox 빌드에서는 `PKR_VAR_gvisor_release=20261123.2`를 함께 지정해야 합니다(`latest`에는 고정 해시가 없음).
 
 플러그인은 `virtualbox = 1.1.3`, `vmware = 2.1.4`, `vagrant = 1.1.7`로 정확한 버전에 고정되어 있습니다. CI용 `tools/packer-init.sh`는 `packer init`이 실패하면(VMware 플러그인 다운로드 504) 같은 버전을 `gh release download`로 받아 SHA256SUMS를 확인한 뒤 설치합니다(Linux x86_64 전용).
 
@@ -97,7 +97,7 @@ lastModified: 2026-12-11
 | `sudo tools/box-pkgdb-extract.sh <disk-image> <out-dir>` | vmdk/qcow2/raw 디스크를 읽기 전용으로 마운트해 os-release, dpkg status, rpmdb, 박스 manifest와 허용 목록 단독 바이너리만 꺼냄. 비어 있지 않은 출력 디렉터리는 거부, 호스트당 한 번에 하나(lock) |
 | `tools/box-cve-report.py <summaries-dir> <expected-count> <run-url>` | 박스별 `summary.json`으로 이슈 본문 생성. 종료 0 전부 PASS, 1 FAIL/UNKNOWN/누락, 2 사용법, 3 내부 오류 |
 
-수용된 예외는 `tools/box-cve-scan.trivyignore.yaml`에만 둘 수 있고 환경변수로 바꿀 수 없습니다. 항목은 바이너리 경로로 범위를 좁히고 `expired_at`이 지나면 억제가 풀립니다. v0.3.8 시점 예외 목록은 비어 있습니다.
+수용된 예외는 `tools/box-cve-scan.trivyignore.yaml`에만 둘 수 있고 환경변수로 바꿀 수 없습니다. 항목은 바이너리 경로로 범위를 좁히고 `expired_at`이 지나면 억제가 풀립니다. v0.3.9 시점 예외 목록은 비어 있습니다.
 
 ## release-promote 상태 기계
 

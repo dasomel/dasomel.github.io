@@ -10,7 +10,7 @@ problem: "Each modern data-platform component is easy to deploy in isolation, bu
 solution: "A reproducible k3s-based reference platform using Vagrant, Helm, and Argo CD GitOps, validated through real end-to-end clickstream and PostgreSQL CDC flows"
 ---
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-23
 
 ## Project Overview
 

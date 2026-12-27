@@ -4,12 +4,12 @@ description: 클러스터 엔드포인트 발견, 사설 CA의 로그인 키체�
 project: ClusterDeck
 path: clusterdeck/endpoints
 order: 1455
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck 엔드포인트, CA 신뢰, 서비스 로그인
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
 클러스터를 다시 만들 때마다 반복되는 "주소 찾기 → 인증서 경고 → 초기 비밀번호 꺼내기"를 줄이는 기능들입니다. 모두 Clusters 화면의 Endpoints·Trust 탭에 모여 있습니다. 클러스터 리소스를 만들거나 고치지 않고, 이미 있는 것을 읽기만 합니다.
 
@@ -28,7 +28,7 @@ Connect 또는 **Scan Endpoints**는 Profile의 kubeconfig로 다음 리소스�
 재생성되는 클러스터는 새 self-signed CA를 갖는 경우가 많아 브라우저 경고가 반복됩니다.
 
 - Ingress·ApisixTls 엔드포인트의 TLS Secret에서 `ca.crt`만 가져옵니다. `tls.key`와 다른 필드는 backend에서 버리고 UI로 넘기지 않습니다.
-- SHA-256/SHA-1 지문을 Profile의 `trusted_cas` 기록과 비교해 CA마다 `New` / `Trusted` / `Rotated` 상태를 붙입니다.
+- SHA-256/SHA-1 지문을 Profile의 `trusted_cas` 기록과 비교해 CA마다 `New` / `Trusted` / `Rotated` 상태를 붙입니다(Trust 탭 표시는 **CA Untrusted** / **CA Trusted** / **CA Changed**).
 - 신뢰·교체(Rotated일 때 해지 후 신뢰)·해지는 `security(1)`로 **로그인 키체인**(System 아님)에 SSL 정책 범위로만 적용하며, 매번 macOS 인증 프롬프트가 뜹니다.
 - Trust 탭과 Kubeconfig 화면의 Trusted CAs 탭(전체 Profile)에서 관리합니다.
 - Istio·Gateway API 출처 엔드포인트의 CA는 아직 해석하지 않습니다.

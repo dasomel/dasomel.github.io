@@ -4,12 +4,12 @@ description: profiles.yaml 필드와 기본값, 검증 규칙, kubeconfig 후보
 project: ClusterDeck
 path: clusterdeck/configuration
 order: 1456
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Profile 설정 레퍼런스
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
 Profile은 보통 Clusters 화면의 편집기나 Infrastructure의 Set up cluster로 만들지만, 실제 저장소는 `~/.clusterdeck/profiles.yaml` 한 파일입니다. 이 페이지는 그 파일의 필드, 앱이 적용하는 기본값과 검증 규칙, 그리고 Profile 설정이 닿는 주변 파일을 코드 기준으로 정리합니다.
 
@@ -109,6 +109,22 @@ ClusterDeck이 신뢰를 추가할 때 기록하는 값으로, 직접 편집할 
 
 `provider`(`colima` 또는 `lima`)와 `instance`(인스턴스 이름)입니다. 이 값이 있으면 Connect·Test 전마다 해당 VM의 현재 SSH 주소·포트를 다시 확인합니다. 편집기의 **Detect local VM**으로 Colima/Lima host를 채우면 저장 시 함께 기록됩니다.
 
+## 편집기 섹션과 필드
+
+v0.10.0의 편집기는 Clusters 화면에서 시트로 열리며, 섹션별 입력이 다음 필드가 됩니다.
+
+| 섹션 | 입력 | 필드 |
+|---|---|---|
+| Profile Identity | Profile name, Profile ID(생성 후 변경 불가) | `name`, map 키 |
+| Hosts | Name, Address, Port, User, Identity file(Password 인증이면 비활성), Auth | `hosts[]` |
+| Bastion | **Use a bastion host** | `bastion` |
+| Bootstrap | **Enable password bootstrap**, Retries, Retry delay (seconds) | `bootstrap` |
+| Kubeconfig | **Fetch kubeconfig from this profile**, Remote path(기본 `/etc/kubernetes/admin.conf`), Control plane host, Context name | `kubeconfig` |
+| Networking | Host name mapping(Off / Manage /etc/hosts file entries / Local DNS), Gateway public address | `host_mapping`, `gateway_address` |
+| Single sign-on | SSO username template | `sso_username_template` |
+
+저장하지 않은 변경이 있는 채로 닫으면 버릴지 확인합니다. 저장은 core가 다시 검증하며 그 오류 문구를 그대로 보여줍니다.
+
 ## 검증 규칙
 
 저장(그리고 파일을 읽을 때) 다음 규칙을 적용합니다.
@@ -162,7 +178,7 @@ Clusters 화면에서 Profile을 삭제하면 다음을 함께 정리합니다.
 
 ## 업그레이드·다운그레이드
 
-`docs/COMPATIBILITY.md` 기준으로 업그레이드는 `~/.clusterdeck/`를 지우지 않고, 새 필드는 기본값을 가져 예전 파일을 그대로 읽습니다.
+`docs/COMPATIBILITY.md` 기준으로 업그레이드는 `~/.clusterdeck/`를 지우지 않고, 새 필드는 기본값을 가져 예전 파일을 그대로 읽습니다. v0.10.0의 SwiftUI 전환은 디스크의 Profile·상태 형식을 바꾸지 않았습니다.
 
 - **0.5.0 미만으로 되돌릴 때**: 이전 버전은 `host_mapping`을 모릅니다. ClusterDeck이 `manage_hosts_file`을 계속 함께 쓰므로 Hosts 모드 Profile은 그대로 동작하지만, Local DNS 모드는 Off로 취급됩니다. 0.5.0 마이그레이션 때 남긴 `~/.clusterdeck/profiles.yaml.pre-local-dns.bak`을 복원할 수 있습니다.
 - **0.4.0 미만으로 되돌릴 때**: 격리 kubeconfig(`~/.clusterdeck/kubeconfigs/`)를 쓰지 않으므로 Connect를 다시 눌러 kubeconfig를 가져와야 할 수 있습니다.

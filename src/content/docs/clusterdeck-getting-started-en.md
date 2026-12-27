@@ -1,64 +1,62 @@
 ---
 title: ClusterDeck Getting Started
-description: Installing v0.9.2 (.dmg or from source) and the Profile-oriented SSH/kubeconfig connection flow.
+description: Installing v0.10.0 (.dmg or from source) and the Profile-oriented SSH/kubeconfig connection flow.
 project: ClusterDeck
 path: clusterdeck/getting-started
 order: 1452
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck Getting Started
 
-> Based on ClusterDeck v0.9.2 (released 2026-11-25) · checked 2026-12-11
+> Based on ClusterDeck v0.10.0 (released 2026-12-22) · checked 2026-12-23
 
-The current scope is macOS-first, built with Tauri 2, Rust, React, and TypeScript.
+The current scope is macOS-first and requires **macOS 14 or later**. The app is a Rust core with a native SwiftUI shell (UniFFI).
 
 ## Install
 
 ### Release .dmg
 
-Download the Apple Silicon (`aarch64`) or Intel (`x64`) `.dmg` from the [v0.9.2 release](https://github.com/dasomel/clusterdeck/releases/tag/v0.9.2). Both builds are produced on an Apple Silicon CI runner; per the CHANGELOG's known limitations, the Intel build has not been launched on Intel hardware.
+Download the Apple Silicon (`aarch64`) or Intel (`x64`) `.dmg` from the [v0.10.0 release](https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0). Both builds are produced on an Apple Silicon CI runner (x64 is cross-compiled) and the x64 build has not been run on Intel hardware.
 
-Builds are ad-hoc signed (`signingIdentity: "-"`) with no Apple Developer ID signature or notarization. If macOS shows an "unidentified developer" warning on first launch, right-click the app and choose Open, or copy it to `/Applications` and clear the quarantine attribute:
+Builds are ad-hoc signed (`codesign --sign -` in `scripts/build-app.sh`) with no Apple Developer ID signature or notarization, so macOS shows an "unidentified developer" warning on first launch. On macOS 15 or later, try to open the app once, then click **Open Anyway** in System Settings → Privacy & Security; on macOS 14, right-click the app and choose Open. The repository's `docs/COMPATIBILITY.md` describes copying it to `/Applications` and clearing the quarantine attribute:
 
 ```bash
 xattr -d com.apple.quarantine /Applications/ClusterDeck.app
 ```
 
-File-access permissions such as Documents may need re-granting after an update. New versions are checked at launch and from **ClusterDeck → Check for Updates…** in the menu bar, but downloading and replacing the app stays manual.
+File-access permissions such as Documents may need re-granting after an update. New versions are checked at launch and from **Check for Updates…** in the app menu or menu bar extra, but downloading and replacing the app stays manual.
 
-The app bundle's `Info.plist` declares `NSLocalNetworkUsageDescription` (for discovering cluster nodes and reaching Kubernetes APIs). If macOS asks for local network access, allow it so the app can reach nodes and APIs on private ranges.
+The v0.10.0 bundle's `Info.plist` declares a minimum system version of 14.0 and `NSAppleEventsUsageDescription` (opening Terminal and asking for administrator approval to change `/etc/hosts` and `/etc/resolver`).
+
+Upgrading from 0.9.2 keeps your existing `~/.clusterdeck/`: the on-disk profile and state formats are unchanged.
 
 ### From source
 
-You need Node.js 24 or later, pnpm, and a Rust toolchain.
+You need macOS 14 or later, Xcode (Swift 6), and a Rust toolchain.
 
 ```bash
-pnpm install
-pnpm tauri dev
+make dev        # build ClusterDeck.app and launch it
+make release    # ad-hoc signed .app and .dmg in dist-app/
 ```
 
-Basic validation is a frontend production build plus a Rust backend check. The repository's `make verify` runs `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, and `pnpm build` in order.
-
-```bash
-pnpm build
-cargo check --manifest-path src-tauri/Cargo.toml
-make verify
-```
+The validation gate is `make verify`, which runs `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `swift test`, and the app build in order (CI runs the same stages).
 
 `Makefile` targets (also listed by `make help`):
 
 | Target | Runs |
 |---|---|
-| `install` | `pnpm install` |
-| `dev` | `pnpm tauri dev` (launches the desktop app) |
-| `release` | `pnpm tauri build` (produces the `.app` and `.dmg` bundles, ad-hoc signed) |
-| `verify` | `format` → `lint` → `test` → `build` (the same gate as CI) |
-| `format` / `fmt` | `cargo fmt --check` / apply formatting |
-| `lint` | `cargo clippy --all-targets --all-features -D warnings` |
-| `test` | `cargo test --all-targets --all-features` |
-| `build` | `pnpm build` (frontend assets only, not the app binary) |
-| `clean` | `cargo clean` and removes `dist/` |
+| `dev` | `build`, then launches `dist-app/ClusterDeck.app` |
+| `build` | `scripts/build-app.sh --no-dmg` (release, ad-hoc signed `.app`) |
+| `release` / `dmg` | `scripts/build-app.sh --dmg` (`.app` and `.dmg` for this machine's architecture) |
+| `bindings` | Builds the FFI static library and regenerates the UniFFI Swift bindings |
+| `swift-test` | `bindings`, then `swift test` for the SwiftUI app |
+| `swift-test-ci` | `swift-test` with the same Xcode 16.4 as CI (override the path with `CI_XCODE`) |
+| `verify` | `format` → `lint` → `test` → `swift-test` → `build` |
+| `format` / `fmt` | `cargo fmt --all -- --check` / apply formatting |
+| `lint` | Workspace-wide `cargo clippy --all-targets --all-features -D warnings` |
+| `test` | Workspace-wide `cargo test --all-targets --all-features` |
+| `clean` | `cargo clean` and removes SwiftPM `.build` and `dist-app/` |
 | `evidence` | Runs the verify stages and records only per-stage duration and result in `research/evidence/<YYYY-MM>.jsonl` (no output content) |
 | `research-check` | Validates the `research/evidence` records against their schema |
 
@@ -107,6 +105,6 @@ If a chosen app is later removed, ClusterDeck falls back to the system default a
 
 ## Security notes
 
-Never place real IPs, passwords, private keys, kubeconfigs, bearer tokens, or certificates in public documentation, issues, or screenshots. Bootstrap and password-auth passwords stay only briefly in frontend state and are never stored or logged.
+Never place real IPs, passwords, private keys, kubeconfigs, bearer tokens, or certificates in public documentation, issues, or screenshots. Bootstrap and password-auth passwords stay only briefly in the UI's in-memory state and are never stored or logged.
 
 To remove everything ClusterDeck added: untrust its CAs (Keychain Access or ClusterDeck's Trusted CAs), delete the marker block from `/etc/hosts` and marker files from `/etc/resolver/` if you opted in, then remove the Include line from `~/.ssh/config` and delete `~/.clusterdeck/`. If you used local DNS, see [Name resolution and local DNS](/oss/en/clusterdeck/local-dns) for removing the LaunchAgent.

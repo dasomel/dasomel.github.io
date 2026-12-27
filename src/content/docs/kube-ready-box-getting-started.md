@@ -4,12 +4,12 @@ description: 카탈로그 URL 지정, 호스트별 provider 선택, 멀티 노�
 project: Kube-Ready-Box
 path: kube-ready-box/getting-started
 order: 1402
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Vagrantfile 가이드
 
-> 기준 버전: Kube-Ready-Box v0.3.8 (2026-12-08 릴리스) · 2026-12-11 확인
+> 기준 버전: Kube-Ready-Box v0.3.9 (2026-12-18 릴리스) · 2026-12-23 확인
 
 Vagrantfile에서 Kube-Ready-Box를 불러와 단일 노드와 다중 노드 클러스터를 정의하는 방법입니다.
 
@@ -19,9 +19,9 @@ Vagrant Cloud가 종료되어 박스는 GitHub Release 자산과 GitHub Pages �
 
 | 박스 이름 | 최신 버전 | 사용할 provider |
 |---|---|---|
-| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.8 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/ubuntu-26.04-ext4` / `-xfs` | 0.3.8 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
-| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.6 | Apple Silicon: `vmware_desktop` |
+| `dasomel/ubuntu-24.04-ext4` / `-xfs` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/ubuntu-26.04-ext4` / `-xfs` | 0.3.9 | Apple Silicon: `vmware_desktop`, Intel/AMD: `virtualbox` |
+| `dasomel/rocky-9-ext4` / `-xfs` | 0.1.7 | Apple Silicon: `vmware_desktop` |
 | `dasomel/nixos-kube-ready` | 0.2.5 | macOS: `qemu`(vagrant-qemu), Linux: `libvirt` |
 
 같은 카탈로그 버전에 arm64 `vmware_desktop`과 amd64 `virtualbox` 박스가 함께 들어 있어 Vagrant가 호스트에 맞는 것을 고릅니다. `vagrant box outdated`와 `vagrant box update`도 카탈로그를 통해 동작합니다.
@@ -34,7 +34,7 @@ Vagrant Cloud가 종료되어 박스는 GitHub Release 자산과 GitHub Pages �
 Vagrant.configure("2") do |config|
   config.vm.box = "dasomel/ubuntu-26.04-xfs"
   config.vm.box_url = "https://dasomel.github.io/kube-ready-box/boxes/ubuntu-26.04-xfs.json"
-  config.vm.box_version = ">= 0.3.8"
+  config.vm.box_version = ">= 0.3.9"
   # Apple Silicon은 vmware_desktop(arm64), Intel/AMD는 virtualbox(amd64)
 
   # VMware Desktop 프로바이더 설정

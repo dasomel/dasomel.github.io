@@ -4,12 +4,12 @@ description: Required fields for security and supply-chain exceptions, expiry an
 project: OpenForge
 path: openforge/standards/security-exceptions
 order: 1035
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Security Exception & Waiver Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Exceptions are **controlled risk decisions**, not permanent bypasses.
 
@@ -42,7 +42,7 @@ A single maintainer may approve an emergency exception when no independent revie
 
 ## OpenForge's Own Example
 
-The OpenForge repository records a `pin-project-lite 0.2.19` exception to its Rust dependency cooling check (`scripts/check-cargo-cooling.py`) in its supply-chain document. The record lists the reason (every release from 0.2.7 to 0.2.18 is yanked, so 0.2.19 is the only resolvable version), the affected scope, the approver, the rollback target, and a review/expiry date of 2026-12-16; the CI `--allow` argument carries the same expiry date. Documented, time-bound exceptions are the decision of [ADR-0012](https://github.com/dasomel/openforge/blob/main/docs/adr/0012-document-and-time-bound-intentional-exceptions.md).
+The OpenForge repository records a `pin-project-lite 0.2.19` exception to its Rust dependency cooling check (`scripts/check-cargo-cooling.py`) in its supply-chain document. The record lists the reason (every release from 0.2.7 to 0.2.18 is yanked, so 0.2.19 is the only resolvable version), the affected scope, the approver, the rollback target, and a review/expiry date of 2026-12-16; the CI `--allow` argument carries the same expiry date. Version 0.2.19 reaches the 14-day minimum on that date, so afterwards the check does not fail and only warns to remove the allowance from `ci.yml`. Documented, time-bound exceptions are the decision of [ADR-0012](https://github.com/dasomel/openforge/blob/main/docs/adr/0012-document-and-time-bound-intentional-exceptions.md).
 
 ## Canonical Source
 

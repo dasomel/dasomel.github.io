@@ -1,64 +1,62 @@
 ---
 title: ClusterDeck 시작하기
-description: v0.9.2 설치(.dmg 또는 소스 실행)와 Profile 기반 SSH·kubeconfig 연결 흐름.
+description: v0.10.0 설치(.dmg 또는 소스 실행)와 Profile 기반 SSH·kubeconfig 연결 흐름.
 project: ClusterDeck
 path: clusterdeck/getting-started
 order: 1452
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # ClusterDeck 시작하기
 
-> 기준 버전: ClusterDeck v0.9.2 (2026-11-25 릴리스) · 2026-12-11 확인
+> 기준 버전: ClusterDeck v0.10.0 (2026-12-22 릴리스) · 2026-12-23 확인
 
-현재 범위는 macOS 중심입니다. 개발은 Tauri 2, Rust, React, TypeScript를 사용합니다.
+현재 범위는 macOS 중심입니다. **macOS 14 이상**이 필요합니다. 앱은 Rust core와 SwiftUI 네이티브 셸(UniFFI)로 만듭니다.
 
 ## 설치
 
 ### 릴리스 .dmg
 
-[v0.9.2 릴리스](https://github.com/dasomel/clusterdeck/releases/tag/v0.9.2)에서 Apple Silicon(`aarch64`) 또는 Intel(`x64`)용 `.dmg`를 내려받습니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며, CHANGELOG의 알려진 제약에 따르면 Intel 빌드는 Intel 하드웨어에서 실행 검증되지 않았습니다.
+[v0.10.0 릴리스](https://github.com/dasomel/clusterdeck/releases/tag/v0.10.0)에서 Apple Silicon(`aarch64`) 또는 Intel(`x64`)용 `.dmg`를 내려받습니다. 두 빌드 모두 Apple Silicon CI 러너에서 만들어지며(x64는 크로스 컴파일), Intel 하드웨어에서는 실행 검증되지 않았습니다.
 
-빌드는 ad-hoc 서명(`signingIdentity: "-"`)이고 Apple Developer ID 서명·공증이 없습니다. 첫 실행 시 "확인되지 않은 개발자" 경고가 뜨면 앱을 우클릭 후 열기로 실행하거나, `/Applications`로 복사한 뒤 quarantine 속성을 지웁니다.
+빌드는 ad-hoc 서명(`scripts/build-app.sh`의 `codesign --sign -`)이고 Apple Developer ID 서명·공증이 없습니다. 첫 실행 시 "확인되지 않은 개발자" 경고가 뜹니다. macOS 15 이상에서는 앱을 한 번 열어 본 뒤 시스템 설정 → 개인정보 보호 및 보안에서 **그래도 열기**를 누르고, macOS 14에서는 앱을 우클릭해 열기를 선택합니다. 저장소의 `docs/COMPATIBILITY.md`는 `/Applications`로 복사한 뒤 quarantine 속성을 지우는 방법을 안내합니다.
 
 ```bash
 xattr -d com.apple.quarantine /Applications/ClusterDeck.app
 ```
 
-업데이트 후 Documents 같은 파일 접근 권한을 다시 허용해야 할 수 있습니다. 새 버전은 실행 시 확인되고 메뉴바 **ClusterDeck → Check for Updates…**로도 확인할 수 있지만, 내려받기와 교체는 직접 합니다.
+업데이트 후 Documents 같은 파일 접근 권한을 다시 허용해야 할 수 있습니다. 새 버전은 실행 시 확인되고 앱 메뉴나 메뉴 막대 항목의 **Check for Updates…**로도 확인할 수 있지만, 내려받기와 교체는 직접 합니다.
 
-앱 번들의 `Info.plist`는 `NSLocalNetworkUsageDescription`(클러스터 노드 탐색과 Kubernetes API 연결용)을 선언합니다. macOS가 로컬 네트워크 접근을 물으면 허용해야 사설 대역의 노드와 API에 닿습니다.
+v0.10.0 번들의 `Info.plist`는 최소 시스템 버전 14.0과 `NSAppleEventsUsageDescription`(Terminal 열기, `/etc/hosts`·`/etc/resolver` 변경을 위한 관리자 승인)을 선언합니다.
+
+0.9.2에서 올릴 때는 디스크의 Profile·상태 형식이 같아 기존 `~/.clusterdeck/`를 그대로 씁니다.
 
 ### 소스 실행
 
-Node.js 24 이상, pnpm, Rust 툴체인이 필요합니다.
+macOS 14 이상, Xcode(Swift 6), Rust 툴체인이 필요합니다.
 
 ```bash
-pnpm install
-pnpm tauri dev
+make dev        # ClusterDeck.app을 빌드해 실행
+make release    # ad-hoc 서명한 .app과 .dmg를 dist-app/에 생성
 ```
 
-기본 검증은 frontend production build와 Rust backend check입니다. 저장소의 `make verify`는 `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `pnpm build`를 차례로 실행합니다.
-
-```bash
-pnpm build
-cargo check --manifest-path src-tauri/Cargo.toml
-make verify
-```
+검증 관문은 `make verify`이며 `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `swift test`, 앱 빌드를 차례로 실행합니다(CI도 같은 단계).
 
 `Makefile` 타깃(`make help`로도 볼 수 있음):
 
 | 타깃 | 실행 내용 |
 |---|---|
-| `install` | `pnpm install` |
-| `dev` | `pnpm tauri dev` (데스크톱 앱 실행) |
-| `release` | `pnpm tauri build` (`.app`·`.dmg` 번들 생성, ad-hoc 서명) |
-| `verify` | `format` → `lint` → `test` → `build` (CI와 같은 관문) |
-| `format` / `fmt` | `cargo fmt --check` / 포맷 적용 |
-| `lint` | `cargo clippy --all-targets --all-features -D warnings` |
-| `test` | `cargo test --all-targets --all-features` |
-| `build` | `pnpm build` (frontend 자산만, 앱 바이너리 아님) |
-| `clean` | `cargo clean`, `dist/` 삭제 |
+| `dev` | `build` 후 `dist-app/ClusterDeck.app` 실행 |
+| `build` | `scripts/build-app.sh --no-dmg` (release, ad-hoc 서명 `.app`) |
+| `release` / `dmg` | `scripts/build-app.sh --dmg` (현재 아키텍처의 `.app`·`.dmg`) |
+| `bindings` | FFI 정적 라이브러리를 빌드하고 UniFFI Swift 바인딩 재생성 |
+| `swift-test` | `bindings` 후 SwiftUI 앱의 `swift test` |
+| `swift-test-ci` | CI와 같은 Xcode 16.4로 `swift-test` (`CI_XCODE`로 경로 지정) |
+| `verify` | `format` → `lint` → `test` → `swift-test` → `build` |
+| `format` / `fmt` | `cargo fmt --all -- --check` / 포맷 적용 |
+| `lint` | workspace 전체 `cargo clippy --all-targets --all-features -D warnings` |
+| `test` | workspace 전체 `cargo test --all-targets --all-features` |
+| `clean` | `cargo clean`, SwiftPM `.build`, `dist-app/` 삭제 |
 | `evidence` | verify 단계를 돌리며 단계별 소요 시간·결과만 `research/evidence/<YYYY-MM>.jsonl`에 기록(출력 내용은 남기지 않음) |
 | `research-check` | `research/evidence` 기록을 스키마로 검증 |
 
@@ -107,6 +105,6 @@ Settings(`⌘,`)에서 URL을 열 브라우저와 SSH 세션·VM shell을 열 �
 
 ## 보안 주의
 
-실제 IP, password, private key, kubeconfig, bearer token, certificate를 공개 문서·이슈·스크린샷에 포함하지 않습니다. bootstrap·password 인증용 비밀번호는 frontend 상태에만 잠시 두고 저장·로그 출력을 하지 않습니다.
+실제 IP, password, private key, kubeconfig, bearer token, certificate를 공개 문서·이슈·스크린샷에 포함하지 않습니다. bootstrap·password 인증용 비밀번호는 UI의 메모리 상태에만 잠시 두고 저장·로그 출력을 하지 않습니다.
 
 ClusterDeck이 추가한 것을 모두 지우려면 키체인에서 신뢰한 CA를 해지하고(Keychain Access 또는 ClusterDeck의 Trusted CAs), opt-in했다면 `/etc/hosts`의 마커 블록과 `/etc/resolver/`의 마커 파일을 지운 뒤, `~/.ssh/config`의 Include 줄과 `~/.clusterdeck/`를 삭제합니다. 로컬 DNS를 썼다면 LaunchAgent 제거 절차는 [이름 해석과 로컬 DNS](/oss/clusterdeck/local-dns)를 봅니다.

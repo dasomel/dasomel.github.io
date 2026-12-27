@@ -4,12 +4,12 @@ description: 하위 저장소가 PR로 게시한 검증 상태를 공식 포트�
 project: OpenForge
 path: openforge/portfolio
 order: 1041
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 포트폴리오 컨트롤 플레인
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge는 OSS 포트폴리오의 엔지니어링 상태를 **리뷰 가능하고 증거에 기반한 컨트롤 플레인**으로 관리합니다. 각 저장소는 자신의 구현에 대한 권위 소스로 남고, OpenForge는 상태 업데이트가 리뷰·병합된 뒤의 **공식 교차 프로젝트 상태**를 기록합니다.
 
@@ -30,7 +30,7 @@ merge = official portfolio state
 dashboard / dependency graph / site data
 ```
 
-하위 저장소의 코드 병합이 곧 기능 완료는 아닙니다. 해당 기능에 필요한 증거 등급이 통과한 뒤에 상태를 게시합니다. 스키마는 저장소가 실제로 가진 증거를 보고하도록 허용하며, 초록색 상태를 얻으려고 더 강한 증거 등급을 지어내서는 안 됩니다. 하위 저장소는 `templates/workflows/publish-openforge-status.yml`로 상태 PR을 열거나, OpenForge의 재사용 워크플로 `publish-project-status.yml`을 호출할 수 있습니다(입력과 필요한 토큰은 [워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows)). 반영 단계의 `apply-portfolio-status.py`는 `evidence.ci`가 pass가 아닌 payload를 기본적으로 거부합니다.
+하위 저장소의 코드 병합이 곧 기능 완료는 아닙니다. 해당 기능에 필요한 증거 등급이 통과한 뒤에 상태를 게시합니다. 스키마는 저장소가 실제로 가진 증거를 보고하도록 허용하며, 초록색 상태를 얻으려고 더 강한 증거 등급을 지어내서는 안 됩니다. 하위 저장소는 `templates/workflows/publish-openforge-status.yml`로 상태 PR을 열거나, OpenForge의 재사용 워크플로 `publish-project-status.yml`을 호출할 수 있습니다(입력과 필요한 토큰은 [워크플로·자동화 레퍼런스](/oss/openforge/reference/workflows)). 재사용 워크플로는 프로젝트별로 열린 자동화 PR 하나를 갱신합니다. 반영 단계의 `apply-portfolio-status.py`는 `evidence.ci`가 pass가 아닌 payload를 기본적으로 거부합니다.
 
 ## 생명주기
 
@@ -51,6 +51,7 @@ planned → designing → implementing → verifying → implemented → adopted
 | `dashboard.json` | 생성된 대시보드 데이터 (`openforge-dashboard/v1`) |
 | `maintenance.json` | 유지보수 소유자, 전략적 역할, 영향 범위, 출구 경로 |
 | `capability-ownership.json` | 기능 소유 관계 |
+| `version-matrix.json` | 저장소별 버전·Kubernetes 지원 범위·격차 색인 ([업그레이드 표준](/oss/openforge/standards/upgrade-compatibility)) |
 | `agent-audit.json` | 저장소별 에이전트 엔지니어링 감사 결과와 스킬 인벤토리 |
 | `skill-catalog.json` | 에이전트 스킬 참조 카탈로그 ([에이전트 스킬](/oss/openforge/standards/agent-skills)) |
 | `external-contributions.json` | 외부 기여자의 공개 토론·기여 기록 |
@@ -61,7 +62,7 @@ planned → designing → implementing → verifying → implemented → adopted
 
 ## 현재 레지스트리 요약
 
-`projects.json`(updated_at 2026-11-22)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, Kairos 13개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
+`projects.json`(updated_at 2026-12-22)에는 OpenForge, Narwhal, KubeMetal, Beluga, kube-ready-box, nfs-quota-agent, ldapium, ClusterDeck, eGovFrame Launcher, Siqoq, CKA Lab, dasomel.github.io, Kairos 13개 프로젝트가 등록되어 있습니다. 2026-10-15에 Beluga Manager는 Beluga로, Narwhal Portal은 Narwhal로 통합되었습니다. 포트폴리오 요약 값은 다음과 같습니다.
 
 | 항목 | 값 |
 |---|---|
@@ -77,6 +78,8 @@ planned → designing → implementing → verifying → implemented → adopted
 `generate-portfolio.py`는 레지스트리에서 `docs/portfolio-dashboard.md`, `docs/portfolio-architecture.md`(관계 Mermaid 그래프), `docs/portfolio-impact.md`(영향 순위와 표준별 영향 범위)를 생성하고, CI는 `--check`로 생성물이 낡지 않았는지 확인합니다. 영향 순위의 점수는 관계 간선의 영향도(high 3, medium 2, low 1)를 양 끝 프로젝트에 더한 조정 지표이며 제품 품질 점수가 아닙니다.
 
 `--check-freshness`는 상태와 보안 준비도 증거의 관측일이 90일을 넘으면 낡은 것으로 보고 실패하고, 만료 14일 전부터는 경고만 냅니다. 이 검사는 매주 예약 워크플로로도 돌며, PR CI에서는 경고 전용입니다.
+
+레지스트리와 온톨로지에서 생성한 읽기용 위키는 저장소 `wiki/`에 있습니다. 프로젝트 상태 게시 PR은 위키도 함께 다시 생성합니다([온톨로지](/oss/openforge/ontology)).
 
 ## 기능 소유권
 

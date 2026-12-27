@@ -6,7 +6,7 @@ tags: ["Container Registry", "Multi-Arch", "ARM64", "Security"]
 order: 3
 type: "fork"
 featured: false
-problem: "Harbor lacks official ARM architecture support, unusable on ARM-based Kubernetes clusters"
+problem: "At fork time official Harbor images lacked ARM support, making them unusable on ARM-based Kubernetes clusters"
 solution: "Configured multi-architecture build pipeline to generate ARM-compatible images"
 ---
 
@@ -20,11 +20,11 @@ This project is a **fork of the official Harbor repository** with added multi-ar
 
 ## Why This Fork?
 
-The official Harbor only officially supports AMD64 architecture, making it difficult to use in ARM64-based environments (Apple Silicon, AWS Graviton, etc.). This fork aims to:
+Before v2.16.0, official Harbor only officially supported the AMD64 architecture, making it difficult to use in ARM64-based environments (Apple Silicon, AWS Graviton, etc.). This fork set out to:
 
 - Enable Harbor to run on various platforms with native ARM64 support
 - Apply latest security standards (SBOM, SLSA, Cosign)
-- Maintain continuous synchronization with official releases
+- Maintain continuous synchronization with official releases (ended 2026-11-21)
 
 ## Key Modifications
 
@@ -40,7 +40,7 @@ The official Harbor only officially supports AMD64 architecture, making it diffi
 
 ### CI/CD Improvements
 - **GitHub Actions Workflow Optimization**: Build triggers based on release tags
-- **Automatic Upstream Sync**: Auto-resolve merge conflicts for fork-specific files
+- **Automatic Upstream Sync**: Auto-resolve merge conflicts for fork-specific files (disabled at retirement)
 - **ghcr.io Image Registry**: Using GitHub Container Registry instead of Docker Hub
 
 ## Build Pipeline
@@ -83,12 +83,14 @@ cosign verify ghcr.io/dasomel/goharbor/harbor-core:latest \
 
 ## Upstream Synchronization
 
-This fork is automatically synchronized with the official Harbor repository. Upstream changes are synced automatically, while fork-specific modifications are managed separately.
+Until its retirement this fork was automatically synchronized with the official Harbor repository, with fork-specific modifications managed separately. The `Sync Upstream` and `Sync Release Tags` workflows are now disabled, so upstream changes are no longer pulled in.
 
 | Version | AMD64 | ARM64 | Upstream |
 |---------|-------|-------|----------|
 | v2.15.x | ✅ | ✅ | goharbor/harbor v2.15 (v2.15.0–v2.15.4) |
 | v2.16+ | — | — | official Harbor ships amd64 and arm64 |
+
+The exception is `harbor-exporter`, which has no arm64 build in the v2.15.x tagged releases (the upstream Dockerfile for those sources hardcodes `GOARCH=amd64`, so it was skipped).
 
 The last release is **v2.15.4** (2026-11-01). The tags confirmed on GHCR are `v2.15.0` through `v2.15.4`; since v2.15.2 the internal cache image is Valkey (`valkey-photon`) instead of Redis. v2.15.5 was not built for arm64 because the 2.15 line's base image (`goharbor/photon:5.0-legacy`) became amd64-only.
 

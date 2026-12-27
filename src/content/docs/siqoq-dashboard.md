@@ -4,12 +4,12 @@ description: siqoq ui serve가 띄우는 읽기 전용 대시보드의 화면, A
 project: Siqoq
 path: siqoq/dashboard
 order: 1705
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Siqoq 로컬 웹 대시보드
 
-> 기준 버전: Siqoq main ce73e0a (2026-12-07) · 2026-12-11 확인
+> 기준 버전: Siqoq main 6edac62 (2026-12-21) · 2026-12-23 확인
 
 `siqoq ui serve`는 표준 라이브러리 `http.server`의 `ThreadingHTTPServer`로 읽기 전용 대시보드를 띄웁니다. 추가 의존성이 없어 base install에서 바로 쓸 수 있고, 화면의 값은 모두 같은 프로세스의 capability·fleet·scenario·skill 모듈에서 읽은 실제 데이터입니다.
 

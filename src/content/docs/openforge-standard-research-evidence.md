@@ -4,12 +4,12 @@ description: 일상 개발 중 재현 가능한 엔지니어링 증거를 보존
 project: OpenForge
 path: openforge/standards/research-evidence
 order: 1054
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 연구 증거 수집
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge 프로젝트는 일상 개발 중에 재현 가능한 엔지니어링 증거를 보존해, 나중의 실증 분석·기술 보고서·논문을 사후 재구성이 아니라 이력 데이터로 만들 수 있게 합니다.
 

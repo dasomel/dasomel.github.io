@@ -4,12 +4,12 @@ description: NFS server node preparation, filesystem quota prerequisites, Helm d
 project: NFS Quota Agent
 path: nfs-quota-agent/getting-started
 order: 1303
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Installation & Setup
 
-> Based on nfs-quota-agent v0.6.0 (released 2026-11-14) · checked 2026-12-11
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
 
 How to deploy NFS Quota Agent to an NFS server node and confirm that quotas are actually enforced.
 
@@ -17,7 +17,7 @@ How to deploy NFS Quota Agent to an NFS server node and confirm that quotas are 
 
 - The agent must run on the **actual NFS server node**, not on an NFS client.
 - The export must live on XFS, ext4 or Btrfs with quota support.
-- Kubernetes: the README lists v1.20+, but the `QuotaPolicy` CRD's validation rules use CEL `quantity()` (Kubernetes 1.29+). The repository's compatibility record lists k3s 1.35 and 1.36 as verified.
+- Kubernetes v1.29+: the validation rules of the `QuotaPolicy` CRD, which the chart always installs, use CEL `quantity()`. The repository's compatibility record lists kind 1.32, kind 1.37 (XFS only) and k3s 1.34–1.36 as verified.
 - Architectures: linux/amd64 and linux/arm64 are recorded as verified.
 
 ### Filesystem Preparation
@@ -27,10 +27,11 @@ How to deploy NFS Quota Agent to an NFS server node and confirm that quotas are 
 findmnt -T /data -o TARGET,FSTYPE,OPTIONS
 ```
 
-**XFS** — mount with `prjquota`.
+**XFS** — mount with `prjquota`. XFS reads quota options only on a fresh mount, so `mount -o remount,prjquota` reports success and changes nothing.
 
 ```bash
-mount -o remount,prjquota /data
+umount /data
+mount -o prjquota /dev/sdb1 /data
 # /etc/fstab
 /dev/sdb1  /data  xfs  defaults,prjquota  0 0
 ```
@@ -41,6 +42,14 @@ mount -o remount,prjquota /data
 umount /data
 tune2fs -O project,quota /dev/sdb1
 mount -o prjquota /dev/sdb1 /data
+```
+
+Do not use `remount,prjquota` on ext4 either (the option shows up in the mount table but nothing is enforced). If the filesystem already has the project feature and is mounted without the option, `quotaon -P /data` turns enforcement on until the next mount.
+
+The agent pod keeps its own mount of the export, so unmounting and remounting on the host while it runs looks successful but does not turn enforcement on. Before unmounting, uninstall the release or take the node out of its `nodeSelector`, then install it again afterwards. Ask the kernel rather than reading mount options.
+
+```bash
+xfs_quota -x -f -c 'state -p' /data   # XFS and ext4: expect "Enforcement: ON"
 ```
 
 On minimal kernels the `quota_tree` and `quota_v2` modules may live in a separate package (for example `linux-modules-extra`). If an ext4 mount fails, check `dmesg` and the kernel modules before assuming filesystem corruption. ext4 hard limits are also not enforced for a root writer (`CAP_SYS_RESOURCE`), so keep `root_squash` (the default) on the export and run workloads as non-root.
@@ -70,7 +79,7 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 ```
 
 - Without the `pod-security.kubernetes.io/enforce=privileged` label on the namespace, the install succeeds but no pods are created. For the privilege requirements and Kyverno/Gatekeeper exemptions, see [Security & Release Verification](/oss/en/nfs-quota-agent/security).
-- The image is `ghcr.io/dasomel/nfs-quota-agent`; the tag defaults to the chart's `appVersion` (0.6.0).
+- The image is `ghcr.io/dasomel/nfs-quota-agent`; the tag defaults to the chart's `appVersion` (0.7.0).
 - `nodeSelector` (default `nfs-server: "true"`) cannot be empty; rendering fails if it is.
 - The container runs `privileged: true` to execute quota commands and mounts the export, `/dev`, `/etc/projects`, `/etc/projid` and the state directory (`/var/lib/nfs-quota-agent`) via hostPath.
 - When upgrading from an older Deployment-based release, `helm upgrade` deletes the Deployment and creates the DaemonSet.
@@ -88,6 +97,7 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 | `kubeAPI.qps` / `kubeAPI.burst` | unset | When unset, the binary defaults of 50/100 apply |
 | `image.digest` | `""` | Pin the image by digest (`tag` ignored when set) |
 | `webUI.enabled` / `webUI.addr` | `false` / `:8080` | Web UI |
+| `webUI.auth.existingSecret` | `""` | Existing Secret holding the Web UI API Bearer token; empty means no authentication |
 | `audit.enabled` | `false` | Audit log (`/var/log/nfs-quota-agent/audit.log`) |
 | `cleanup.enabled` / `cleanup.dryRun` | `false` / `true` | Automatic orphan cleanup, dry-run by default |
 | `history.enabled` | `false` | Usage history (5m interval, 720h retention) |
@@ -124,14 +134,14 @@ Here `/data/default/my-pvc` is translated to `/export/default/my-pvc` inside the
 
 ## 3. Air-gapped Installation
 
-Every tagged release also ships `nfs-quota-agent-<tag>-offline.tar.gz` (for v0.6.0, `nfs-quota-agent-v0.6.0-offline.tar.gz`) for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
+Every tagged release also ships `nfs-quota-agent-<tag>-offline.tar.gz` (for v0.7.0, `nfs-quota-agent-v0.7.0-offline.tar.gz`) for clusters without outbound network access. It contains the multi-arch image as an OCI archive, the packaged Helm chart, `hack/verify-release.py` and `hack/compatibility-matrix.json`; the release manifest and the bundle are cosign-signed.
 
 ```bash
 # Use a separately obtained, trusted checkout — not the verifier inside the bundle
-git clone --depth 1 --branch v0.6.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
+git clone --depth 1 --branch v0.7.0 https://github.com/dasomel/nfs-quota-agent.git /tmp/nqa-verify
 
 python3 /tmp/nqa-verify/hack/verify-release.py \
-  --bundle nfs-quota-agent-v0.6.0-offline.tar.gz \
+  --bundle nfs-quota-agent-v0.7.0-offline.tar.gz \
   --manifest release-manifest.json \
   --trusted-root /tmp/nqa-verify/hack/sigstore-trusted-root.json \
   --require-signatures
@@ -158,6 +168,8 @@ btrfs qgroup show -re /data              # Btrfs
 # 4) Write past the limit (10Gi PVC example)
 kubectl exec -it <pod> -- dd if=/dev/zero of=/data/test bs=1M count=15000
 ```
+
+If limits are not enforced, a v0.7.0 agent pod does not become Ready and PVs are `failed` (`LimitsNotEnforced`).
 
 You need an `applied` status, a positive `nfs.io/enforced-limit-bytes`, a matching server-side report, and a write that fails near the limit.
 

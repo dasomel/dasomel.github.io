@@ -4,12 +4,12 @@ description: OpenForge templates/ 디렉터리의 실제 구조와 프로젝트 
 project: OpenForge
 path: openforge/templates
 order: 1004
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 템플릿 카탈로그 (Templates)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 템플릿은 의도적으로 **보수적인 시작점**입니다. 버전, 권한, 경로, 명령, 도메인, 이미지, 신원, 생태계별 통제를 프로젝트에 맞게 조정해야 하며, 범용 drop-in 설정으로 다루지 않습니다([ADR-0010](https://github.com/dasomel/openforge/blob/main/docs/adr/0010-reusable-templates-are-adaptable-baselines.md)).
 
@@ -82,7 +82,7 @@ templates/
 | 공급망·툴체인 | `verify-supply-chain.sh`, `verify-toolchain.sh`, `check-mutable-inputs.py` |
 | 브랜치 보호 | `plan-branch-protection.sh`, `check-branch-protection.sh` |
 | ADR·문서 | `validate-adrs.sh`, `validate-doc-impact.py` |
-| 포트폴리오 | `audit-portfolio.py`, `generate-portfolio.py`, `apply-portfolio-status.py`, `validate-portfolio-maintenance.py`, `validate-external-contributions.py` |
+| 포트폴리오 | `audit-portfolio.py`, `generate-portfolio.py`, `apply-portfolio-status.py`, `validate-portfolio-maintenance.py`, `validate-external-contributions.py`, `check-version-matrix.py` |
 | 에이전트 계약 감사 | `audit-agent-engineering.py`, `audit-agent-skills.py`, `audit-instruction-debt.py`, `swallowed_failure_detector.py`, `generate-agent-audit-matrix.py`, `validate-behaviors.sh`, `audit-agent-behaviors.py`(폐기 예정 호환 진입점) |
 | 에이전트 trace·평가 | `record-agent-event.py`, `evaluate-agent-trace.py`, `compare-agent-evals.py`, `agent-eval-gate.py`, `bind-agent-verification.py`, `check-agent-trace-requirement.py`, `check-agent-trace-evidence.py`, `compare-agent-harness-runs.py`, `agent_behavior_metric.py`·`agent_operational_metric.py`(감사 엔진용 모듈) |
 | 스킬 | `skill-install.py`, `validate-skill-catalog.py` |

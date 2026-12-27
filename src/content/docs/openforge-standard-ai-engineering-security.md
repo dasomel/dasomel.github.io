@@ -4,12 +4,12 @@ description: AI 에이전트 입력의 신뢰 경계, 권한 최소화, 프롬�
 project: OpenForge
 path: openforge/standards/ai-engineering-security
 order: 1028
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # AI 지원 엔지니어링 보안 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 AI 코딩 에이전트, LLM 도구, 생성된 지침은 **실행 권한을 가진 엔지니어링 입력**입니다. Issue, 저장소, 문서, 모델에서 왔다는 이유만으로 신뢰하지 않습니다. 이 원칙은 [ADR-0004](/oss/openforge/adr)로 기록되어 있습니다.
 

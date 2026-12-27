@@ -4,12 +4,12 @@ description: A predictable OSS repository layout, paired English/Korean root doc
 project: OpenForge
 path: openforge/standards/repository
 order: 1011
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Repository Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 An OpenForge-based project starts from a predictable, maintainable repository layout. New contributors should understand how to build, test, secure, and govern the project without reverse-engineering implicit conventions.
 

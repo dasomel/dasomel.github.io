@@ -4,12 +4,12 @@ description: Local Vagrant requirements, what up.sh does, environment variables,
 project: Narwhal
 path: narwhal/installation
 order: 1109
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Installation & Configuration
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
 This page collects the commands and configuration keys needed to install and reach a local (Vagrant) cluster. For Kakao Cloud see [Kakao Cloud Deployment](/oss/narwhal/kakao-cloud), and for the air-gap bundle see [Day-2 Operations & DR](/oss/narwhal/operations).
 
@@ -18,6 +18,7 @@ This page collects the commands and configuration keys needed to install and rea
 | Item | Details |
 |---|---|
 | Vagrant | 2.4 or later |
+| Node OS | Ubuntu 24.04 or 26.04 only (the apt-based node scripts stop before changing anything on other OSes) |
 | Hypervisor | VMware Fusion on Apple Silicon (arm64) with the `vagrant-vmware-desktop` plugin (the only validated local path) |
 | Base box | `dasomel/ubuntu-26.04-xfs` 0.3.1 |
 | Host RAM | 48GB+ for HA (VMs total 42GB, 18 vCPU); single defaults to 24GB / 10 vCPU |
@@ -31,6 +32,7 @@ The Vagrantfile still has VirtualBox blocks, but that path has not been run by t
 git clone https://github.com/dasomel/narwhal.git && cd narwhal
 
 # Build the host-architecture binary and chart bundle once (amd64 / linux/amd64 on Intel)
+# Remove old chart .tgz files before rebuilding an existing bundle
 AIRGAP_ARCH=arm64 scripts/airgap/07-save-binaries.sh
 AIRGAP_ARCH=linux/arm64 scripts/airgap/03-save-helm-charts.sh
 
@@ -41,6 +43,8 @@ vagrant ssh master-1 -c "kubectl get nodes"
 vagrant destroy -f
 ```
 
+When a bundle is rebuilt in place, old chart `.tgz` files are not pruned and the install scripts take the first match in glob order, normally the oldest. On a new cluster `trivy-server` stays in CrashLoopBackOff until the Trivy DB has been copied into Harbor; the manual Job in [Day-2 Operations & DR](/oss/en/narwhal/operations) fills it at once.
+
 ### What `scripts/up.sh` Does
 
 Rather than calling `vagrant up` as is, it is a wrapper that checks each VM and retries.
@@ -48,6 +52,8 @@ Rather than calling `vagrant up` as is, it is a wrapper that checks each VM and 
 - A `not created` VM gets `vagrant up <vm>`, a running VM that is not yet a Ready node gets `vagrant provision <vm>`, and a Ready node is skipped. The provisioning scripts are idempotent, so re-running converges.
 - When VMware NAT DHCP hands two VMs the same address, `vagrant ssh` reaches the wrong VM, so the script detects duplicate NAT addresses and runs `vagrant reload --no-provision` on one of them. It checks master-1 over the host-only address (`192.168.56.10`).
 - If it finds an interrupted `dpkg` (a non-empty `/var/lib/dpkg/updates`), it runs `dpkg --configure -a` first.
+- It checks the `/var/lib/narwhal/phase1-complete` marker on every node. A Ready node that answers SSH but lacks the marker is re-provisioned, and Phase 2 starts only when every node has it. Clusters built before v1.6.0 have no marker, so the first `up.sh` re-runs Phase 1.
+- If master-1 is `not created` while the dedicated NFS disk file still holds data from a previous cluster, it stops before touching any VM.
 - Once every node is Ready, it runs Phase 2 (the `phase2-platform` provisioner) itself. Only a Phase 2 that passes end to end writes the `/var/lib/narwhal/phase2-complete` marker on master-1; without the marker it tries again.
 - On macOS it warns about two things before starting. If host sleep is on and `caffeinate` is not running, it warns about mesh certificate expiry; if Local Network Privacy blocks the terminal app from reaching the VMs, it names the setting and exits (code 2).
 - `scripts/ops/check-vm-disk.sh` only warns about VM disk growth and free host space.
@@ -77,17 +83,19 @@ Rather than calling `vagrant up` as is, it is a wrapper that checks each VM and 
 | `NARWHAL_SINGLE_MEMORY_MB` | `24576` | Single VM memory (MB) |
 | `NARWHAL_NFS_DISK_GB` | `200` | Size of master-1's dedicated NFS disk (GB, applied only at creation). `0` creates none |
 | `NARWHAL_NFS_DISK_ALLOW_DELETE` | unset | `yes-delete-the-nfs-disk` is required to use `NARWHAL_NFS_DISK_GB=0` on a master-1 that already has the disk |
+| `NARWHAL_NFS_REUSE_DISK` | unset | `yes-reuse-previous-cluster-data` deliberately reuses data left on the NFS disk |
+| `NARWHAL_ALLOW_UNSUPPORTED_OS` | unset | `1` warns and continues on an unsupported OS |
 | `AIRGAP` | `0` | `1` installs from the bundle (APT `file://`, chart tarballs, mirror registry) |
 | `AIRGAP_ARCH_SUFFIX` | `arm64` | Bundle architecture to mount |
 | `AIRGAP_REGISTRY` | `192.168.56.1:5001` | Mirror registry the guests reach. It is 5001 because the macOS AirPlay Receiver holds 5000 |
 
-Fixed values include Kubernetes `1.35` (patch `1.35.7`), Pod CIDR `10.244.0.0/16`, Service CIDR `10.96.0.0/12`, API VIP `192.168.56.100` (interface `eth1`), NFS export `/srv/nfs/k8s`, masters at 2 vCPU / 6GB, and workers at 8GB.
+Fixed values include Kubernetes `1.38` (patch `1.38.0`), Pod CIDR `10.244.0.0/16`, Service CIDR `10.96.0.0/12`, API VIP `192.168.56.100` (interface `eth1`), NFS export `/srv/nfs/k8s`, masters at 2 vCPU / 6GB, and workers at 8GB.
 
 ## 4. Provisioning Order
 
 **Phase 1** runs as Vagrant provisioners.
 
-- Every node: `01-prerequisites` → `02-containerd` → `03-k8s-install` → `06-boot-heal-install` (reboot self-healing units)
+- Every node: `07-phase1-marker clear` → `01-prerequisites` → `02-containerd` → `03-k8s-install` → `06-boot-heal-install` (reboot self-healing units). Each role ends with `07-phase1-marker set`
 - master-1: `00-kube-vip` → `01-nfs-server` → `02-init-cluster` → `03-cni-install` → `04-addons` → `05-nfs-quota-agent`
 - master-2 and 3: `00-kube-vip` → `02-join-control-plane` → `10-dnsmasq`
 - Workers: `02-join-worker` (joins through the VIP) → `10-worker-dns`

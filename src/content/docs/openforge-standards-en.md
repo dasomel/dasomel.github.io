@@ -4,12 +4,12 @@ description: Browse the 42 OpenForge engineering standards by foundation, change
 project: OpenForge
 path: openforge/standards
 order: 1003
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Engineering Standards
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge standards define **verifiable engineering outcomes** rather than mandating a technology stack. Each project chooses the implementation that fits its environment and threat model, and records intentional deviations as ADRs. This portal covers 42 standards from the repository's `docs/`.
 
@@ -76,6 +76,7 @@ OpenForge standards define **verifiable engineering outcomes** rather than manda
 - [Portfolio Control Plane](/oss/en/openforge/portfolio) — per-repository verified status and the 35-metric standards audit
 - [Ontology](/oss/en/openforge/ontology) — concept/relationship graph and impact queries
 - [Reference Implementation Metrics](/oss/en/openforge/reference/metrics) — reference project scorecard
+- [Portfolio Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md) — portfolio version matrix and upgrade procedure (see the [upgrade standard](/oss/en/openforge/standards/upgrade-compatibility))
 
 ## Canonical Source
 

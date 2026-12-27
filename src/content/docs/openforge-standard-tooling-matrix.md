@@ -4,12 +4,12 @@ description: 언어·영역별 OpenForge 기본 도구와 최소 CI 검사, 도�
 project: OpenForge
 path: openforge/standards/tooling-matrix
 order: 1016
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 엔지니어링 도구 매트릭스
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 이 매트릭스는 OpenForge의 **기본값**입니다. 언어, 프레임워크, 운영 제약상 타당하면 다른 도구를 선택할 수 있으며, 중요한 이탈은 ADR로 기록합니다.
 

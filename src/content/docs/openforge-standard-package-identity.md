@@ -4,12 +4,12 @@ description: 타이포스쿼팅·의존성 혼동·네임스페이스 탈취에 
 project: OpenForge
 path: openforge/standards/package-identity
 order: 1025
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 패키지 및 산출물 신원 표준
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 패키지 이름, 네임스페이스, 게시자(publisher) 신원은 **공급망 신뢰 모델의 일부**입니다.
 

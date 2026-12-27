@@ -4,12 +4,12 @@ description: OpenForge 엔지니어링 표준 42개를 기반, 변경, 보안·�
 project: OpenForge
 path: openforge/standards
 order: 1003
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 엔지니어링 표준 체계 (Standards)
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 OpenForge 표준은 특정 기술 스택을 강제하기보다 **검증 가능한 엔지니어링 결과**를 정의합니다. 각 프로젝트는 자신의 환경과 위협 모델에 맞는 구현을 선택하고, 의도적 이탈은 ADR로 기록합니다. 이 포털은 저장소 `docs/`의 표준 42개를 다룹니다.
 
@@ -76,6 +76,7 @@ OpenForge 표준은 특정 기술 스택을 강제하기보다 **검증 가능�
 - [포트폴리오 컨트롤 플레인](/oss/openforge/portfolio) — 저장소별 검증 상태와 35개 표준 메트릭 감사
 - [온톨로지](/oss/openforge/ontology) — 개념·관계 그래프와 영향 질의
 - [레퍼런스 구현 메트릭](/oss/openforge/reference/metrics) — 레퍼런스 프로젝트 채점표
+- [Portfolio Upgrade System](https://github.com/dasomel/openforge/blob/main/docs/upgrade-system.md) — 포트폴리오 버전 매트릭스와 업그레이드 절차([업그레이드 표준](/oss/openforge/standards/upgrade-compatibility) 참고)
 
 ## 원문 및 권위 소스 (Canonical Source)
 

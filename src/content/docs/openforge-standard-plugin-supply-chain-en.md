@@ -4,12 +4,12 @@ description: Accepting external AI agent plugins, skills, and hooks through immu
 project: OpenForge
 path: openforge/standards/plugin-supply-chain
 order: 1026
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Plugin Supply-Chain Intake Standard
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 Every externally sourced AI agent plugin, skill, hook, script, and repository is **untrusted input** until it passes an explicit intake policy ([ADR-0004](/oss/en/openforge/adr)). Repository ownership, organization name, star count, publisher identity, or popularity is never sufficient proof of trust.
 

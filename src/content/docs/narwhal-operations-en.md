@@ -4,14 +4,14 @@ description: Velero, CNPG, and OpenBao backup schedules, restore commands, topol
 project: Narwhal
 path: narwhal/operations
 order: 1107
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Day-2 Operations & DR
 
-> Based on narwhal v1.5.0 (released 2026-11-14) · checked 2026-12-11
+> Based on narwhal v1.6.0 (released 2026-12-21) · checked 2026-12-23
 
-The authoritative procedures are the repository's `docs/vagrant/operations.md`, `docs/vagrant/disaster-recovery.md`, and `docs/runbooks/`. This page summarizes the essentials as of v1.5.0.
+The authoritative procedures are the repository's `docs/vagrant/operations.md`, `docs/vagrant/disaster-recovery.md`, and `docs/runbooks/`. This page summarizes the essentials as of v1.6.0.
 
 ## 1. Backup Schedules
 
@@ -25,7 +25,7 @@ The authoritative procedures are the repository's `docs/vagrant/operations.md`, 
 | OpenBao raft | Encrypted snapshot CronJob | Daily 04:30 UTC | Newest 7 |
 | `storage` namespace | Velero `daily-openbao` | Daily 05:00 | 14 days |
 
-Velero stores backups in the SeaweedFS S3 `velero` bucket and runs in the `storage` namespace. Why five owner-only volumes are excluded from Velero, and what protects them instead, is covered in [Storage & Databases](/oss/en/narwhal/storage).
+Velero stores backups in the SeaweedFS S3 `velero` bucket and runs in the `storage` namespace. Why some owner-only and cache volumes are excluded from Velero, and what protects them instead, is covered in [Storage & Databases](/oss/en/narwhal/storage).
 
 ```bash
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage"
@@ -37,11 +37,11 @@ vagrant ssh master-1 -c "kubectl exec -n storage deployment/velero -- \
 
 ## 2. OpenBao Encrypted Snapshots (#613)
 
-The `openbao-snapshot` CronJob encrypts the raft snapshot to an operator recipient certificate with `openssl cms` (AES-256, RSA-OAEP) and writes it to the `openbao-snapshots` PVC, which `daily-openbao` backs up. The private key stays outside the cluster, and GitOps pins the recipient fingerprint (`RECIPIENT_FPR`). Neither the CronJob settings nor a successful `daily-openbao` prove a fresh snapshot or a working restore, so verify each separately with `docs/runbooks/openbao-snapshot-backup.md`. The restore procedure has not been drill-verified, and the `openbao-init` Secret holding the unseal keys and root token is still included in `daily-openbao`.
+The `openbao-snapshot` CronJob encrypts the raft snapshot to an operator recipient certificate with `openssl cms` (AES-256, RSA-OAEP) and writes it to the `openbao-snapshots` PVC, which `daily-openbao` backs up. The private key stays outside the cluster, and GitOps pins the recipient fingerprint (`RECIPIENT_FPR`). Neither the CronJob settings nor a successful `daily-openbao` prove a fresh snapshot or a working restore, so verify each separately with `docs/runbooks/openbao-snapshot-backup.md`. The restore procedure has not been drill-verified. The `openbao-init` Secret holding the unseal keys and root token is excluded from new backups by the `velero.io/exclude-from-backup` label (existing clusters need a one-time migration, and old backups keep it until their TTL expires). The recipient certificate must be activated per cluster; `verify-cluster.sh`, `verify-backup.sh`, and the `OpenBaoSnapshotBackupStale` alert report a missing, mismatched, or stale setup.
 
-## 3. Local Topologies (v1.5.0)
+## 3. Local Topologies
 
-- The default is HA: 3 control-plane nodes (2 vCPU/6GB) + 3 workers (4 vCPU/8GB); release verification uses HA.
+- The default is HA: 3 control-plane nodes (2 vCPU/6GB) + 3 workers (4 vCPU/8GB). The v1.6.0 release was verified on single only, however.
 - `NARWHAL_TOPOLOGY=single ./scripts/up.sh` uses one 10 vCPU/24GB VM, one CNPG instance, and reduced replicas, and provides no HA.
 - Both profiles share IPs, the VIP, and the NFS path, so never run them together. To switch, back up data, destroy every existing VM, and install fresh.
 
@@ -58,7 +58,7 @@ AIRGAP=1 scripts/up.sh
 scripts/test/verify-isolation.sh local
 ```
 
-In the v1.5.0 source, `images.txt` lists 108 images (one list shared by both architectures), and the chart discovery script (`lib/discover-charts.py`) finds 26 Helm charts. `09-verify-bundle-completeness.sh` fails closed when the image list, manifest, OCI layout, and digest rows disagree. v1.5.0 updated the busybox, valkey, and kong digests, so existing bundles must be rebuilt and re-verified (#611, #663).
+In the v1.6.0 source, `images.txt` lists 106 images (one list shared by both architectures), and the chart discovery script (`lib/discover-charts.py`) finds 27 charts (26 from Helm repositories, 1 from git). `09-verify-bundle-completeness.sh` fails closed when the image list, manifest, OCI layout, and digest rows disagree. v1.6.0 upgrades more than 30 components, so existing bundles must be rebuilt and re-verified. Rebuilding in place leaves old chart `.tgz` files behind, so remove them first. Neither the bundle build nor an `AIRGAP=1` install was verified for v1.6.0.
 
 The full set of bundle pipeline scripts is below. Shared settings live in `00-config.sh`; override `AIRGAP_REGISTRY` (default `registry.airgap.local:5000`), `AIRGAP_ARCH` (default `linux/arm64`, one architecture per bundle), `AIRGAP_BUNDLE_DIR` (default `./narwhal-airgap-bundle-<arch>`), and `AIRGAP_BOOTSTRAP_REGISTRY_IMAGE` (default `docker.io/library/registry:2`) with environment variables.
 
@@ -71,14 +71,14 @@ The full set of bundle pipeline scripts is below. Shared settings live in `00-co
 | `05-load-images.sh [--bundle] [--registry]` | Pushes the bundle images to the air-gap registry |
 | `06-configure-mirrors.sh [--local-only]` | Writes containerd `hosts.toml` mirror entries per upstream registry |
 | `07-save-binaries.sh`, `07-save-apt-packages.sh` | Saves the helm, cilium-cli, hubble, and yq binaries with the remote manifests, and the OS packages (`--docker`, `--ssh`, `--platform`, `--out` on the apt side) |
-| `08-generate-sbom.sh --bundle DIR [--output] [--commit]` | Generates a CycloneDX SBOM of the bundle contents, with per-image licenses from `lib/component-licenses.tsv` |
-| `09-verify-bundle-completeness.sh [--list] [--bundle] [--digests] [--report]` | Completeness gate matching image list, manifest, OCI layout, and digests one to one |
+| `08-generate-sbom.sh --bundle DIR [--output] [--spdx-output] [--evidence-output] [--commit]` | Generates CycloneDX and SPDX SBOMs plus an evidence file for the bundle. License verdicts come from `configs/license-policy.json`, per-image licenses from `lib/component-licenses.tsv` |
+| `09-verify-bundle-completeness.sh [--list] [--bundle] [--digests] [--report]` and more | Completeness gate matching image list, manifest, OCI layout, and digests one to one. Also takes `--policy`, `--sbom-cdx`, `--sbom-spdx`, `--evidence`, and `--vuln-report` |
 | `10-verify-image-signatures.sh [--bundle] [--key] [--mode]` | Cosign signature and SBOM attestation gate. `--mode` is `audit` (default) or `enforce`; the Portal image public key is `keys/cosign.pub` |
 | `check-bundle.sh` | Checks that the bundle holds the charts (exact versions), manifests, and binaries the repo requires |
 
 ## 5. Harbor Security DB Refresh
 
-The `trivy-db-refresh` CronJob copies `trivy-db:2` and `trivy-java-db:1` into the Harbor `trivy-db` project every 6 hours. It is not rendered on Kakao Cloud, which has no egress; there the fetch → promote (`--approved-by`) → push flow in `scripts/airgap/README.md` applies. On a new cluster `trivy-server` stays in CrashLoopBackOff until the first run, so trigger it once by hand:
+The `trivy-db-refresh` CronJob copies `trivy-db:2` and `trivy-java-db:1` into the Harbor `trivy-db` project every 6 hours. It is not rendered on Kakao Cloud, which has no egress; there the fetch → promote (`--approved-by`) → push flow in `scripts/airgap/README.md` applies. In v1.6.0, promote checks schema, compatibility, completeness, freshness, and digests before and after the copy, and old manifest v1 bundles must be fetched again. On a new cluster `trivy-server` stays in CrashLoopBackOff until the first run, so trigger it once by hand:
 
 ```bash
 kubectl -n security-system create job --from=cronjob/trivy-db-refresh <name>
@@ -96,8 +96,9 @@ kubectl -n security-system create job --from=cronjob/trivy-db-refresh <name>
 
 On the GitOps side, the `ghost-pod-reaper` CronJob (`kube-system`, every 15 minutes) force-deletes pods in phase `Unknown` and pods that have been Terminating longer than `GRACE_MINUTES` (15 minutes); with `DRY_RUN=true` it only prints. For manual recovery of the mesh layer use `99-recover-mesh.sh` ([Operator Tooling Reference](/oss/narwhal/reference)).
 
-## 7. Known Limits (v1.5.0)
+## 7. Known Limits (v1.6.0)
 
-- **#657**: Full-backup success is still being tracked. Treat `PartiallyFailed` as a failure and verify the full backup and restore path.
-- **#656**: The Keycloak Operator can stay NotReady after an API connectivity outage. Host CPU contention is the suspected cause of local etcd leader changes (#660).
-- **#659**: Developers without a team mapping get the developer role's broad default namespace scope. Tenant isolation requires narrowing `roleDefaults` and setting team mappings.
+- The air-gap bundle build and `AIRGAP=1` install, the HA (3+3) topology, and CNCF conformance (1.38) were not run for this release.
+- A new cluster still needs two operator steps: copying the Trivy DB (section 5) and registering the per-cluster OpenBao snapshot recipient (section 2).
+- Some live verification remains open, including PV ownership and Trivy results for Harbor, OpenBao, and Keycloak, and audit log ingestion volume, deletion, and alert firing.
+- Of the issues open at v1.5.0, #656 (Keycloak Operator NotReady) was fixed by changing the liveness probe and #659 (broad read scope for developers without a team mapping) by granting an empty scope. #657 (full backup PartiallyFailed) was closed after a manual full backup finished `Completed`, and the first scheduled backup after that also finished `Completed`; restore is still unverified.

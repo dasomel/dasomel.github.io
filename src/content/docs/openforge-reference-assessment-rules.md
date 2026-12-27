@@ -4,12 +4,12 @@ description: openforge assess가 만드는 L1 저장소(DOC·GOV·SEC·CI·REL·
 project: OpenForge
 path: openforge/reference/assessment-rules
 order: 1057
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 평가 규칙 카탈로그
 
-> 기준 버전: OpenForge main 5bfb7e5 (2026-12-08) · 2026-12-11 확인
+> 기준 버전: OpenForge main 3bd605d (2026-12-22) · 2026-12-27 확인
 
 `openforge assess`가 판정하는 규칙 전체를 계층별로 정리했습니다. L1 규칙은 `rules/maturity-v0.1.json`에, 나머지는 바이너리 코드(`src/web_*.rs`, `src/execution.rs`, `src/runtime*.rs`)에 있습니다. 명령과 플래그는 [CLI 레퍼런스](/oss/openforge/reference/cli), 점수와 등급 해석은 [성숙도 평가 CLI](/oss/openforge/assessment)를 참고하세요.
 

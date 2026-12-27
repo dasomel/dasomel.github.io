@@ -4,12 +4,12 @@ description: OpenForge ADRs 0001–0016, when an ADR is required, the status mod
 project: OpenForge
 path: openforge/adr
 order: 1009
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Architecture Decision Records (ADR)
 
-> Based on OpenForge main 5bfb7e5 (2026-12-08) · checked 2026-12-11
+> Based on OpenForge main 3bd605d (2026-12-22) · checked 2026-12-27
 
 OpenForge is a standards repository, so one change can affect many downstream OSS projects. Important decisions therefore preserve not only **what** the current rule is but **why** it was selected, which alternatives were rejected, and how a future maintainer can supersede it safely.
 

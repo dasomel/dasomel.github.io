@@ -4,12 +4,12 @@ description: Makefile targets, packer/build.sh options and Packer variables, rel
 project: Kube-Ready-Box
 path: kube-ready-box/tools-reference
 order: 1406
-lastModified: 2026-12-11
+lastModified: 2026-12-23
 ---
 
 # Build & Release Tools Reference
 
-> Based on Kube-Ready-Box v0.3.8 (released 2026-12-08) · checked 2026-12-11
+> Based on Kube-Ready-Box v0.3.9 (released 2026-12-18) · checked 2026-12-23
 
 This page collects the user- and operator-facing commands in the repository. The build and release flow itself is in [Packer Builds & Releases](/oss/kube-ready-box/operations), and the node-side validators are in [Readiness Modules & Evidence Contracts](/oss/kube-ready-box/readiness-modules).
 
@@ -70,7 +70,7 @@ Thin wrappers that give the existing tools the portfolio's common target names.
 | `restrict_build_egress` | `0` | `1` makes `00-egress-restrict.sh` restrict build egress |
 | `commit_sha`, `build_id`, `workflow_run`, `box_version` | `unknown`, `local`, `local`, `0.2.3` | Provenance (normally overridden by `build.sh` via `PKR_VAR_*`) |
 
-`build.sh` has no sandbox or egress option, so pass them as environment variables such as `PKR_VAR_sandbox_profile=1`. `10-sandbox-runtime.sh` pins SHA-256 values only for gVisor `20261026.0` (x86_64 and aarch64) and stops before installing any other release unless `GVISOR_SHA256` is set. A sandbox build therefore also needs `PKR_VAR_gvisor_release=20261026.0` (the default `latest` has no pinned hash).
+`build.sh` has no sandbox or egress option, so pass them as environment variables such as `PKR_VAR_sandbox_profile=1`. `10-sandbox-runtime.sh` pins x86_64 and aarch64 SHA-256 values for gVisor `20261123.2` (the script default) and the rollback target `20261026.0`, and stops before installing any other release unless `GVISOR_SHA256` is set. The Packer variable `gvisor_release` defaults to `latest` and is passed to the script as is, so a sandbox build also needs `PKR_VAR_gvisor_release=20261123.2` (`latest` has no pinned hash).
 
 Plugins are pinned to exact versions: `virtualbox = 1.1.3`, `vmware = 2.1.4`, `vagrant = 1.1.7`. The CI helper `tools/packer-init.sh` falls back, when `packer init` fails (VMware plugin download returning 504), to fetching the same version with `gh release download`, checking its SHA256SUMS and installing it (Linux x86_64 only).
 
@@ -97,7 +97,7 @@ With `RESTRICT_BUILD_EGRESS=1` (Packer variable `restrict_build_egress=1`), outb
 | `sudo tools/box-pkgdb-extract.sh <disk-image> <out-dir>` | Mounts a vmdk/qcow2/raw disk read-only and copies out only os-release, dpkg status, rpmdb, the box manifest and allowlisted standalone binaries. Refuses a non-empty output dir; one extraction per host at a time (lock) |
 | `tools/box-cve-report.py <summaries-dir> <expected-count> <run-url>` | Builds the issue body from per-box `summary.json` files. Exit 0 all PASS, 1 FAIL/UNKNOWN/missing, 2 usage, 3 internal error |
 
-Accepted exceptions can live only in `tools/box-cve-scan.trivyignore.yaml` and cannot be changed through environment variables. Entries are scoped to binary paths and stop suppressing once `expired_at` passes. The list is empty at v0.3.8.
+Accepted exceptions can live only in `tools/box-cve-scan.trivyignore.yaml` and cannot be changed through environment variables. Entries are scoped to binary paths and stop suppressing once `expired_at` passes. The list is empty at v0.3.9.
 
 ## release-promote state machine
 
