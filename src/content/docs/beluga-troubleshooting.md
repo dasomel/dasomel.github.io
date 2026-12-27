@@ -4,18 +4,18 @@ description: CDC 복제 슬롯 WAL로 인한 디스크 압박, 비정상 종료 
 project: Beluga
 path: beluga/troubleshooting
 order: 1504
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 장애 대응 가이드
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 실제로 겪은 장애와 저장소에 기록된 대응 절차를 정리했습니다. 원본은 `docs/runbooks/cdc-slot-wal-retention.md`, `docs/colima-single-node.md`, `docs/mistakes-log.md`, `research/incidents/`입니다. 클러스터를 바꾸는 복구 단계는 저장소 원칙상 사고 대응 승인을 받고 진행합니다.
 
 ## 1. CDC 복제 슬롯이 WAL을 붙잡아 디스크가 가득 참
 
-- **증상**: 2026-11-12, 변경이 거의 없던 `shop` DB의 Debezium 슬롯이 WAL 22.85GB를 붙잡았고, 디스크가 차면서 모든 네임스페이스의 파드가 축출되었습니다. Debezium Connect가 노드 파일시스템에 쓰던 로그도 원인으로 겹쳤습니다.
+- **증상**: 2026-11-12, 변경이 거의 없던 `shop` DB의 Debezium 슬롯이 WAL 22.85GB를 붙잡았고, 디스크 압박으로 파드가 대량 축출되었습니다. Debezium Connect가 노드 파일시스템에 쓰던 로그가 급증한 것도 함께 확인됐지만, 어느 파일시스템이 먼저 축출 임계값을 넘었는지는 확정되지 않았습니다.
 - **v0.2.0의 예방책**: Debezium 10초 heartbeat, CNPG `max_slot_wal_keep_size=1GB`(뒤처진 슬롯은 무효화되고 재스냅샷이 필요), Connect 로그를 콘솔로 전환하고 ephemeral-storage 상한 적용, `ReplicationSlotRetainedWALHigh` 등 CDC WAL 경보.
 - **확인(읽기 전용)**: `bash tests/29-cdc-slot-wal-retention.sh`가 heartbeat 설정, 슬롯 상태와 보존 WAL(1GiB 미만), Connect 로그 크기, 노드 DiskPressure와 여유 공간(20% 이상)을 검사합니다.
 - **복구 원칙**: 슬롯을 지우거나 앞당기지 않고, Connect 오프셋을 초기화하지 않고, `pg_wal` 파일을 지우지 않습니다. 관계없는 공간을 확보해 Kafka와 Connect를 되살린 뒤, `confirmed_flush_lsn`이 전진해 보존량이 줄어드는 것을 확인하고 나서 승인된 운영자가 `CHECKPOINT`를 실행합니다. `wal_status=lost`이면 자동 복구를 멈추고 별도 승인된 계획으로 재스냅샷합니다.

@@ -4,12 +4,12 @@ description: policies/의 그룹·롤·리소스·카탈로그 YAML 스키마, �
 project: Beluga
 path: beluga/policy
 order: 1510
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 정책 선언과 컴파일러
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Beluga의 접근 권한은 `policies/`의 YAML 한 벌에서 출발합니다. `manager/packages/policy-compiler`의 `policyctl`이 이 선언을 Trino OPA Rego, PostgreSQL 권한 DDL, Keycloak 롤·그룹 명세로 컴파일하고, 산출물은 차트 파일로 커밋되어 GitOps로 배포됩니다.
 

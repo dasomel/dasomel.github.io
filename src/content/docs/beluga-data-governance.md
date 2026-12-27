@@ -4,12 +4,12 @@ description: 데이터 표준 레지스트리, ODCS 데이터 계약, 정적 컬
 project: Beluga
 path: beluga/data-governance
 order: 1511
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 데이터 거버넌스와 품질 검사
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Beluga의 거버넌스 기능은 대부분 **클러스터 없이 저장소의 SQL·JSON·YAML을 대조하는 정적 검사**입니다. 모두 `make validate`에 들어가 있고 stdlib Python으로 동작합니다. 런타임 카탈로그 동기화나 실데이터 측정을 하지 않으므로, 검사 통과는 "선언과 DDL이 일치한다"는 뜻이지 데이터가 실제로 그 상태라는 뜻은 아닙니다.
 
@@ -17,11 +17,11 @@ Beluga의 거버넌스 기능은 대부분 **클러스터 없이 저장소의 SQ
 
 ## 데이터 표준 레지스트리
 
-`policies/data-standards.yaml`이 지속 저장되고 접근 정책에 노출되는 다섯 테이블의 메타데이터 원천입니다.
+`policies/data-standards.yaml`이 지속 저장되는 여섯 테이블(접근 정책 대상 다섯 개와 CDC heartbeat)의 메타데이터 원천입니다.
 
 | 영역 | 테이블 | DDL 원천 |
 |---|---|---|
-| PostgreSQL 원천 | `public.customers`, `public.orders` | `beluga-data/files/shop-schema.sql` |
+| PostgreSQL 원천 | `public.customers`, `public.orders`, `public.cdc_heartbeat` | `beluga-data/files/shop-schema.sql` |
 | Iceberg 정본 | `lake.customers`, `lake.orders`, `lake.events_enriched` | `beluga-data/files/flink-sql/*.sql`의 `lakekeeper.lake.*` |
 
 - 식별자는 `^[a-z][a-z0-9_]*$`, 예약어 `timestamp` 금지. 접미사 `_at`은 timestamp, `_date`는 date 형식이어야 합니다.

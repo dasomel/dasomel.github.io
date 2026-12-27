@@ -4,12 +4,12 @@ description: The oMLX/mlx-lm runtime layer on MLX Studio's Runtime sub-tab — r
 project: KubeMetal
 path: kubemetal/local-inference
 order: 1807
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Local Inference Runtime
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 This page covers the local inference runtime layer added in v0.3.0. Existing single-model serving (`mlx_lm.server` / mlx-vlm on the Serving & Chat sub-tab) stays as it is, and oMLX, when installed, is preferred as the multi-model runtime. oMLX is not a hard dependency: KubeMetal only detects it and never installs or upgrades it.
 
@@ -33,7 +33,7 @@ The app knows two runtimes. The capabilities below are what the app **advertises
 
 - The oMLX executable is looked up as `omlx` on the CLI search path, then `~/.omlx/bin/omlx`, `/opt/homebrew/bin/omlx` and `/usr/local/bin/omlx`.
 - The shared runtime lifecycle (start/stop) only handles oMLX. mlx-lm stays on the existing Serving & Chat path.
-- The runtime readiness card on the **Environment & Diagnostics** sub-tab shows detection results, capabilities and install hints for both runtimes. An optional runtime that is not installed shows as "Optional · not installed", not as an error.
+- The runtime readiness card on the **Environment** sub-tab shows the oMLX detection result (version and executable path), install guidance and the last managed-runtime exit. An oMLX that is not installed shows as "Optional · not installed", not as an error.
 
 ## Launch Options
 
@@ -110,6 +110,7 @@ Builds connection values so agents and apps treat the runtime purely as an API e
 OPENAI_BASE_URL=http://127.0.0.1:<port>/v1
 OPENAI_API_KEY=<set-at-runtime>          # only when a key is configured
 ANTHROPIC_BASE_URL=http://127.0.0.1:<port>  # only for runtimes that advertise Anthropic messages
+ANTHROPIC_API_KEY=<set-at-runtime>       # same runtimes, only when a key is configured
 ```
 
 When the bridge is on, the K3s base URL is shown as well. The profile never holds a real key, and it notes that tool-calling support is an inference capability, separate from authorization to execute tools.

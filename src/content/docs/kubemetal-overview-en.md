@@ -4,12 +4,12 @@ description: An Apple Silicon-only hybrid MLOps desktop app — how it separates
 project: KubeMetal
 path: kubemetal/overview
 order: 1800
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # KubeMetal Overview
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 **KubeMetal** is a hybrid MLOps desktop application for Apple Silicon Macs only. It brings a standard Kubernetes control plane and native MLX compute on the macOS host together in a single Tauri v2 (Rust) + React/TypeScript app.
 
@@ -37,7 +37,7 @@ GPU access from a VM or container does not by itself mean K3s can discover, allo
 
 ## App Layout
 
-The app has eight tabs — Dashboard, kagent Ops, Pipeline, Model Hub, MLX Studio, Data, Access Console and Air-Gap Management. MLX Studio is further split into Environment / Runtime / Training / Serving & Chat sub-tabs. The [Usage](/oss/en/kubemetal/usage) page describes each tab.
+The app has eight tabs — Dashboard, kagent Ops, Pipeline, Model Hub, MLX Studio, Data, Access Console and Air-Gap. MLX Studio is further split into Environment / Runtime / Training / Serving & Chat sub-tabs. The [Usage](/oss/en/kubemetal/usage) page describes each tab.
 
 ## What Changed Since v0.2.0 (Summary)
 
@@ -46,7 +46,7 @@ The app has eight tabs — Dashboard, kagent Ops, Pipeline, Model Hub, MLX Studi
 - **Verified training output**: fine-tune output becomes an adapter only after staging → sha256 manifest verification → exclusive promotion, and mlx-lm runs can resume from a checkpoint.
 - **Host resource gates**: starting a model load, a fine-tune or serving can be refused based on memory pressure and thermal state.
 - **Operational visibility**: a dashboard health panel, support bundles with secrets redacted, detection of leftover MLX processes, and a GPU benchmark.
-- **Security and supply chain**: cluster pods run as non-root with a read-only root filesystem and a default-deny NetworkPolicy; releases and air-gap bundles carry SBOMs and digest locks.
+- **Security and supply chain**: cluster pods run as non-root with a read-only root filesystem and a default-deny NetworkPolicy (only Prefect's volume-permission init container runs as root); releases and air-gap bundles carry SBOMs and digest locks.
 - **Distribution**: release assets are a single `.dmg` plus license notices, SBOMs and `release-manifest.json`. The app is ad-hoc signed and not notarized.
 
 ## Relationship to External Clusters

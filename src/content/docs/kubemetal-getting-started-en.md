@@ -4,12 +4,12 @@ description: Installing the release .dmg or building from source, prerequisites,
 project: KubeMetal
 path: kubemetal/getting-started
 order: 1803
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # App Setup & Installation
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 The steps to install KubeMetal, run it for the first time and confirm that the local MLOps path works.
 

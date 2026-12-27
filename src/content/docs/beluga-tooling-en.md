@@ -4,12 +4,12 @@ description: make targets, host scripts and bootstrap options, the read-only Ope
 project: Beluga
 path: beluga/tooling
 order: 1512
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Operations Tooling Reference
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 This page collects the operator tools in the repository's root `Makefile` and `scripts/`. Tools that read the cluster are meant to use a repo-local or isolated kubeconfig, not the shared `~/.kube/config`.
 
@@ -17,7 +17,7 @@ This page collects the operator tools in the repository's root `Makefile` and `s
 
 | Target | What it does | Cluster |
 |---|---|---|
-| `make up` | `scripts/up.sh`: picks a profile from host RAM and brings up VMs, k3s, networking, DNS and Argo CD | creates |
+| `make up` | `scripts/up.sh`: uses the profile in `configs/cluster.env` (default 64) and brings up VMs, k3s, networking, DNS and Argo CD | creates |
 | `make down` | `vagrant destroy -f` | deletes |
 | `make status` | `vagrant status`, plus nodes and all pods when `.kube/config` exists | reads |
 | `make test` | `tests/run-all.sh`, live checks 01–31 | needed |
@@ -49,7 +49,7 @@ This page collects the operator tools in the repository's root `Makefile` and `s
 
 | Variable or file | Meaning |
 |---|---|
-| `BELUGA_PROFILE` | Only `32`, `48` or `64`; empty means host RAM auto-detection |
+| `BELUGA_PROFILE` | Only `32`, `48` or `64`. In v0.2.0 `BELUGA_PROFILE=64` in `configs/cluster.env` overwrites the environment variable, so edit the file to change it |
 | `configs/cluster.env` | Provider, subnet (`192.168.77.x`), node IPs, MetalLB range, k3s channel, Vagrant box, `BASE_DOMAIN` |
 | `BELUGA_ENV_OVERRIDE_FILE` | Node override file path (default `/etc/beluga/cluster.override.env`, written by cloud-init on cloud nodes) |
 | `BELUGA_PROXY_ENV_FILE` | Proxy environment file (default `/etc/default/beluga-proxy`); when present it propagates into the k3s service env |

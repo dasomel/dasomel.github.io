@@ -4,12 +4,12 @@ description: Values keys of the beluga-platform and beluga-data Helm charts, the
 project: Beluga
 path: beluga/chart-values
 order: 1509
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Chart Values Reference
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Beluga's cluster state is set by two Helm charts (`gitops/charts/beluga-platform`, `gitops/charts/beluga-data`) and the overlays in `gitops/values/`. Argo CD renders these values, so to change one you commit and push. The tables below come from the v0.2.0 `values.yaml` files and templates.
 

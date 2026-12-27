@@ -4,12 +4,12 @@ description: How the Tauri v2 Rust backend splits work between the Colima K3s co
 project: KubeMetal
 path: kubemetal/architecture
 order: 1801
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # System Architecture
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 KubeMetal's architecture ties the desktop UI, macOS host compute and a K3s control plane on Colima into one app. The key is the division of roles: **Kubernetes owns platform services and lifecycle, the macOS host owns Apple Silicon compute**.
 
@@ -57,11 +57,11 @@ Host ports are owned by `services/ports.rs` as the single source; when a preferr
 
 ## Pod → Host Path (Bridge)
 
-When a workload in K3s calls the host model, it goes through `mac-gpu-service` (ExternalName → `host.lima.internal`). Since v0.3.0 a TCP relay started by the app connects a bridge port on a private host address to `127.0.0.1:<runtime-port>`, so the inference runtime stays bound to loopback.
+When a workload in K3s calls the host model, it goes through `mac-gpu-service` (ExternalName → `host.lima.internal`). Since v0.3.0 a TCP relay started by the app connects a bridge port on loopback (colima) or on the deploy target's verified bridge address to `127.0.0.1:<runtime-port>`, so the inference runtime stays bound to loopback.
 
 <Mermaid chart={`flowchart LR
   POD["K3s workload"] --> SVC["mac-gpu-service<br/>ExternalName"]
-  SVC --> RELAY["KubeMetal TCP relay<br/>private address:bridge port"]
+  SVC --> RELAY["KubeMetal TCP relay<br/>loopback or verified address:bridge port"]
   RELAY --> RT["127.0.0.1:runtime port<br/>oMLX / mlx_lm.server"]`} />
 
 - The relay is byte-transparent, so HTTP/SSE streaming passes through unchanged.
@@ -82,7 +82,7 @@ Host-side state lives under `~/.kubemetal/`.
 
 ## Security Boundaries
 
-- **Cluster pods**: MLflow, SeaweedFS and Prefect run as non-root with a read-only root filesystem and all capabilities dropped, under a default-deny NetworkPolicy (ADR-0003, the OpenForge `standard` profile scoped to the K3s node).
+- **Cluster pods**: MLflow, SeaweedFS and Prefect run as non-root with a read-only root filesystem and all capabilities dropped, under a default-deny NetworkPolicy (ADR-0003, the OpenForge `standard` profile scoped to the K3s node). The one exception is Prefect's `volume-permissions` init container, which runs as root (`CHOWN`, `FOWNER`, `DAC_OVERRIDE`) to migrate the ownership of an existing PVC.
 - **Host processes**: MLX training and inference are not pods, so Kubernetes RBAC/PSA does not apply. The Rust backend's external-command path resolution and execution limits cover this boundary.
 - **Inference runtime**: oMLX is always started on `127.0.0.1`, and the app stops only processes it started in the current session and whose PID it owns. API keys stay in UI memory and never go into process arguments or logs.
 - **Cluster-change confirmation**: before provisioning, stopping the cluster or installing kagent, the app shows the resolved context, namespace and risk and asks for explicit confirmation; a second cluster change while one is running is rejected.

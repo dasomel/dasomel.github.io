@@ -4,12 +4,12 @@ description: Endpoints of the Beluga Manager Domain API, the list envelope, pagi
 project: Beluga
 path: beluga/manager-api
 order: 1514
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Domain API Reference
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 `manager/packages/domain-api` is a read-focused API built on Hono and `@hono/zod-openapi`. A running server serves its OpenAPI 3.1 document at `/api/v1/openapi.json` and a docs page at `/api/v1/docs`. In the cluster it is reached at `https://manager.<baseDomain>/api/`, and in local development at `http://127.0.0.1:8787`.
 

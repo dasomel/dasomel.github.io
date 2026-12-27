@@ -4,12 +4,12 @@ description: The unified control plane in the manager/ directory of the beluga m
 project: Beluga
 path: beluga/manager-overview
 order: 1505
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Manager Overview
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 **Beluga Manager** is the unified control plane that connects the many OSS components of the Beluga data platform through one domain model. It started as the separate repository `dasomel/beluga-manager`; on 2026-10-15, under [ADR-0005](https://github.com/dasomel/beluga/blob/main/docs/adr/0005-consolidate-beluga-manager-into-monorepo.md), it moved with full history into the **`manager/` directory** of `dasomel/beluga`, and the old repository was archived the same day. Code, issues (label `area:manager`), CI and image publishing all continue in the [beluga repository](https://github.com/dasomel/beluga/tree/main/manager). Manager changes are recorded in the platform release CHANGELOG (v0.1.0, v0.2.0) rather than under a separate version.
 

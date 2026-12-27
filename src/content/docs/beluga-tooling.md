@@ -4,12 +4,12 @@ description: make 타깃, 호스트 스크립트와 부트스트랩 옵션, 읽�
 project: Beluga
 path: beluga/tooling
 order: 1512
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 운영 도구 레퍼런스
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 저장소 루트의 `Makefile`과 `scripts/`에 있는 운영자용 도구를 모았습니다. 클러스터를 읽는 도구는 공유 `~/.kube/config`가 아니라 저장소 로컬 또는 격리한 kubeconfig를 쓰는 것이 원칙입니다.
 
@@ -17,7 +17,7 @@ lastModified: 2026-12-11
 
 | 타깃 | 하는 일 | 클러스터 |
 |---|---|---|
-| `make up` | `scripts/up.sh`: 호스트 RAM으로 프로파일을 고르고 VM·k3s·네트워크·DNS·Argo CD까지 구동 | 만듦 |
+| `make up` | `scripts/up.sh`: `configs/cluster.env`의 프로파일(기본 64)로 VM·k3s·네트워크·DNS·Argo CD까지 구동 | 만듦 |
 | `make down` | `vagrant destroy -f` | 지움 |
 | `make status` | `vagrant status`, `.kube/config`가 있으면 노드와 전체 파드 | 읽기 |
 | `make test` | `tests/run-all.sh`, 라이브 검증 01~31 | 필요 |
@@ -49,7 +49,7 @@ lastModified: 2026-12-11
 
 | 변수·파일 | 의미 |
 |---|---|
-| `BELUGA_PROFILE` | `32`·`48`·`64`만 허용, 비우면 호스트 RAM 자동 감지 |
+| `BELUGA_PROFILE` | `32`·`48`·`64`만 허용. v0.2.0은 `configs/cluster.env`의 `BELUGA_PROFILE=64`가 환경 변수를 덮어쓰므로 파일을 고쳐야 바뀜 |
 | `configs/cluster.env` | 프로바이더, 서브넷(`192.168.77.x`), 노드 IP, MetalLB 범위, k3s 채널, Vagrant box, `BASE_DOMAIN` |
 | `BELUGA_ENV_OVERRIDE_FILE` | 노드 override 파일 경로(기본 `/etc/beluga/cluster.override.env`, 클라우드 cloud-init이 씀) |
 | `BELUGA_PROXY_ENV_FILE` | 프록시 환경 파일(기본 `/etc/default/beluga-proxy`). 있으면 k3s 서비스 env까지 전파 |

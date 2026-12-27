@@ -4,12 +4,12 @@ description: The static checks bundled by make validate, the layout of live test
 project: Beluga
 path: beluga/validation-gates
 order: 1513
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Validation & Security Gates
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Beluga splits verification into three layers: render and static contracts (`make validate`), live-state queries (`make test`), and CI gates enforced on PRs and releases. The repository's rule is that passing an earlier layer is never taken as proof of a later one.
 
@@ -87,6 +87,6 @@ The approved list in `policies/license-policy.yaml` is Apache-2.0, PostgreSQL Li
 
 ## NetworkPolicy scope (v0.2.0)
 
-In v0.2.0, namespace-wide default deny (ingress and egress) exists in `governance` and `lakehouse`. `lakehouse` separately allows cluster DNS, Lakekeeper ingress and egress, and egress for the migrate and bootstrap Jobs, and `tests/16` checks enforcement live. OpenFGA, `manager-db` and the observability components also have individual NetworkPolicies. The remaining namespaces are in the G7 baseline; the work to widen coverage is on main after v0.2.0.
+In v0.2.0, namespace-wide default deny (ingress and egress) exists in `governance`, `lakehouse` and `storage`. `lakehouse` separately allows cluster DNS, Lakekeeper ingress and egress, and egress for the migrate and bootstrap Jobs, and `tests/16` checks enforcement live. OpenFGA, `manager-db` and the observability components also have individual NetworkPolicies. The remaining namespaces are in the G7 baseline; the work to widen coverage is on main after v0.2.0.
 
 The APISIX gateway's global request-body limit is `client_max_body_size: 50m`, and the Manager (API 20 rps, burst 40; web 50 rps, burst 100) and Grafana (50 rps, burst 100) routes have `limit-req`.

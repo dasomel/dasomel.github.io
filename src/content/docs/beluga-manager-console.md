@@ -4,12 +4,12 @@ description: Manager SPA의 로그인, 아홉 개 화면(Overview·Services·Pip
 project: Beluga
 path: beluga/manager-console
 order: 1515
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Manager 웹 콘솔 가이드
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 웹 콘솔(`manager/packages/web`)은 React 19 + Vite SPA입니다. 클러스터에서는 `https://manager.<baseDomain>/`로 열리고 모든 데이터를 [Domain API](/oss/beluga/manager-api)에서 읽습니다. 콘솔은 OSS UI를 대체하지 않고, 각 화면은 원본 UI로 가는 링크를 함께 둡니다. 쓰기 동작은 SSO 화면의 변경 요청 하나뿐입니다.
 
@@ -28,7 +28,7 @@ lastModified: 2026-12-11
 | Services | OSS 서비스 카탈로그(이름, 분류, 상태, 버전, 엔드포인트, 네임스페이스·워크로드) | 이름 검색, 분류(streaming, processing, lakehouse, query, bi, orchestration, storage, observability) 필터, UI 열기. 내부 전용 서비스는 링크 없이 표시 |
 | Pipelines | CDC 수집 → 처리 → Iceberg → Trino 단계의 상관 토폴로지와 상관 그래프 | 서비스 간 연결마다 방법(선언, 이름 규칙 추론, 모호한 이름 추론)과 confidence·evidence 확인. 추론 연결은 "사실이 아님"으로 표시 |
 | Architecture | 데이터 파이프라인 토폴로지와 인프라 토폴로지 두 관점 | 노드를 눌러 상세 보기, Services·Pipelines·Operations로 이동. 인프라 관점은 리소스를 소유 네임스페이스에만 연결하고 근거 필드가 없는 관계는 그리지 않음 |
-| Operations | 이벤트 타임라인, Kubernetes 리소스(CPU·메모리, PVC 용량·StorageClass), 진단 결정·감사 이력 | 리소스 종류 필터, 관련 서비스·파이프라인·리소스로 이동. 감사 이력은 `admins`만 보이고 진단이 아님을 표시. Logs 탭은 준비 중(Manager는 로그 저장소를 두지 않음) |
+| Operations | 이벤트 타임라인, Kubernetes 리소스(CPU·메모리, PVC 용량·StorageClass), 진단 결정·감사 이력 | 리소스 종류 필터, 관련 서비스·파이프라인·리소스로 이동. 감사 이력은 `admins`만 보이고 진단이 아님을 표시. 리소스 표의 로그 열은 로그 링크가 있을 때만 `로그 보기`를 제공하며, v0.2.0의 실상태 리소스에는 링크가 없음(Manager는 로그 저장소를 두지 않음) |
 | Data Catalog | Lakekeeper 카탈로그 → 스키마 → 테이블 트리, 테이블의 컬럼·타입·NULL 여부·파티션·포맷·위치·스냅숏 | 트리 펼치기, Trino 쿼리 템플릿 복사, Query 화면으로 넘기기 |
 | Query Workspace | 선택한 테이블의 `catalog.schema.table`과 읽기 전용 시작 SQL(`LIMIT 20`), Trino 쿼리 이력 | SQL 복사. Manager는 쿼리를 실행하지 않으므로 Trino에서 실행. 쿼리 이력은 어댑터가 꺼져 있으면 비어 있음(클러스터 기본) |
 | Policy | 선언 YAML이 Keycloak·Trino OPA Rego·PostgreSQL GRANT로 컴파일되는 구조, 롤·그룹 요약, 읽기 전용 권한 | 롤별 권한 확인(읽기 전용) |

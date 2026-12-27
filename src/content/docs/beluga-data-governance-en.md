@@ -4,12 +4,12 @@ description: The data standards registry, the ODCS data contract, static column 
 project: Beluga
 path: beluga/data-governance
 order: 1511
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Data Governance & Quality Checks
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-11
+> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
 
 Most of Beluga's governance features are **static checks that compare SQL, JSON and YAML in the repository without a cluster**. All of them are part of `make validate` and run on stdlib Python. They do not sync a runtime catalog or measure real data, so a passing check means "the declaration matches the DDL", not that the data is actually in that state.
 
@@ -17,11 +17,11 @@ The repository's `docs/` also holds documents on PII classification enforcement,
 
 ## Data standards registry
 
-`policies/data-standards.yaml` is the metadata source for the five tables that are persisted and exposed to access policy.
+`policies/data-standards.yaml` is the metadata source for six persisted tables (the five under access policy plus the CDC heartbeat).
 
 | Area | Tables | DDL source |
 |---|---|---|
-| PostgreSQL source | `public.customers`, `public.orders` | `beluga-data/files/shop-schema.sql` |
+| PostgreSQL source | `public.customers`, `public.orders`, `public.cdc_heartbeat` | `beluga-data/files/shop-schema.sql` |
 | Iceberg canonical | `lake.customers`, `lake.orders`, `lake.events_enriched` | `lakekeeper.lake.*` in `beluga-data/files/flink-sql/*.sql` |
 
 - Identifiers match `^[a-z][a-z0-9_]*$`, and the reserved word `timestamp` is forbidden. Suffix `_at` must be a timestamp and `_date` a date.

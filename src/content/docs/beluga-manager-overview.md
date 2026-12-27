@@ -4,12 +4,12 @@ description: beluga 모노레포 manager/ 디렉터리의 통합 컨트롤 플�
 project: Beluga
 path: beluga/manager-overview
 order: 1505
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 매니저 개요
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 **Beluga Manager**는 Beluga 데이터 플랫폼의 여러 OSS를 하나의 도메인 모델로 연결하는 통합 컨트롤 플레인입니다. 원래 별도 저장소 `dasomel/beluga-manager`였으나 2026-10-15 [ADR-0005](https://github.com/dasomel/beluga/blob/main/docs/adr/0005-consolidate-beluga-manager-into-monorepo-ko.md)에 따라 `dasomel/beluga`의 **`manager/` 디렉터리**로 전체 히스토리와 함께 옮겨졌고, 이전 저장소는 같은 날 아카이브되었습니다. 코드, 이슈(`area:manager` 라벨), CI, 이미지 게시는 모두 [beluga 저장소](https://github.com/dasomel/beluga/tree/main/manager)에서 이어집니다. Manager 변경은 별도 버전이 아니라 플랫폼 릴리스(v0.1.0, v0.2.0)의 CHANGELOG에 함께 기록됩니다.
 

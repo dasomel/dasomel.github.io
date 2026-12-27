@@ -4,12 +4,12 @@ description: KubeMetal's model lifecycle — download and staging, host MLX LoRA
 project: KubeMetal
 path: kubemetal/mlops
 order: 1802
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # MLOps Pipelines
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 This is the lifecycle from downloading a model to fine-tuning, serving and evaluating it in KubeMetal. All heavy computation happens on the macOS host; tracking and storage happen in MLflow and SeaweedFS inside K3s.
 
@@ -52,7 +52,7 @@ Training output is not used directly.
 2. Exit code 0, the expected output report and sha256 manifest verification must all pass.
 3. The result is promoted exclusively to `~/.kubemetal/adapters/<name>`. Existing names are refused, and failed or stopped staging is kept.
 
-This is the only fine-tune path. The fine-tune button on the Pipeline tab's Orchestration card starts the same in-app run, and the Prefect fine-tune flow was removed in v0.3.0. A staging card shows every attempt and its state read-only, and checkpoints can be deleted after the app re-checks they are not in use or protected.
+This is the only fine-tune path. The fine-tune button on the Pipeline tab's Orchestration card starts the same in-app run, and the Prefect fine-tune flow was removed in v0.3.0. A staging card shows every attempt and its state read-only. A promoted adapter directory can be deleted from the LoRA fine-tune card; one used by serving, the last known good serving configuration or training is refused.
 
 Guardrails apply while training — the training process is paused under memory pressure, on battery (opt-in) and at thermal state `serious` or above (opt-in). See [Performance & Operations](/oss/en/kubemetal/operations).
 
@@ -60,7 +60,7 @@ Guardrails apply while training — the training process is paused under memory 
 
 MLX Studio keeps two serving modes apart.
 
-- **Existing serving (Serving & Chat sub-tab)**: single-model `mlx_lm.server` / mlx-vlm serving and a chat playground. Default port 8080 (first free port in 8080–8099). An adapter whose manifest no longer matches is refused, and serving can be rolled back to the last configuration that passed its health check.
+- **Existing serving (Serving & Chat sub-tab)**: single-model `mlx_lm.server` / mlx-vlm serving and a chat playground. Default port 8080 (first free port in 8080–8099). An adapter whose manifest no longer matches is refused, and serving can be rolled back to the last configuration that passed its health check. In v0.3.8, however, even when `mlx_lm.server` is started with an adapter, requests that put the model path in `model`, as the chat playground does, are answered by the base model ([#344](https://github.com/dasomel/kubemetal/issues/344)).
 - **Local AI runtime (Runtime sub-tab)**: when installed, oMLX is the preferred runtime. It is always started and stopped on `127.0.0.1`, with model-pool load/unload, pin and TTL, maximum concurrency, tiered SSD/RAM KV cache and memory guard settings. Without oMLX, `mlx_lm.server` is the fallback.
 
 Before a model load, a host-resource preflight refuses the load when memory pressure is `critical`, the thermal state is `serious` or above, or the estimated model memory exceeds 90% of the Metal wired limit. The same sub-tab covers the private bridge for K3s pods, a reproducible benchmark including streaming TTFT (exported as an evidence manifest), and KV-cache disk usage inspection with guarded cleanup.
@@ -81,7 +81,7 @@ The chat playground on the Serving & Chat sub-tab sends streaming requests to th
 
 The Prefect server runs in K3s and the flow runner on the host. Prefect owns two flows.
 
-- **evaluate**: runs `lm-eval` against the model being served (default task `gsm8k`) and records results in the MLflow experiment `kubemetal-eval`.
+- **evaluate**: runs `lm-eval` against the model being served (default task `gsm8k`) and records results in the MLflow experiment `kubemetal-eval`. In v0.3.8, however, the target is the first entry of the serving server's `/v1/models`, so with other MLX models in the Hugging Face cache a model other than the served one can be evaluated ([#345](https://github.com/dasomel/kubemetal/issues/345)).
 - **ingest**: collects data from web/RSS, Hugging Face datasets or a local folder, chunks it, indexes it into LanceDB, and optionally backs it up with DVC.
 
 The Orchestration card on the Pipeline tab covers the following.

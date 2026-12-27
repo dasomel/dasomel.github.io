@@ -4,12 +4,12 @@ description: make validate가 묶는 정적 검사, 라이브 테스트 01~31의
 project: Beluga
 path: beluga/validation-gates
 order: 1513
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 검증·보안 게이트
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-11 확인
+> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
 
 Beluga는 검증을 세 단계로 나눕니다. 렌더와 정적 계약(`make validate`), 실상태 조회(`make test`), 그리고 PR·릴리스에서 강제하는 CI 게이트입니다. 앞의 것이 통과했다고 뒤의 것을 증명한 것으로 보지 않는 것이 저장소의 원칙입니다.
 
@@ -87,6 +87,6 @@ Beluga는 검증을 세 단계로 나눕니다. 렌더와 정적 계약(`make va
 
 ## 네트워크 정책 범위 (v0.2.0)
 
-v0.2.0에서 네임스페이스 전체 default-deny(ingress·egress)가 있는 곳은 `governance`와 `lakehouse`입니다. `lakehouse`는 클러스터 DNS와 Lakekeeper ingress·egress, migrate·bootstrap Job egress를 따로 허용하고, `tests/16`이 집행을 라이브로 확인합니다. 그 밖에 OpenFGA, `manager-db`, 관측성 컴포넌트에 개별 NetworkPolicy가 있습니다. 나머지 네임스페이스는 G7 기준선에 들어 있으며, 범위를 넓히는 작업은 v0.2.0 이후 main에 있습니다.
+v0.2.0에서 네임스페이스 전체 default-deny(ingress·egress)가 있는 곳은 `governance`, `lakehouse`, `storage`입니다. `lakehouse`는 클러스터 DNS와 Lakekeeper ingress·egress, migrate·bootstrap Job egress를 따로 허용하고, `tests/16`이 집행을 라이브로 확인합니다. 그 밖에 OpenFGA, `manager-db`, 관측성 컴포넌트에 개별 NetworkPolicy가 있습니다. 나머지 네임스페이스는 G7 기준선에 들어 있으며, 범위를 넓히는 작업은 v0.2.0 이후 main에 있습니다.
 
 APISIX 게이트웨이의 전역 요청 본문 상한은 `client_max_body_size: 50m`이고, Manager(API 20 rps·burst 40, web 50 rps·burst 100)와 Grafana(50 rps·burst 100) 라우트에 `limit-req`가 있습니다.

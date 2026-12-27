@@ -4,12 +4,12 @@ description: "기존 Kubernetes 클러스터에 KubeMetal을 붙이는 세 단�
 project: "KubeMetal"
 path: kubemetal/integration
 order: 1806
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # 외부 클러스터 연동
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-11 확인
+> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
 
 ## 통합 수준 — 기본은 에이전트 온리
 

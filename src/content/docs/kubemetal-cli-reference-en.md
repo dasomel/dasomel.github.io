@@ -4,12 +4,12 @@ description: Every make target and variable in the KubeMetal repository, the env
 project: KubeMetal
 path: kubemetal/cli-reference
 order: 1808
-lastModified: 2026-12-11
+lastModified: 2026-12-27
 ---
 
 # Make Targets & Scripts Reference
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-11
+> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
 
 When working with KubeMetal from source, `make help` is the entry point and the Makefile recipes are canonical. Inside the app the cluster VM size is derived from host RAM, but the Makefile's `cluster-up` uses the 64GB-host values (6 CPU / 12GB). Running plain `make` runs `help`.
 
