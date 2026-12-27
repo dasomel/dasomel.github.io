@@ -4,12 +4,12 @@ description: nfs-quota-agent Helm chart의 전체 values, 각 값이 만드는 �
 project: NFS Quota Agent
 path: nfs-quota-agent/helm-values
 order: 1308
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Helm 값 레퍼런스
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-28 확인
 
 chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 템플릿을 기준으로, 각 값의 기본값과 실제로 렌더링되는 결과를 정리합니다. 설치 절차는 [설치 및 설정](/oss/nfs-quota-agent/getting-started), 바이너리 플래그 자체는 [CLI 레퍼런스](/oss/nfs-quota-agent/cli-reference)를 참고하세요.
 
@@ -81,7 +81,7 @@ chart `charts/nfs-quota-agent`(version·appVersion 0.7.0)의 `values.yaml`과 �
 | `cleanup.enabled` | `false` | `--enable-auto-cleanup` 외 아래 세 인자 |
 | `cleanup.interval` / `cleanup.gracePeriod` | `1h` / `24h` | `--cleanup-interval`, `--orphan-grace-period` |
 | `cleanup.dryRun` | `true` | `--cleanup-dry-run=true` 또는 `--cleanup-dry-run=false` |
-| `history.enabled` | `false` | `--enable-history` 외 아래 세 인자 |
+| `history.enabled` | `false` | `--enable-history` 외 아래 세 인자. v0.7.0에서 켜면 `resources.limits.memory`를 `512Mi` 이상으로(#355) |
 | `history.path` | `/var/lib/nfs-quota-agent/history.json` | `--history-path` (state 볼륨 안) |
 | `history.interval` / `history.retention` | `5m` / `720h` | `--history-interval`, `--history-retention` |
 | `policy.enabled` | `false` | `--enable-policy` |

@@ -4,12 +4,12 @@ description: Every value of the nfs-quota-agent Helm chart, the container argume
 project: NFS Quota Agent
 path: nfs-quota-agent/helm-values
 order: 1308
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Helm Values Reference
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-28
 
 This page lists each value's default and what actually gets rendered, based on `values.yaml` and the templates of `charts/nfs-quota-agent` (version and appVersion 0.7.0). For the install procedure see [Installation & Setup](/oss/en/nfs-quota-agent/getting-started); for the binary flags themselves see the [CLI Reference](/oss/en/nfs-quota-agent/cli-reference).
 
@@ -81,7 +81,7 @@ The `metrics` container port number is taken from the digits after `:` in `confi
 | `cleanup.enabled` | `false` | `--enable-auto-cleanup` plus the three arguments below |
 | `cleanup.interval` / `cleanup.gracePeriod` | `1h` / `24h` | `--cleanup-interval`, `--orphan-grace-period` |
 | `cleanup.dryRun` | `true` | `--cleanup-dry-run=true` or `--cleanup-dry-run=false` |
-| `history.enabled` | `false` | `--enable-history` plus the three arguments below |
+| `history.enabled` | `false` | `--enable-history` plus the three arguments below. On v0.7.0, also raise `resources.limits.memory` to at least `512Mi` (#355) |
 | `history.path` | `/var/lib/nfs-quota-agent/history.json` | `--history-path` (inside the state volume) |
 | `history.interval` / `history.retention` | `5m` / `720h` | `--history-interval`, `--history-retention` |
 | `policy.enabled` | `false` | `--enable-policy` |

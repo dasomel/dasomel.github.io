@@ -12,7 +12,7 @@ solution: "NFS 서버 노드에서 PV를 감시하고 파일시스템 Project Qu
 
 ## 프로젝트 소개
 
-> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-27 확인
+> 기준 버전: nfs-quota-agent v0.7.0 (2026-12-23 릴리스) · 2026-12-28 확인
 
 **NFS Quota Agent**는 Kubernetes의 NFS PersistentVolume에 정의된 저장공간 용량을 실제 NFS 서버 파일시스템에서도 강제하기 위한 경량 Kubernetes 에이전트입니다.
 
@@ -197,6 +197,8 @@ helm install nfs-quota-agent ./charts/nfs-quota-agent \
 - **v0.5.1**(2026-11-08): `golang.org/x/net`·Go stdlib 보안 업데이트와 CI·E2E 안정화(기능 변경 없음).
 - **v0.5.0**(2026-09-22): Grafana 대시보드 ConfigMap과 메트릭 이름 lint, `events.k8s.io/v1` Events + retry metrics(`events.enabled`), 선택적 NetworkPolicy 템플릿, ext4 repquota 프로젝트 선택자 읽기/검증 수정과 ext4·btrfs 실커널 quota enforcement E2E 매트릭스, OpenSSF Scorecard 워크플로 및 이미지 Trivy 스캔 추가.
 - **v0.4.0~v0.4.3**: 릴리스 서명 파이프라인 안정화에 집중 — v0.4.0은 Helm chart OCI 서명 단계에서 cosign이 GHCR에 로그인하지 못해 partial release로 남았고(컨테이너 이미지·바이너리·SBOM은 정상 배포, 서명·release-manifest.json·offline bundle은 누락), v0.4.1~v0.4.3에서 로그인 수정과 egress-block 모드를 안정화해 완전한 릴리스로 마무리했습니다.
+
+**알려진 문제:** v0.6.0·v0.7.0에서 사용량 이력(`history.enabled`)을 켜면 chart 기본 메모리 한도 `128Mi`에서 에이전트가 반복 종료될 수 있습니다([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)). `resources.limits.memory`를 `512Mi` 이상으로 올리세요. 수정은 main에 있고 아직 릴리스되지 않았습니다.
 
 v0.7.0 이후 main에는 다음 미릴리스 작업이 쌓여 있습니다.
 

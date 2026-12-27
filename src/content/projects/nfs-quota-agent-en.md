@@ -12,7 +12,7 @@ solution: "A node-local agent that watches NFS PVs and applies filesystem Projec
 
 ## Project Overview
 
-> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-27
+> Based on nfs-quota-agent v0.7.0 (released 2026-12-23) · checked 2026-12-28
 
 **NFS Quota Agent** closes the gap between Kubernetes storage objects and the filesystem that actually stores NFS data.
 
@@ -197,6 +197,8 @@ The latest release is **v0.7.0** (2026-12-23), and the project is at **Beta**. C
 - **v0.5.1** (2026-11-08): `golang.org/x/net` and Go stdlib security updates plus CI/E2E stabilization (no functional changes).
 - **v0.5.0** (2026-09-22): Grafana dashboard ConfigMap and a metric-name lint, `events.k8s.io/v1` Events plus retry metrics (`events.enabled`), an opt-in NetworkPolicy template, fixes to ext4 repquota project-selector resolution and validation, a real-kernel ext4/btrfs quota-enforcement E2E matrix, an OpenSSF Scorecard workflow, and Trivy image scanning.
 - **v0.4.0–v0.4.3**: focused on stabilizing release signing — v0.4.0 shipped as a partial release because cosign failed to log in to GHCR when signing the Helm chart OCI artifact (the container image, binaries, and SBOMs published fine, but signatures, `release-manifest.json`, and the offline bundle did not), and v0.4.1–v0.4.3 fixed the login and stabilized egress-block mode into a complete release.
+
+**Known issue:** with usage history (`history.enabled`) on v0.6.0 or v0.7.0, the agent can be OOM-killed repeatedly at the chart's default `128Mi` memory limit ([#355](https://github.com/dasomel/nfs-quota-agent/issues/355)). Set `resources.limits.memory` to at least `512Mi`. The fix is on main and not released yet.
 
 Since v0.7.0, main has accumulated the following unreleased work.
 
