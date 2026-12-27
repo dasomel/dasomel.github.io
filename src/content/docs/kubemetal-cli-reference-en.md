@@ -4,12 +4,12 @@ description: Every make target and variable in the KubeMetal repository, the env
 project: KubeMetal
 path: kubemetal/cli-reference
 order: 1808
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Make Targets & Scripts Reference
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 When working with KubeMetal from source, `make help` is the entry point and the Makefile recipes are canonical. Inside the app the cluster VM size is derived from host RAM, but the Makefile's `cluster-up` uses the 64GB-host values (6 CPU / 12GB). Running plain `make` runs `help`.
 
@@ -33,8 +33,8 @@ When working with KubeMetal from source, `make help` is the entry point and the 
 |---|---|
 | `check` | `cargo check` |
 | `test-frontend` | TypeScript compile + Node frontend regression tests |
-| `test` | `test-frontend` + Rust library tests + Python (RAG, MLX, support bundle, CuMetal, kagent) + air-gap SBOM/digest-lock + simulated GPU + kubeconfig port-repair tests |
-| `lint` | rustfmt check, clippy (`-D warnings`), tsc, DESIGN.md token lint, IPC type check, app-version and Tauri pair-version checks, Colima profile test |
+| `test` | `test-frontend` + Rust library tests + Python (RAG, MLX, support bundle, CuMetal, kagent) + air-gap bundle-manifest and SBOM/digest-lock + simulated GPU + kubeconfig port-repair tests |
+| `lint` | rustfmt check, clippy (`-D warnings`), tsc, DESIGN.md token lint, IPC type check, app-version and Tauri pair-version checks, Colima profile test, cross-object reference check of the K8s manifests (`scripts/ci/check_manifests.py`; also the `render.sh` output when `kubectl` is present) |
 | `fmt` | apply rustfmt |
 | `license-check` | bundled-dependency license policy gate (with self-test) |
 | `verify` | `test` + `lint` + `license-check` + web build — the completion gate |
@@ -122,7 +122,7 @@ These work only when the CodeGraph CLI is installed; otherwise they print instal
 | `KUBEMETAL_COLIMA_PROFILE` | app, Makefile, scripts | managed Colima profile name (same constraints as above) |
 | `KUBEMETAL_PYTHON` | app (MLX environment setup) | absolute path of the Python interpreter to use instead of the scan. Its version is still measured, and a value below 3.11 or a bad path is an error with no fallback. The way to use a pre-release Python on purpose, which the scan never picks |
 | `AIRGAP_DIR` | air-gap download and install scripts | bundle directory (default `~/.kubemetal/airgap`) |
-| `AIRGAP_ALLOW_UNVERIFIED=1` | offline install script | install an old bundle without `manifest.sha256` with no integrity check. The default is to abort, and the `digests.lock`/SBOM checks are required regardless |
+| `AIRGAP_ALLOW_UNVERIFIED=1` | offline install script | install a bundle without `manifest.sha256` with no integrity check. The default is to abort, and the `digests.lock`/SBOM checks are required regardless. A bundle made before v0.3.9 (no rendered `manifests/kubemetal-stack.yaml`) is refused whatever this value is; download it again on an internet-connected Mac that has `kubectl` |
 
 ## Scripts You Run Outside the App
 

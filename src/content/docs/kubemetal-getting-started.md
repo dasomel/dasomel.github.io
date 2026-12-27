@@ -4,14 +4,14 @@ description: 릴리스 .dmg 설치 또는 소스 빌드, 사전 요구 사항, �
 project: KubeMetal
 path: kubemetal/getting-started
 order: 1803
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 앱 설치 및 설정
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
-KubeMetal을 설치하고 처음 실행해 로컬 MLOps 경로가 동작하는지 확인하기까지의 순서입니다.
+KubeMetal을 설치하고 처음 실행해 로컬 MLOps 경로가 동작하는지 확인하기까지의 순서입니다. 이전 버전에서 업데이트한다면 [성능 최적화 & 운영](/oss/kubemetal/operations)의 "v0.3.9로 업데이트한 뒤 할 일"을 확인하세요.
 
 ## 요구 사항
 
@@ -20,16 +20,16 @@ KubeMetal을 설치하고 처음 실행해 로컬 MLOps 경로가 동작하는�
 - colima, kubectl — `brew install colima kubectl`
 - MLX 환경용 Python 3.11 이상 (없으면 MLX 환경 설정이 찾은 버전과 설치 방법을 알려 주고 멈춥니다. 예: `brew install python@3.13`)
   - 자동 탐색은 CLI 검색 경로의 `python3`, `python3.<N>`을 모두 실행해 실제 버전을 재고, 3.11 이상인 가장 새 안정 버전을 고릅니다(사전 릴리스는 제외). 특정 인터프리터를 쓰려면 `KUBEMETAL_PYTHON=<절대 경로>`로 지정합니다. 이 경우에도 버전을 확인하며, 조건에 맞지 않으면 다른 Python으로 넘어가지 않고 오류를 냅니다.
-- syft — Air-Gap 번들을 만들 때만 필요 (필수 SBOM 생성용)
-- 소스 빌드 시: Node 22 이상, pnpm, Rust(rustup)
+- syft — Air-Gap 번들을 만들 때만 필요 (필수 SBOM 생성용). 번들을 만드는 장비에는 `kubectl`도 필요합니다.
+- 소스 빌드 시: Node 22 이상, pnpm, Rust(rustup — `rust-toolchain.toml`이 1.100.1로 고정하며, rustup 프록시가 없는 Homebrew Rust는 이 파일을 무시합니다). 데스크톱 프레임워크는 Tauri 2.13 계열입니다.
 
 기본 경로(`vz` + 호스트 MLX)에는 `krunkit`이 필요하지 않습니다. 실험적 백엔드의 의존성은 백엔드별로 따로 확인합니다.
 
 ## 방법 1 — 릴리스 .dmg 설치
 
-GitHub Releases에서 `KubeMetal-<버전>-aarch64.dmg`를 받아 열고 KubeMetal을 Applications로 끌어다 놓습니다.
+GitHub Releases에서 `KubeMetal-v<버전>-aarch64.dmg`(예: `KubeMetal-v0.3.9-aarch64.dmg`)를 받아 열고 KubeMetal을 Applications로 끌어다 놓습니다.
 
-- 릴리스 앱은 번들 전체가 ad-hoc 서명되어 있고 **공증되어 있지 않습니다.** 첫 실행 때는 확인되지 않은 개발자 안내가 뜨므로 Finder에서 우클릭 → 열기로 실행합니다.
+- 릴리스 앱은 번들 전체가 ad-hoc 서명되어 있고 **공증되어 있지 않습니다.** 첫 실행 때는 확인되지 않은 개발자 안내가 뜨므로 Finder에서 우클릭 → 열기로 실행하거나 터미널에서 `xattr -cr /Applications/KubeMetal.app`을 먼저 실행합니다.
 - 같은 릴리스에 LICENSE·NOTICE·THIRD-PARTY-NOTICES.md, SBOM(CycloneDX·SPDX), 모든 자산의 sha256을 담은 `release-manifest.json`이 별도 자산으로 올라갑니다.
 - 앱은 실행할 때 GitHub에 인증 없는 요청 한 번으로 더 새 안정 릴리스가 있는지 확인합니다. 앱 메뉴의 "Check for Updates…"로도 확인할 수 있고, 새 버전이 있으면 릴리스 페이지를 브라우저로 열 뿐 자동으로 내려받거나 설치하지 않습니다.
 

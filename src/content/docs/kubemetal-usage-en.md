@@ -4,12 +4,12 @@ description: "How to run KubeMetal, what the eight tabs and the MLX Studio and k
 project: "KubeMetal"
 path: kubemetal/usage
 order: 1805
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Usage
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 ## Requirements
 
@@ -17,7 +17,7 @@ lastModified: 2026-12-27
 - Homebrew
 - colima, kubectl — `brew install colima kubectl`
 - Python 3.11 or later for the MLX environment
-- syft — only for building air-gap bundles
+- syft — only for building air-gap bundles (building one also needs `kubectl`)
 - For source builds: Node 22+ / pnpm, Rust (rustup)
 
 Apple Silicon only. There is no MLX compute path on Intel Macs. For installation, see [App Setup & Installation](/oss/en/kubemetal/getting-started).
@@ -26,10 +26,10 @@ Apple Silicon only. There is no MLX compute path on Intel Macs. For installation
 
 | Tab | Role |
 |----|------|
-| **Dashboard** | Real-time RAM/CPU monitoring, start/stop of the dedicated-profile Colima (vz) K8s cluster, MLOps stack provisioning, port-forward control, deploy-target card (external cluster preflight), component health panel and support bundles |
+| **Dashboard** | Real-time RAM/CPU monitoring, start/stop of the dedicated-profile Colima (vz) K8s cluster, MLOps stack provisioning, port-forward control, deploy-target card (external cluster preflight), component health panel (ready, pending, warning, failed, stopped or unknown with the cause, including a saved external deploy target) and support bundles |
 | **kagent Ops** | Cluster AIOps — Diagnostics (kubectl) / Specialized model architecture / Agent management / MLOps E2E loop sub-tabs. Toggle the security, promql, observability and rca agents, connect the kagent UI (8090). The default integration path for external clusters (L1) |
 | **Pipeline** | Stage cards from cluster startup → provisioning → model download → fine-tuning → MLflow registration → serving, plus the Orchestration card (Prefect server and runner, fine-tune run, lm-eval evaluation) |
-| **Model Hub** | Recommended-size guide by memory, Hugging Face search → staged download (resumable) → SeaweedFS S3 upload → MLflow Model Registry registration, staged-download list, local model list |
+| **Model Hub** | Recommended-size guide by memory, Hugging Face search → staged download (resumable) → SeaweedFS S3 upload → MLflow Model Registry registration, staged-download list (remove one attempt after confirmation), local model list |
 | **MLX Studio** | Four sub-tabs — Environment / Runtime / Training / Serving & Chat (table below) |
 | **Data** | Ingestion DAG (web·RSS / file / HF → chunking → LanceDB → SeaweedFS S3 backup), RAG search (dense, lexical, hybrid, exact, auto), DVC dataset version management |
 | **Access Console** | Credential-free one-click access to provisioned services such as MLflow / SeaweedFS Filer, health status lookup, S3 API URL and credentials |
@@ -39,10 +39,10 @@ Apple Silicon only. There is no MLX compute path on Intel Macs. For installation
 
 | Sub-tab | Cards |
 |---|---|
-| **Environment** | MLX environment install/rebuild (Python version check), GPU benchmark, inference runtime readiness, leftover MLX processes, CuMetal (experimental) detection, guided setup and smoke test |
+| **Environment** | MLX environment install/rebuild (Python version check), GPU benchmark (shows the chip, GPU cores, macOS, MLX version and device it was measured on), inference runtime readiness, leftover MLX processes, CuMetal (experimental) detection, guided setup and smoke test |
 | **Runtime** | oMLX local AI runtime (start/stop, model pool), K3s bridge, ops (preflight, cache), benchmark |
 | **Training** | LoRA fine-tuning (dataset check, sample dataset, live progress/loss, checkpoint resume), guardrails, adapter staging |
-| **Serving & Chat** | `mlx_lm.server` / mlx-vlm serving start/stop, rollback, chat playground |
+| **Serving & Chat** | `mlx_lm.server` / mlx-vlm serving start/stop, revert from the recent start history, unresponsive-server notice, chat playground (request timeouts) |
 
 Until the MLX environment is installed, the training and serving cards are shown as locked previews.
 
@@ -113,6 +113,8 @@ Download a model in **Model Hub**, fine-tune in **MLX Studio → Training**, and
 
 Step-by-step details are in [MLOps Pipelines](/oss/en/kubemetal/mlops).
 
+After moving to v0.3.9, test again any fine-tuned adapter you served with `mlx_lm.server` and re-run evaluations recorded earlier. Air-gap bundles made with earlier versions are refused and have to be rebuilt.
+
 ## Measured Performance (reference)
 
 Measured on an Apple M4 Pro / 64GB via the packaged app on 2026-07-27–28 (as recorded in the README). Results vary by model, prompt and hardware. Vision training later moved to `mlx_vlm.train` (mlx-vlm 0.8.1 or later) in v0.3.6, so the training numbers below record the earlier path.
@@ -129,7 +131,7 @@ Measured on an Apple M4 Pro / 64GB via the packaged app on 2026-07-27–28 (as r
 `make help` is the entry point and the recipes are canonical. Two gates are worth knowing by name.
 
 ```bash
-make verify          # test + lint (rustfmt, clippy, tsc, design lint, IPC type check) + license policy + web build
+make verify          # test + lint (rustfmt, clippy, tsc, design lint, IPC type check, manifest cross-reference check) + license policy + web build
 make verify-airgap   # offline boot probe
 ```
 
@@ -145,7 +147,7 @@ Output:
 - `src-tauri/target/release/bundle/macos/KubeMetal.app`
 - a `.dmg` under `src-tauri/target/release/bundle/dmg/`
 
-GitHub releases publish `KubeMetal-<version>-aarch64.dmg` (ad-hoc signed, not notarized). A packaged app that reaches a LAN cluster needs a stable code-signing identity — see [External Cluster Integration](/oss/en/kubemetal/integration) for why.
+GitHub releases publish `KubeMetal-<tag>-aarch64.dmg` (ad-hoc signed, not notarized). A packaged app that reaches a LAN cluster needs a stable code-signing identity — see [External Cluster Integration](/oss/en/kubemetal/integration) for why.
 
 ## Troubleshooting
 

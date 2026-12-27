@@ -4,12 +4,12 @@ description: "KubeMetal 구동 순서, 8개 탭과 MLX 스튜디오·kagent 서�
 project: "KubeMetal"
 path: kubemetal/usage
 order: 1805
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 사용법
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
 ## 요구 사항
 
@@ -17,7 +17,7 @@ lastModified: 2026-12-27
 - Homebrew
 - colima, kubectl — `brew install colima kubectl`
 - MLX 환경용 Python 3.11 이상
-- syft — Air-Gap 번들 생성 시에만
+- syft — Air-Gap 번들 생성 시에만(번들 생성에는 `kubectl`도 필요)
 - 소스 빌드 시 Node 22+ / pnpm, Rust (rustup)
 
 Apple Silicon 전용입니다. Intel Mac에서는 MLX 연산 경로가 존재하지 않습니다. 설치 방법은 [앱 설치 및 설정](/oss/kubemetal/getting-started)을 참고하세요.
@@ -26,10 +26,10 @@ Apple Silicon 전용입니다. Intel Mac에서는 MLX 연산 경로가 존재하
 
 | 탭 | 역할 |
 |----|------|
-| **대시보드** | RAM/CPU 실시간 모니터링, 전용 프로필 Colima(vz) K8s 클러스터 시작/정지, MLOps 스택 프로비저닝, 포트포워딩 제어, 배포 대상 카드(외부 클러스터 사전점검), 구성 요소 헬스 패널과 서포트 번들 |
+| **대시보드** | RAM/CPU 실시간 모니터링, 전용 프로필 Colima(vz) K8s 클러스터 시작/정지, MLOps 스택 프로비저닝, 포트포워딩 제어, 배포 대상 카드(외부 클러스터 사전점검), 구성 요소 헬스 패널(정상·기동 중·주의·장애·중지됨·알 수 없음과 원인, 저장한 외부 배포 대상 포함)과 서포트 번들 |
 | **kagent 운영** | 클러스터 AIOps — 진단(kubectl 실측) / 특화 모델 아키텍처 / 에이전트 관리 / MLOps E2E 루프 서브탭. security·promql·observability·rca 에이전트 켜고 끄기, kagent UI(8090) 연결. 외부 클러스터의 기본 연동 경로(L1) |
 | **파이프라인** | 클러스터 구동 → 프로비저닝 → 모델 다운로드 → 파인튜닝 → MLflow 등록 → 서빙 단계 카드와 오케스트레이션 카드(Prefect 서버·러너, 파인튜닝 실행, lm-eval 평가) |
-| **모델 허브** | 메모리별 권장 규모 가이드, Hugging Face 검색 → 스테이징 다운로드(이어받기) → SeaweedFS S3 업로드 → MLflow Model Registry 등록, 스테이징 다운로드 목록, 로컬 모델 목록 |
+| **모델 허브** | 메모리별 권장 규모 가이드, Hugging Face 검색 → 스테이징 다운로드(이어받기) → SeaweedFS S3 업로드 → MLflow Model Registry 등록, 스테이징 다운로드 목록(확인 후 시도별 제거), 로컬 모델 목록 |
 | **MLX 스튜디오** | 4개 서브탭 — 환경·진단 / 추론 런타임 / 학습 / 서빙·채팅 (아래 표) |
 | **데이터** | 수집 DAG(웹·RSS/파일/HF → 청킹 → LanceDB → SeaweedFS S3 백업), RAG 검색(dense·lexical·hybrid·exact·auto), DVC 데이터셋 버전 관리 |
 | **접근 콘솔** | MLflow / SeaweedFS Filer 등 프로비저닝된 서비스로 크리덴셜 없이 원클릭 접근, 헬스 상태 조회, S3 API URL과 자격증명 확인 |
@@ -39,10 +39,10 @@ Apple Silicon 전용입니다. Intel Mac에서는 MLX 연산 경로가 존재하
 
 | 서브탭 | 포함된 카드 |
 |---|---|
-| **환경·진단** | MLX 환경 설치·재구축(Python 버전 점검), GPU 벤치마크, 추론 런타임 준비 상태, 남은 MLX 프로세스, CuMetal(실험적) 감지·설정 안내·스모크 테스트 |
+| **환경·진단** | MLX 환경 설치·재구축(Python 버전 점검), GPU 벤치마크(측정한 칩·GPU 코어·macOS·MLX 버전·디바이스 표시), 추론 런타임 준비 상태, 남은 MLX 프로세스, CuMetal(실험적) 감지·설정 안내·스모크 테스트 |
 | **추론 런타임** | oMLX 로컬 AI 런타임(시작/정지, 모델 풀), K3s 브리지, 운영(사전점검·캐시), 벤치마크 |
 | **학습** | LoRA 파인튜닝(데이터셋 점검, 샘플 데이터셋, 진행률·손실 표시, 체크포인트 재개), 가드레일, 어댑터 스테이징 |
-| **서빙·채팅** | `mlx_lm.server` / mlx-vlm 서빙 시작·정지, 롤백, 채팅 플레이그라운드 |
+| **서빙·채팅** | `mlx_lm.server` / mlx-vlm 서빙 시작·정지, 최근 시작 이력에서 되돌리기, 응답 없음 알림, 채팅 플레이그라운드(요청 시간 제한) |
 
 MLX 환경이 설치되기 전에는 학습·서빙 카드가 잠긴 미리보기로 표시됩니다.
 
@@ -113,6 +113,8 @@ colima는 재진입 가능하지 않습니다 — 라이프사이클 작업은 �
 
 단계별 세부 동작은 [MLOps 파이프라인](/oss/kubemetal/mlops) 문서에 정리했습니다.
 
+v0.3.9로 올린 뒤에는 `mlx_lm.server`로 서빙했던 파인튜닝 어댑터를 다시 시험하고, 이전에 기록한 평가를 다시 실행하세요. 이전 버전으로 만든 Air-Gap 번들은 거부되므로 다시 만들어야 합니다.
+
 ## 실측 성능 (참고)
 
 Apple M4 Pro / 64GB, 패키징 앱 경유, 2026-07-27~28 측정값입니다(README 기록). 모델·프롬프트·하드웨어에 따라 달라집니다. 비전 학습은 이후 v0.3.6에서 `mlx_vlm.train`(mlx-vlm 0.8.1 이상)으로 바뀌었으므로 아래 학습 수치는 그 이전 경로의 기록입니다.
@@ -129,7 +131,7 @@ Apple M4 Pro / 64GB, 패키징 앱 경유, 2026-07-27~28 측정값입니다(READ
 `make help`가 엔트리포인트이며, 레시피가 정본입니다. 이름으로 알아둘 게이트는 둘입니다.
 
 ```bash
-make verify          # test + lint(rustfmt·clippy·tsc·디자인 린트·IPC 타입 대조) + 라이선스 정책 + 웹 빌드
+make verify          # test + lint(rustfmt·clippy·tsc·디자인 린트·IPC 타입 대조·매니페스트 참조 검사) + 라이선스 정책 + 웹 빌드
 make verify-airgap   # 오프라인 기동 프로브
 ```
 
@@ -145,7 +147,7 @@ pnpm tauri build   # .app / .dmg 번들 생성
 - `src-tauri/target/release/bundle/macos/KubeMetal.app`
 - `src-tauri/target/release/bundle/dmg/` 아래 `.dmg`
 
-GitHub 릴리스에는 `KubeMetal-<버전>-aarch64.dmg`가 올라갑니다(ad-hoc 서명, 공증 없음). LAN 클러스터에 접근하는 패키징 앱에는 안정된 코드 서명이 필요합니다 — 자세한 이유는 [외부 클러스터 연동](/oss/kubemetal/integration) 문서를 참고하세요.
+GitHub 릴리스에는 `KubeMetal-<태그>-aarch64.dmg`가 올라갑니다(ad-hoc 서명, 공증 없음). LAN 클러스터에 접근하는 패키징 앱에는 안정된 코드 서명이 필요합니다 — 자세한 이유는 [외부 클러스터 연동](/oss/kubemetal/integration) 문서를 참고하세요.
 
 ## 트러블슈팅
 

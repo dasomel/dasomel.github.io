@@ -4,12 +4,12 @@ description: The oMLX/mlx-lm runtime layer on MLX Studio's Runtime sub-tab — r
 project: KubeMetal
 path: kubemetal/local-inference
 order: 1807
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Local Inference Runtime
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 This page covers the local inference runtime layer added in v0.3.0. Existing single-model serving (`mlx_lm.server` / mlx-vlm on the Serving & Chat sub-tab) stays as it is, and oMLX, when installed, is preferred as the multi-model runtime. oMLX is not a hard dependency: KubeMetal only detects it and never installs or upgrades it.
 
@@ -57,7 +57,15 @@ The values set on the runtime card of the **Runtime** sub-tab become `omlx serve
 
 - A second start is refused while an app-managed runtime is already running.
 - If an inference server already answers on the requested port, the app does not take ownership of that process and refuses to start.
-- Stop sends SIGTERM only to a process the app started in this session and whose PID it owns. If it does not exit within 5 seconds, ownership is kept and an error is returned. The card has Stop and Restart buttons.
+- Stop sends SIGTERM only to a process the app started in this session and whose PID it owns. If it does not exit within 90 seconds, an error says it is still shutting down and ownership is kept. The card has Stop and Restart buttons.
+- Only one oMLX start, stop or revert runs at a time.
+
+### Start History and Revert
+
+- oMLX starts are kept, together with MLX serving, in the history of the last 20 starts, and the runtime card can revert to one after a confirmation.
+- Only a start whose `/health` answered 200 is marked verified. An unverified entry needs an extra warning to be confirmed.
+- A revert checks the target's paths, options and port first, so a refused one leaves the running server untouched. If the target does not start, the app tries to start the previous configuration again.
+- oMLX servers are not covered by the unresponsive-server notice.
 
 ### API Key
 

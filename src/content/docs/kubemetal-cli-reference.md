@@ -4,12 +4,12 @@ description: KubeMetal 저장소의 make 타깃 전체와 변수, 환경 변수,
 project: KubeMetal
 path: kubemetal/cli-reference
 order: 1808
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Make 타깃·스크립트 레퍼런스
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
 소스에서 KubeMetal을 다룰 때의 진입점은 `make help`이고, Makefile 레시피가 정본입니다. 앱 안의 클러스터 VM 크기는 호스트 RAM에서 산정하지만, Makefile의 `cluster-up`은 64GB 호스트 기준값(6CPU/12GB)을 씁니다. 기본 목표(`make`만 실행)는 `help`입니다.
 
@@ -33,8 +33,8 @@ lastModified: 2026-12-27
 |---|---|
 | `check` | `cargo check` |
 | `test-frontend` | TypeScript 컴파일 + Node 프론트엔드 회귀 테스트 |
-| `test` | `test-frontend` + Rust 라이브러리 테스트 + Python(RAG·MLX·서포트 번들·CuMetal·kagent) + Air-Gap SBOM/digest 잠금 + 시뮬레이션 GPU + kubeconfig 포트 복구 테스트 |
-| `lint` | rustfmt 검사, clippy(`-D warnings`), tsc, DESIGN.md 토큰 린트, IPC 타입 대조, 앱 버전·Tauri 짝 버전 대조, Colima 프로필 테스트 |
+| `test` | `test-frontend` + Rust 라이브러리 테스트 + Python(RAG·MLX·서포트 번들·CuMetal·kagent) + Air-Gap 번들 매니페스트·SBOM/digest 잠금 + 시뮬레이션 GPU + kubeconfig 포트 복구 테스트 |
+| `lint` | rustfmt 검사, clippy(`-D warnings`), tsc, DESIGN.md 토큰 린트, IPC 타입 대조, 앱 버전·Tauri 짝 버전 대조, Colima 프로필 테스트, K8s 매니페스트 객체 간 참조 검사(`scripts/ci/check_manifests.py`, `kubectl`이 있으면 `render.sh` 결과도) |
 | `fmt` | rustfmt 적용 |
 | `license-check` | 번들 의존성 라이선스 정책 게이트(self-test 포함) |
 | `verify` | `test` + `lint` + `license-check` + 웹 빌드 — 완료 게이트 |
@@ -122,7 +122,7 @@ CodeGraph CLI가 설치돼 있을 때만 동작하고, 없으면 설치 안내�
 | `KUBEMETAL_COLIMA_PROFILE` | 앱, Makefile, 스크립트 | 관리 Colima 프로필 이름 (위 제약 동일) |
 | `KUBEMETAL_PYTHON` | 앱 (MLX 환경 설정) | 자동 탐색 대신 쓸 Python 인터프리터 절대 경로. 그래도 버전을 측정하며 3.11 미만이거나 잘못된 값이면 폴백 없이 오류. 자동 탐색이 고르지 않는 사전 릴리스 Python을 일부러 쓸 때의 통로 |
 | `AIRGAP_DIR` | Air-Gap 다운로드·설치 스크립트 | 번들 디렉터리 (기본 `~/.kubemetal/airgap`) |
-| `AIRGAP_ALLOW_UNVERIFIED=1` | 오프라인 설치 스크립트 | `manifest.sha256`이 없는 구버전 번들을 무결성 검증 없이 설치. 기본은 설치 중단이며, `digests.lock`·SBOM 검증은 이 값과 무관하게 필수 |
+| `AIRGAP_ALLOW_UNVERIFIED=1` | 오프라인 설치 스크립트 | `manifest.sha256`이 없는 번들을 무결성 검증 없이 설치. 기본은 설치 중단이며, `digests.lock`·SBOM 검증은 이 값과 무관하게 필수. v0.3.9보다 이전에 만든 번들(렌더된 `manifests/kubemetal-stack.yaml` 없음)은 이 값과 관계없이 거부하므로, `kubectl`이 있는 인터넷 연결 Mac에서 다시 받아야 함 |
 
 ## 앱 밖에서 쓰는 스크립트
 

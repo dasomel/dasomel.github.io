@@ -4,12 +4,12 @@ description: How the Tauri v2 Rust backend splits work between the Colima K3s co
 project: KubeMetal
 path: kubemetal/architecture
 order: 1801
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # System Architecture
 
-> Based on KubeMetal v0.3.8 (released 2026-12-07) · checked 2026-12-27
+> Based on KubeMetal v0.3.9 (released 2026-12-28) · checked 2026-12-28
 
 KubeMetal's architecture ties the desktop UI, macOS host compute and a K3s control plane on Colima into one app. The key is the division of roles: **Kubernetes owns platform services and lifecycle, the macOS host owns Apple Silicon compute**.
 
@@ -30,6 +30,12 @@ KubeMetal's architecture ties the desktop UI, macOS host compute and a K3s contr
 | Rust backend | Tauri v2 commands (IPC) | Runs `colima`, `kubectl` and `helm` as external commands and checks results by measurement |
 | K3s control plane | MLflow, SeaweedFS (S3 + Filer), Prefect server, `mac-gpu-service` | The manifest list's single source is `scripts/k8s/kustomization.yaml` |
 | macOS host | MLX training (`mlx_lm`, `mlx_vlm.train`), serving (`mlx_lm.server`, oMLX), Prefect flow runner, RAG indexing | All GPU work runs outside the VM |
+
+v0.3.9 adds these rules to the host execution path.
+
+- Serving an adapter with mlx-lm goes through `scripts/mlx/serve_mlx_lm.py`, which refuses to serve if it cannot show that the adapter is applied.
+- Evaluation passes the model, adapter and PID of the mlx-lm server the app started, and the runner checks before and after that it is the same server. If it cannot, the run fails and nothing is recorded in MLflow. oMLX, mlx-vlm and servers started outside the app cannot be evaluated this way.
+- A fine-tuning run is judged finished only when its whole process group is gone.
 
 The cluster VM is sized from detected host RAM. The app's recommendation is 64GB or more → 12GB/6 CPU, 32GB or more → 8GB/4 CPU, below that → 4GB/2 CPU, and the backend clamps again to a per-RAM-band ceiling (4/8/12GB) and the host's core count.
 
@@ -79,6 +85,7 @@ Host-side state lives under `~/.kubemetal/`.
 | `~/.kubemetal/adapter-staging/<attempt_id>/out/` | Fine-tune output staging |
 | `~/.kubemetal/adapters/<name>` | Adapters promoted after verification |
 | `~/.kubemetal/datasets` | Training datasets (sample at `datasets/smoke`) |
+| `~/.kubemetal/serving-config-history.json` | Serving start history (up to 20 entries, used for revert) |
 
 ## Security Boundaries
 

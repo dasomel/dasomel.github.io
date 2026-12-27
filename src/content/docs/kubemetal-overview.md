@@ -4,12 +4,12 @@ description: Apple Silicon 전용 하이브리드 MLOps 데스크톱 앱 — Kub
 project: KubeMetal
 path: kubemetal/overview
 order: 1800
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # KubeMetal 개요
 
-> 기준 버전: KubeMetal v0.3.8 (2026-12-07 릴리스) · 2026-12-27 확인
+> 기준 버전: KubeMetal v0.3.9 (2026-12-28 릴리스) · 2026-12-28 확인
 
 **KubeMetal**은 Apple Silicon Mac 전용 하이브리드 MLOps 데스크톱 애플리케이션입니다. 표준 Kubernetes 제어면과 macOS 호스트의 네이티브 MLX 연산을 Tauri v2(Rust) + React/TypeScript 앱 하나로 묶습니다.
 
@@ -48,6 +48,15 @@ VM/컨테이너에서 GPU에 접근된다고 해서 K3s가 그 GPU를 리소스�
 - **운영 가시성**: 대시보드 헬스 패널, 비밀값을 가린 서포트 번들, 남아 있는 MLX 프로세스 탐지, GPU 벤치마크.
 - **보안·공급망**: 클러스터 파드를 non-root·읽기 전용 루트 파일시스템·기본 거부 NetworkPolicy로 실행하고(Prefect의 볼륨 권한 init 컨테이너만 root), 릴리스와 Air-Gap 번들에 SBOM과 digest 잠금을 붙입니다.
 - **배포 형태**: 릴리스 자산은 `.dmg` 하나와 라이선스 고지·SBOM·`release-manifest.json`입니다. 앱은 ad-hoc 서명되며 공증(notarization)은 되어 있지 않습니다.
+
+## v0.3.9에서 달라진 것 (요약)
+
+- **서빙과 평가의 정확성**: 파인튜닝 어댑터가 실제로 적용되지 않으면 서빙이 실패하고, 앱에서 실행하는 평가는 앱이 시작한 mlx-lm 서버의 모델·어댑터 그대로만 수행합니다.
+- **서빙 운영**: 최근 20회 서빙 시작 이력과 확인 후 되돌리기(oMLX 포함), 응답이 멈춘 서버 알림, 플레이그라운드 요청 타임아웃이 추가됐습니다.
+- **상태 표시**: 대시보드 헬스 요약이 구성 요소별 여섯 상태와 원인을 보여 줍니다.
+- **Air-Gap**: 설치는 렌더된 KubeMetal 스택만 적용하며 이전 버전 번들은 거부합니다.
+
+이전 버전에서 업데이트한다면 [성능 최적화 & 운영](/oss/kubemetal/operations)의 "v0.3.9로 업데이트한 뒤 할 일"을 먼저 확인하세요.
 
 ## 외부 클러스터와의 관계
 
