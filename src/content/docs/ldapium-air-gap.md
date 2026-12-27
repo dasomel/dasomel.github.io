@@ -4,19 +4,19 @@ description: offline-bundle.sh로 만든 단일 디렉터리 번들의 구성, o
 project: ldapium
 path: ldapium/air-gap
 order: 1703
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 에어갭 배포 가이드
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
 ldapium이 런타임에 필요한 모든 것은 하나의 디렉터리로 옮길 수 있습니다. 연결된 장비에서 `scripts/offline-bundle.sh`로 번들을 만들고, 폐쇄망에서 `scripts/offline-install.sh`로 검증·설치합니다. 별도의 내부 registry로 push하는 스크립트는 없으며, 이미지 아카이브를 노드에 직접 적재하는 방식입니다.
 
 ## 1. 번들 만들기 (연결된 장비)
 
 ```bash
-scripts/offline-bundle.sh 0.3.3 ./bundle
+scripts/offline-bundle.sh 0.4.0 ./bundle
 ```
 
 필요한 도구는 `docker`, `docker buildx`, `helm`, `jq`, `sha256sum`입니다. 결과 구조는 다음과 같습니다.
@@ -77,6 +77,8 @@ helm rollback directory --namespace directory
 ```
 
 업그레이드 전에 반드시 백업을 받습니다. 롤백 대상 revision의 이미지는 이전 번들로 이미 노드에 있으므로 네트워크가 필요 없습니다.
+
+0.3.3에서 0.4.0으로 올릴 때는 [업그레이드](/oss/ldapium/upgrading) 절차가 필요합니다. multi-provider라면 업그레이드 **전에** `v0.4.0` checkout의 `scripts/replication-sessionlog.sh`로 session log를 이전해야 하고, 번들 구조에는 `scripts/`가 없으므로 checkout을 함께 반입하십시오. standalone을 포함한 모든 기존 볼륨의 ACL 규칙은 별도로 교체합니다. multi-provider는 rollout 내내 쓰기를 멈춘 상태로 두고 앞뒤로 노드를 비교합니다.
 
 ## 5. 취약점 데이터
 

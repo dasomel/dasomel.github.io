@@ -4,12 +4,12 @@ description: auditlog and accesslog auditing, unified NDJSON export with hash-ch
 project: ldapium
 path: ldapium/audit-observability
 order: 1709
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Audit and Observability
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 All of ldapium's audit and observability features are off by default. Records add real log volume and disk usage, so a directory that never reads its audit trail does not pay that cost. This page is based on the Audit and Observability sections of `charts/ldapium/README.md`, `docs/audit-event-schema.md` and `docs/incident-evidence.md`.
 
@@ -63,6 +63,8 @@ make k8s-audit-export KUBE_NAMESPACE=<namespace>
 
 Each record has an envelope of `schemaVersion`, `seq`, `time` (RFC3339 UTC), `actor`, `target`, `op`, `result`, `objectId`, `correlationId` and `privileged`, with the original fields kept under `raw`. Sensitive values in search filters and changed-attribute lists are masked or cleaned. `replication-conflict-raw` is a raw diagnostic that mixes real same-entry conflicts with harmless duplicates from N-way relaying, so a single line does not by itself mean data loss.
 
+Bytes in log or directory text that are not UTF-8 are written as `\udcNN` (`\udc80`-`\udcff`), and a parser that insists on well-formed Unicode can reject the line. With `--chain`, verify hashes before replacing them. Also, `auditlog` and `replication-conflict-raw` records come from the container log, which carries slapd's debug text too (some of it client-supplied), so the export is not proof against forged lines. Confirm a record that matters against the directory or an independent source (`accesslog` records are read from `cn=accesslog`).
+
 ### Chain verification and SIEM shipping
 
 ```bash
@@ -81,7 +83,7 @@ The UI backend also writes a structured `auth` event line for every login result
 
 ### Enabling
 
-`metrics.enabled=true` adds an exporter sidecar (port 9330) to the server pods. The sidecar reuses the server image and binds as `cn=monitoring,cn=Monitor` over loopback `ldap://`, so it cannot be combined with `ldap.hardening.requireTls`. With the Prometheus Operator you can also turn on:
+`metrics.enabled=true` adds an exporter sidecar (port 9330) to the server pods. The sidecar reuses the server image and binds as `cn=monitoring,cn=Monitor` over loopback `ldap://`, so it cannot be combined with `ldap.hardening.requireTls`. The 0.4.0 server image carries `openldap_exporter` v2.9.32 (was v2.9.18). With replication, `ldaps://` peers are verified against `tls.caFile` (only that CA when set, only the image public roots when empty). The sidecar gets the CA file alone, never `tls.key`, and peer certificates need a SAN (a CN alone is rejected). Before this, with a private CA it could not connect to peers, so replication metrics and alerts had no data. Restart the pods after a CA change. With the Prometheus Operator you can also turn on:
 
 | Value | Creates |
 |---|---|
@@ -102,6 +104,8 @@ metrics:
     replicationLagFor: 5m
     replicationDivergenceThreshold: 300
     replicationDivergenceFor: 5m
+    replicationPeerMissingFor: 15m
+    replicationPeerUnreachableFor: 10m
     exporterDownFor: 5m
     connectionSaturationPercent: 80
     backupMaxAgeSeconds: 93600
@@ -129,6 +133,8 @@ metrics:
 | `LDAPiumExporterDown` | No scrape for `exporterDownFor` (default 5m) | always |
 | `LDAPiumReplicationLag` | A peer more than `replicationLagThreshold` seconds behind for `replicationLagFor` | always |
 | `LDAPiumContextCSNDivergence` | Absolute contextCSN difference above `replicationDivergenceThreshold` (default 300) for `replicationDivergenceFor` | always |
+| `LDAPiumReplicationPeerMissing` | A provider has its own `contextCSN` but no replication delta for a configured peer for `replicationPeerMissingFor` (default 15m); critical | replication, serverID 1-9 |
+| `LDAPiumReplicationPeerUnreachable` | The exporter keeps failing to connect or bind for `replicationPeerUnreachableFor` (default 10m); critical | replication |
 | `LDAPiumConnectionSaturation` | Connections above `connectionSaturationPercent`% of the fd ceiling for 10 minutes | always |
 | `LDAPiumMDBUsageHigh` | MDB pages above 80% for 15 minutes | always |
 | `LDAPiumBackupFailed` | Backup Job failure lasting `backupFailureFor` | `backup.enabled` |
@@ -136,6 +142,7 @@ metrics:
 | `LDAPiumReplicationCheckFailed` | Latest replication check Job failed for `replicationCheckFailureFor` (default 5m) | `replication.check.enabled` |
 | `LDAPiumTLSCertificateExpiringSoon` | Less than `tlsExpiryWarningSeconds` until expiry | when `tlsCertificateExpirationExpr` is set |
 
+- The two replication peer alerts cover what the lag and divergence alerts cannot see: the exporter has no series for a peer that never received anything, and it keeps the last delta during a network partition. `PeerMissing` needs the `service` and `pod` target labels (added by Prometheus Operator) and does not catch a peer that is wiped or stops answering after one successful read until the exporter restarts. `PeerUnreachable` cannot name the server, so test each peer from the alert's `pod`. Keep `serviceMonitor.interval` at 60s or less, and raise the hold time if a rolling restart of the other replicas takes more than about 7 minutes. A peer that accepts the connection and hangs is not covered.
 - Backup and check alerts never fire on a cluster without kube-state-metrics.
 - No certificate expiry metric is built in, so point PromQL at a controller's metric such as cert-manager's; if left empty, there is no expiry alert.
 - If `LDAPiumMDBUsageHigh` fires, plan a restart first, because `ldap.dbMaxSize` (the map size) cannot grow while slapd is running.
@@ -157,7 +164,7 @@ Each pod's entrypoint renders `cn=config` once at bootstrap, so any later change
 ./scripts/detect-config-drift.sh -n <namespace> -r <release> --check baseline.ldif
 ```
 
-The exit code of `--check` is the signal (0 no change, 1 drift or a pod unreachable). It excludes `entryUUID`, `entryCSN` and creator/modifier names and times, which differ per bootstrap, and `olcRootPW`, which is hashed with a new salt each time; `credentials=` in `olcSyncrepl` is masked with a fixed string. Because one baseline holds every pod, a pod that differs from its siblings is caught too.
+The exit code of `--check` is the signal (0 no change, 1 drift or a pod unreachable). It excludes `entryUUID`, `entryCSN` and creator/modifier names and times, which differ per bootstrap, and `olcRootPW`, which is hashed with a new salt each time; `credentials=` in `olcSyncrepl` is masked with a fixed string. From 0.4.0 an `olcSyncrepl` returned as base64 because it is not ASCII is decoded and masked too. Baselines and evidence from earlier versions can still hold part or all of the password, so take new baselines and delete the old ones. The `keepalive=10:3:5` added by the upgrade is also reported as drift once. Because one baseline holds every pod, a pod that differs from its siblings is caught too.
 
 ### Entry data
 
@@ -190,7 +197,7 @@ Exit codes are 0 no change, 1 drift, 2 error.
 | `audit-tail.ndjson` | The last N records from `export-audit-log.sh` (default 200) |
 | `tls.json` | Server certificate subject, issuer, notAfter and days left |
 
-Connection options are the same as `backup.sh` (`-H`, `-D`, `-b`, `--password-file`/`--password-env`). Each section can take offline input such as `--monitor-ldif`, `--replication-ldif`, `--audit-log-file`, `--cert-file`, `--backup-dir` or `--config-drift-baseline`, and `--fixed-time` makes repeated runs byte-identical.
+Connection options are the same as `backup.sh` (`-H`, `-D`, `-b`, `--password-file`/`--password-env`). From 0.4.0 the bundle files are created with `umask 077`, and if the replication data cannot be redacted the section is marked `unavailable` instead of being written unredacted. `audit-tail.ndjson` inherits the export limit on forged lines noted above. Each section can take offline input such as `--monitor-ldif`, `--replication-ldif`, `--audit-log-file`, `--cert-file`, `--backup-dir` or `--config-drift-baseline`, and `--fixed-time` makes repeated runs byte-identical.
 
 | Finding | Condition | Default |
 |---|---|---|

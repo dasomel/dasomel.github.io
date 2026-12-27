@@ -4,12 +4,12 @@ description: auditlog·accesslog 감사, 통합 NDJSON export와 해시 체인 �
 project: ldapium
 path: ldapium/audit-observability
 order: 1709
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 감사 로그와 관측성
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
 ldapium의 감사·관측 기능은 모두 기본으로 꺼져 있습니다. 기록이 쌓이면 로그와 디스크 사용량이 실제로 늘어나므로, 감사를 읽지 않는 디렉터리가 그 비용을 치르지 않게 하려는 선택입니다. 이 문서는 `charts/ldapium/README.md`의 Audit·Observability 절과 `docs/audit-event-schema.md`, `docs/incident-evidence.md`를 바탕으로 합니다.
 
@@ -63,6 +63,8 @@ make k8s-audit-export KUBE_NAMESPACE=<namespace>
 
 각 기록은 `schemaVersion`, `seq`, `time`(RFC3339 UTC), `actor`, `target`, `op`, `result`, `objectId`, `correlationId`, `privileged` envelope를 갖고, 원본 필드는 `raw` 아래에 남습니다. 검색 필터와 변경 속성 목록 중 민감한 값은 가리거나 정리합니다. `replication-conflict-raw`는 진짜 같은 항목 충돌과 N-way 중계에 따른 무해한 중복이 섞인 원본 진단이므로, 한 줄을 곧 데이터 손실로 해석하면 안 됩니다.
 
+로그와 디렉터리의 UTF-8이 아닌 바이트는 `\udcNN`(`\udc80`-`\udcff`)로 기록되며, 잘 구성된 Unicode만 받는 파서는 그 줄을 거부할 수 있습니다. `--chain`을 쓰면 치환하기 전에 해시를 검증합니다. 또 `auditlog`와 `replication-conflict-raw` 기록은 slapd의 debug 텍스트(일부는 client가 만든 값)와 같은 컨테이너 로그에서 읽으므로, export는 위조된 줄에 대한 증명이 아닙니다. 중요한 기록은 디렉터리나 독립된 출처로 확인합니다(`accesslog` 기록은 `cn=accesslog`에서 읽음).
+
 ### 체인 검증과 SIEM 전송
 
 ```bash
@@ -81,7 +83,7 @@ UI backend도 로그인 결과마다 구조화된 `auth` 이벤트 줄과, 머�
 
 ### 활성화
 
-`metrics.enabled=true`는 서버 pod에 exporter sidecar(포트 9330)를 추가합니다. sidecar는 서버 이미지를 그대로 쓰며 `cn=monitoring,cn=Monitor`로 loopback `ldap://`에 bind하므로 `ldap.hardening.requireTls`와 함께 쓸 수 없습니다. Prometheus Operator가 있으면 다음을 켤 수 있습니다.
+`metrics.enabled=true`는 서버 pod에 exporter sidecar(포트 9330)를 추가합니다. sidecar는 서버 이미지를 그대로 쓰며 `cn=monitoring,cn=Monitor`로 loopback `ldap://`에 bind하므로 `ldap.hardening.requireTls`와 함께 쓸 수 없습니다. 0.4.0의 서버 이미지는 `openldap_exporter` v2.9.32(이전 v2.9.18)를 담고 있습니다. replication에서 `ldaps://` peer는 `tls.caFile`로 검증합니다(설정하면 그 CA만, 비우면 이미지의 공개 root만 신뢰). sidecar는 CA 파일만 받고 `tls.key`는 받지 않으며, peer 인증서에는 SAN이 있어야 합니다(CN만으로는 거부). 이전에는 사설 CA면 peer에 접속하지 못해 replication 지표와 알림에 데이터가 없었습니다. CA를 바꾸면 pod를 재시작합니다. Prometheus Operator가 있으면 다음을 켤 수 있습니다.
 
 | 값 | 생성물 |
 |---|---|
@@ -102,6 +104,8 @@ metrics:
     replicationLagFor: 5m
     replicationDivergenceThreshold: 300
     replicationDivergenceFor: 5m
+    replicationPeerMissingFor: 15m
+    replicationPeerUnreachableFor: 10m
     exporterDownFor: 5m
     connectionSaturationPercent: 80
     backupMaxAgeSeconds: 93600
@@ -129,6 +133,8 @@ metrics:
 | `LDAPiumExporterDown` | `exporterDownFor`(기본 5m) 동안 스크랩 없음 | 항상 |
 | `LDAPiumReplicationLag` | peer가 `replicationLagThreshold`초 넘게 뒤처진 상태가 `replicationLagFor` 지속 | 항상 |
 | `LDAPiumContextCSNDivergence` | contextCSN 차이 절댓값이 `replicationDivergenceThreshold`(기본 300) 초과가 `replicationDivergenceFor` 지속 | 항상 |
+| `LDAPiumReplicationPeerMissing` | provider에 자기 `contextCSN`이 있는데 설정된 peer의 replication delta가 `replicationPeerMissingFor`(기본 15m) 동안 없음(critical) | replication, serverID 1-9 |
+| `LDAPiumReplicationPeerUnreachable` | exporter의 접속·bind 실패가 `replicationPeerUnreachableFor`(기본 10m) 지속(critical) | replication |
 | `LDAPiumConnectionSaturation` | 연결이 fd 상한의 `connectionSaturationPercent`% 초과, 10분 지속 | 항상 |
 | `LDAPiumMDBUsageHigh` | MDB 페이지 80% 초과, 15분 지속 | 항상 |
 | `LDAPiumBackupFailed` | 백업 Job 실패가 `backupFailureFor` 지속 | `backup.enabled` |
@@ -136,6 +142,7 @@ metrics:
 | `LDAPiumReplicationCheckFailed` | 최신 replication 점검 Job 실패가 `replicationCheckFailureFor`(기본 5m) 지속 | `replication.check.enabled` |
 | `LDAPiumTLSCertificateExpiringSoon` | 만료까지 `tlsExpiryWarningSeconds` 미만 | `tlsCertificateExpirationExpr` 지정 시 |
 
+- 두 replication peer 알림은 지연·발산 알림이 못 보는 경우를 덮습니다. 한 번도 받지 못한 peer는 exporter에 series가 없고, 네트워크 분할에서는 마지막 delta가 남습니다. `PeerMissing`은 `service`·`pod` target label(Prometheus Operator가 추가)이 필요하고, 한 번 읽은 뒤 지워지거나 응답을 멈춘 peer는 exporter가 재시작할 때까지 잡지 못합니다. `PeerUnreachable`은 상대 서버 이름을 알려 주지 않으므로 알림의 `pod`에서 peer를 하나씩 시험합니다. `serviceMonitor.interval`은 60s 이하로 두고, 다른 replica의 rolling restart가 약 7분을 넘으면 hold 시간을 늘립니다. 연결을 받고 멈춘 peer는 다루지 않습니다.
 - 백업·점검 알림은 kube-state-metrics가 없는 클러스터에서는 발생하지 않습니다.
 - 인증서 만료 지표는 내장되어 있지 않으므로 cert-manager 같은 컨트롤러의 지표를 PromQL로 지정해야 하며, 비워 두면 만료 알림이 없습니다.
 - `LDAPiumMDBUsageHigh`가 뜨면 `ldap.dbMaxSize`(map 크기)는 slapd 실행 중에 늘릴 수 없으므로 재시작 계획을 먼저 세웁니다.
@@ -157,7 +164,7 @@ metrics:
 ./scripts/detect-config-drift.sh -n <namespace> -r <release> --check baseline.ldif
 ```
 
-`--check`의 종료 코드가 신호입니다(0 변화 없음, 1 drift 또는 pod 접근 불가). bootstrap마다 달라지는 `entryUUID`, `entryCSN`, 생성·수정자/시각과 매번 새 salt로 해시되는 `olcRootPW`는 제외하고, `olcSyncrepl`의 `credentials=`는 고정 문자열로 가립니다. 한 baseline에 모든 pod가 들어가므로 형제 pod와 달라진 pod도 잡습니다.
+`--check`의 종료 코드가 신호입니다(0 변화 없음, 1 drift 또는 pod 접근 불가). bootstrap마다 달라지는 `entryUUID`, `entryCSN`, 생성·수정자/시각과 매번 새 salt로 해시되는 `olcRootPW`는 제외하고, `olcSyncrepl`의 `credentials=`는 고정 문자열로 가립니다. 0.4.0부터 비ASCII라 base64로 나온 `olcSyncrepl`도 디코딩해 가립니다. 이전 버전 baseline과 증거는 비밀번호 일부나 전체가 남아 있을 수 있으므로 새 baseline을 만들고 예전 것은 삭제합니다. 업그레이드 후 추가되는 `keepalive=10:3:5`도 drift로 한 번 보고됩니다. 한 baseline에 모든 pod가 들어가므로 형제 pod와 달라진 pod도 잡습니다.
 
 ### 항목 데이터
 
@@ -190,7 +197,7 @@ metrics:
 | `audit-tail.ndjson` | `export-audit-log.sh`의 마지막 N건(기본 200) |
 | `tls.json` | 서버 인증서 subject, issuer, notAfter, 남은 일수 |
 
-연결 옵션은 `backup.sh`와 같습니다(`-H`, `-D`, `-b`, `--password-file`/`--password-env`). 섹션마다 `--monitor-ldif`, `--replication-ldif`, `--audit-log-file`, `--cert-file`, `--backup-dir`, `--config-drift-baseline` 같은 오프라인 입력을 줄 수 있고, `--fixed-time`을 주면 반복 실행 결과가 바이트 단위로 같아집니다.
+연결 옵션은 `backup.sh`와 같습니다(`-H`, `-D`, `-b`, `--password-file`/`--password-env`). 0.4.0부터 번들 파일은 `umask 077`로 만들어지고, 복제 데이터를 가리지 못하면 해당 섹션은 가리지 않은 채 내보내지 않고 `unavailable`로 표시됩니다. `audit-tail.ndjson`에는 위 export의 위조 줄 한계가 그대로 적용됩니다. 섹션마다 `--monitor-ldif`, `--replication-ldif`, `--audit-log-file`, `--cert-file`, `--backup-dir`, `--config-drift-baseline` 같은 오프라인 입력을 줄 수 있고, `--fixed-time`을 주면 반복 실행 결과가 바이트 단위로 같아집니다.
 
 | finding | 조건 | 기본값 |
 |---|---|---|

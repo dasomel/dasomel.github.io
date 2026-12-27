@@ -1,17 +1,17 @@
 ---
 title: Installation Guide
-description: make-based Docker Compose local run, installing the OCI Helm chart 0.3.3, and verifying with helm test.
+description: make-based Docker Compose local run, installing the OCI Helm chart 0.4.0, and verifying with helm test.
 project: ldapium
 path: ldapium/getting-started
 order: 1702
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Installation Guide
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
-You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.3.3` means the same thing everywhere.
+You can evaluate ldapium locally with Docker Compose, or install it on Kubernetes from the OCI Helm chart published to GHCR. Both images and the chart are built from the same git tag, so `0.4.0` means the same thing everywhere. If you are upgrading from 0.3.3, read the required steps in [Upgrading](/oss/en/ldapium/upgrading) first; upgrading alone does not change the ACL of existing volumes.
 
 ## Docker Compose (local)
 
@@ -32,7 +32,7 @@ make local-credentials
 
 ```bash
 helm install directory oci://ghcr.io/dasomel/charts/ldapium \
-  --version 0.3.3 \
+  --version 0.4.0 \
   --namespace directory --create-namespace \
   --set auth.adminPassword="$(openssl rand -base64 24)" \
   --set ldap.rootDN='dc=example\,dc=org'
@@ -48,7 +48,7 @@ To keep the password out of shell history and `helm get values`, create the Secr
 (umask 077; openssl rand -base64 24 | tr -d '\n' > admin.pw)
 kubectl create namespace directory
 kubectl -n directory create secret generic ldapium-admin --from-file=admin-password=admin.pw
-helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.3.3 \
+helm install directory oci://ghcr.io/dasomel/charts/ldapium --version 0.4.0 \
   --namespace directory --set auth.existingSecret=ldapium-admin
 ```
 
@@ -60,6 +60,8 @@ Common options:
 --set backup.enabled=true # scheduled dumps of the data tree and cn=config
 ```
 
+In a new cluster with `replicaCount=3` the directory is created only once every pod is up. Until then pod 0 is Ready but rejects binds and logs `WAITING`, and a successful `helm install --wait` does not prove that every pod has the data. Scripts should wait for a successful base DN search, not for Ready. Never confirm a cluster as new by hand while any node may still hold data. With replication, keep double quotes (`"`) out of the admin and replication passwords.
+
 ## Verifying the install: helm test
 
 ```bash
@@ -68,7 +70,7 @@ helm test directory --namespace directory --logs
 
 The test pod uses the server image only as an LDAP client and checks:
 
-- an admin-bound root DSE search, and that the root DN exists
+- waiting until the Service and every replica answer an admin-bound base DN search, and that the root DN exists
 - creating and deleting an OU, user and group under `ou=helm-test`
 - that `memberOf` appears on the test user (the `memberof` overlay is really loaded)
 - that a duplicate `uid` and a duplicate `mail` are refused (the `unique` overlay)

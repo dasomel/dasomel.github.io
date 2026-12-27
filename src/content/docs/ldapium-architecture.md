@@ -4,12 +4,12 @@ description: OpenLDAP 2.6.16 서버 이미지, 관리 UI, Helm chart의 런타�
 project: ldapium
 path: ldapium/architecture
 order: 1701
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 디렉토리 아키텍처
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
 ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)입니다. 관리 UI와 백업·테스트 작업은 별도의 신원 데이터베이스를 두지 않고 일반 LDAP 인터페이스로 디렉터리에 접근합니다.
 
@@ -35,7 +35,7 @@ ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)�
 
 ## 서버 이미지
 
-- **OpenLDAP 2.6.16**을 업스트림 tarball(버전과 sha256 고정)에서 빌드하고 `image/patches/`의 syncrepl `retry_diff` 패치를 `patch --fuzz=0`으로 적용합니다. 버전을 올릴 때 패치가 맞지 않으면 빌드가 실패합니다. v0.3.3부터는 빌드 인자 `APPLY_RETRY_DIFF_PATCH`(기본 `true`)로 적용 여부를 정하며, `false`는 검토된 원본 릴리스 검증용입니다.
+- **OpenLDAP 2.6.16**을 업스트림 tarball(버전과 sha256 고정)에서 빌드하고 `image/patches/`의 syncrepl `retry_diff` 패치를 `patch --fuzz=0`으로 적용합니다. 버전을 올릴 때 패치가 맞지 않으면 빌드가 실패합니다. v0.3.3부터는 빌드 인자 `APPLY_RETRY_DIFF_PATCH`(기본 `true`)로 적용 여부를 정하며, `false`는 검토된 원본 릴리스 검증용입니다. v0.4.0은 slapd가 종료 중 crash(exit 139)하던 문제를 막는 두 번째 패치 `openldap-2.6.16-its-pool-join.patch`(#539)를 추가했습니다.
 - 백엔드는 `back-mdb`입니다. 첫 부팅 설정은 `cn=config`로만 이루어집니다.
 - 기본으로 켜지는 overlay: `memberof`, `refint`, `ppolicy`, `unique`(기본 `uid,mail`), `deref`, `constraint`. `syncprov`는 replication이 켜질 때 구성됩니다.
 - `accesslog`/`auditlog`는 chart의 `audit.*` 값으로 켜고, `dynlist`, `sssvlv`, `nestgroup`, `otp`는 모듈로 들어 있지만 opt-in입니다.
@@ -58,7 +58,11 @@ ldapium에서 LDAP 디렉터리는 언제나 기준 저장소(system of record)�
 
 - `replicaCount: 1`은 replication이 꺼진 단독 구성입니다. `replicaCount > 1`이면 N-way multi-provider replication이 자동으로 켜지고, peer 목록은 `replicaCount`와 headless Service로 생성되어 이미지에 전달됩니다. 이미지는 매 기동 시 `cn=config`의 replication 설정을 peer 목록에 맞춰 다시 맞춥니다.
 - 모든 노드가 쓰기를 받고 같은 항목 충돌은 CSN 기준 last-writer-wins로 정리됩니다. 쿼럼이나 강한 일관성은 제공하지 않습니다.
-- 여러 노드가 동시에 부팅될 때 각자 base DIT를 만들지 않도록, server ID 1(ordinal 0)만 base DIT를 생성하고 나머지는 syncrepl 초기 refresh로 채워집니다.
+- base DIT는 server ID 1(ordinal 0)만 만듭니다. v0.4.0부터는 모든 peer가 비어 있다고 확인될 때만 만들고, 데이터가 있는 peer에는 합류하며, 그 밖에는 기다립니다. 따라서 새 클러스터는 마지막 노드가 뜬 뒤에야 디렉터리를 갖습니다(#528).
+- 디렉터리를 만들지 않는 노드(새로 만들거나 재구축한 노드)는 완전한 사본을 받을 때까지 닫혀 있어 클라이언트를 받지 않고 아무에게도 복제하지 않습니다(#534).
+- config 볼륨을 잃어도 data 볼륨의 데이터베이스를 지우지 않으며, 단독·server ID 1은 그런 기동을 거부합니다(#528).
+- 새 클러스터는 syncprov 세션 로그를 만들지 않아 돌아온 provider가 전체 refresh를 합니다. 0.3.3 이하로 만든 클러스터는 [이전](/oss/ldapium/upgrading)이 필요합니다(#524). `olcSyncrepl`에는 `keepalive=10:3:5`가 들어갑니다.
+- 미해결: 쓰기 중 재시작의 항목 유실·부활(#545, #536) 등은 [문제 해결](/oss/ldapium/troubleshooting)에 있습니다.
 - `replicaCount > 1`일 때만 PodDisruptionBudget과 topologySpreadConstraints가 렌더됩니다.
 - 지원하지 않는 토폴로지(HA 프로필 결정 D11, D13): Active-Standby, Mirror mode, provider/consumer 단일 writer, 사이트 간(WAN) replication. 사이트 간 DR은 백업 전송 후 오프라인 복원으로 처리합니다.
 

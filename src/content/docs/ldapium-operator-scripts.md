@@ -4,12 +4,12 @@ description: make 타깃, 자격 증명·백업·복원 스크립트 옵션, 전
 project: ldapium
 path: ldapium/operator-scripts
 order: 1710
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # 운영 스크립트와 make 타깃
 
-> 기준 버전: ldapium v0.3.3 (2026-12-15 릴리스, OpenLDAP 2.6.16) · 2026-12-21 확인
+> 기준 버전: ldapium v0.4.0 (2026-12-27 릴리스, OpenLDAP 2.6.16) · 2026-12-27 확인
 
 저장소의 `Makefile`과 `scripts/`에 있는 도구 중 운영자와 사용자를 위한 것을 정리했습니다. CI 전용 헬퍼(예: `e2e-ldaps-probe.sh`)와 테스트 픽스처는 뺐습니다. 모든 스크립트는 비밀번호를 명령줄 인자로 받지 않고 파일이나 환경 변수에서 읽는 것을 원칙으로 합니다.
 
@@ -48,6 +48,10 @@ lastModified: 2026-12-21
 ldapwhoami -x -D cn=admin,dc=example,dc=org -y <(./scripts/get-credentials.sh --password-only)
 ```
 
+0.4.0부터 `export-audit-log.sh`, `bench-replication.sh`, `detect-config-drift.sh`, `scripts/dev/keycloak-local.sh`는 LDAP 비밀번호를 `-w` 인자가 아니라 stdin으로 전달합니다. `export-audit-log.sh`는 `kubectl exec -i`를 쓰고, `detect-config-drift.sh`는 `sh -c` 없이 `kubectl exec -i`를 씁니다.
+
+개발용 로컬 Keycloak 도우미(`scripts/dev/keycloak-local.sh`)는 `up`을 실행할 때마다 `cn=keycloak-svc`에 새 무작위 비밀번호를 주고(`openssl` 필요), 비밀번호는 `kcadm.sh`에 stdin 요청 본문으로 보냅니다. 예전의 고정 비밀번호로 만든 계정은 다시 `up`하면 교체되며, 다시 실행하지 않을 디렉터리라면 그 항목을 삭제합니다. 도우미가 만들지 않은 같은 DN의 항목이 있으면 중단합니다.
+
 ## 백업·복원 스크립트 옵션
 
 `scripts/backup.sh -b ROOT_DN [options]`
@@ -64,6 +68,28 @@ ldapwhoami -x -D cn=admin,dc=example,dc=org -y <(./scripts/get-credentials.sh --
 | `--no-record` | | `cn=backup,ou=operations,<root DN>`에 성공 기록을 남기지 않음(기록 실패는 경고만 하고 백업은 성공으로 처리) |
 
 `scripts/restore.sh --backup-dir DIR [--manifest FILE] --target-config DIR --target-data DIR --confirm-offline [--force-empty]`는 LDAP에 접속하거나 slapd를 띄우지 않고, 대상이 오프라인임을 `--confirm-offline`으로 확인해야 실행됩니다. 비ASCII DN의 Base64 인코딩을 보존하며, 지원하지 않는 인코딩 경로는 대상을 비우기 전에 거부합니다. `scripts/verify-backup.sh MANIFEST.sha256`은 manifest와 파일을 대조합니다. 절차는 [운영 및 백업/복구](/oss/ldapium/operations)에 있습니다.
+
+0.4.0부터 `backup.sh`와 `export-incident-evidence.sh`는 `--password-file`을 쓰거나 비밀번호가 필요 없을 때도 `umask 077`로 출력을 만들고, chart의 백업 CronJob도 소유자 전용 파일을 만듭니다. 검증·전송·복원은 같은 사용자(CronJob 파일은 uid 999)나 root로 실행합니다. 다른 uid로 돌리던 복사 작업은 확인해야 합니다. 이미 있는 파일의 권한은 그대로이므로 보관 중인 이전 출력에는 `chmod -R go-rwx`를 한 번 실행합니다. `restore.sh`는 복원한 데이터를 완료 상태(`.first-sync`)로 표시합니다.
+
+## session log 이전 (`scripts/replication-sessionlog.sh`)
+
+0.3.3까지 만든 multi-provider 클러스터의 syncprov session log를 제거하는 명령입니다(#524). `cn=config`만 쓰므로 업그레이드 전 실행 중인 release에 대해, `v0.4.0` checkout에서 실행합니다. Python 3와 `kubectl`, `docker`, OpenLDAP client 도구 중 대상에 맞는 것이 필요합니다. single-replica는 해당하지 않습니다.
+
+| 하위 명령 | 동작 |
+|---|---|
+| `status` | 노드별 session log 설정. 섞여 있으면 `MIXED` 경고 |
+| `check` | 모든 노드의 모든 항목(`entryCSN`과 사용자 속성)을 비교. 속성 이름만 출력하고 값은 출력하지 않음 |
+| `disable` | 모든 노드가 떠 있고 동일할 때만 serverID가 낮은 노드부터 `olcSpSessionlog` 제거, 시험 항목 하나를 쓰고 지운 뒤 다시 비교. 다시 실행해도 안전 |
+
+대상은 `-r <release>`(`-n`), `--statefulset`, `--container`(노드마다 반복), `--uri`(노드마다 반복) 중 하나를 고릅니다. 비밀번호는 노드 컨테이너 환경에서 읽거나 `--admin-password-file` 값을 stdin으로 넘기며 인자 목록에 나타나지 않습니다. `--uri`에는 `--admin-password-file`이 필수이고 `ldap://`는 `--allow-cleartext`가 있어야 합니다. `cn=config` 관리자 비밀번호가 다르면 `--config-password-file`을 씁니다.
+
+```bash
+scripts/replication-sessionlog.sh status -n <ns> -r <release>
+scripts/replication-sessionlog.sh check  -n <ns> -r <release>
+scripts/replication-sessionlog.sh disable -n <ns> -r <release>
+```
+
+`check`와 `disable` 중에는 쓰기를 멈추고 먼저 백업합니다. 데이터는 자동으로 고치지 않습니다. 중간에 멈추면 아무것도 재시작하지 말고 [업그레이드](/oss/ldapium/upgrading) 절차를 따르십시오.
 
 ## 전용 복제 신원 (`scripts/replication-identity.sh`)
 
@@ -103,6 +129,12 @@ scripts/migration-dryrun.sh external.ldif --base-dn dc=example,dc=org \
 | `machine-revocation.sh` | 머신 토큰 폐기 항목 관리 |
 | `check-machine-write-acl.sh` | 머신 쓰기 ACL 순서 점검(읽기 전용) |
 
+0.4.0에서 달라진 점:
+
+- `export-audit-log.sh`는 로그나 accesslog에 UTF-8이 아닌 바이트가 있어도 기록을 잃지 않습니다(macOS에서는 중간에 중단됐음). 그 바이트는 `\udc80`-`\udcff`로 나오므로 소비자는 lone surrogate를 받아들이거나 치환해야 합니다.
+- 감사 export 파서는 base64 문자 밖의 문자가 든 값을 디코딩하지 않고 거부합니다. 정상 입력의 출력은 같습니다.
+- `detect-config-drift.sh`와 `export-incident-evidence.sh`는 복제 비밀번호에 큰따옴표가 있으면 일부가, ASCII가 아니면 전체가 출력에 남을 수 있었습니다. **새 baseline을 만들고 예전 baseline은 삭제**하며, 이전 버전이 만든 증거 번들은 공유하기 전에 확인합니다.
+
 옵션과 출력은 [감사 로그와 관측성](/oss/ldapium/audit-observability), [머신 bearer 인증](/oss/ldapium/machine-auth)에 있습니다.
 
 ## 벤치마크
@@ -125,7 +157,7 @@ scripts/migration-dryrun.sh external.ldif --base-dn dc=example,dc=org \
 | `check-versions.sh` | release 버전(chart `version`, 기본 이미지 태그, compose 이미지)과 OpenLDAP 버전(chart `appVersion`, Dockerfile `OPENLDAP_VERSION`)이 각각 일치하는지 확인 |
 | `check-modules.sh` | Dockerfile이 빌드하는 모듈, bootstrap LDIF가 로드하는 모듈, UI 배포 메타데이터의 일치 확인 |
 | `check-base-images.sh` | 모든 `FROM`이 digest로 고정되고 그 digest가 배포하는 모든 아키텍처를 담은 manifest list인지 확인 |
-| `verify-chart-schema.sh` | chart의 조건부 경로별 프로필을 렌더해 kubeconform으로 Kubernetes 스키마 검증 |
+| `verify-chart-schema.sh` | chart의 조건부 경로별 프로필을 렌더해 kubeconform으로 Kubernetes 1.32.0과 1.37.4 스키마 검증(`KUBERNETES_VERSIONS`로 목록 변경) |
 | `licenses.sh [--check]` | 서드파티 라이선스 목록 재생성 또는 최신 여부·허용 목록 검사 |
 | `govulncheck.sh` | Go 취약점 검사 |
 | `bundle-go-modules.sh` | `ui/backend`의 Go module cache를 tarball로 묶어 폐쇄망에서도 소스 빌드 가능하게 함 |

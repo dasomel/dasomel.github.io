@@ -4,12 +4,12 @@ description: Runtime boundaries of the OpenLDAP 2.6.16 server image, management 
 project: ldapium
 path: ldapium/architecture
 order: 1701
-lastModified: 2026-12-21
+lastModified: 2026-12-27
 ---
 
 # Directory Architecture
 
-> Based on ldapium v0.3.3 (released 2026-12-15, OpenLDAP 2.6.16) · checked 2026-12-21
+> Based on ldapium v0.4.0 (released 2026-12-27, OpenLDAP 2.6.16) · checked 2026-12-27
 
 In ldapium the LDAP directory is always the system of record. The management UI and the backup and test jobs use normal LDAP interfaces rather than maintaining a second identity database.
 
@@ -35,7 +35,7 @@ In ldapium the LDAP directory is always the system of record. The management UI 
 
 ## Server image
 
-- **OpenLDAP 2.6.16** is built from the upstream tarball (version and sha256 pinned), with the syncrepl `retry_diff` patch from `image/patches/` applied with `patch --fuzz=0`, so a version bump that no longer matches fails the build. Since v0.3.3 the build argument `APPLY_RETRY_DIFF_PATCH` (default `true`) controls whether it is applied; `false` is only for reviewed stock-release validation.
+- **OpenLDAP 2.6.16** is built from the upstream tarball (version and sha256 pinned), with the syncrepl `retry_diff` patch from `image/patches/` applied with `patch --fuzz=0`, so a version bump that no longer matches fails the build. Since v0.3.3 the build argument `APPLY_RETRY_DIFF_PATCH` (default `true`) controls whether it is applied; `false` is only for reviewed stock-release validation. v0.4.0 adds a second patch, `openldap-2.6.16-its-pool-join.patch` (#539), for a slapd crash (exit 139) while stopping.
 - The backend is `back-mdb`; configuration lives entirely in `cn=config`.
 - Overlays enabled by default: `memberof`, `refint`, `ppolicy`, `unique` (default `uid,mail`), `deref`, `constraint`. `syncprov` is configured when replication is on.
 - `accesslog`/`auditlog` are switched on through the chart's `audit.*` values; `dynlist`, `sssvlv`, `nestgroup` and `otp` ship as modules but are opt-in.
@@ -58,7 +58,11 @@ In ldapium the LDAP directory is always the system of record. The management UI 
 
 - `replicaCount: 1` is standalone with replication off. With `replicaCount > 1`, N-way multi-provider replication turns on automatically, and the peer list is generated from `replicaCount` and the headless Service and passed into the image. The image reconciles the replication part of `cn=config` to that list on every start.
 - Every node accepts writes, and same-entry conflicts resolve by CSN last-writer-wins. There is no quorum and no strong consistency.
-- So that nodes booting together do not each create their own base DIT, only server ID 1 (ordinal 0) creates it; the others are populated by syncrepl's initial refresh.
+- Only server ID 1 (ordinal 0) creates the base DIT. Since v0.4.0 it does so only when every peer is proven empty, joins a peer that has data, and otherwise waits, so a new cluster has a directory only after the last node has started (#528).
+- A node that does not create the directory (new or rebuilt) stays closed until it holds a complete copy: it accepts no client and replicates to nobody (#534).
+- A database on the data volume is not removed when the config volume is lost; standalone and server ID 1 refuse such a start (#528).
+- New clusters keep no syncprov session log, so a returning provider does a full refresh. Clusters created by 0.3.3 or earlier need a [migration](/oss/en/ldapium/upgrading) (#524). `olcSyncrepl` carries `keepalive=10:3:5`.
+- Not fixed: entry loss or resurrection when restarting under writes (#545, #536) and others are listed in [Troubleshooting](/oss/en/ldapium/troubleshooting).
 - The PodDisruptionBudget and topologySpreadConstraints are rendered only when `replicaCount > 1`.
 - Unsupported topologies (HA profile decisions D11, D13): Active-Standby, Mirror mode, provider/consumer single-writer, and cross-site (WAN) replication. Cross-site DR is backup shipping followed by an offline restore.
 
