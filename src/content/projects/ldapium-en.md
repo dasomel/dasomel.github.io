@@ -165,7 +165,7 @@ The latest release is **v0.4.0** (2026-12-27). Per the CHANGELOG, the release hi
 - Found in stress tests: a consumer stalled longer than `LDAP_WRITE_TIMEOUT` can stop receiving changes ([#546](https://github.com/dasomel/ldapium/issues/546)), and a delete racing a change can leave nodes different for good ([#548](https://github.com/dasomel/ldapium/issues/548)).
 - With replication identity `admin` or `prepare`, an admin or replication password containing a double quote (`"`) is written wrongly into the replication settings. Also in 0.3.3.
 
-Since v0.4.0, main has an unreleased fix for a node that could stay closed after its first copy (a TERM lost by the temporary slapd).
+In v0.4.0 a new or rebuilt node can, rarely, stay closed after its first copy is complete ([#552](https://github.com/dasomel/ldapium/issues/552)). The fix is on main, not released yet; see [Troubleshooting](/oss/en/ldapium/troubleshooting) for how to recognise it and what to do.
 
 ## Documentation Index
 

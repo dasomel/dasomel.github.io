@@ -27,6 +27,15 @@ This page summarizes [docs/troubleshooting.md](https://github.com/dasomel/ldapiu
 - [#546](https://github.com/dasomel/ldapium/issues/546): a consumer that stops reading for longer than `LDAP_WRITE_TIMEOUT` (frozen or CPU-starved) can stop receiving changes until it or the provider restarts. Found in stress tests.
 - [#548](https://github.com/dasomel/ldapium/issues/548): deleting an entry on one node while another changes it can leave the nodes different for good. Found in stress tests.
 - **Passwords with a double quote**: in a multi-provider cluster with replication identity `admin` (default) or `prepare`, an admin or replication password containing `"` is written wrongly into the replication settings, so a node gets no copy or does not start. Use a password without `"`. Also in 0.3.3.
+- **A node stays closed after its first copy** ([#552](https://github.com/dasomel/ldapium/issues/552), v0.4.0 only, rare): if a new or rebuilt node stays closed and its log has neither `first synchronisation complete` nor `starting slapd`, read its state file. Fixed on main, not released yet.
+
+  ```bash
+  kubectl -n <ns> exec <pod> -- cat /var/lib/openldap/data/.first-sync
+  ```
+
+  - `done`, and still closed a minute later: this is the hang. Restart the container or delete the pod, but not its PVCs; the copy is kept.
+  - `pending`: it is still copying or comparing, which can take long without a log line. Do not restart it, or the copy begins again.
+  - Anything else (`unknown`, no such file): not this hang. Go by the log symptoms below.
 
 Fixed in v0.4.0: changes lost through the session log (#524, though existing clusters need the [migration](/oss/en/ldapium/upgrading)), an empty serverID 1 creating a new directory (#528), a copying node making peers delete good entries (#534), the slapd crash on stop (#539), and not noticing a vanished provider for about two hours (part of #526).
 

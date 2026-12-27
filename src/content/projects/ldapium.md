@@ -167,7 +167,7 @@ README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `
 - 스트레스 시험에서 발견: `LDAP_WRITE_TIMEOUT`보다 오래 멈춘 consumer가 변경을 못 받을 수 있고([#546](https://github.com/dasomel/ldapium/issues/546)), 삭제와 변경이 겹치면 노드가 영영 다를 수 있습니다([#548](https://github.com/dasomel/ldapium/issues/548)).
 - 복제 신원 `admin`·`prepare`에서 큰따옴표(`"`)가 든 관리자·복제 비밀번호는 복제 설정에 잘못 기록됩니다. 0.3.3에도 있습니다.
 
-v0.4.0 이후 main에는 첫 복사 후 노드가 닫힌 채 남을 수 있는 문제(임시 slapd의 TERM 유실)의 수정이 미릴리스 상태로 있습니다.
+v0.4.0에서는 새로 만들거나 재구축한 노드가 첫 복사를 마치고도 드물게 닫힌 채 멈출 수 있습니다([#552](https://github.com/dasomel/ldapium/issues/552)). 수정은 main에 미릴리스 상태로 있으며, 구분법과 조치는 [문제 해결](/oss/ldapium/troubleshooting)에 있습니다.
 
 ## 상세 기술 문서
 
