@@ -21,6 +21,8 @@ lastModified: 2026-12-28
 
 ## 업그레이드 전 점검
 
+> **LDAP 트랜잭션(`ldapmodify -E txn=commit` 등)을 쓴 적이 있다면 먼저 손상 여부를 점검하십시오**([#560](https://github.com/dasomel/ldapium/issues/560), 단독 설치 포함). 노드를 교체하면 유일한 정상 사본이 사라질 수 있고, 업그레이드 뒤의 `0 differences`는 손상이 없었다는 증거가 아닙니다. 순서는 [문제 해결](/oss/ldapium/troubleshooting)에 있습니다.
+
 > **다중 provider 클러스터: 쓰기 중의 rolling restart나 업그레이드는 `contextCSN`이 같고 알림도 없이 항목을 조용히 잃거나 삭제한 항목을 되살릴 수 있습니다**(#545, #536, 완전한 수정 없음). 쓰기를 중지하고 모든 노드를 비교하십시오([문제 해결](/oss/ldapium/troubleshooting)). `helm upgrade`는 비교 없이 pod를 차례로 바꾸므로 롤아웃 내내 쓰기를 중지합니다.
 
 `.github/workflows/upgrade-e2e.yml`이 관문으로 돌리는 순서 그대로입니다.

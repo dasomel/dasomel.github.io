@@ -167,6 +167,7 @@ The latest release is **v0.4.1** (2026-12-28). Per the CHANGELOG, the release hi
 - Setting back the clock of the node with the lowest serverID can lose its writes ([#541](https://github.com/dasomel/ldapium/issues/541)), renaming a parent entry while a node restarts can leave children missing ([#542](https://github.com/dasomel/ldapium/issues/542)), and stopping slapd while it is still starting can crash it ([#554](https://github.com/dasomel/ldapium/issues/554)).
 - Found in stress tests: a consumer stalled longer than `LDAP_WRITE_TIMEOUT` can stop receiving changes ([#546](https://github.com/dasomel/ldapium/issues/546)), and a delete racing a change can leave the nodes different for good ([#548](https://github.com/dasomel/ldapium/issues/548)).
 - With replication identity `admin` or `prepare`, an admin or replication password containing a double quote (`"`) is written wrongly into the replication settings.
+- A failed LDAP transaction (RFC 5805) can damage data on other nodes or group references ([#560](https://github.com/dasomel/ldapium/issues/560), standalone installs included). Do not use them on 0.4.1 or older, and if they may have been used, [check](/oss/en/ldapium/troubleshooting) before upgrading. main now refuses transactions (not released).
 
 Since v0.4.1, main has an unreleased `LDAPiumReplicationEntryCountDivergence` alert for nodes whose entry counts differ (#561).
 
