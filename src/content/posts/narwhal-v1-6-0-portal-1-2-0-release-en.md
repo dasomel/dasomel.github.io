@@ -41,6 +41,16 @@ Each component now has a `versions/*.yaml` manifest (64 of them) that records it
 
 This release was verified on a single node only. The HA topology, air-gap, the Kakao Cloud path and kube-bench were not run this time. For CNCF conformance only the inputs are pinned; no run was executed and nothing was submitted.
 
+#### Known issues
+
+Three backup problems were found after the release. The fixes are on narwhal `main` and ship with the next release.
+
+- **The `daily-databases` backup is empty:** it ends `Completed` but backs up 0 items, because it looks for the CNPG label in the `iam` and `devtools` namespaces while the database lives in `database`. PostgreSQL is protected separately by the CNPG barman backup.
+- **`verify-backup.sh --restore` cannot create a restore:** the Restore request uses a wrong field (`namespaceMappings`) and is rejected, so its result is no evidence that restores work.
+- **Gitea repository data is not backed up automatically:** the `data` volume that holds the Git repositories is excluded from the Velero file backup, and there is no other backup.
+
+How to check and what to do instead are in the [operations doc](/oss/en/narwhal/operations).
+
 ## Narwhal Portal 1.2.0
 
 - **Kyverno 1.20 policy views:** the policy page and evidence view read the `policies.kyverno.io` CEL policies and `PolicyException`, and still read the legacy `kyverno.io` kinds.

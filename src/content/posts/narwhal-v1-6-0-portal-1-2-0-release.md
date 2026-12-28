@@ -41,6 +41,16 @@ Kyverno는 1.20.0으로 올렸습니다. 1.20은 기존 `kyverno.io` ClusterPoli
 
 이번 릴리스는 single-node에서만 검증했습니다. HA 토폴로지, 폐쇄망, Kakao Cloud 경로, kube-bench는 이번에 돌리지 않았습니다. CNCF conformance도 입력만 고정했고 실제 실행과 제출은 하지 않았습니다.
 
+#### 알려진 문제
+
+릴리스 뒤에 백업 쪽에서 세 가지 문제가 확인됐습니다. 수정은 narwhal `main`에 들어갔고 다음 릴리스에 포함됩니다.
+
+- **`daily-databases` 백업이 비어 있습니다:** `Completed`로 끝나지만 항목을 0개 백업합니다. `iam`·`devtools` 네임스페이스에서 CNPG 라벨을 찾는데 DB는 `database` 네임스페이스에 있기 때문입니다. PostgreSQL은 CNPG barman 백업이 따로 보호합니다.
+- **`verify-backup.sh --restore`가 복원을 만들지 못합니다:** Restore 요청에 잘못된 필드(`namespaceMappings`)를 써서 거부되므로, 이 검사 결과를 복원 검증 근거로 쓸 수 없습니다.
+- **Gitea 저장소 데이터는 자동 백업되지 않습니다:** Git 저장소가 든 `data` 볼륨은 Velero 파일 백업에서 제외되고 대체 백업이 없습니다.
+
+확인 방법과 대응은 [운영 문서](/oss/narwhal/operations)에 정리해 두었습니다.
+
 ## Narwhal Portal 1.2.0
 
 - **Kyverno 1.20 정책 보기:** 정책 페이지와 증적 보기가 `policies.kyverno.io` CEL 정책과 `PolicyException`을 읽습니다. 예전 `kyverno.io` 정책도 계속 읽습니다.
