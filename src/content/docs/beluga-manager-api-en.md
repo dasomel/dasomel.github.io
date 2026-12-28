@@ -4,18 +4,18 @@ description: Endpoints of the Beluga Manager Domain API, the list envelope, pagi
 project: Beluga
 path: beluga/manager-api
 order: 1514
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Domain API Reference
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
+> Based on Beluga v0.3.0 (released 2026-12-28) · checked 2026-12-28
 
 `manager/packages/domain-api` is a read-focused API built on Hono and `@hono/zod-openapi`. A running server serves its OpenAPI 3.1 document at `/api/v1/openapi.json` and a docs page at `/api/v1/docs`. In the cluster it is reached at `https://manager.<baseDomain>/api/`, and in local development at `http://127.0.0.1:8787`.
 
 ## Authentication
 
-Every path except `/api/v1/health`, `/api/v1/openapi.json` and `/api/v1/docs` needs a Keycloak access token (realm `beluga`, RS256) in the `Authorization: Bearer` header. A missing or invalid token gets 401 `UNAUTHENTICATED`, insufficient groups 403 `FORBIDDEN`. `GET /api/v1/decisions` (when backed by the audit DB) and the SSO change-request API need the `admins` group.
+Every path except `/api/v1/health`, `/api/v1/openapi.json` and `/api/v1/docs` needs a Keycloak access token (realm `beluga`, RS256) in the `Authorization: Bearer` header. A missing or invalid token gets 401 `UNAUTHENTICATED`, insufficient groups 403 `FORBIDDEN`, and 503 when the JWKS cannot be fetched and no decision is possible. `GET /api/v1/decisions` (when backed by the audit DB) and the SSO change-request API need the `admins` group. The one exception is `POST /api/v1/alerts/alertmanager`, which authenticates with its own Bearer token shared with Alertmanager instead of a console JWT.
 
 ## Endpoints
 
@@ -25,8 +25,8 @@ Every path except `/api/v1/health`, `/api/v1/openapi.json` and `/api/v1/docs` ne
 | `GET /api/v1/me` | The token's `sub`, `name` and `groups` | |
 | `GET /api/v1/services`, `/services/{id}` | Unified view of the OSS services | `status`, `type`, paging |
 | `GET /api/v1/pipelines`, `/pipelines/{id}` | Pipelines correlated across services | `status`, paging |
-| `GET /api/v1/data-assets`, `/data-assets/{id}` | Catalog, schema, table and topic assets, with details for tables | `status`, `kind`, `parentId`, paging |
-| `GET /api/v1/data-assets/{id}/query-context` | A table's `catalog.schema.table` and a read-only starter SQL (`SELECT * … LIMIT 20`) | |
+| `GET /api/v1/data-assets`, `/data-assets/{id}` | Catalog, schema, table and topic assets, with details for tables (including declared `governance` and dbt test `quality`) | `status`, `kind`, `parentId`, paging |
+| `GET /api/v1/data-assets/{id}/query-context` | A table's `catalog.schema.table`, a read-only starter SQL (`SELECT * … LIMIT 20`) and SQL editor links (`sqlEditorUrl`, `sqlHistoryUrl`) | |
 | `GET /api/v1/query-history` | Recent query snapshot from the configured Trino adapter | paging |
 | `GET /api/v1/events` | Platform events | `severity` (`info`, `warning`, `error`), paging |
 | `GET /api/v1/resources`, `/resources/{id}` | Kubernetes resources | `namespace`, `kind`, paging |
@@ -38,10 +38,25 @@ Every path except `/api/v1/health`, `/api/v1/openapi.json` and `/api/v1/docs` ne
 | `POST /api/v1/sso/change-requests` | Preview (`dryRun=true`) or submit a change of one endpoint's `allowedGroups` | `dryRun` |
 | `GET /api/v1/sso/change-requests/{id}` | Current stage of one request | |
 | `POST /api/v1/sso/change-requests/{id}/cancel` | Close the open PR and release the lock | |
+| `GET /api/v1/alerts` | Alerts delivered by Alertmanager; firing first, newest first | `state` (`active`, `resolved`, `all`; default `all`), `severity` (`critical`, `warning`, `info`, `unknown`), paging |
+| `GET /api/v1/alerts/heartbeat` | State of the last `Watchdog` delivery (`ok`, `stale`, `never`; `stale` after 1800 s) | |
+| `POST /api/v1/alerts/alertmanager` | Receives Alertmanager webhook v4 (cluster-internal only) | |
 
-Value ranges come from the schemas in the code. `status` is `healthy`, `degraded`, `stale`, `unknown` or `unavailable`; service `type` is `kafka`, `flink`, `iceberg`, `trino`, `airflow`, `superset`, `kubernetes` or `observability`; asset `kind` is `catalog`, `schema`, `table` or `topic`; resource `kind` is `Namespace`, `Workload`, `Pod`, `Service`, `Endpoint`, `Job` or `PersistentVolumeClaim`. With `parentId` only that asset's children are returned; without it, the full flat list. Decision values are `NORMAL`, `COMPUTE_BOUND`, `MEMORY_BOUND`, `STORAGE_BOUND`, `NETWORK_BOUND`, `QUERY_PROBLEM`, `ESCALATE` and `ABSTAIN`; audit records are not diagnostic evaluations, so they show as `ABSTAIN`.
+Value ranges come from the schemas in the code. `status` is `healthy`, `degraded`, `stale`, `unknown` or `unavailable`; service `type` is `kafka`, `flink`, `iceberg`, `trino`, `airflow`, `superset`, `kubernetes` or `observability`; asset `kind` is `catalog`, `schema`, `table` or `topic`; resource `kind` is `Namespace`, `Workload`, `Pod`, `Service`, `Endpoint`, `Job` or `PersistentVolumeClaim`. With `parentId` only that asset's children are returned. Without it, fixtures return the full flat list, while the Lakekeeper source traverses everything only for `kind=table` or `kind=schema` and otherwise returns the catalog roots. Decision values are `NORMAL`, `COMPUTE_BOUND`, `MEMORY_BOUND`, `STORAGE_BOUND`, `NETWORK_BOUND`, `QUERY_PROBLEM`, `ESCALATE` and `ABSTAIN`; audit records are not diagnostic evaluations, so they show as `ABSTAIN`.
 
-`query-context` does not execute SQL. Execution and authorization stay with Trino, and an asset that is missing or not a table returns 404. `query-history` returns 503, with no fixture, when its adapter is off.
+`query-context` does not execute SQL. Execution and authorization stay with Trino and the SQL editor; an asset that is missing or not a table returns 404, and 503 when the Trino service or the catalog cannot be read. `sqlEditorUrl` is a Superset SQL Lab link prefilled with the starter SQL that never auto-runs, and is `null` when no editor is configured. `query-history` returns 503, with no fixture, when its adapter is off. Even when on, it reads as Manager's service identity, so it normally shows only that identity's queries and is nearly empty (ADR-0012).
+
+The last `keyMetrics` entry of a service response, `Compatibility`, is a verdict against the versions pinned in `VERSIONS.md` (`supported`, `untested`, `unsupported`, `unknown`) and never changes `status`. The cluster's Kubernetes adapter does not report versions yet, so everything but Flink is `unknown`.
+
+### Governance and quality in table details
+
+`governance` is **declared** data (`basis: declared`) projected from `policies/data-standards.yaml` at build time: owner, steward, classification, freshness target, retention, column descriptions and upstream/downstream lineage. None of it is measured. Tables not in the registry have no such field.
+
+`quality` is the result of the last dbt run recorded in `iceberg.gold_shop.dbt_run_audit` (`basis: measured`) and is absent when no reader is configured. `pass` requires every expected test to be in a recent run and pass; otherwise it is `fail`, or `unknown` with a reason (`no_tests`, `no_run`, `stale_run`, `future_run`, `tests_not_run`, `unexpected_tests`, `source_unavailable`). Tests are defined for `silver_shop.orders` and `gold_shop.daily_revenue`, and a run older than 36 hours is `stale_run`.
+
+## Alert intake
+
+`POST /api/v1/alerts/alertmanager` compares the token in `ALERT_INTAKE_TOKEN_FILE` (Secret `alertmanager-portal-receiver`), read on every request. A request with a proxy header (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`), meaning one that came through the gateway, gets 404. The body is at most 1 MiB (413) with 1–200 alerts; without a token the answer is 503 `ALERT_INTAKE_UNCONFIGURED`, and with an unusable store 503 `ALERT_STORE_UNAVAILABLE`. Occurrences are stored idempotently by `fingerprint` and start time, and `Watchdog` is recorded only as a heartbeat. Any signed-in user can read the two GET paths, and a firing alert not re-delivered for 12 hours has `stale: true`.
 
 ## List envelope and pagination
 
@@ -67,18 +82,18 @@ curl -X POST "https://manager.<baseDomain>/api/v1/sso/change-requests?dryRun=tru
 
 The body accepts only `endpoint` (max 64 characters), `allowedGroups` (max 64 entries), optional `reason` (max 500 characters) and `baseBlobSha` (40 hex characters, required on submit). The preview returns `before`, `after`, `diff` and the base commit. Stages are `submitted`, `pr_open`, `unknown_recovering`, `merged`, `applied`, `rejected` and `failed`.
 
-Checks run in this order: authentication 401 → `admins` 403 → `SSO_WRITE_ENABLED` 503 → audit DB ready 503 → body 400/422. Denials of non-admin users are also written to the audit DB, at most once per 10 seconds per subject.
+Checks run in this order: authentication 401 → `admins` 403 → `SSO_WRITE_ENABLED` 503 → audit DB ready 503 → body 400/422. A successful preview is 200 and a successful submit is 201. Denials of non-admin users are also written to the audit DB, at most once per 10 seconds per subject.
 
-| Code | Meaning |
-|---|---|
-| `CONSUMER_NOT_DEPLOYED` | The write switch is off |
-| `AUDIT_UNAVAILABLE` | The audit DB is absent or not ready |
-| `GIT_WRITER_UNCONFIGURED` | The GitHub App Secret is missing |
-| `PATCH_REJECTED`, `NO_EFFECTIVE_CHANGE` | Patch not allowed; nothing would change |
-| `STALE_BASE` | `sso.yaml` changed since the preview |
-| `OPEN_REQUEST_EXISTS`, `REQUEST_IN_FLIGHT`, `REQUEST_NOT_ACTIVE` | An open request already exists; in flight; stage cannot be cancelled |
-| `IDEMPOTENCY_MISMATCH`, `IDEMPOTENCY_KEY_COLLISION` | Same key used for a different request |
-| `GIT_WRITE_FAILED`, `GIT_WRITE_UNKNOWN`, `GITHUB_UNAVAILABLE` | GitHub write failed, outcome unknown, GitHub unreachable |
+| Code | HTTP | Meaning |
+|---|---|---|
+| `CONSUMER_NOT_DEPLOYED` | 503 | The write switch is off |
+| `AUDIT_UNAVAILABLE` | 503 | The audit DB is absent or not ready |
+| `GIT_WRITER_UNCONFIGURED` | 503 | The GitHub App Secret is missing |
+| `PATCH_REJECTED`, `NO_EFFECTIVE_CHANGE` | 422 | Patch not allowed; nothing would change |
+| `STALE_BASE` | 409 | `sso.yaml` changed since the preview |
+| `OPEN_REQUEST_EXISTS`, `REQUEST_IN_FLIGHT`, `REQUEST_NOT_ACTIVE` | 409 | An open request already exists; in flight; stage cannot be cancelled |
+| `IDEMPOTENCY_MISMATCH` / `IDEMPOTENCY_KEY_COLLISION` | 422 / 409 | Same key used for a different request |
+| `GIT_WRITE_FAILED`, `GIT_WRITE_UNKNOWN`, `GITHUB_UNAVAILABLE` | 502 | GitHub write failed, outcome unknown, GitHub unreachable |
 
 ## Health response
 
@@ -91,6 +106,7 @@ Checks run in this order: authentication 401 → `admins` 403 → `SSO_WRITE_ENA
 | `flink`, `lakekeeper` | `stub`, `live` |
 | `trinoQueryHistory` | `disabled`, `live` |
 | `fixtures` | `stub`, `partial`, `live` (`live` only when every source is wired) |
+| `alertIntake` | `configured`, `unconfigured` |
 
 The web console uses these values to badge views that show fixture data.
 
@@ -120,10 +136,14 @@ All upstream integrations are off by default, and an invalid value fails **at st
 | `BELUGA_LAKEKEEPER_ENABLED`, `BELUGA_LAKEKEEPER_BASE_URL`, `BELUGA_LAKEKEEPER_BASE_PATH` (default `/catalog`), `BELUGA_LAKEKEEPER_WAREHOUSES` | Warehouses are comma-separated `warehouse` or `catalog=warehouse`; at least one is required |
 | `BELUGA_LAKEKEEPER_TOKEN_ENDPOINT` + `CLIENT_ID` + `CLIENT_SECRET`, or `BELUGA_LAKEKEEPER_TOKEN_FILE`/`TOKEN` | Client credentials and a static token are mutually exclusive |
 | `BELUGA_LAKEKEEPER_NAMES_ONLY`, `BELUGA_LAKEKEEPER_CACHE_TTL_MS` | Names-only reads, cache TTL |
-| `BELUGA_TRINO_ENABLED`, `BELUGA_TRINO_BASE_URL`, `BELUGA_TRINO_TOKEN_FILE`/`TOKEN`, `BELUGA_TRINO_USER` | Query history adapter |
+| `BELUGA_TRINO_ENABLED`, `BELUGA_TRINO_BASE_URL`, `BELUGA_TRINO_TOKEN_FILE`/`TOKEN`, or `BELUGA_TRINO_TOKEN_ENDPOINT` + `CLIENT_ID` + `CLIENT_SECRET`, `BELUGA_TRINO_USER` | Query history adapter. The two token methods are mutually exclusive |
 | `BELUGA_TRINO_HISTORY_ACK` | Must be `shared-service-credential`: an acknowledgement that every caller sees the same history without per-caller authorization |
 | `BELUGA_TRINO_HISTORY_SQL` | `literals` (default, masks SQL literals) or `none` |
 | `BELUGA_UPSTREAM_TIMEOUT_MS` / `MAX_CONCURRENT` / `NEGATIVE_CACHE_TTL_MS` | Shared by Trino and Lakekeeper. Defaults 2500 / 8 / 2000 |
 | `BELUGA_UPSTREAM_ALLOW_INSECURE_BEARER` | Explicitly allows sending a Bearer token over plain http |
+| `BELUGA_DBT_QUALITY_ENABLED`, `BELUGA_DBT_QUALITY_BASE_URL`, `BELUGA_DBT_QUALITY_TOKEN_*`/`CLIENT_*` | dbt test results. Startup fails without the Lakekeeper source. Token settings have the same form as Trino's |
+| `BELUGA_FLINK_SINK_WAREHOUSES`, `BELUGA_SINK_FRESHNESS_STALE_AFTER_MS` | With `flinkCatalog=warehouse`, shows the freshness of Flink sink tables. Threshold default 900000 (60000–86400000) |
+| `BELUGA_SQL_EDITOR_URL`, `BELUGA_SQL_EDITOR_DB_ID` | An http(s) URL without credentials or fragment, and an optional positive integer. Empty means `sqlEditorUrl: null` |
+| `ALERT_INTAKE_TOKEN_FILE`, `ALERT_RETENTION_DAYS` | Absolute path (empty means intake answers 503); retention days, default 30 (1–365) |
 
-The cluster deployment sets `NODE_ENV=production`, `AUTH_MODE=oidc` and `SSO_SOURCE=github`, wires Flink, Lakekeeper (names only, client credentials), the audit DB, the GitHub App and the Kubernetes API, and leaves Trino query history off. Because the in-cluster Lakekeeper address is http, it sets `BELUGA_UPSTREAM_ALLOW_INSECURE_BEARER=true`.
+The cluster deployment sets `NODE_ENV=production`, `AUTH_MODE=oidc` and `SSO_SOURCE=github`, wires Flink (with sink freshness), Lakekeeper (names only), the audit DB, the GitHub App, the Kubernetes API and the SQL editor link, and turns on Trino query history and dbt test results through the chart values `managerQueryHistory.enabled` and `managerQualityReader.enabled` (both default `true`). Both use dedicated client-credentials identities. The alert intake token is mounted only when `observability.alertmanager.portal.enabled`. Because the in-cluster token address is http, it sets `BELUGA_UPSTREAM_ALLOW_INSECURE_BEARER=true`.

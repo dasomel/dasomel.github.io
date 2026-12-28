@@ -4,18 +4,18 @@ description: Beluga Manager Domain API의 엔드포인트, 목록 봉투·페이
 project: Beluga
 path: beluga/manager-api
 order: 1514
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Domain API 레퍼런스
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
+> 기준 버전: Beluga v0.3.0 (2026-12-28 릴리스) · 2026-12-28 확인
 
 `manager/packages/domain-api`는 Hono와 `@hono/zod-openapi`로 만든 읽기 중심 API입니다. 실행 중인 서버는 OpenAPI 3.1 문서를 `/api/v1/openapi.json`, 문서 화면을 `/api/v1/docs`로 제공합니다. 클러스터에서는 `https://manager.<baseDomain>/api/`로, 로컬 개발에서는 `http://127.0.0.1:8787`로 접근합니다.
 
 ## 인증
 
-`/api/v1/health`, `/api/v1/openapi.json`, `/api/v1/docs`를 뺀 모든 경로는 `Authorization: Bearer` 헤더의 Keycloak 액세스 토큰(realm `beluga`, RS256)이 필요합니다. 토큰이 없거나 틀리면 401 `UNAUTHENTICATED`, 그룹이 부족하면 403 `FORBIDDEN`입니다. `GET /api/v1/decisions`(감사 DB 소스일 때)와 SSO 변경 요청 API는 `admins` 그룹이 필요합니다.
+`/api/v1/health`, `/api/v1/openapi.json`, `/api/v1/docs`를 뺀 모든 경로는 `Authorization: Bearer` 헤더의 Keycloak 액세스 토큰(realm `beluga`, RS256)이 필요합니다. 토큰이 없거나 틀리면 401 `UNAUTHENTICATED`, 그룹이 부족하면 403 `FORBIDDEN`이고, JWKS를 가져오지 못해 판단할 수 없으면 503입니다. `GET /api/v1/decisions`(감사 DB 소스일 때)와 SSO 변경 요청 API는 `admins` 그룹이 필요합니다. 예외는 `POST /api/v1/alerts/alertmanager` 하나로, 콘솔 JWT 대신 Alertmanager와 공유하는 별도 Bearer 토큰으로 인증합니다.
 
 ## 엔드포인트
 
@@ -25,8 +25,8 @@ lastModified: 2026-12-27
 | `GET /api/v1/me` | 토큰의 `sub`, `name`, `groups` | |
 | `GET /api/v1/services`, `/services/{id}` | OSS 서비스 통합 뷰 | `status`, `type`, 페이지 |
 | `GET /api/v1/pipelines`, `/pipelines/{id}` | 서비스 사이를 상관시킨 파이프라인 | `status`, 페이지 |
-| `GET /api/v1/data-assets`, `/data-assets/{id}` | 카탈로그·스키마·테이블·토픽 자산, 테이블이면 상세 포함 | `status`, `kind`, `parentId`, 페이지 |
-| `GET /api/v1/data-assets/{id}/query-context` | 테이블의 `catalog.schema.table`과 읽기 전용 시작 SQL(`SELECT * … LIMIT 20`) | |
+| `GET /api/v1/data-assets`, `/data-assets/{id}` | 카탈로그·스키마·테이블·토픽 자산, 테이블이면 상세(선언 거버넌스 `governance`, dbt 검사 결과 `quality` 포함) | `status`, `kind`, `parentId`, 페이지 |
+| `GET /api/v1/data-assets/{id}/query-context` | 테이블의 `catalog.schema.table`, 읽기 전용 시작 SQL(`SELECT * … LIMIT 20`), SQL 편집기 링크(`sqlEditorUrl`, `sqlHistoryUrl`) | |
 | `GET /api/v1/query-history` | 설정된 Trino 어댑터의 최근 쿼리 스냅숏 | 페이지 |
 | `GET /api/v1/events` | 플랫폼 이벤트 | `severity`(`info`·`warning`·`error`), 페이지 |
 | `GET /api/v1/resources`, `/resources/{id}` | Kubernetes 리소스 | `namespace`, `kind`, 페이지 |
@@ -38,10 +38,25 @@ lastModified: 2026-12-27
 | `POST /api/v1/sso/change-requests` | 한 엔드포인트의 `allowedGroups` 변경 미리보기(`dryRun=true`) 또는 제출 | `dryRun` |
 | `GET /api/v1/sso/change-requests/{id}` | 요청 하나의 현재 단계 | |
 | `POST /api/v1/sso/change-requests/{id}/cancel` | 열린 PR을 닫고 잠금 해제 | |
+| `GET /api/v1/alerts` | Alertmanager가 전달한 경보. firing 먼저, 최신순 | `state`(`active`·`resolved`·`all`, 기본 `all`), `severity`(`critical`·`warning`·`info`·`unknown`), 페이지 |
+| `GET /api/v1/alerts/heartbeat` | 마지막 `Watchdog` 수신 상태(`ok`·`stale`·`never`, 1800초 지나면 `stale`) | |
+| `POST /api/v1/alerts/alertmanager` | Alertmanager webhook v4 수신(클러스터 내부 전용) | |
 
-값 범위는 코드의 스키마에서 확인한 것입니다. `status`는 `healthy`·`degraded`·`stale`·`unknown`·`unavailable`, 서비스 `type`은 `kafka`·`flink`·`iceberg`·`trino`·`airflow`·`superset`·`kubernetes`·`observability`, 자산 `kind`는 `catalog`·`schema`·`table`·`topic`, 리소스 `kind`는 `Namespace`·`Workload`·`Pod`·`Service`·`Endpoint`·`Job`·`PersistentVolumeClaim`입니다. `parentId`를 주면 그 자산의 자식만 돌려주고, 생략하면 전체 평면 목록입니다. 결정 값은 `NORMAL`, `COMPUTE_BOUND`, `MEMORY_BOUND`, `STORAGE_BOUND`, `NETWORK_BOUND`, `QUERY_PROBLEM`, `ESCALATE`, `ABSTAIN`이고, 감사 기록은 진단 평가가 아니므로 `ABSTAIN`으로 표시됩니다.
+값 범위는 코드의 스키마에서 확인한 것입니다. `status`는 `healthy`·`degraded`·`stale`·`unknown`·`unavailable`, 서비스 `type`은 `kafka`·`flink`·`iceberg`·`trino`·`airflow`·`superset`·`kubernetes`·`observability`, 자산 `kind`는 `catalog`·`schema`·`table`·`topic`, 리소스 `kind`는 `Namespace`·`Workload`·`Pod`·`Service`·`Endpoint`·`Job`·`PersistentVolumeClaim`입니다. `parentId`를 주면 그 자산의 자식만 돌려줍니다. 생략하면 fixture는 전체 평면 목록이고, Lakekeeper 소스는 `kind=table`·`kind=schema`일 때만 전체를 훑고 그 밖에는 카탈로그 루트만 돌려줍니다. 결정 값은 `NORMAL`, `COMPUTE_BOUND`, `MEMORY_BOUND`, `STORAGE_BOUND`, `NETWORK_BOUND`, `QUERY_PROBLEM`, `ESCALATE`, `ABSTAIN`이고, 감사 기록은 진단 평가가 아니므로 `ABSTAIN`으로 표시됩니다.
 
-`query-context`는 SQL을 실행하지 않습니다. 실행과 인가는 Trino에 남고, 테이블이 아니거나 없는 자산은 404입니다. `query-history`는 어댑터가 꺼져 있으면 fixture 없이 503을 돌려줍니다.
+`query-context`는 SQL을 실행하지 않습니다. 실행과 인가는 Trino와 SQL 편집기에 남고, 테이블이 아니거나 없는 자산은 404, Trino 서비스나 카탈로그를 읽지 못하면 503입니다. `sqlEditorUrl`은 시작 SQL을 채운 Superset SQL Lab 링크이며 자동 실행하지 않고, 편집기를 설정하지 않으면 `null`입니다. `query-history`는 어댑터가 꺼져 있으면 fixture 없이 503을 돌려줍니다. 켜져 있어도 Manager의 서비스 신원으로 읽으므로 보통 그 신원의 쿼리만 보이고 목록은 거의 비어 있습니다(ADR-0012).
+
+서비스 응답의 `keyMetrics` 마지막 항목 `Compatibility`는 `VERSIONS.md` 고정 버전과 비교한 판정(`supported`·`untested`·`unsupported`·`unknown`)이며 `status`를 바꾸지 않습니다. 클러스터의 Kubernetes 어댑터는 아직 버전을 보고하지 않아 Flink 외에는 `unknown`입니다.
+
+### 테이블 상세의 거버넌스와 품질
+
+`governance`는 `policies/data-standards.yaml`을 빌드 시점에 옮긴 **선언값**(`basis: declared`)입니다. 담당 팀, 데이터 관리 팀, 민감도, 신선도 목표, 보존 기간, 컬럼 설명, 상·하위 계보가 들어 있고 측정값이 아닙니다. 레지스트리에 없는 테이블에는 필드가 없습니다.
+
+`quality`는 `iceberg.gold_shop.dbt_run_audit`의 마지막 dbt 실행 결과(`basis: measured`)이며 리더를 설정하지 않으면 필드가 없습니다. `pass`는 기대한 검사가 모두 최근 실행에 있고 통과했을 때만이고, 그 밖에는 `fail`이거나 `unknown`과 이유(`no_tests`, `no_run`, `stale_run`, `future_run`, `tests_not_run`, `unexpected_tests`, `source_unavailable`)입니다. 검사가 정의된 테이블은 `silver_shop.orders`와 `gold_shop.daily_revenue`이고 36시간이 지난 실행은 `stale_run`입니다.
+
+## 경보 수신
+
+`POST /api/v1/alerts/alertmanager`는 `ALERT_INTAKE_TOKEN_FILE`의 토큰(Secret `alertmanager-portal-receiver`)을 요청마다 읽어 비교합니다. 프록시 헤더(`X-Forwarded-For`, `Forwarded`, `X-Real-IP`)가 있는 요청, 즉 게이트웨이를 거친 요청은 404입니다. 본문은 최대 1 MiB(413), 경보 1~200개이고, 토큰이 없으면 503 `ALERT_INTAKE_UNCONFIGURED`, 저장소를 쓸 수 없으면 503 `ALERT_STORE_UNAVAILABLE`입니다. `fingerprint`와 시작 시각으로 멱등 저장하며 `Watchdog`은 하트비트로만 기록합니다. 조회 두 경로는 로그인한 사용자면 누구나 읽고, firing 상태에서 12시간 동안 다시 전달되지 않은 경보는 `stale: true`입니다.
 
 ## 목록 봉투와 페이지네이션
 
@@ -67,18 +82,18 @@ curl -X POST "https://manager.<baseDomain>/api/v1/sso/change-requests?dryRun=tru
 
 요청 본문은 `endpoint`(최대 64자), `allowedGroups`(최대 64개), 선택 `reason`(최대 500자), 제출 시 필수인 `baseBlobSha`(40자 hex)만 허용합니다. 미리보기는 `before`·`after`·`diff`와 기준 커밋을 돌려줍니다. 단계는 `submitted`, `pr_open`, `unknown_recovering`, `merged`, `applied`, `rejected`, `failed`입니다.
 
-검사 순서는 인증 401 → `admins` 403 → `SSO_WRITE_ENABLED` 503 → 감사 DB 준비 503 → 본문 400·422입니다. 관리자가 아닌 사용자의 거부도 감사 DB에 남기되, 같은 주체는 10초에 한 번으로 묶습니다.
+검사 순서는 인증 401 → `admins` 403 → `SSO_WRITE_ENABLED` 503 → 감사 DB 준비 503 → 본문 400·422입니다. 미리보기 성공은 200, 제출 성공은 201입니다. 관리자가 아닌 사용자의 거부도 감사 DB에 남기되, 같은 주체는 10초에 한 번으로 묶습니다.
 
-| 코드 | 의미 |
-|---|---|
-| `CONSUMER_NOT_DEPLOYED` | 쓰기 스위치가 꺼져 있음 |
-| `AUDIT_UNAVAILABLE` | 감사 DB가 없거나 준비되지 않음 |
-| `GIT_WRITER_UNCONFIGURED` | GitHub App Secret이 없음 |
-| `PATCH_REJECTED`, `NO_EFFECTIVE_CHANGE` | 허용되지 않는 패치, 바뀌는 것이 없음 |
-| `STALE_BASE` | 미리보기 이후 `sso.yaml`이 바뀜 |
-| `OPEN_REQUEST_EXISTS`, `REQUEST_IN_FLIGHT`, `REQUEST_NOT_ACTIVE` | 열린 요청이 이미 있음, 처리 중, 취소할 수 없는 단계 |
-| `IDEMPOTENCY_MISMATCH`, `IDEMPOTENCY_KEY_COLLISION` | 같은 키로 다른 요청 |
-| `GIT_WRITE_FAILED`, `GIT_WRITE_UNKNOWN`, `GITHUB_UNAVAILABLE` | GitHub 쓰기 실패, 결과 불명, GitHub 접근 불가 |
+| 코드 | HTTP | 의미 |
+|---|---|---|
+| `CONSUMER_NOT_DEPLOYED` | 503 | 쓰기 스위치가 꺼져 있음 |
+| `AUDIT_UNAVAILABLE` | 503 | 감사 DB가 없거나 준비되지 않음 |
+| `GIT_WRITER_UNCONFIGURED` | 503 | GitHub App Secret이 없음 |
+| `PATCH_REJECTED`, `NO_EFFECTIVE_CHANGE` | 422 | 허용되지 않는 패치, 바뀌는 것이 없음 |
+| `STALE_BASE` | 409 | 미리보기 이후 `sso.yaml`이 바뀜 |
+| `OPEN_REQUEST_EXISTS`, `REQUEST_IN_FLIGHT`, `REQUEST_NOT_ACTIVE` | 409 | 열린 요청이 이미 있음, 처리 중, 취소할 수 없는 단계 |
+| `IDEMPOTENCY_MISMATCH` / `IDEMPOTENCY_KEY_COLLISION` | 422 / 409 | 같은 키로 다른 요청 |
+| `GIT_WRITE_FAILED`, `GIT_WRITE_UNKNOWN`, `GITHUB_UNAVAILABLE` | 502 | GitHub 쓰기 실패, 결과 불명, GitHub 접근 불가 |
 
 ## 헬스 응답
 
@@ -91,6 +106,7 @@ curl -X POST "https://manager.<baseDomain>/api/v1/sso/change-requests?dryRun=tru
 | `flink`, `lakekeeper` | `stub`, `live` |
 | `trinoQueryHistory` | `disabled`, `live` |
 | `fixtures` | `stub`, `partial`, `live` (모든 소스가 실연동일 때만 `live`) |
+| `alertIntake` | `configured`, `unconfigured` |
 
 웹 콘솔은 이 값으로 fixture 데이터를 쓰는 화면에 배지를 붙입니다.
 
@@ -120,10 +136,14 @@ curl -X POST "https://manager.<baseDomain>/api/v1/sso/change-requests?dryRun=tru
 | `BELUGA_LAKEKEEPER_ENABLED`, `BELUGA_LAKEKEEPER_BASE_URL`, `BELUGA_LAKEKEEPER_BASE_PATH`(기본 `/catalog`), `BELUGA_LAKEKEEPER_WAREHOUSES` | 웨어하우스는 `warehouse` 또는 `catalog=warehouse`를 쉼표로 구분, 하나 이상 필수 |
 | `BELUGA_LAKEKEEPER_TOKEN_ENDPOINT` + `CLIENT_ID` + `CLIENT_SECRET`, 또는 `BELUGA_LAKEKEEPER_TOKEN_FILE`·`TOKEN` | client credentials와 정적 토큰은 함께 쓸 수 없음 |
 | `BELUGA_LAKEKEEPER_NAMES_ONLY`, `BELUGA_LAKEKEEPER_CACHE_TTL_MS` | 이름만 조회, 캐시 TTL |
-| `BELUGA_TRINO_ENABLED`, `BELUGA_TRINO_BASE_URL`, `BELUGA_TRINO_TOKEN_FILE`·`TOKEN`, `BELUGA_TRINO_USER` | 쿼리 이력 어댑터 |
+| `BELUGA_TRINO_ENABLED`, `BELUGA_TRINO_BASE_URL`, `BELUGA_TRINO_TOKEN_FILE`·`TOKEN`, 또는 `BELUGA_TRINO_TOKEN_ENDPOINT` + `CLIENT_ID` + `CLIENT_SECRET`, `BELUGA_TRINO_USER` | 쿼리 이력 어댑터. 두 토큰 방식은 함께 쓸 수 없음 |
 | `BELUGA_TRINO_HISTORY_ACK` | `shared-service-credential` 필수. 호출자별 인가 없이 모두가 같은 이력을 본다는 확인 |
 | `BELUGA_TRINO_HISTORY_SQL` | `literals`(기본, SQL 리터럴 가림) 또는 `none` |
 | `BELUGA_UPSTREAM_TIMEOUT_MS` / `MAX_CONCURRENT` / `NEGATIVE_CACHE_TTL_MS` | Trino·Lakekeeper 공통. 기본 2500 / 8 / 2000 |
 | `BELUGA_UPSTREAM_ALLOW_INSECURE_BEARER` | 평문 http로 Bearer 토큰을 보내는 것을 명시적으로 허용 |
+| `BELUGA_DBT_QUALITY_ENABLED`, `BELUGA_DBT_QUALITY_BASE_URL`, `BELUGA_DBT_QUALITY_TOKEN_*`·`CLIENT_*` | dbt 검사 결과. Lakekeeper 소스가 없으면 기동 실패. 토큰 설정 형식은 Trino와 같음 |
+| `BELUGA_FLINK_SINK_WAREHOUSES`, `BELUGA_SINK_FRESHNESS_STALE_AFTER_MS` | `flinkCatalog=warehouse`를 주면 Flink 싱크 테이블 신선도를 표시. 임계값 기본 900000(60000~86400000) |
+| `BELUGA_SQL_EDITOR_URL`, `BELUGA_SQL_EDITOR_DB_ID` | 자격 증명·fragment 없는 http(s) URL과 선택 양의 정수. 비우면 `sqlEditorUrl: null` |
+| `ALERT_INTAKE_TOKEN_FILE`, `ALERT_RETENTION_DAYS` | 절대 경로(비우면 수신 503), 보존 일수 기본 30(1~365) |
 
-클러스터 배포는 `NODE_ENV=production`, `AUTH_MODE=oidc`, `SSO_SOURCE=github`에 Flink·Lakekeeper(이름 전용, client credentials)·감사 DB·GitHub App·Kubernetes API를 연결하고, Trino 쿼리 이력은 켜지 않습니다. 클러스터 내부 Lakekeeper 주소가 http이므로 `BELUGA_UPSTREAM_ALLOW_INSECURE_BEARER=true`를 둡니다.
+클러스터 배포는 `NODE_ENV=production`, `AUTH_MODE=oidc`, `SSO_SOURCE=github`에 Flink(싱크 신선도 포함)·Lakekeeper(이름 전용)·감사 DB·GitHub App·Kubernetes API·SQL 편집기 링크를 연결하고, 차트 값 `managerQueryHistory.enabled`와 `managerQualityReader.enabled`(둘 다 기본 `true`)로 Trino 쿼리 이력과 dbt 검사 결과를 켭니다. 두 기능은 전용 client-credentials 신원을 씁니다. 경보 수신 토큰은 `observability.alertmanager.portal.enabled`일 때만 마운트합니다. 클러스터 내부 토큰 주소가 http이므로 `BELUGA_UPSTREAM_ALLOW_INSECURE_BEARER=true`를 둡니다.

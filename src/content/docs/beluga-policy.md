@@ -4,12 +4,12 @@ description: policies/의 그룹·롤·리소스·카탈로그 YAML 스키마, �
 project: Beluga
 path: beluga/policy
 order: 1510
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 정책 선언과 컴파일러
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
+> 기준 버전: Beluga v0.3.0 (2026-12-28 릴리스) · 2026-12-28 확인
 
 Beluga의 접근 권한은 `policies/`의 YAML 한 벌에서 출발합니다. `manager/packages/policy-compiler`의 `policyctl`이 이 선언을 Trino OPA Rego, PostgreSQL 권한 DDL, Keycloak 롤·그룹 명세로 컴파일하고, 산출물은 차트 파일로 커밋되어 GitOps로 배포됩니다.
 
@@ -29,15 +29,15 @@ Beluga의 접근 권한은 `policies/`의 YAML 한 벌에서 출발합니다. `m
 | `roles.yaml` | 예 | `roles` |
 | `groups.yaml` | 예 | `groups` |
 | `resources.yaml` | 예 | `resources`, 선택 `schemaGrants`, `procedureGrants` |
-| `catalog.yaml` | 아니오 | `catalogGrants` |
-| `logins.yaml` | 아니오 | `logins` (PostgreSQL 로그인 롤. v0.2.0 `policies/`에는 없음) |
+| `catalog.yaml` | 아니오 | `catalogGrants`, 선택 `queryOwnerGrants` |
+| `logins.yaml` | 아니오 | `logins` (PostgreSQL 로그인 롤. `shop`의 `beluga-analyst`·`beluga-engineer`·`beluga-admin`) |
 
-각 파일은 엄격한 스키마로 읽으므로 `resourcs:` 같은 최상위 키 오타도 오류입니다. `policies/`에는 이 밖에 `data-standards.yaml`([데이터 거버넌스](/oss/beluga/data-governance))과 `license-policy.yaml`([검증 게이트](/oss/beluga/validation-gates))이 있지만 컴파일러 입력은 아닙니다.
+각 파일은 엄격한 스키마로 읽으므로 `resourcs:` 같은 최상위 키 오타도 오류입니다. `policies/`에는 이 밖에 `data-standards.yaml`·`contract-approvals.json`·`column-lineage-sources.yaml`([데이터 거버넌스](/oss/beluga/data-governance))과 `license-policy.yaml`·`quarantine.yaml`·`security-exceptions.yaml`·`asset-lifecycle.yaml`([검증 게이트](/oss/beluga/validation-gates))이 있지만 컴파일러 입력은 아닙니다.
 
 ### 롤과 그룹
 
-- 롤: `name`과 선택 `includes`(상속할 롤). v0.2.0은 `analysts` ← `engineers` ← `admins` 상속 사슬과, 상속 없는 서비스 롤 `transformers`(dbt)·`maintainers`(Iceberg 유지보수)를 선언합니다. 상속은 Keycloak 컴포지트 롤로 표현됩니다.
-- 그룹: `name`과 `roles`. 같은 이름의 그룹 다섯 개가 각 롤을 가집니다. OpenLDAP에서 `svc-dbt`는 `transformers`, `svc-maintenance`는 `maintainers` 그룹의 구성원입니다.
+- 롤: `name`과 선택 `includes`(상속할 롤). v0.3.0은 `analysts` ← `engineers` ← `admins` 상속 사슬과, 상속 없는 서비스 롤 `transformers`(dbt)·`maintainers`(Iceberg 유지보수)·`quality_readers`(Manager 품질 결과)를 선언합니다. 상속은 Keycloak 컴포지트 롤로 표현됩니다.
+- 그룹: `name`과 `roles`. 같은 이름의 그룹 여섯 개가 각 롤을 가집니다. OpenLDAP에서 `svc-dbt`는 `transformers`, `svc-maintenance`는 `maintainers`, `svc-manager-quality-reader`는 `quality_readers` 그룹의 구성원입니다.
 
 ### 리소스 그랜트
 
@@ -45,7 +45,7 @@ Beluga의 접근 권한은 `policies/`의 YAML 한 벌에서 출발합니다. `m
 resources:
   - resource: lake.customers        # schema.table
     classification: pii             # public | internal | pii
-    sensitiveColumns: [email]
+    sensitiveColumns: [city, email, name]
     engine: trino                   # trino(기본) | postgres
     grants:
       - roles: [engineers]
@@ -63,15 +63,18 @@ resources:
 - `engine: postgres` 리소스는 표준 테이블 GRANT만 컴파일하므로 `columnMask`와 `rowFilter`를 쓸 수 없습니다(`POSTGRES_UNSUPPORTED_MASK`, `POSTGRES_UNSUPPORTED_ROW_FILTER`).
 - 없는 롤 참조, 순환 상속, 잘못된 식별자, 롤·로그인 이름 충돌도 오류입니다(`UNKNOWN_ROLE`, `CYCLIC_INHERITANCE`, `INVALID_IDENTIFIER`, `ROLE_NAME_COLLISION`, `LOGIN_NAME_COLLISION`).
 
-`allowUnmasked` 그랜트를 가진 그룹에는 다른 그랜트의 마스킹·행 필터가 적용되지 않도록 Rego에 가드가 붙습니다.
+`allowUnmasked` 그랜트를 가진 그룹에는 다른 그랜트의 마스킹·행 필터가 적용되지 않도록 Rego에 가드가 붙습니다. `partial` 마스크는 공백·제어 문자를 뺀 길이가 1~2자인 값을 `***`로 가립니다. `make validate`는 길이 제한 없는 varchar가 아닌 컬럼의 `hash`·`partial` 마스크를 거부합니다(Trino에서 해당 롤의 쿼리가 모두 실패하기 때문). 배포 정책에는 마스크 선언이 없습니다. 또 리소스의 분류와 `sensitiveColumns`는 `data-standards.yaml`과 같아야 합니다.
+
+`resources.yaml`은 `lake.*` 원천과 dbt 산출물 `silver_shop.orders`·`gold_shop.daily_revenue`(분석가 `select`), `gold_shop.dbt_run_audit`(`quality_readers` `select`), PostgreSQL `public.orders`·`public.customers`를 선언합니다. `lake.customers`·`public.customers`의 민감 컬럼은 `city`, `email`, `name`이며 분석가는 거부됩니다.
 
 ### 스키마·프로시저·카탈로그 그랜트
 
 | 블록 | 쓰임 | 제약 |
 |---|---|---|
 | `schemaGrants` | `transformers`가 `iceberg`의 `silver_shop`, `gold_shop`에서 테이블·뷰를 만들고 쓰는 오퍼레이션 | `catalog`은 `iceberg`만, 스키마 이름은 명시적 식별자, 오퍼레이션은 정해진 17개 중에서 |
-| `procedureGrants` | `maintainers`가 다섯 테이블에 `optimize`·`expire_snapshots` 실행 | 와일드카드 없는 `schema.table` 목록, 프로시저는 두 가지만. 데이터 권한을 암시하지 않음 |
-| `catalogGrants` | `analysts`의 `iceberg` 조회 진입(ExecuteQuery, AccessCatalog, Show*, Filter* 등) | 쿼리 오퍼레이션 12개 중에서 |
+| `procedureGrants` | `maintainers`가 여섯 테이블(`gold_shop.dbt_run_audit` 포함)에 `optimize`·`expire_snapshots` 실행 | 와일드카드 없는 `schema.table` 목록, 프로시저는 두 가지만. 데이터 권한을 암시하지 않음 |
+| `catalogGrants` | `analysts`의 `iceberg` 조회 진입(ExecuteQuery, AccessCatalog, Show*, Filter* 등), `quality_readers`의 ExecuteQuery·AccessCatalog | 쿼리 오퍼레이션 12개 중에서 |
+| `queryOwnerGrants` | `admins`가 다른 사용자의 Trino 쿼리 조회·종료(`ViewQueryOwnedBy`, `FilterViewQueryOwnedBy`, `KillQueryOwnedBy`) | 세 오퍼레이션만. 리터럴을 포함한 쿼리 본문이 보임. 시스템 테이블·프로시저 권한은 없음 |
 
 ## policyctl 실행
 
@@ -87,12 +90,12 @@ npm run policyctl -- compile "$PWD/../policies" --out /tmp/policy-out
 | 산출물 | 배포 위치 | 확인 방법 |
 |---|---|---|
 | `trino.rego` | `gitops/charts/beluga-platform/files/opa/trino.rego` (헤더: 자동 생성, 직접 수정 금지). 기본 `allow := false` | `tests/14`가 재컴파일 결과와 0 diff인지 확인 |
-| `roles.sql` | `gitops/charts/beluga-data/files/db-roles.sql`의 Generated Body. hook Job이 적용 | Generated Body 바이트 일치, 기본 거부를 깨는 `REVOKE`·`ALTER DEFAULT PRIVILEGES` 없음 |
+| `roles.sql` | `gitops/charts/beluga-data/files/db-roles.sql`의 Generated Body(정책 롤, `logins.yaml`의 로그인 롤·멤버십·`CONNECT`, 테이블 권한). hook Job이 적용 | Generated Body 바이트 일치. 수기 Epilogue는 ADR-0013이 고정한 부트스트랩 배선만 허용 |
 | `keycloak.json` | 직접 배포하지 않음 | `realmRoles`·`groups`가 선언과 정확히 일치하는지 확인 |
 
-`tests/14-policy-compiler-seam.sh`는 `make validate`와 CI에서 같은 트리의 `manager/` 컴파일러로 이 대조를 하고, `trino.rego`·`db-roles.sql`을 일부러 변조했을 때 실제로 실패하는지도 스스로 검사합니다.
+`tests/14-policy-compiler-seam.sh`는 `make validate`와 CI에서 같은 트리의 `manager/` 컴파일러로 이 대조를 하고, `trino.rego`·`db-roles.sql`을 일부러 변조했을 때 실제로 실패하는지도 스스로 검사합니다. 수기 Epilogue는 `beluga_admin`을 `admins`에 넣고 `admins`의 `shop` `CONNECT`·`TEMPORARY`를 유지하며 `CREATE`는 회수합니다. 따라서 `beluga-admin`은 `shop`에 스키마·publication·확장을 만들 수 없습니다.
 
-OPA는 `trino.rego`와 함께 `kafka.rego`도 로드하지만, Kafka OPA authorizer(`strimzi.opaAuthorizer`)는 v0.2.0에서 기본 꺼져 있습니다.
+OPA는 `trino.rego`와 함께 `kafka.rego`도 로드하고 결정 로그를 콘솔에 남깁니다. Kafka OPA authorizer(`strimzi.opaAuthorizer`)는 v0.3.0에서 기본 꺼져 있습니다.
 
 ## Manager 화면의 정책 요약
 

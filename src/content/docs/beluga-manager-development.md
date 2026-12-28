@@ -4,14 +4,14 @@ description: beluga 저장소의 manager/ 에서 Domain API와 웹 콘솔을 fix
 project: Beluga
 path: beluga/manager-development
 order: 1507
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 로컬 개발 가이드
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
+> 기준 버전: Beluga v0.3.0 (2026-12-28 릴리스) · 2026-12-28 확인
 
-별도로 클론할 저장소는 없습니다. 아카이브된 `dasomel/beluga-manager`가 아니라 beluga를 클론한 뒤 `manager/`에서 모든 명령을 실행합니다. `manager/`는 자체 `package.json`과 lockfile을 가진 npm workspace이며, Node.js는 `^22.22.2`, `^24.15.0` 또는 26 이상이 필요합니다.
+별도로 클론할 저장소는 없습니다. 아카이브된 `dasomel/beluga-manager`가 아니라 beluga를 클론한 뒤 `manager/`에서 모든 명령을 실행합니다. `manager/`는 자체 `package.json`과 lockfile을 가진 npm workspace이며, Node.js는 `^22.22.2`, `^24.15.0` 또는 26 이상이 필요합니다. CI와 컨테이너 이미지는 Node.js 26.15.1을 쓰며, 주요 도구는 TypeScript 7.0.2, Vite 8.4, Vitest 5.1입니다.
 
 ```bash
 git clone https://github.com/dasomel/beluga.git
@@ -41,7 +41,7 @@ npm run dev:all        # 둘을 함께 실행, 한쪽이 끝나면 다른 쪽도
 npm run dev:upstreams  # 가짜 Flink/Trino/Lakekeeper (더미 데이터)
 ```
 
-`dev:api`는 `NODE_ENV=development`, `AUTH_MODE=disabled`, 루프백 바인딩으로 실행합니다. 인증을 끄는 것은 개발 모드에서만 허용되고, 프로덕션 모드에서 `AUTH_MODE=disabled`를 주면 기동이 거부됩니다. 어댑터 환경변수(`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*` 등)를 주지 않으면 API는 `packages/domain-api/src/stub-data/`의 fixture를 반환하므로 클러스터 없이 실행됩니다. fixture로 통과한 테스트는 실제 upstream 동작의 증거가 아닙니다. 웹 origin(5180)과 API 주소(8787)는 CORS와 `public/config.json`에 고정되어 있습니다. 환경변수 전체 목록과 제약은 [Domain API 레퍼런스](/oss/beluga/manager-api)에 있습니다.
+`dev:api`는 `NODE_ENV=development`, `AUTH_MODE=disabled`, 루프백 바인딩으로 실행합니다. 인증을 끄는 것은 개발 모드에서만 허용되고, 프로덕션 모드에서 `AUTH_MODE=disabled`를 주면 기동이 거부됩니다. 어댑터 환경변수(`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `BELUGA_DBT_QUALITY_*`(Lakekeeper 필요), `KUBE_API_*` 등)를 주지 않으면 API는 `packages/domain-api/src/stub-data/`의 fixture를 반환하므로 클러스터 없이 실행됩니다. fixture로 통과한 테스트는 실제 upstream 동작의 증거가 아닙니다. 웹 origin(5180)과 API 주소(8787)는 CORS와 `public/config.json`에 고정되어 있습니다. 환경변수 전체 목록과 제약은 [Domain API 레퍼런스](/oss/beluga/manager-api)에 있습니다.
 
 ## 컨테이너 스택
 
@@ -62,6 +62,8 @@ npm test                 # vitest
 npm run build            # typecheck + 웹 프로덕션 번들
 npm run audit            # 의존성 취약점·라이선스 정책
 npm run policyctl        # 정책 컴파일러 CLI
+npm run generate:data-standards   # policies/data-standards.yaml 변경 후 선언 거버넌스 재생성
+npm run generate:overview-policy  # 정책 요약 재생성
 make verify              # 저장소 구조·문서 검증
 ```
 

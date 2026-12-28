@@ -4,12 +4,12 @@ description: The Domain API and web console, OIDC authentication, Kubernetes/Fli
 project: Beluga
 path: beluga/manager-architecture
 order: 1506
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Control Plane Architecture
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
+> Based on Beluga v0.3.0 (released 2026-12-28) · checked 2026-12-28
 
 <Mermaid chart={`flowchart TB
   USER["Browser"] --> GW["APISIX · manager host"]
@@ -21,7 +21,9 @@ lastModified: 2026-12-27
   API --> FLINK["Flink REST"]
   API --> LK["Lakekeeper · names-only reader"]
   API --> GH["GitHub · read sso.yaml · open PRs"]
-  API --> DB["manager-db · CNPG audit DB"]`} />
+  API --> DB["manager-db · CNPG audit and alert DB"]
+  API --> TRINO["Trino · query history · dbt test results"]
+  AM["Alertmanager"] -->|"webhook"| API`} />
 
 ## Principles
 
@@ -33,7 +35,7 @@ lastModified: 2026-12-27
 ## Authentication and authorization
 
 - With `AUTH_MODE=oidc`, domain-api trusts only the JWT in the `Authorization: Bearer` header. Cookies and forwarded identity headers are never read.
-- The only paths open without authentication are `/api/v1/health`, `/api/v1/openapi.json` and `/api/v1/docs`. When it cannot decide, for example because JWKS cannot be fetched, it fails closed with 503.
+- The only paths open without authentication are `/api/v1/health`, `/api/v1/openapi.json` and `/api/v1/docs`. `POST /api/v1/alerts/alertmanager` authenticates with an Alertmanager-only token instead of a console JWT. When it cannot decide, for example because JWKS cannot be fetched, it fails closed with 503.
 - `AUTH_MODE=disabled` is refused under `NODE_ENV=production`; only local development turns authentication off.
 - SSO change requests and audit-backed decision records require `admins` in the token's `groups`.
 
@@ -43,10 +45,13 @@ lastModified: 2026-12-27
 |---|---|---|
 | Kubernetes API | on | Workload and event lists in `analytics`, `orchestration`, `lakehouse` and `streaming`; in `platform-system` only `get` on the Grafana and VictoriaMetrics workloads (Role `manager-live-reader`; no secrets, watch or writes), Argo CD Application reads |
 | Flink REST | on | Jobs mapped to Pipelines, service health |
-| Lakekeeper (Iceberg REST) | on | Names only, through the dedicated client `manager-catalog-reader` (ADR-0010) |
+| Lakekeeper (Iceberg REST) | on | Names, through the dedicated client `manager-catalog-reader` (ADR-0010). For Flink sink tables it also reads the current snapshot time and operation to show freshness |
 | GitHub | on | Reads `gitops/values/sso.yaml`, opens PRs through a GitHub App |
-| Audit DB | on | SSO change events in the CNPG cluster `manager-db` |
-| Trino query history | off | The adapter and SQL literal masking exist, but the chart does not use them |
+| Audit DB | on | SSO change events and alerts in the CNPG cluster `manager-db` |
+| Trino query history | on | Dedicated identity `manager-query-history` (ADR-0012). Only its own queries are visible; SQL literals are masked |
+| dbt test results | on | Identity `svc-manager-quality-reader` queries `gold_shop.dbt_run_audit` (ADR-0015) |
+| Declared governance | on | A file generated at build time from `policies/data-standards.yaml` |
+| Alertmanager intake | on | Alerts received by webhook are stored in `manager-db` |
 | Kafka, Debezium, Airflow | none | Not implemented |
 
 With no source configured, domain-api answers from the repository's stub fixtures; with some configured, fixtures fill the rest. The overview's policy summary uses a file generated from `policies/` (`overviewPolicy.generated.ts`).
@@ -71,8 +76,8 @@ Without the audit DB or the GitHub App Secret, the write API answers 503 and the
 
 ## Policy compiler seam
 
-`manager/packages/policy-compiler` compiles the YAML policies in `policies/` into Keycloak configuration, Trino OPA Rego (`trino.rego`) and PostgreSQL grant DDL (`db-roles.sql`). Before consolidation, `ci.yml` and `release.yml` used beluga-manager checkouts pinned to different SHAs, and the `ci.yml` pin was 118 commits behind at consolidation time. Now `tests/14-policy-compiler-seam.sh` and both workflows run the compiler from `manager/` in the same tree, so a compiler change and its regenerated artifacts land in one PR. v0.2.0 added wildcard-free `procedureGrants` for dbt and Iceberg maintenance.
+`manager/packages/policy-compiler` compiles the YAML policies in `policies/` into Keycloak configuration, Trino OPA Rego (`trino.rego`) and PostgreSQL grant DDL (`db-roles.sql`). Before consolidation, `ci.yml` and `release.yml` used beluga-manager checkouts pinned to different SHAs, and the `ci.yml` pin was 118 commits behind at consolidation time. Now `tests/14-policy-compiler-seam.sh` and both workflows run the compiler from `manager/` in the same tree, so a compiler change and its regenerated artifacts land in one PR. v0.2.0 added wildcard-free `procedureGrants` for dbt and Iceberg maintenance; v0.3.0 added `queryOwnerGrants`, which lets `admins` view and kill other users' Trino queries, and the `quality_readers` role.
 
 ## Decision records
 
-Manager ADRs live in `manager/docs/adr/`. Per the index, 0001 frontend (React + Vite), 0002 backend (Hono + `@hono/zod-openapi`) and 0003 UI design system (shadcn/ui, WCAG 2.2 AA target) are Accepted; 0004 hierarchical Data Asset API is accepted as direction and partly implemented; 0005 (deployment and GitOps) is superseded by beluga ADR-0005. 0006 Safe Actions, 0007 Observability and 0008 Argo CD integration are Proposed, and 0009 SSO change requests via Git PR is implemented through rollout ④ (the owner-side ruleset is still open). The Lakekeeper read identity is platform ADR-0010.
+Manager ADRs live in `manager/docs/adr/`. Per the index, 0001 frontend (React + Vite), 0002 backend (Hono + `@hono/zod-openapi`) and 0003 UI design system (shadcn/ui, WCAG 2.2 AA target) are Accepted; 0004 hierarchical Data Asset API is accepted as direction and partly implemented; 0005 (deployment and GitOps) is superseded by beluga ADR-0005. 0006 Safe Actions, 0007 Observability and 0008 Argo CD integration are Proposed, and 0009 SSO change requests via Git PR is implemented through rollout ④ (the owner-side ruleset is still open). The Lakekeeper read identity is platform ADR-0010, the Trino query history identity ADR-0012, and catalog governance and quality display ADR-0015.
