@@ -169,6 +169,7 @@ README에 따르면 SPDX/CycloneDX SBOM이 각 GitHub Release에 첨부되고, `
 - serverID가 가장 낮은 노드의 시계를 뒤로 돌리면 그 노드의 쓰기가 유실될 수 있고([#541](https://github.com/dasomel/ldapium/issues/541)), 노드 재시작 중 부모 항목 이름을 바꾸면 자식이 빠질 수 있으며([#542](https://github.com/dasomel/ldapium/issues/542)), 기동 중인 slapd를 멈추면 crash할 수 있습니다([#554](https://github.com/dasomel/ldapium/issues/554)).
 - 스트레스 시험에서 발견: `LDAP_WRITE_TIMEOUT`보다 오래 멈춘 consumer가 변경을 못 받을 수 있고([#546](https://github.com/dasomel/ldapium/issues/546)), 삭제와 변경이 겹치면 노드가 영영 다를 수 있습니다([#548](https://github.com/dasomel/ldapium/issues/548)).
 - 복제 신원 `admin`·`prepare`에서 큰따옴표(`"`)가 든 관리자·복제 비밀번호는 복제 설정에 잘못 기록됩니다.
+- 실패한 LDAP 트랜잭션(RFC 5805)이 다른 노드의 데이터나 그룹 참조를 손상시킬 수 있습니다([#560](https://github.com/dasomel/ldapium/issues/560), 단독 설치 포함). 0.4.1 이하에서는 쓰지 말고, 쓴 적이 있다면 업그레이드 전에 [점검](/oss/ldapium/troubleshooting)하세요. main은 트랜잭션을 거부하도록 바뀌었습니다(미릴리스).
 
 v0.4.1 이후 main에는 노드 간 항목 수가 어긋나면 알리는 `LDAPiumReplicationEntryCountDivergence` 알림(#561)이 미릴리스 상태로 있습니다.
 

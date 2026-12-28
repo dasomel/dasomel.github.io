@@ -31,6 +31,15 @@ This page summarizes [docs/troubleshooting.md](https://github.com/dasomel/ldapiu
 - [#554](https://github.com/dasomel/ldapium/issues/554): slapd can crash when it is stopped while still starting. No data loss is known.
 - [#546](https://github.com/dasomel/ldapium/issues/546): a consumer that stops reading for longer than `LDAP_WRITE_TIMEOUT` (frozen or CPU-starved) can stop receiving changes until it or the provider restarts. Found in stress tests.
 - [#548](https://github.com/dasomel/ldapium/issues/548): deleting an entry on one node while another changes it can leave the nodes different for good. Found in stress tests.
+- **LDAP transactions can damage data** ([#560](https://github.com/dasomel/ldapium/issues/560), standalone installs included): when an RFC 5805 transaction (for example `ldapmodify -E txn=commit`) fails, changes it already made can stay on the other nodes, and `member`, `owner` or `manager` references can be removed or changed. `contextCSN` is equal and no alert fires. **Do not use transactions on 0.4.1 or older.** main now refuses a change inside a transaction with result 53; this is not released yet. Clients that send only ordinary changes are not affected.
+
+  **If transactions may have been used, check before you upgrade, restart or replace a node.** The only good copy may be on the node the transaction was sent to, and replacing that node can destroy it.
+
+  1. Save the logs of every node to files, then search for ` TXN ` (`TXN START`, `TXN END`). No match does not prove that none were sent.
+  2. Stop writes and back up every node, out of reach of the backup retention.
+  3. Multi-provider: compare and repair the nodes. Do not pick a copy by its newer `entryCSN` here, because the failed transaction's changes are the newer ones.
+  4. On every node, standalone too, look for group references that name no entry. A removed reference shows only against a backup made before the transaction. The commands are in the [upstream guide](https://github.com/dasomel/ldapium/blob/main/docs/troubleshooting.md#ldap-transactions).
+
 - **Passwords with a double quote**: in a multi-provider cluster with replication identity `admin` (default) or `prepare`, an admin or replication password containing `"` is written wrongly into the replication settings, so a node gets no copy or does not start. Use a password without `"`. Also in 0.3.3.
 - **A node stays closed after its first copy** ([#552](https://github.com/dasomel/ldapium/issues/552), v0.4.0 only, fixed in v0.4.1, rare): if a new or rebuilt node stays closed and its log has neither `first synchronisation complete` nor `starting slapd`, read its state file. If you still run 0.4.0, tell it apart as follows.
 

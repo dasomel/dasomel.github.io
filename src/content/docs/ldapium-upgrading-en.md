@@ -21,6 +21,8 @@ This page summarizes [docs/upgrading.md](https://github.com/dasomel/ldapium/blob
 
 ## Before every upgrade
 
+> **If LDAP transactions (for example `ldapmodify -E txn=commit`) may have been used, check for damage first** ([#560](https://github.com/dasomel/ldapium/issues/560), standalone installs included). Replacing a node can destroy the only good copy, and `0 differences` after an upgrade does not prove that nothing was damaged. The steps are in [Troubleshooting](/oss/en/ldapium/troubleshooting).
+
 > **Multi-provider clusters: a rolling restart or upgrade under writes can silently lose entries or bring deleted ones back, with equal `contextCSN` and no alert** (#545, #536; no complete fix). Stop writes and compare all nodes ([Troubleshooting](/oss/en/ldapium/troubleshooting)). `helm upgrade` moves from pod to pod without comparing them, so keep writes stopped for the whole rollout.
 
 These are the steps `.github/workflows/upgrade-e2e.yml` runs as gates, in this order.

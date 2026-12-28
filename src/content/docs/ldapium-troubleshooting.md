@@ -31,6 +31,15 @@ lastModified: 2026-12-28
 - [#554](https://github.com/dasomel/ldapium/issues/554): 기동 중인 slapd를 멈추면 crash할 수 있습니다. 알려진 데이터 유실은 없습니다.
 - [#546](https://github.com/dasomel/ldapium/issues/546): consumer가 `LDAP_WRITE_TIMEOUT`보다 오래 읽지 않으면(멈춤, CPU 고갈) 그 consumer나 provider를 재시작할 때까지 변경을 못 받을 수 있습니다. 스트레스 시험에서 발견되었습니다.
 - [#548](https://github.com/dasomel/ldapium/issues/548): 한 노드에서 항목을 삭제하는 동안 다른 노드가 그 항목을 바꾸면 노드가 영영 다르게 남을 수 있습니다. 스트레스 시험에서 발견되었습니다.
+- **LDAP 트랜잭션이 데이터를 손상시킬 수 있음**([#560](https://github.com/dasomel/ldapium/issues/560), 단독 설치 포함): RFC 5805 트랜잭션(예: `ldapmodify -E txn=commit`)이 실패하면, 이미 반영된 변경이 다른 노드에 남거나 `member`·`owner`·`manager` 참조가 지워지거나 바뀔 수 있습니다. `contextCSN`은 같고 알림도 없습니다. **0.4.1 이하에서는 트랜잭션을 쓰지 마십시오.** main은 트랜잭션 안의 변경을 결과 코드 53으로 거부하도록 바뀌었고 아직 릴리스되지 않았습니다. 일반 변경만 쓰는 클라이언트는 해당하지 않습니다.
+
+  **트랜잭션을 쓴 적이 있다면 노드를 업그레이드·재시작·교체하기 전에 점검합니다.** 정상 사본이 트랜잭션을 받은 노드에만 남아 있을 수 있고, 그 노드를 교체하면 사라집니다.
+
+  1. 모든 노드의 로그를 파일로 저장한 뒤 ` TXN `(`TXN START`, `TXN END`)을 찾습니다. 없다고 해서 쓰지 않았다는 증거는 아닙니다.
+  2. 쓰기를 중지하고 모든 노드를 백업해 retention이 지우지 못하는 곳에 둡니다.
+  3. 다중 provider는 노드를 비교하고 복구합니다. 이 경우에는 더 새로운 `entryCSN`을 기준으로 고르지 않습니다. 실패한 트랜잭션의 변경이 더 새롭기 때문입니다.
+  4. 단독 설치를 포함한 모든 노드에서 없는 항목을 가리키는 그룹 참조를 찾습니다. 지워진 참조는 트랜잭션 이전 백업과 비교해야 보입니다. 명령은 [원문](https://github.com/dasomel/ldapium/blob/main/docs/troubleshooting.md#ldap-transactions)에 있습니다.
+
 - **큰따옴표가 든 비밀번호**: 복제 신원이 `admin`(기본)이나 `prepare`인 다중 provider 클러스터에서 관리자·복제 비밀번호에 `"`가 있으면 복제 설정에 잘못 기록되어 노드가 사본을 못 받거나 기동하지 않습니다. `"` 없는 비밀번호를 씁니다. 0.3.3에도 있습니다.
 - **첫 복사를 마친 노드가 닫힌 채 멈춤**([#552](https://github.com/dasomel/ldapium/issues/552), v0.4.0만, v0.4.1에서 해결, 드묾): 새로 만들거나 재구축한 노드가 계속 닫혀 있고 로그에 `first synchronisation complete`와 `starting slapd`가 둘 다 없으면 상태 파일을 읽습니다. 아직 0.4.0을 쓴다면 아래로 구분합니다.
 
