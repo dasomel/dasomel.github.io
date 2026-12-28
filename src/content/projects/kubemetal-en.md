@@ -137,7 +137,7 @@ If you are updating from an earlier version, rebuild air-gap bundles, re-test ad
 **Known issues in v0.3.9** (fixed on main, not released)
 
 - A DVC backup of a folder is shown as successful although nothing is uploaded ([#386](https://github.com/dasomel/kubemetal/issues/386)). Copy the data folder yourself before you delete any original ([MLOps doc](/oss/en/kubemetal/mlops)).
-- If you change the deploy target while port forwarding is on, the kagent UI can open the previous cluster ([#387](https://github.com/dasomel/kubemetal/issues/387)). Stop forwarding before you change the target ([integration doc](/oss/en/kubemetal/integration)).
+- If you change the deploy target while port forwarding is on, the kagent UI, model and data uploads, and MLflow records can go to the previous cluster ([#387](https://github.com/dasomel/kubemetal/issues/387), [#392](https://github.com/dasomel/kubemetal/issues/392)). Stop forwarding before you change the target ([integration doc](/oss/en/kubemetal/integration)).
 
 ## Documentation Index
 

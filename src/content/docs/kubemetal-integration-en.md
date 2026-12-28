@@ -61,7 +61,7 @@ A saved external deploy target is also reflected in the dashboard health summary
 
 `rca-agent` is built to propose root-cause hypotheses only from cited cluster evidence and otherwise answer "insufficient evidence". The kagent UI opens on 8090 via `make forward`.
 
-> **Known issue in v0.3.9: after you change the deploy target, the previous cluster can still open** ([#387](https://github.com/dasomel/kubemetal/issues/387)). If port forwarding is on when you save a different cluster as the deploy target, the kagent UI opened from the app can point at the previous cluster. The MLflow, S3 and Prefect links may do the same. **Stop port forwarding before you change the target, then start it again.** Check which cluster you are on before you give an agent work. The fix is on main and not released yet.
+> **Known issue in v0.3.9: after you change the deploy target, work can still go to the previous cluster** ([#387](https://github.com/dasomel/kubemetal/issues/387), [#392](https://github.com/dasomel/kubemetal/issues/392)). If port forwarding is on when you save a different cluster as the deploy target, then until you restart forwarding the kagent UI can open the previous cluster, and model registration, S3 uploads, MLflow records of training and evaluation, data ingest and DVC backups can go there too. The S3 credentials of the new target can be mixed with the address of the previous one. **Stop port forwarding before you change the target, then start it again.** If you have switched targets before, check the MLflow and S3 of the previous cluster for records left there. The fix is on main and not released yet.
 
 ### Lightweight Install Values
 
