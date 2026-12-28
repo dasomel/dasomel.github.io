@@ -96,7 +96,7 @@ The chat playground on the Serving & Chat sub-tab sends streaming requests to th
 The Prefect server runs in K3s and the flow runner on the host. Prefect owns two flows.
 
 - **evaluate**: runs `lm-eval` (default task `gsm8k`) against the `mlx_lm.server` the app itself started, with exactly the model and adapter it serves, and records results in the MLflow experiment `kubemetal-eval`. Servers started by hand or left from an earlier app session, oMLX and mlx-vlm cannot be evaluated; restart serving from MLX Studio. The server is checked before and after the run, and if it cannot be confirmed the evaluation fails and records nothing. Earlier versions could evaluate a model other than the served one ([#345](https://github.com/dasomel/kubemetal/issues/345)), so re-run evaluations recorded then before relying on their numbers.
-- **ingest**: collects data from web/RSS, Hugging Face datasets or a local folder, chunks it, indexes it into LanceDB, and optionally backs it up with DVC.
+- **ingest**: collects data from web/RSS, Hugging Face datasets or a local folder, chunks it, indexes it into LanceDB, and optionally backs it up with DVC (for v0.3.9 or older, see the warning under DVC below).
 
 The Orchestration card on the Pipeline tab covers the following.
 
@@ -116,5 +116,6 @@ The Orchestration card on the Pipeline tab covers the following.
 - Web/RSS ingestion URLs must be `http`/`https`, and internal targets such as `localhost`, `.internal`, `.local`, loopback and private addresses are refused.
 - Ingested collections can be listed again afterwards.
 - **DVC**: commits the data directory (the LanceDB directory by default) and pushes it to the `dvc-repo` bucket on SeaweedFS S3. S3 credentials reach the child process through environment variables, not command arguments. The DVC card shows whether DVC is initialized, the remote URL, the current tag and the list of version tags.
+  - **Do not trust a DVC backup shown as successful on v0.3.9 or older** ([#386](https://github.com/dasomel/kubemetal/issues/386)). When you back up a folder, including the default LanceDB directory, the inner `dvc add` fails and the `dvc push` with nothing to upload is reported as success, so the data never reaches the remote. The automatic backup of the ingest job does not check `dvc add` either. **Copy the data folder yourself before you delete any original.** The fix is on main and not released yet.
 
 Related: [Architecture](/oss/en/kubemetal/architecture) · [Usage](/oss/en/kubemetal/usage) · [Performance & Operations](/oss/en/kubemetal/operations) · [Local Inference Runtime](/oss/en/kubemetal/local-inference)
