@@ -20,7 +20,7 @@ lastModified: 2026-12-28
 | **실제 백업 대상 없음**(아래 참고) | Velero `daily-databases` | 매일 01:00 | 14일 |
 | 클러스터 전체(`kube-system`·`storage`·`monitoring` 제외) | Velero `daily-full` (Kopia fs-backup) | 매일 02:00 | 7일 |
 | PostgreSQL `narwhal-db` | CNPG barman (base + WAL) | 매일 02:00 UTC | 7일 |
-| Gitea (`devtools`) | Velero `daily-gitea` | 매일 03:00 | 14일 |
+| Gitea Kubernetes 리소스(**저장소 데이터 제외**, 아래 참고) | Velero `daily-gitea` | 매일 03:00 | 14일 |
 | Harbor (`devtools`) | Velero `daily-harbor` | 매일 04:00 | 7일 |
 | OpenBao raft | 암호화 snapshot CronJob | 매일 04:30 UTC | 최신 7개 |
 | `storage` 네임스페이스 | Velero `daily-openbao` | 매일 05:00 | 14일 |
@@ -41,6 +41,8 @@ Velero 이미지의 실행 파일은 PATH에 없으므로 `/velero`로 부릅니
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage \
   -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,ITEMS:.status.progress.itemsBackedUp"
 ```
+
+**v1.6.0에는 Gitea 저장소 데이터의 자동 백업이 없습니다.** Git 저장소가 든 `data` 볼륨은 owner-only라 Velero 파일 백업에서 제외되고 대체 백업도 없습니다([보호 범위](/oss/narwhal/storage)). DB만 CNPG 백업에 들어갑니다. GitOps 원본을 포함한 중요한 저장소는 클러스터 밖에 따로 mirror나 clone을 두십시오. main에는 매일 암호화해 백업하는 CronJob이 추가됐습니다([PR #1211](https://github.com/dasomel/narwhal/pull/1211), 미릴리스).
 
 `Completed`는 백업 작업이 끝났다는 뜻이지 복원 가능성을 증명하지 않습니다. 네임스페이스를 지우기 전에 Velero가 보호하지 않는 데이터가 있는지 먼저 확인합니다.
 

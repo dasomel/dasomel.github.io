@@ -4,14 +4,14 @@ description: Running and verifying the Domain API and web console from manager/ 
 project: Beluga
 path: beluga/manager-development
 order: 1507
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Local Development Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
+> Based on Beluga v0.3.0 (released 2026-12-28) · checked 2026-12-28
 
-There is nothing separate to clone. Clone beluga, not the archived `dasomel/beluga-manager`, and run every command from `manager/`. `manager/` is an npm workspace with its own `package.json` and lockfile, and needs Node.js `^22.22.2`, `^24.15.0` or 26 and later.
+There is nothing separate to clone. Clone beluga, not the archived `dasomel/beluga-manager`, and run every command from `manager/`. `manager/` is an npm workspace with its own `package.json` and lockfile, and needs Node.js `^22.22.2`, `^24.15.0` or 26 and later. CI and the container images use Node.js 26.15.1; the main tools are TypeScript 7.0.2, Vite 8.4 and Vitest 5.1.
 
 ```bash
 git clone https://github.com/dasomel/beluga.git
@@ -41,7 +41,7 @@ npm run dev:all        # both together; when one exits the other is stopped
 npm run dev:upstreams  # fake Flink/Trino/Lakekeeper (dummy data)
 ```
 
-`dev:api` runs with `NODE_ENV=development`, `AUTH_MODE=disabled` and a loopback bind. Turning authentication off is allowed only in development mode; `AUTH_MODE=disabled` is refused in production mode. Without adapter variables (`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `KUBE_API_*`, ...), the API returns the fixtures in `packages/domain-api/src/stub-data/`, so it runs without a cluster. Tests that pass on fixtures are not evidence of real upstream behavior. The web origin (5180) and API address (8787) are fixed in CORS and `public/config.json`. The full list of environment variables and their constraints is in the [Domain API Reference](/oss/en/beluga/manager-api).
+`dev:api` runs with `NODE_ENV=development`, `AUTH_MODE=disabled` and a loopback bind. Turning authentication off is allowed only in development mode; `AUTH_MODE=disabled` is refused in production mode. Without adapter variables (`BELUGA_FLINK_*`, `BELUGA_TRINO_*`, `BELUGA_LAKEKEEPER_*`, `BELUGA_DBT_QUALITY_*` (needs Lakekeeper), `KUBE_API_*`, ...), the API returns the fixtures in `packages/domain-api/src/stub-data/`, so it runs without a cluster. Tests that pass on fixtures are not evidence of real upstream behavior. The web origin (5180) and API address (8787) are fixed in CORS and `public/config.json`. The full list of environment variables and their constraints is in the [Domain API Reference](/oss/en/beluga/manager-api).
 
 ## Container stack
 
@@ -62,6 +62,8 @@ npm test                 # vitest
 npm run build            # typecheck + production web bundle
 npm run audit            # dependency vulnerabilities and license policy
 npm run policyctl        # policy compiler CLI
+npm run generate:data-standards   # regenerate declared governance after changing policies/data-standards.yaml
+npm run generate:overview-policy  # regenerate the policy summary
 make verify              # repository structure and documentation checks
 ```
 

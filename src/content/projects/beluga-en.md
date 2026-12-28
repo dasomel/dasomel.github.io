@@ -10,7 +10,7 @@ problem: "Each modern data-platform component is easy to deploy in isolation, bu
 solution: "A reproducible k3s-based reference platform using Vagrant, Helm, and Argo CD GitOps, validated through real end-to-end clickstream and PostgreSQL CDC flows"
 ---
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
+> Based on Beluga v0.3.0 (released 2026-12-28) · checked 2026-12-28
 
 ## Project Overview
 
@@ -35,7 +35,7 @@ Beluga does not claim to be a "production-scale data platform". It is a **person
 | Area | Components | Role |
 |---|---|---|
 | Cluster | k3s + Cilium + MetalLB | Local Kubernetes base |
-| Gateway | APISIX + etcd, cert-manager | UI and API entrypoint, internal CA |
+| Gateway | APISIX (standalone) + Ingress Controller, cert-manager | UI and API entrypoint, internal CA |
 | GitOps | Argo CD | App-of-Apps declarative deployment |
 | Identity | Keycloak + OpenLDAP | Authentication, group-based access, gateway and app SSO |
 | Policy | OPA + OpenFGA | Trino access policy and lakehouse authorization |
@@ -49,9 +49,9 @@ Beluga does not claim to be a "production-scale data platform". It is a **person
 | Transformation | dbt Core | Silver/gold medallion transformations |
 | Orchestration | Airflow 3 | dbt runs, Iceberg maintenance DAG |
 | Optional governance | OpenMetadata + OpenSearch | Metadata / lineage |
-| Observability | VictoriaMetrics + Grafana, vmalert + Alertmanager | Metrics, SSO dashboards, alerting |
+| Observability | VictoriaMetrics + Grafana, vmalert + Alertmanager, VictoriaLogs + Fluent Bit | Metrics, SSO dashboards, alerting, audit logs |
 
-The single source of truth for exact versions/images/licenses is the repository's [`VERSIONS.md`](https://github.com/dasomel/beluga/blob/v0.2.0/VERSIONS.md). Notable pins at v0.2.0: Kubernetes v1.36 (k3s channel), Strimzi Kafka Operator 1.1.0 (KRaft, Kafka 4.3.0), Debezium 3.6.1.Final, Flink Kubernetes Operator 1.15.0 (runtime Flink 1.20.0), Lakekeeper v0.13.1, Trino 483, Airflow 3.3.0, Superset 6.1.0, Keycloak 26.7.1, CloudNativePG (PostgreSQL 17.6), VictoriaMetrics v1.155.0, Grafana 13.3.0.
+The single source of truth for exact versions/images/licenses is the repository's [`VERSIONS.md`](https://github.com/dasomel/beluga/blob/v0.3.0/VERSIONS.md). Notable pins at v0.3.0: Kubernetes v1.36.7 (k3s v1.36.7+k3s1), Cilium 1.20.5, MetalLB 0.16.2, cert-manager 1.21.3, Argo CD 3.6.4, APISIX 3.21.0 (Ingress Controller 2.2.0), Strimzi 1.3.1 (Kafka 4.3.2), Debezium 3.7.1.Final, Flink Kubernetes Operator 1.16.1 (runtime Flink 2.3.1), Lakekeeper v0.15.1, SeaweedFS 4.57, CloudNativePG 1.30.2 (PostgreSQL 18.7), Trino 484, Airflow 3.4.0, Superset 6.1.0, Keycloak 26.8.2, OPA 1.23.0, OpenFGA v1.23.0, VictoriaMetrics v1.158.0, VictoriaLogs v1.57.0, Fluent Bit 5.2.1, Alertmanager v0.35.1, Grafana 13.3.2, OpenMetadata 2.1.1 / OpenSearch 3.10.1 (off by default).
 
 ## Key Design Points
 
@@ -72,7 +72,7 @@ This checks that real data crosses the boundaries, not just that charts install.
 
 ### 4. Service identities get only what they need
 
-dbt (`svc-dbt`), Iceberg maintenance (`maintenance`) and the Manager catalog reader (`manager-catalog-reader`) each have a dedicated Keycloak client and minimal grants, compiled from the declarations in `policies/`.
+dbt (`svc-dbt`), Iceberg maintenance (`maintenance`) and Manager's catalog reader (`manager-catalog-reader`), query history (`manager-query-history`) and dbt result reader (`svc-manager-quality-reader`) each have a dedicated Keycloak client and minimal grants, compiled from the declarations in `policies/`.
 
 ## Architecture
 
@@ -106,26 +106,28 @@ Beluga is not a tiny demo. It runs four VMs and a full data stack together.
 - 48GB+: larger profile with OpenMetadata and Trino workers
 - 64GB+: more worker memory
 - VMware Fusion (ARM64) or VirtualBox (AMD64)
-- The profile is picked from host memory and can be set explicitly with `BELUGA_PROFILE`
+- The repository default is profile 32, and `configs/cluster.env` hard-codes it, so host RAM auto-selection and the `BELUGA_PROFILE` environment variable do not take effect; edit that file to pick another profile
 - Besides Vagrant, there is a Kakao Cloud deployment path and a Colima single-node lab guide
 
 This makes Beluga, unlike a project such as Kube-Ready-Box that provides a node baseline, a **higher-level reference environment that shows the integration cost of a complete data platform at once**.
 
 ## Verification
 
-Beluga separates rendering success from real runtime behavior. `make validate` checks rendering and static contracts without a cluster, and `make test` runs 31 live scripts in order.
+Beluga separates rendering success from real runtime behavior. `make validate` checks rendering and static contracts without a cluster, and `make test` runs 56 check scripts in order, some of which skip when a precondition is missing.
 
 <Mermaid chart={`flowchart TB
   TEST["make test"] --> CORE["01-05 · cluster, Kafka+CDC, Flink+Iceberg, Trino, Airflow"]
   CORE --> AUTHZ["06-17 · authz, gateway, TLS, Flink SQL, policy compiler seam, netpol"]
   AUTHZ --> SSO["18-26 · profiles, Kakao, SSO, Manager audit/SSO change"]
-  SSO --> DATA["27-31 · dbt, Iceberg maintenance, CDC WAL, Manager assets, alerting"]`} />
+  SSO --> DATA["27-31 · dbt, Iceberg maintenance, CDC WAL, Manager assets, alerting"]
+  DATA --> OPS["32-38 · clock, pipeline E2E, backup/restore, DNS, remote logging"]
+  OPS --> SEC["39-56 · default-deny, Kafka TLS, audit logs, CA, query latency"]`} />
 
 Each step checks that real APIs and data flows are in the expected state, not merely that services are installed.
 
 ## Security and Credentials
 
-Passwords are not committed to the repository. Bootstrap generates credentials into Kubernetes Secrets, and Helm receives references rather than the values themselves.
+Passwords are not committed to the repository. Bootstrap generates credentials into Kubernetes Secrets, and Helm receives references rather than the values themselves. By default `scripts/credentials.sh` shows only names, accounts and Secret locations; secret values are printed only with `--show`, `--show-all` or `--raw`.
 
 `policies/` is kept as a separate source of truth so that Keycloak, Rego and PostgreSQL grant outputs stay consistent. Dockerfile base images are pinned by digest, and Trivy HIGH findings block.
 
@@ -143,16 +145,21 @@ As the first safe-execution slice for issue #108, `scripts/agent/operations_agen
 
 Beluga is a personal / learning-scale reference implementation.
 
-- v0.1.0 (2026-10-15) was the first tag and v0.2.0 is the latest release. v0.2.0 added Manager on the cluster, gateway and app SSO, the dbt transformation layer, Iceberg maintenance, VictoriaMetrics/Grafana observability with alerting, and the Kakao Cloud deployment path.
-- Changes since 0.1.0 were verified live on a single-node Colima k3s; re-validation on the four-node Vagrant reference environment is deferred.
-- Hardening from real incidents landed: a WAL cap and heartbeat for the CDC replication slot (the 2026-11-12 disk-pressure incident), Flink Kubernetes HA, and ephemeral-storage bounds on every container.
-- Remaining limits: Alertmanager has a null receiver so alerts are not delivered anywhere; an unreadable Flink checkpoint handle cannot be recovered automatically (#412); Kafka TLS and authentication (#6) and fail-closed build dependencies (#103) remain accepted risks.
-- Since v0.2.0, main has accumulated unreleased work such as per-namespace default-deny NetworkPolicies, removal of the plaintext Kafka listener in favor of SCRAM-over-TLS, and PKCE (S256) on gateway logins.
-- The same unreleased range adds declared governance (owner, steward, classification, freshness target) and the last dbt test results to the Manager Data Catalog.
-- Alerts for core services, Kafka brokers and PostgreSQL (CNPG) backups, a CI gate that rejects a data contract classification downgrade, and a column-lineage impact report on pull requests are also not released yet.
-- Also unreleased: Kafka now writes every append to disk before acknowledging it, after the newest CDC records went missing when all VMs lost power (not tested with a real power loss), and audit logs get a 90-day central store with VictoriaLogs and Fluent Bit (not verified live).
-- New clusters now keep the Kubernetes API state in embedded etcd instead of SQLite (unreleased). In upstream tests SQLite lost the last 0.7 to 1.6 seconds of API writes in all four power cuts, and etcd lost none. On an existing SQLite cluster `make up` stops until `configs/cluster.env` sets `K3S_DATASTORE=sqlite`.
+- The latest release is v0.3.0 (2026-12-28). It updated every component including k3s, removed the gateway's etcd (APISIX standalone), and moved the Kubernetes API state to embedded etcd.
+- It adds per-namespace default-deny NetworkPolicies, replaces the plaintext Kafka listener with SCRAM-over-TLS, moves backups to the CNPG Barman Cloud Plugin, keeps audit logs centrally for 90 days, and adds governance, dbt results, query history and platform alerts to Manager.
+- When upgrading from v0.2.0: PostgreSQL 17 → 18 cannot be upgraded in place (do not sync a cluster whose data you need), in-place upgrade was not tested, a SQLite cluster needs `K3S_DATASTORE=sqlite`, and the Flink CRDs and some Secrets must be created first. See the [operations guide](/oss/en/beluga/operations).
 - The Operations Agent only runs its read-only diagnostic profile; data-mutation, external-egress, and privileged-operation execution remain contractually disabled.
+
+### Known limitations
+
+- The only live evidence is one four-node Vagrant lab (32GB profile) destroyed and rebuilt on 2026-12-28; acceptance results for the tagged commit are recorded in upstream #757. An in-place upgrade of an existing cluster was not tested.
+- The Airflow container uses more memory than before (3072Mi limit, 2.39GiB peak measured). The cause is unproven, and its request (1024Mi) is below real use, so it may be evicted first under node memory pressure.
+- `master-1` uses about 111 to 123% of its allocatable memory (2026-12-28).
+- Kafka uses TLS and SCRAM, but broker authorization is off, so any authenticated client can access every topic (#6), and topics have a single replica.
+- etcd snapshots exist only on the `master-1` disk and restoring them was not tested. Restoring PostgreSQL from the off-node backup copy was never run either.
+- OpenMetadata and OpenSearch are off by default, so their new versions were only rendered and reviewed, never run live.
+- Alertmanager alerts show up in the Manager portal, but external receivers are off by default.
+- Not run: manual UI compatibility checks, the PR steps of `tests/25` (no GitHub App Secret), and upgrade, rollback and load tests.
 
 ## Beluga Manager (`manager/`)
 
@@ -179,7 +186,7 @@ Kafka, Flink, Iceberg, Trino, and Airflow remain authoritative for their own res
 
 **Policy compiler seam** — `manager/packages/policy-compiler` compiles the YAML in `policies/` into Keycloak configuration, Trino OPA Rego (`trino.rego`), and PostgreSQL DDL (`db-roles.sql`). Before consolidation, two workflows used external checkouts pinned to different SHAs; now test 14 and `ci.yml`/`release.yml` run the compiler from `manager/` in the same tree, so a compiler change and its regenerated artifacts land in one PR.
 
-**Current maturity (v0.2.0)** — The `beluga-platform` chart deploys Manager at `manager.<baseDomain>`. Keycloak PKCE login and Bearer JWT verification are in place, and service health, events and resources come from the Kubernetes API, pipelines from Flink REST, and data-asset names from Lakekeeper. Admins can submit a change to an SSO endpoint's `allowedGroups` as a GitHub PR; a reconciler tracks it through merge and Argo CD rollout and records it in the audit DB. There are still no Kafka, Debezium or Airflow adapters, no Trino query history on the cluster, no node-level data-asset authorization and no general mutating actions.
+**Current maturity (v0.3.0)** — The `beluga-platform` chart deploys Manager at `manager.<baseDomain>`. Keycloak PKCE login and Bearer JWT verification are in place, and service health, events and resources come from the Kubernetes API, pipelines from Flink REST, and data-asset names from Lakekeeper. v0.3.0 added declared governance and the last dbt test results in the data catalog, your own query history, sink table freshness, the Superset SQL Lab handoff and a platform alerts screen. Admins can submit a change to an SSO endpoint's `allowedGroups` as a GitHub PR; a reconciler tracks it through merge and Argo CD rollout and records it in the audit DB. There are still no Kafka, Debezium or Airflow adapters, no node-level data-asset authorization and no general mutating actions.
 
 The 22 open beluga-manager issues were transferred to #239-#260 in this repository (label `area:manager`). See the [overview](/oss/en/beluga/manager-overview), [architecture](/oss/en/beluga/manager-architecture), [development](/oss/en/beluga/manager-development), and [operations](/oss/en/beluga/manager-operations) docs. The background is covered in the blog post [Why we consolidated beluga-manager into the beluga monorepo](/en/posts/beluga-manager-monorepo-consolidation).
 
@@ -197,12 +204,12 @@ make test
 
 | Topic | Document | Purpose |
 |---|---|---|
-| Overview | [Platform Overview](/oss/en/beluga/overview) | Scope, v0.2.0 changes, limitations |
+| Overview | [Platform Overview](/oss/en/beluga/overview) | Scope, v0.3.0 changes, limitations |
 | Architecture | [Pipeline Architecture](/oss/en/beluga/architecture) | Data flow and gateway, identity, policy, GitOps boundaries |
 | Getting Started | [Cluster Setup](/oss/en/beluga/getting-started) | VM → k3s → GitOps bootstrap, DNS and TLS, verification |
 | Operations | [Data Operations](/oss/en/beluga/operations) | DAG operation, observability and alerting, GitOps sync |
-| Troubleshooting | [Troubleshooting](/oss/en/beluga/troubleshooting) | CDC WAL, Flink HA, hook changes, Colima |
-| Manager | [Manager Overview](/oss/en/beluga/manager-overview) | Scope and v0.2.0 state of the `manager/` control plane |
+| Troubleshooting | [Troubleshooting](/oss/en/beluga/troubleshooting) | CDC WAL, Flink HA, hook changes, Colima, SQLite |
+| Manager | [Manager Overview](/oss/en/beluga/manager-overview) | Scope and v0.3.0 state of the `manager/` control plane |
 | Manager Architecture | [Control Plane Architecture](/oss/en/beluga/manager-architecture) | Data sources, authentication, SSO change flow, policy seam |
 | Manager Development | [Local Development](/oss/en/beluga/manager-development) | `cd manager && npm install` |
 | Manager Operations | [Deployment & Operations](/oss/en/beluga/manager-operations) | Chart layout, Secrets, live tests |

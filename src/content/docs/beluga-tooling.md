@@ -4,12 +4,12 @@ description: make 타깃, 호스트 스크립트와 부트스트랩 옵션, 읽�
 project: Beluga
 path: beluga/tooling
 order: 1512
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # 운영 도구 레퍼런스
 
-> 기준 버전: Beluga v0.2.0 (2026-11-14 릴리스) · 2026-12-27 확인
+> 기준 버전: Beluga v0.3.0 (2026-12-28 릴리스) · 2026-12-28 확인
 
 저장소 루트의 `Makefile`과 `scripts/`에 있는 운영자용 도구를 모았습니다. 클러스터를 읽는 도구는 공유 `~/.kube/config`가 아니라 저장소 로컬 또는 격리한 kubeconfig를 쓰는 것이 원칙입니다.
 
@@ -17,19 +17,25 @@ lastModified: 2026-12-27
 
 | 타깃 | 하는 일 | 클러스터 |
 |---|---|---|
-| `make up` | `scripts/up.sh`: `configs/cluster.env`의 프로파일(기본 64)로 VM·k3s·네트워크·DNS·Argo CD까지 구동 | 만듦 |
+| `make up` | `scripts/up.sh`: `configs/cluster.env`의 프로파일(기본 32)로 VM·k3s·네트워크·DNS·Argo CD까지 구동 | 만듦 |
 | `make down` | `vagrant destroy -f` | 지움 |
 | `make status` | `vagrant status`, `.kube/config`가 있으면 노드와 전체 파드 | 읽기 |
-| `make test` | `tests/run-all.sh`, 라이브 검증 01~31 | 필요 |
+| `make test` | `tests/run-all.sh`, 라이브 검증 01~56 | 필요 |
 | `make validate` | 렌더·정적 계약·공급망·거버넌스 검사 묶음([검증 게이트](/oss/beluga/validation-gates)) | 불필요 |
 | `make lint` | `scripts/`·`tests/`·`demo/`·`csp/`의 shellcheck, 두 차트 `helm lint` | 불필요 |
 | `make dbt-check` | dbt DuckDB fixture 빌드와 Gold 차단 게이트, Trino 오프라인 parse. `DBT_BIN` 지정 가능 | 불필요 |
 | `make test-agent` | Operations Agent 정책·보안 단위 검증 | 불필요 |
 | `make test-qa-report` | 릴리스 QA 보고서 생성기 회귀 검증 | 불필요 |
 | `make drift-live` | 라이브 GitOps drift 읽기 전용 점검. `DRIFT_ARGS`로 옵션 전달 | 읽기 |
-| `make release-evidence` | 릴리스 증적 번들 생성(`RELEASE_VERSION`, `RELEASE_COMMIT` 필수, 출력 `RELEASE_OUT` 기본 `dist/evidence`) | 불필요 |
+| `make release-evidence` | 릴리스 증적 번들 생성. v0.3.0부터 GitHub Actions 안에서만 동작(`RELEASE_VERSION`, `RELEASE_COMMIT`, SAST 결과 `RELEASE_SAST_DIR` 필요) | 불필요 |
 | `make release-evidence-verify` | 번들을 오프라인 검증. `RELEASE_COMMIT`이 있으면 커밋도 대조 | 불필요 |
 | `make release-evidence-dryrun` | 임시 디렉터리에 `v0.0.0` 번들을 만들고 검증한 뒤 버림 | 불필요 |
+| `make validate-parallel` | `validate`와 같은 검사를 여러 개씩 동시에 실행(`VALIDATE_JOBS`) | 불필요 |
+| `make release-preflight` | `validate` + `RELEASE_REV` 대비 라이브 drift + 인증서·CA 신뢰 검사 | 읽기 |
+| `make acceptance-report` | `run-all.sh` 항목을 하나씩 실행해 로그·결과·QA 보고서 생성(`RELEASE_REV`, `KUBECONFIG` 필수) | 필요 |
+| `make release-pull-check` | digest로 고정한 모든 이미지가 레지스트리에 남아 있는지 확인(네트워크 필요) | 불필요 |
+| `make column-lineage-pr-impact` | `BASE_SHA`와 `HEAD_SHA` 사이의 컬럼 lineage 영향 보고 | 불필요 |
+| `make tools-check` | `tools/` Rust 워크스페이스 검사(cargo 필요) | 불필요 |
 | `make clean` | `.kube/` 삭제 | 없음 |
 
 `release-evidence`는 `RELEASE_*` 값을 make가 명령줄에 펼치지 않고 레시피 셸의 환경변수로 넘기며, 스크립트가 다시 엄격한 정규식으로 검증합니다. `DRIFT_ARGS`는 따옴표 없이 펼쳐지므로 신뢰하는 로컬 입력만 넣습니다.
@@ -39,7 +45,7 @@ lastModified: 2026-12-27
 | 명령 | 옵션 |
 |---|---|
 | `bash scripts/hosts.sh` | 옵션 없음·`--status`: 상태 출력, `--apply`: `/etc/hosts`에 블록 멱등 등록(sudo, 백업·DNS 플러시), `--on`/`--enable`, `--off`/`--disable`: 블록 주석 토글, `--remove`: 블록 제거, `--print`: 블록 출력 |
-| `bash scripts/credentials.sh` | 서비스별 URL·계정·비밀번호를 Secret에서 실시간 조회. `--raw`는 `key=value`만 출력 |
+| `bash scripts/credentials.sh` | 옵션 없음: 이름·계정·Secret 위치만 출력. `--show <name>`: 하나만, `--show-all`: 전체 요약, `--raw`: `key=value`(뒤 셋은 비밀값 포함). 못 읽으면 1, 알 수 없는 옵션은 2 |
 | `bash scripts/kubeconfig.sh` | master-1의 k3s admin kubeconfig를 가져와 서버 주소를 노드 IP로 바꾼 `.kube/config` 생성. `--merge`는 `~/.kube/config`에 `beluga` 컨텍스트로 병합 |
 | `bash scripts/generate-sbom.sh` | 실행 중인 클러스터의 실제 컨테이너 이미지를 trivy로 스캔해 `sbom/`에 이미지별 SPDX JSON 생성. `--check`는 스캔 실패가 하나라도 있으면 비정상 종료 |
 
@@ -49,16 +55,21 @@ lastModified: 2026-12-27
 
 | 변수·파일 | 의미 |
 |---|---|
-| `BELUGA_PROFILE` | `32`·`48`·`64`만 허용. v0.2.0은 `configs/cluster.env`의 `BELUGA_PROFILE=64`가 환경 변수를 덮어쓰므로 파일을 고쳐야 바뀜 |
-| `configs/cluster.env` | 프로바이더, 서브넷(`192.168.77.x`), 노드 IP, MetalLB 범위, k3s 채널, Vagrant box, `BASE_DOMAIN` |
+| `BELUGA_PROFILE` | `32`·`48`·`64`만 허용. v0.3.0도 `configs/cluster.env`의 `BELUGA_PROFILE=32`가 환경 변수를 덮어쓰므로 파일을 고쳐야 바뀜 |
+| `configs/cluster.env` | 프로바이더, 서브넷(`192.168.77.x`), 노드 IP, MetalLB 범위, Vagrant box 고정, `BASE_DOMAIN`, `K3S_DATASTORE`(기본 `etcd`) |
 | `BELUGA_ENV_OVERRIDE_FILE` | 노드 override 파일 경로(기본 `/etc/beluga/cluster.override.env`, 클라우드 cloud-init이 씀) |
 | `BELUGA_PROXY_ENV_FILE` | 프록시 환경 파일(기본 `/etc/default/beluga-proxy`). 있으면 k3s 서비스 env까지 전파 |
 | `BELUGA_APP_OF_APPS` | 루트 Application 파일·디렉터리 지정. 존재하지 않으면 거부 |
 
-`scripts/gitops/01-argocd-bootstrap.sh`는 두 가지 부분 재실행 옵션이 있습니다. 둘 다 Secret `beluga-credentials`가 이미 있어야 합니다.
+`scripts/gitops/01-argocd-bootstrap.sh`에는 부분 재실행 옵션이 있습니다. 대부분 Secret `beluga-credentials`가 이미 있어야 합니다.
 
-- `--argocd-oidc-only`: Argo CD 설치를 건너뛰고 SSO 관련 Secret(APISIX OIDC client·session secret, Argo CD client secret)과 Argo CD OIDC 연동만 다시 맞춥니다. 기존 값은 다시 만들지 않습니다.
-- `--manager-db-secrets-only`: `manager-db-owner`, `manager-db-writer` Secret만 확인·생성합니다.
+- `--argocd-oidc-only`: Argo CD 설치를 건너뛰고 SSO 관련 Secret과 Argo CD OIDC 연동만 다시 맞춥니다. 기존 값은 다시 만들지 않습니다.
+- `--manager-db-secrets-only`: `manager-db-owner`, `manager-db-writer`와 백업용 S3 자격을 확인·생성합니다.
+- `--airflow-log-secrets-only`: Airflow 원격 로그 자격을 만듭니다.
+- `--alert-receiver-secrets-only`: `alertmanager-portal-receiver` Secret을 만듭니다.
+- `--shop-generator-secrets-only`: shop CDC 생성기 자격을 만듭니다.
+
+그 밖에 `scripts/gitops/install-barman-cloud-plugin.sh`(Barman Cloud Plugin), `scripts/gitops/apply-infra-limitranges.sh`(인프라 네임스페이스 LimitRange), `scripts/cluster/apply-kubelet-reserve.sh`·`apply-pod-dns.sh`(기본은 계획만 출력)·`apply-coredns-ha.sh`로 기존 클러스터에 노드 설정을 적용합니다.
 
 ## Operations Agent (읽기 전용 PoC)
 
@@ -107,16 +118,21 @@ make drift-live DRIFT_ARGS='--expect-revision <sha> --out /tmp/drift.json'
 | `image` | 라이브 Deployment·StatefulSet·DaemonSet·CronJob의 컨테이너 이미지가 차트 렌더 결과와 다름 |
 | `missing` | 선언된 Application이나 워크로드가 없음 |
 | `undeclared` | Argo가 추적하지만 차트 렌더에 없는 워크로드 |
+| `untracked` | GitOps 관리 네임스페이스에 Argo가 추적하지 않는 Service·NetworkPolicy·Role·RoleBinding이 있음. 소유자 참조나 검토된 기준선(`drift-untracked-baseline.yaml`)에 맞으면 허용 |
+| `syncpolicy` | Git에는 `prune`/`selfHeal`이 켜져 있는데 라이브에서는 꺼져 있음 |
 | `health` | Progressing·Degraded 등. drift가 아니므로 `tolerated` |
 
-종료 코드는 0(무단 drift 없음), 1(무단 drift), 2(클러스터 접근 불가·입력 손상·기대 리비전 확인 불가)입니다. `--skip-if-unreachable`은 접근 불가를 0으로 바꿉니다. RBAC·NetworkPolicy·Service·ConfigMap/Secret 내용은 비교하지 않고, 차트에서 렌더되지도 Argo가 추적하지도 않는 워크로드(오퍼레이터 등)는 `skipped`로만 나옵니다. 오프라인 분석용으로 `--from-file`, `--apps-file`, `--workloads-file`, `--declared-file`도 받습니다.
+종료 코드는 0(무단 drift 없음), 1(무단 drift), 2(클러스터 접근 불가·권한 오류·입력 손상·기대 리비전 확인 불가)입니다. `--skip-if-unreachable`은 접근 불가만 0으로 바꾸며 권한 오류는 건너뛰지 않습니다. 추적 리소스의 Argo sync 상태 외의 내용은 비교하지 않고, ClusterRole과 ConfigMap/Secret 내용, 차트에서 렌더되지도 Argo가 추적하지도 않는 워크로드(오퍼레이터 등, `skipped`)는 다루지 않습니다. 오프라인 분석용으로 `--from-file`, `--apps-file`, `--workloads-file`, `--objects-file`, `--declared-file`도 받습니다.
 
 ## 릴리스·보고서 도구
 
 | 도구 | 하는 일 |
 |---|---|
-| `scripts/release/evidence_bundle.py build` / `verify` | CycloneDX SBOM, 릴리스 라이선스 인벤토리, 선언 상태 자산 인벤토리, 체크섬을 묶고 오프라인 검증 |
+| `scripts/release/evidence_bundle.py build` / `verify` | CycloneDX SBOM, 라이선스·자산·사이징 리포트, 데이터·API 계약 목록, SAST 결과, 체크섬을 묶고 오프라인 검증 |
 | `scripts/release/verify_required_checks.py` | 릴리스 커밋의 `sast.yml` push 실행이 main에서 성공했는지 확인 |
+| `scripts/release/preflight.py` / `certificate_check.py` | `make release-preflight`의 사전 점검과 인증서 검사 |
+| `scripts/release/acceptance_run.py` | `make acceptance-report`의 인수 실행과 보고서 |
+| `scripts/release/pull_check.py` | 고정 이미지 매니페스트 존재 확인 |
 | `scripts/generate_release_license_inventory.py` | `VERSIONS.md`·`NOTICE`·라이선스 정책으로 Markdown·JSON 라이선스 인벤토리 생성 |
 | `scripts/generate_release_qa_report.py --input … --output …` | 기록된 검증 근거 JSON에서 결정적 QA 보고서 생성 |
 | `scripts/generate_sizing_report.py` | 두 차트를 렌더해 프로파일별 **선언된** requests·limits 합계 보고. `--check`는 용량 초과 시 1, `--json`, `--out`, `--env-file` |

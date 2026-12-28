@@ -1,21 +1,21 @@
 ---
 title: Manager Web Console Guide
-description: Sign-in to the Manager SPA, what its nine views (Overview, Services, Pipelines, Architecture, Operations, Data Catalog, Query, Policy, SSO) show and let you do, and the runtime config.json.
+description: Sign-in to the Manager SPA, what its ten views (Overview, Services, Pipelines, Architecture, Operations, Alerts, Data Catalog, Query, Policy, SSO) show and let you do, and the runtime config.json.
 project: Beluga
 path: beluga/manager-console
 order: 1515
-lastModified: 2026-12-27
+lastModified: 2026-12-28
 ---
 
 # Manager Web Console Guide
 
-> Based on Beluga v0.2.0 (released 2026-11-14) · checked 2026-12-27
+> Based on Beluga v0.3.0 (released 2026-12-28) · checked 2026-12-28
 
 The web console (`manager/packages/web`) is a React 19 + Vite SPA. In the cluster it opens at `https://manager.<baseDomain>/` and reads all data from the [Domain API](/oss/en/beluga/manager-api). It does not replace the OSS UIs, and views link out to the original UIs. The only write action is the change request in the SSO view.
 
 ## Sign-in and common elements
 
-- When `config.json` has an `oidc` section, signed-out users are sent straight to Keycloak PKCE sign-in. The user menu shows the name and groups from `GET /api/v1/me`.
+- When `config.json` has an `oidc` section, signed-out users are sent straight to Keycloak PKCE sign-in. The user menu shows the name and groups from `GET /api/v1/me`. If the callback's state is not in the tab (browser Back, a reloaded callback URL and so on), sign-in restarts once automatically; a second time within 5 minutes shows a notice and a sign-in button.
 - The sidebar switches between Korean and English and between light and dark themes. The choices persist in the browser's `localStorage` as `beluga_locale` and `beluga_theme`.
 - When the API health reports components that serve fixture data, views get a fixture badge; hovering shows which parts are fixtures. The badge disappears once every source is live.
 - When a list partially fails, a warnings badge shows the `warnings` content.
@@ -25,16 +25,19 @@ The web console (`manager/packages/web`) is a React 19 + Vite SPA. In the cluste
 | View | Shows | You can |
 |---|---|---|
 | Overview | Service count, active pipelines, catalog table count, active workloads, resource summary, cluster health, pipeline flow, recent events, a security summary (Keycloak, policyctl, gateway boundary) | Open OSS consoles behind APISIX via Quick Launch, jump to other views, go from an event to its related resource |
-| Services | OSS service catalog (name, category, status, version, endpoint, namespace and workload) | Search by name, filter by category (streaming, processing, lakehouse, query, bi, orchestration, storage, observability), open the UI. Internal-only services are shown without a link |
-| Pipelines | Correlated topology across CDC ingest → processing → Iceberg → Trino, and a correlation graph | See the method of each cross-service link (declared, inferred from name, ambiguous name inference) with confidence and evidence. Inferred links are marked "not a fact" |
-| Architecture | Two perspectives: data pipeline topology and infrastructure topology | Click a node for details, jump to Services, Pipelines or Operations. The infrastructure view links resources only to their owning namespace and does not draw relations without a backing field |
-| Operations | Event timeline, Kubernetes resources (CPU and memory, PVC capacity and StorageClass), diagnostic decisions and audit history | Filter resources by kind, jump to related services, pipelines and resources. Audit history is shown to `admins` only and marked as not a diagnosis. The log column of the resource table offers `View logs` only when a link exists, and live resources in v0.2.0 have none (Manager keeps no log store) |
-| Data Catalog | Lakekeeper catalog → schema → table tree; a table's columns, types, nullability, partitions, format, location and snapshots | Expand the tree, copy the Trino query template, hand the table over to the Query view |
-| Query Workspace | The selected table's `catalog.schema.table` with a read-only starter SQL (`LIMIT 20`), and Trino query history | Copy the SQL. Manager does not run queries, so run it in Trino. Query history is empty when its adapter is off (the cluster default) |
+| Services | OSS service catalog (name, category, status, version, endpoint, namespace and workload, `Compatibility` metric) | Search by name, filter by category (streaming, processing, lakehouse, query, bi, orchestration, storage, observability), open the UI. Internal-only services are shown without a link. On the cluster, services other than Flink report no version, so compatibility is `unknown` |
+| Pipelines | Correlated topology across CDC ingest → processing → Iceberg → Trino, a correlation graph, and Flink sink table freshness | See the method of each cross-service link (declared, inferred from name, ambiguous name inference) with confidence and evidence. Inferred links are marked "not a fact" |
+| Architecture | Three perspectives: data pipeline, infrastructure and current composition. Lines in the composition are the declared design; only status is observed from registered services and Kubernetes workloads | Click a node for details, jump to Services, Pipelines or Operations. The infrastructure view links resources only to their owning namespace and does not draw relations without a backing field. The composition marks namespaces it does not read as "not observed" |
+| Operations | Event timeline, Kubernetes resources (CPU and memory, PVC capacity and StorageClass), diagnostic decisions and audit history | Filter resources by kind, jump to related services, pipelines and resources. Audit history is shown to `admins` only and marked as not a diagnosis. The log column of the resource table offers `View logs` only when a link exists, and live resources have none (Manager keeps no log store) |
+| Alerts | Alerts delivered by Alertmanager (severity, state, summary, runbook link) and the `Watchdog` heartbeat, refreshed every minute | Filter by state and severity. Read-only; silences and routing stay in Alertmanager |
+| Data Catalog | Lakekeeper catalog → schema → table tree; a table's declared governance (owner, steward, classification, freshness target, retention, lineage, column descriptions) and dbt test results | Expand the tree, copy the Trino query template, hand the table over to the Query view |
+| Query Workspace | The selected table's `catalog.schema.table` with a read-only starter SQL (`LIMIT 20`), and Trino query history | Copy the SQL, open it in Superset SQL Lab (never auto-run), open the Trino status page and your own SQL Lab history. Manager does not run queries. History shows only Manager's identity and is normally empty. Running in SQL Lab needs the Superset role of `analysts`, `engineers` or `admins` |
 | Policy | How the declarative YAML compiles to Keycloak, Trino OPA Rego and PostgreSQL GRANTs, role and group summaries, read-only permissions | Review permissions per role (read-only) |
 | SSO | Per-endpoint authentication modes and path rules from `gitops/values/sso.yaml`, with the source (Git file and read time) | `admins` edit an endpoint's allowed groups → preview the Git change → submit a PR, and follow or cancel open requests from the banner |
 
-In the default cluster setup Data Catalog reads Lakekeeper through a names-only identity, so parts of the table detail can be empty.
+In the default cluster setup Data Catalog reads Lakekeeper through a names-only identity, so live columns, location and snapshots are empty. The column descriptions shown are **declared** values; only the dbt test results are **measured values recorded** by the last run. Tests are defined for `silver_shop.orders` and `gold_shop.daily_revenue`, and other tables show "Unknown".
+
+On the cluster the other views read live state (Kubernetes, Flink, manager-db, GitHub), but Policy and the policy summary in Overview come from a file generated from `policies/`, and the lines in Architecture's current composition are the declared design. Local development without adapters shows fixtures (sample data).
 
 ## SSO change flow
 

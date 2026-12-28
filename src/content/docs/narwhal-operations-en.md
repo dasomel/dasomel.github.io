@@ -20,7 +20,7 @@ The authoritative procedures are the repository's `docs/vagrant/operations.md`, 
 | **Nothing in practice** (see below) | Velero `daily-databases` | Daily 01:00 | 14 days |
 | Whole cluster (except `kube-system`, `storage`, `monitoring`) | Velero `daily-full` (Kopia fs-backup) | Daily 02:00 | 7 days |
 | PostgreSQL `narwhal-db` | CNPG barman (base + WAL) | Daily 02:00 UTC | 7 days |
-| Gitea (`devtools`) | Velero `daily-gitea` | Daily 03:00 | 14 days |
+| Gitea Kubernetes resources (**not the repository data**, see below) | Velero `daily-gitea` | Daily 03:00 | 14 days |
 | Harbor (`devtools`) | Velero `daily-harbor` | Daily 04:00 | 7 days |
 | OpenBao raft | Encrypted snapshot CronJob | Daily 04:30 UTC | Newest 7 |
 | `storage` namespace | Velero `daily-openbao` | Daily 05:00 | 14 days |
@@ -41,6 +41,8 @@ The binary in the Velero image is not in the PATH, so call it as `/velero`. The 
 vagrant ssh master-1 -c "kubectl get backups.velero.io -n storage \
   -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,ITEMS:.status.progress.itemsBackedUp"
 ```
+
+**v1.6.0 has no automatic backup of the Gitea repository data.** The `data` volume with the Git repositories is owner-only, so Velero file backup skips it, and nothing else covers it ([protection scope](/oss/en/narwhal/storage)). Only the database is in the CNPG backup. Keep a mirror or clone of important repositories, including your GitOps source, outside the cluster. main adds a CronJob that backs them up daily with encryption ([PR #1211](https://github.com/dasomel/narwhal/pull/1211), not released).
 
 `Completed` means the backup job finished, not that a restore will work. Before deleting a namespace, check whether it holds data Velero does not protect.
 
