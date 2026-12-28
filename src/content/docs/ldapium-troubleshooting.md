@@ -26,7 +26,7 @@ lastModified: 2026-12-28
 
 - [#545](https://github.com/dasomel/ldapium/issues/545): 다중 provider에서 다른 노드에 쓰는 중에 재시작하면 항목을 여전히 잃을 수 있습니다. 0.4.1은 원인 하나만 고쳤습니다. [#536](https://github.com/dasomel/ldapium/issues/536)(삭제 항목 부활)도 그대로입니다.
 - [#557](https://github.com/dasomel/ldapium/issues/557): 세션 로그를 쓰는 경우, 따라잡는 중인 노드에서 한 삭제가 peer에 닿지 않을 수 있습니다. 세션 로그를 [제거](/oss/ldapium/upgrading)합니다.
-- [#541](https://github.com/dasomel/ldapium/issues/541): serverID가 가장 낮은 노드의 시계를 뒤로 돌리면 그 노드의 새 쓰기가 peer에 닿지 않을 수 있고 `contextCSN`은 같게 보입니다. 시계는 slew로 맞추고 뒤로 step하지 않습니다.
+- [#541](https://github.com/dasomel/ldapium/issues/541): serverID가 가장 낮은 노드의 시계를 뒤로 돌리면 그 노드의 새 쓰기가 peer에 닿지 않을 수 있고 `contextCSN`은 같게 보입니다. **모든 노드의 시계를 NTP로 동기화하십시오.** 노드 간 2초 차이만으로도 방금 다른 노드에서 바뀐 항목의 변경을 잃을 수 있습니다([요구 사항](https://github.com/dasomel/ldapium/blob/main/docs/ha-profile.md#required-synchronized-clocks)). 시계는 slew로 맞추고, 쓰기를 허용한 채 뒤로 step하지 않습니다. 이미 뒤로 돌아갔다면 쓰기를 중지하고 시계를 맞춘 뒤 노드를 재시작하기 **전에** 비교합니다. 복구와 쓰기 재개는 실제 시각이 모든 노드의 가장 새로운 `contextCSN`을 지난 뒤에 하고, 다시 비교해 차이가 없을 때만 쓰기를 허용합니다.
 - [#542](https://github.com/dasomel/ldapium/issues/542): 노드가 재시작하는 동안 자식이 많은 부모 항목의 이름을 바꾸면 어떤 노드에서 자식이 빠질 수 있습니다. 피하고, 했다면 노드를 비교합니다.
 - [#554](https://github.com/dasomel/ldapium/issues/554): 기동 중인 slapd를 멈추면 crash할 수 있습니다. 알려진 데이터 유실은 없습니다.
 - [#546](https://github.com/dasomel/ldapium/issues/546): consumer가 `LDAP_WRITE_TIMEOUT`보다 오래 읽지 않으면(멈춤, CPU 고갈) 그 consumer나 provider를 재시작할 때까지 변경을 못 받을 수 있습니다. 스트레스 시험에서 발견되었습니다.
