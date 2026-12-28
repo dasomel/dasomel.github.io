@@ -96,7 +96,7 @@ MLX 스튜디오는 두 가지 서빙 방식을 나눠 둡니다.
 Prefect 서버는 K3s에서, 플로우 러너는 호스트에서 돕니다. Prefect가 맡는 플로우는 두 가지입니다.
 
 - **evaluate**: 앱이 직접 시작한 `mlx_lm.server`를 대상으로, 서빙 중인 모델·어댑터 그대로 `lm-eval`을 실행하고(기본 과제 `gsm8k`) 결과를 MLflow 실험 `kubemetal-eval`에 기록합니다. 손으로 띄웠거나 이전 앱 세션에서 남은 서버, oMLX, mlx-vlm은 평가할 수 없으니 MLX 스튜디오에서 서빙을 다시 시작하세요. 평가 전후에 같은 서버인지 확인하며, 확인할 수 없으면 실패하고 아무것도 기록하지 않습니다. 이전 버전은 서빙 중이 아닌 모델을 평가할 수 있었으므로([#345](https://github.com/dasomel/kubemetal/issues/345)), 그때 기록한 평가는 다시 실행한 뒤 수치를 사용하세요.
-- **ingest**: 웹/RSS, Hugging Face 데이터셋, 로컬 폴더에서 데이터를 모아 청킹하고 LanceDB에 인덱싱하며, 선택적으로 DVC로 백업합니다.
+- **ingest**: 웹/RSS, Hugging Face 데이터셋, 로컬 폴더에서 데이터를 모아 청킹하고 LanceDB에 인덱싱하며, 선택적으로 DVC로 백업합니다(v0.3.9 이하의 백업 결과는 아래 DVC 항목의 주의 참고).
 
 파이프라인 탭의 오케스트레이션 카드에서 다음을 다룹니다.
 
@@ -116,5 +116,6 @@ Prefect 서버는 K3s에서, 플로우 러너는 호스트에서 돕니다. Pref
 - 웹/RSS 수집 URL은 `http`/`https`만 받고, `localhost`, `.internal`, `.local`, 루프백·사설 주소 같은 내부 대상은 거부합니다.
 - 수집 결과는 컬렉션 목록으로 다시 볼 수 있습니다.
 - **DVC**: 데이터 디렉터리(기본은 LanceDB 디렉터리)를 커밋해 SeaweedFS S3의 `dvc-repo` 버킷으로 푸시합니다. S3 자격증명은 명령 인자가 아니라 환경 변수로 자식 프로세스에 넘깁니다. DVC 카드는 초기화 여부, 원격 주소, 현재 태그와 버전 태그 목록을 보여 줍니다.
+  - **v0.3.9 이하에서는 DVC 백업 성공 표시를 믿지 마십시오**([#386](https://github.com/dasomel/kubemetal/issues/386)). 폴더를 백업하면(기본값인 LanceDB 디렉터리 포함) 내부의 `dvc add`가 실패해도 올릴 것이 없는 `dvc push`를 성공으로 표시하므로, 데이터가 원격에 올라가지 않습니다. 수집 작업의 자동 백업도 `dvc add` 실패를 확인하지 않습니다. **원본을 지우기 전에 데이터 폴더를 직접 복사해 두십시오.** 수정은 main에 있고 아직 릴리스되지 않았습니다.
 
 관련 문서: [아키텍처](/oss/kubemetal/architecture) · [사용법](/oss/kubemetal/usage) · [성능 최적화 & 운영](/oss/kubemetal/operations) · [로컬 추론 런타임](/oss/kubemetal/local-inference)

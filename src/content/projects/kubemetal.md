@@ -134,6 +134,11 @@ v0.3.9에서는 다음이 릴리스됐습니다.
 
 이전 버전에서 업데이트한다면 air-gap 번들 재생성, 어댑터 재확인, 평가 재실행, Prefect 러너 재시작이 필요합니다. 절차는 [운영 가이드](/oss/kubemetal/operations)를 참고하세요.
 
+**v0.3.9의 알려진 문제** (수정은 main에 있고 미릴리스)
+
+- 폴더의 DVC 백업이 실제로는 올라가지 않아도 성공으로 표시됩니다([#386](https://github.com/dasomel/kubemetal/issues/386)). 원본을 지우기 전에 데이터 폴더를 직접 복사해 두세요([MLOps 문서](/oss/kubemetal/mlops)).
+- 포트포워딩을 켜 둔 채 배포 대상을 바꾸면 kagent UI가 이전 클러스터로 열릴 수 있습니다([#387](https://github.com/dasomel/kubemetal/issues/387)). 대상을 바꾸기 전에 포워딩을 정지하세요([연동 문서](/oss/kubemetal/integration)).
+
 ## 상세 기술 문서
 
 | 주제 | 문서 | 내용 |
