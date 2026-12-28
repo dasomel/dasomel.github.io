@@ -183,6 +183,13 @@ make verify-airgap        # 오프라인 기동 프로브
 
 ## 트러블슈팅
 
+**앱에서 외부 클러스터에 처음 설치할 때 "연결할 수 없음"이 나오면** 네트워크보다 먼저 대상 네임스페이스를 확인합니다([#413](https://github.com/dasomel/kubemetal/issues/413)). v0.3.9 이하의 앱은 확인용 파드를 만들지 못한 경우도 연결 실패로 표시합니다. 네임스페이스가 없거나 Kyverno 같은 정책이 파드 생성을 거부한 경우입니다. 네임스페이스가 없다면 먼저 만들고 다시 탐지합니다. 수정은 main에 있고 아직 릴리스되지 않았습니다.
+
+```bash
+kubectl --context <컨텍스트> get namespace kubemetal
+kubectl --context <컨텍스트> create namespace kubemetal   # 없을 때만
+```
+
 kagent 진단에서 로그인 오류가 나면 안내 문구와 함께 `kubectl`의 원본 오류 문장이 표시됩니다(다른 stderr 출력은 비밀값이 섞일 수 있어 생략). v0.3.8 이하에서는 연결 거부가 만료된 로그인으로 잘못 표시될 수 있었습니다.
 
 ```bash
