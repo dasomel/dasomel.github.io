@@ -63,7 +63,7 @@ The observability images (`victoriaMetrics.image`, `vmalert.image`, `alertmanage
 | `strimzi.kafkaVersion` / `replicas` | `4.3.2` / `3` | Kafka brokers |
 | `strimzi.scramTlsListener.enabled` / `port` | `true` / `9095` | SCRAM-SHA-512 TLS listener. `false` is the insecure development profile that renders plaintext 9092 |
 | `strimzi.listenerTls` | `false` | TLS on 9092 in that development profile. No effect on the default deployment |
-| `strimzi.oauthListener` | `false` | Keycloak OAuth 2.0 listener |
+| `strimzi.oauthListener` | `false` | Leave it off. Meant for a Keycloak OAuth 2.0 listener, but in v0.3.0 Strimzi's `v1` CRD refuses the resource when this is `true` (option removed on main, [PR #888](https://github.com/dasomel/beluga/pull/888), not released) |
 | `strimzi.aclAuthorizer` | `false` | Strimzi Simple ACL authorizer and KafkaUser CRs. Off, so any authenticated client can access every topic |
 | `strimzi.opaAuthorizer` | `false` | OPA authorizer. Assumes a custom Kafka image that contains the JAR |
 | `strimzi.ciliumEntityEgress` | `true` | Kubernetes API access of the operators and brokers under the `streaming` default deny |
