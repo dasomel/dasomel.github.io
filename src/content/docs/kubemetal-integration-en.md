@@ -61,6 +61,8 @@ A saved external deploy target is also reflected in the dashboard health summary
 
 `rca-agent` is built to propose root-cause hypotheses only from cited cluster evidence and otherwise answer "insufficient evidence". The kagent UI opens on 8090 via `make forward`.
 
+> **Known issue in v0.3.9: after you change the deploy target, the previous cluster can still open** ([#387](https://github.com/dasomel/kubemetal/issues/387)). If port forwarding is on when you save a different cluster as the deploy target, the kagent UI opened from the app can point at the previous cluster. The MLflow, S3 and Prefect links may do the same. **Stop port forwarding before you change the target, then start it again.** Check which cluster you are on before you give an agent work. The fix is on main and not released yet.
+
 ### Lightweight Install Values
 
 `kagent-up` and the in-app install both apply `scripts/helm/kagent-values.yaml`. It turns off the chart's built-in agents whose target systems are not in this stack (kgateway, istio, promql, observability, argo-rollouts and the three cilium agents) plus grafana-mcp and querydoc, and keeps the core (controller, UI, tools, kmcp, postgres) and the k8s and helm agents. The security / promql / observability / rca agents in the table above are not the chart's built-ins; the app toggles them by applying and deleting `Agent` CRDs directly.

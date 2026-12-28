@@ -61,6 +61,8 @@ kagent 운영 탭은 네 개의 서브탭으로 나뉩니다.
 
 `rca-agent`는 인용한 클러스터 증거로만 근본 원인 가설을 내고, 근거가 없으면 "insufficient evidence"로 답하도록 만들어져 있습니다. kagent UI는 `make forward`로 8090에 열립니다.
 
+> **v0.3.9의 알려진 문제: 배포 대상을 바꾼 뒤 이전 클러스터의 화면이 열릴 수 있습니다**([#387](https://github.com/dasomel/kubemetal/issues/387)). 포트포워딩을 켜 둔 채 배포 대상을 다른 클러스터로 바꿔 저장하면, 앱에서 여는 kagent UI가 이전 클러스터를 가리킬 수 있습니다. MLflow·S3·Prefect 링크도 마찬가지일 수 있습니다. **대상을 바꾸기 전에 포트포워딩을 정지하고, 바꾼 뒤 다시 시작하십시오.** 에이전트에게 작업을 시키기 전에는 어느 클러스터인지 확인합니다. 수정은 main에 있고 아직 릴리스되지 않았습니다.
+
 ### 경량 설치 values
 
 `kagent-up`과 앱 설치는 `scripts/helm/kagent-values.yaml`을 함께 적용합니다. 이 스택에 대상 시스템이 없는 차트 내장 에이전트(kgateway, istio, promql, observability, argo-rollouts, cilium 계열 3종)와 grafana-mcp, querydoc을 끄고, 코어(controller·UI·tools·kmcp·postgres)와 k8s·helm 에이전트는 남깁니다. 위 표의 security / promql / observability / rca 에이전트는 차트 내장본이 아니라 앱이 `Agent` CRD를 직접 적용·삭제하는 방식으로 켜고 끕니다.
