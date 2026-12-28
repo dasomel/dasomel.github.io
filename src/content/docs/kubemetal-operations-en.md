@@ -90,6 +90,8 @@ The overall state follows the worst component (`failed` > `warning` > `pending` 
 
 ### Support Bundle Contents
 
+> **On v0.3.9 or older, check a bundle yourself before you send it** ([#404](https://github.com/dasomel/kubemetal/issues/404)). Some passwords written in an address (`user:password@host`) are not masked: addresses without a leading part such as `http://`, and passwords that contain a space, a quote, `/`, `?`, `#` and similar. If you put an account in a proxy or registry address, search the bundle files for `@` and look for a password that is left. If a bundle you already sent held one, change that password. The fix is on main and not released yet.
+
 Bundles are written under the app data directory as `support-bundles/support-bundle-<timestamp>`.
 
 | File | Contents |
