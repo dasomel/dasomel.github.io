@@ -183,6 +183,13 @@ make verify-airgap        # offline boot probe
 
 ## Troubleshooting
 
+**If the app says an external cluster is unreachable on the first install**, check the target namespace before the network ([#413](https://github.com/dasomel/kubemetal/issues/413)). In v0.3.9 and earlier the app also reports a connection failure when it could not create its probe pod, because the namespace does not exist or a policy such as Kyverno refused the pod. If the namespace is missing, create it and probe again. The fix is on main and not released yet.
+
+```bash
+kubectl --context <context> get namespace kubemetal
+kubectl --context <context> create namespace kubemetal   # only if it is missing
+```
+
 When kagent diagnostics hit a login error, the app shows guidance together with `kubectl`'s own error sentence (the rest of stderr is left out because it may contain secrets). In v0.3.8 and earlier a refused connection could be reported as an expired login.
 
 ```bash
