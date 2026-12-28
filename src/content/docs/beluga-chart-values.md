@@ -63,7 +63,7 @@ Beluga 클러스터 상태는 두 Helm 차트(`gitops/charts/beluga-platform`, `
 | `strimzi.kafkaVersion` / `replicas` | `4.3.2` / `3` | Kafka 브로커 |
 | `strimzi.scramTlsListener.enabled` / `port` | `true` / `9095` | SCRAM-SHA-512 TLS 리스너. `false`는 평문 9092가 렌더되는 비보안 개발 프로파일 |
 | `strimzi.listenerTls` | `false` | 위 개발 프로파일의 9092 TLS. 기본 배포에는 영향 없음 |
-| `strimzi.oauthListener` | `false` | Keycloak OAuth 2.0 리스너 |
+| `strimzi.oauthListener` | `false` | 켜지 않음. Keycloak OAuth 2.0 리스너용이지만 v0.3.0에서 `true`로 두면 Strimzi의 `v1` CRD가 리소스를 거부함(main에서 옵션 제거, [PR #888](https://github.com/dasomel/beluga/pull/888), 미릴리스) |
 | `strimzi.aclAuthorizer` | `false` | Strimzi Simple ACL authorizer와 KafkaUser CR. 꺼져 있어 인증된 클라이언트는 모든 토픽에 접근 |
 | `strimzi.opaAuthorizer` | `false` | OPA authorizer. JAR가 든 커스텀 Kafka 이미지가 전제 |
 | `strimzi.ciliumEntityEgress` | `true` | `streaming` default-deny 아래에서 오퍼레이터·브로커의 Kubernetes API 접근 |
