@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { Github } from '@/components/icons/brand';
 import { getProjects, getProjectBySlug, getNotes, getDocs, getTechDigests } from '@/lib/content';
 import { MDXContent } from '@/components/MDXContent';
 import { ProjectSourceSnapshot } from '@/components/projects/ProjectSourceSnapshot';

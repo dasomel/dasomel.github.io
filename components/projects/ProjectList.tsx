@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Github, ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowUpRight, Search, X } from 'lucide-react';
+import { Github } from '@/components/icons/brand';
 import { TagFilter } from '@/components/ui/tag-filter';
 import { ProjectVisual } from '@/components/projects/ProjectVisual';
 import type { Project } from '@/lib/types';
