@@ -5,14 +5,14 @@
     "description": "Beluga — a self-hosted data platform on a local Kubernetes cluster: Kafka(+CDC) → Flink → Iceberg lakehouse → Trino/Superset → Airflow, deployed as IaC (Vagrant + Helm + ArgoCD).",
     "stars": 1,
     "forks": 0,
-    "openIssues": 118,
+    "openIssues": 111,
     "language": "Python",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T13:22:36Z",
-    "pushedAt": "2026-12-27T15:51:49Z",
+    "pushedAt": "2026-12-28T15:13:13Z",
     "firstCommitAt": "2026-08-09T14:44:19Z",
-    "commitCount": 1348,
-    "releaseCount": 2,
+    "commitCount": 1369,
+    "releaseCount": 3,
     "contributorCount": 3,
     "activity": [
       {
@@ -221,19 +221,19 @@
       },
       {
         "week": 1798329600,
-        "total": 22
+        "total": 43
       }
     ],
     "latestRelease": {
-      "tag": "v0.2.0",
-      "name": "v0.2.0",
-      "publishedAt": "2026-11-14T02:04:29Z",
-      "url": "https://github.com/dasomel/beluga/releases/tag/v0.2.0"
+      "tag": "v0.3.0",
+      "name": "v0.3.0",
+      "publishedAt": "2026-12-28T01:21:29Z",
+      "url": "https://github.com/dasomel/beluga/releases/tag/v0.3.0"
     },
     "latestTag": {
-      "name": "v0.2.0",
-      "commitSha": "3a3eef887f3176b13fe150a4862d248fa0540775",
-      "url": "https://api.github.com/repos/dasomel/beluga/commits/3a3eef887f3176b13fe150a4862d248fa0540775"
+      "name": "v0.3.0",
+      "commitSha": "f26ed77450bcbde3047db8f269ad79bd06f7c4a2",
+      "url": "https://api.github.com/repos/dasomel/beluga/commits/f26ed77450bcbde3047db8f269ad79bd06f7c4a2"
     }
   },
   "dasomel/clusterdeck": {
@@ -246,9 +246,9 @@
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-08-24T08:41:38Z",
-    "pushedAt": "2026-12-27T15:16:36Z",
+    "pushedAt": "2026-12-28T06:22:06Z",
     "firstCommitAt": "2026-08-24T08:52:21Z",
-    "commitCount": 475,
+    "commitCount": 476,
     "releaseCount": 20,
     "contributorCount": 3,
     "activity": [
@@ -458,7 +458,7 @@
       },
       {
         "week": 1798329600,
-        "total": 4
+        "total": 5
       }
     ],
     "latestRelease": {
@@ -483,9 +483,9 @@
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-07-14T15:01:24Z",
-    "pushedAt": "2026-12-21T05:39:33Z",
+    "pushedAt": "2026-12-28T06:30:02Z",
     "firstCommitAt": "2026-07-14T14:52:01Z",
-    "commitCount": 43,
+    "commitCount": 44,
     "releaseCount": 8,
     "contributorCount": 2,
     "activity": [
@@ -695,7 +695,7 @@
       },
       {
         "week": 1798329600,
-        "total": 0
+        "total": 1
       }
     ],
     "latestRelease": {
@@ -1193,9 +1193,9 @@
     "language": "Shell",
     "license": "MIT",
     "createdAt": "2026-01-22T15:37:13Z",
-    "pushedAt": "2026-12-27T02:29:40Z",
+    "pushedAt": "2026-12-28T06:25:31Z",
     "firstCommitAt": "2026-01-22T15:37:23Z",
-    "commitCount": 431,
+    "commitCount": 432,
     "releaseCount": 17,
     "contributorCount": 3,
     "activity": [
@@ -1405,7 +1405,7 @@
       },
       {
         "week": 1798329600,
-        "total": 4
+        "total": 5
       }
     ],
     "latestRelease": {
@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 29,
+    "openIssues": 38,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-27T21:54:57Z",
+    "pushedAt": "2026-12-29T01:30:32Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 684,
+    "commitCount": 699,
     "releaseCount": 12,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1798329600,
-        "total": 9
+        "total": 24
       }
     ],
     "latestRelease": {
@@ -1663,14 +1663,14 @@
     "description": "ldapium — OpenLDAP 2.6 compiled from upstream source: server image, management UI, and Helm chart. No sample data, no default admin password.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 15,
+    "openIssues": 17,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-27T21:47:47Z",
+    "pushedAt": "2026-12-28T23:49:23Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
-    "commitCount": 574,
-    "releaseCount": 9,
+    "commitCount": 581,
+    "releaseCount": 10,
     "contributorCount": 3,
     "activity": [
       {
@@ -1879,19 +1879,19 @@
       },
       {
         "week": 1798329600,
-        "total": 10
+        "total": 17
       }
     ],
     "latestRelease": {
-      "tag": "v0.4.0",
-      "name": "v0.4.0",
-      "publishedAt": "2026-12-27T06:08:38Z",
-      "url": "https://github.com/dasomel/ldapium/releases/tag/v0.4.0"
+      "tag": "v0.4.1",
+      "name": "v0.4.1",
+      "publishedAt": "2026-12-27T22:19:53Z",
+      "url": "https://github.com/dasomel/ldapium/releases/tag/v0.4.1"
     },
     "latestTag": {
-      "name": "v0.4.0",
-      "commitSha": "ad655d2f28713af9cfc7dc6e8c555959642e62f5",
-      "url": "https://api.github.com/repos/dasomel/ldapium/commits/ad655d2f28713af9cfc7dc6e8c555959642e62f5"
+      "name": "v0.4.1",
+      "commitSha": "29da07c0baaa482b15becb98c17181c1da97b2a5",
+      "url": "https://api.github.com/repos/dasomel/ldapium/commits/29da07c0baaa482b15becb98c17181c1da97b2a5"
     }
   },
   "dasomel/narwhal": {
@@ -1904,9 +1904,9 @@
     "language": "TypeScript",
     "license": "Apache-2.0",
     "createdAt": "2026-02-19T15:40:31Z",
-    "pushedAt": "2026-12-27T14:53:14Z",
+    "pushedAt": "2026-12-28T06:58:45Z",
     "firstCommitAt": "2026-02-08T11:11:20Z",
-    "commitCount": 1768,
+    "commitCount": 1777,
     "releaseCount": 54,
     "contributorCount": 4,
     "activity": [
@@ -2116,7 +2116,7 @@
       },
       {
         "week": 1798329600,
-        "total": 7
+        "total": 16
       }
     ],
     "latestRelease": {
@@ -2137,13 +2137,13 @@
     "description": "NFS Quota Agent for Kubernetes - Enforce storage quotas on NFS PVs",
     "stars": 5,
     "forks": 0,
-    "openIssues": 12,
+    "openIssues": 17,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-01-24T23:38:08Z",
-    "pushedAt": "2026-12-27T21:51:57Z",
+    "pushedAt": "2026-12-29T01:31:19Z",
     "firstCommitAt": "2026-01-24T23:36:25Z",
-    "commitCount": 1109,
+    "commitCount": 1202,
     "releaseCount": 24,
     "contributorCount": 4,
     "activity": [
@@ -2353,7 +2353,7 @@
       },
       {
         "week": 1798329600,
-        "total": 76
+        "total": 152
       }
     ],
     "latestRelease": {
@@ -2600,11 +2600,11 @@
     "description": "Open Source Project Blueprint & Engineering Standards",
     "stars": 1,
     "forks": 0,
-    "openIssues": 2,
+    "openIssues": 3,
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-20T04:09:52Z",
-    "pushedAt": "2026-12-27T15:24:45Z",
+    "pushedAt": "2026-12-28T06:54:01Z",
     "firstCommitAt": "2026-08-20T04:10:19Z",
     "commitCount": 375,
     "releaseCount": 0,
@@ -2820,6 +2820,232 @@
       }
     ]
   },
+  "dasomel/oss-agent-toolkit": {
+    "repo": "dasomel/oss-agent-toolkit",
+    "htmlUrl": "https://github.com/dasomel/oss-agent-toolkit",
+    "description": "A provider-neutral integration toolkit for OSS knowledge and AI agents.",
+    "stars": 0,
+    "forks": 0,
+    "openIssues": 1,
+    "language": "Rust",
+    "license": "NOASSERTION",
+    "createdAt": "2026-12-22T15:24:53Z",
+    "pushedAt": "2026-12-22T23:20:25Z",
+    "firstCommitAt": "2026-12-22T15:26:12Z",
+    "commitCount": 27,
+    "releaseCount": 0,
+    "contributorCount": 1,
+    "activity": [
+      {
+        "week": 1767484800,
+        "total": 0
+      },
+      {
+        "week": 1768089600,
+        "total": 0
+      },
+      {
+        "week": 1768694400,
+        "total": 0
+      },
+      {
+        "week": 1769299200,
+        "total": 0
+      },
+      {
+        "week": 1769904000,
+        "total": 0
+      },
+      {
+        "week": 1770508800,
+        "total": 0
+      },
+      {
+        "week": 1771113600,
+        "total": 0
+      },
+      {
+        "week": 1771718400,
+        "total": 0
+      },
+      {
+        "week": 1772323200,
+        "total": 0
+      },
+      {
+        "week": 1772928000,
+        "total": 0
+      },
+      {
+        "week": 1773529200,
+        "total": 0
+      },
+      {
+        "week": 1774134000,
+        "total": 0
+      },
+      {
+        "week": 1774738800,
+        "total": 0
+      },
+      {
+        "week": 1775343600,
+        "total": 0
+      },
+      {
+        "week": 1775948400,
+        "total": 0
+      },
+      {
+        "week": 1776553200,
+        "total": 0
+      },
+      {
+        "week": 1777158000,
+        "total": 0
+      },
+      {
+        "week": 1777762800,
+        "total": 0
+      },
+      {
+        "week": 1778367600,
+        "total": 0
+      },
+      {
+        "week": 1778972400,
+        "total": 0
+      },
+      {
+        "week": 1779577200,
+        "total": 0
+      },
+      {
+        "week": 1780182000,
+        "total": 0
+      },
+      {
+        "week": 1780786800,
+        "total": 0
+      },
+      {
+        "week": 1781391600,
+        "total": 0
+      },
+      {
+        "week": 1781996400,
+        "total": 0
+      },
+      {
+        "week": 1782601200,
+        "total": 0
+      },
+      {
+        "week": 1783206000,
+        "total": 0
+      },
+      {
+        "week": 1783810800,
+        "total": 0
+      },
+      {
+        "week": 1784415600,
+        "total": 0
+      },
+      {
+        "week": 1785020400,
+        "total": 0
+      },
+      {
+        "week": 1785625200,
+        "total": 0
+      },
+      {
+        "week": 1786230000,
+        "total": 0
+      },
+      {
+        "week": 1786834800,
+        "total": 0
+      },
+      {
+        "week": 1787439600,
+        "total": 0
+      },
+      {
+        "week": 1788044400,
+        "total": 0
+      },
+      {
+        "week": 1788649200,
+        "total": 0
+      },
+      {
+        "week": 1789254000,
+        "total": 0
+      },
+      {
+        "week": 1789858800,
+        "total": 0
+      },
+      {
+        "week": 1790463600,
+        "total": 0
+      },
+      {
+        "week": 1791068400,
+        "total": 0
+      },
+      {
+        "week": 1791673200,
+        "total": 0
+      },
+      {
+        "week": 1792278000,
+        "total": 0
+      },
+      {
+        "week": 1792882800,
+        "total": 0
+      },
+      {
+        "week": 1793487600,
+        "total": 0
+      },
+      {
+        "week": 1794096000,
+        "total": 0
+      },
+      {
+        "week": 1794700800,
+        "total": 0
+      },
+      {
+        "week": 1795305600,
+        "total": 0
+      },
+      {
+        "week": 1795910400,
+        "total": 0
+      },
+      {
+        "week": 1796515200,
+        "total": 0
+      },
+      {
+        "week": 1797120000,
+        "total": 0
+      },
+      {
+        "week": 1797724800,
+        "total": 27
+      },
+      {
+        "week": 1798329600,
+        "total": 0
+      }
+    ]
+  },
   "dasomel/siqoq": {
     "repo": "dasomel/siqoq",
     "htmlUrl": "https://github.com/dasomel/siqoq",
@@ -2829,9 +3055,9 @@
     "language": "Python",
     "license": "NOASSERTION",
     "createdAt": "2026-08-25T13:32:05Z",
-    "pushedAt": "2026-12-21T05:29:07Z",
+    "pushedAt": "2026-12-28T06:15:46Z",
     "firstCommitAt": "2026-08-25T13:33:51Z",
-    "commitCount": 107,
+    "commitCount": 108,
     "releaseCount": 0,
     "contributorCount": 3,
     "activity": [
@@ -3041,7 +3267,7 @@
       },
       {
         "week": 1798329600,
-        "total": 0
+        "total": 1
       }
     ]
   },
