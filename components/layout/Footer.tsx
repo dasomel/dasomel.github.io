@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Github, Linkedin, Rss } from 'lucide-react';
+import { Rss } from 'lucide-react';
+import { Github, Linkedin } from '@/components/icons/brand';
 
 export default function Footer({ locale }: { locale: 'ko' | 'en' }) {
   const year = new Date().getFullYear();
