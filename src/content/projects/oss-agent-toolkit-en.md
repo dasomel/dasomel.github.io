@@ -81,6 +81,10 @@ These are the results the repository recorded on 2026-12-23 on macOS arm64. They
 | Purpose, design principles, current status | [Overview](/oss/en/oss-agent-toolkit/overview/) |
 | System boundaries, MCP tools and resources, OpenForge source contract | [Architecture and MCP contract](/oss/en/oss-agent-toolkit/architecture/) |
 | Evidence review and proposal approval CLI | [Maintainer Workbench](/oss/en/oss-agent-toolkit/workbench/) |
+| Shared prompts, skill, asset authoring rules | [Prompts and Skill](/oss/en/oss-agent-toolkit/prompts-skills/) |
+| Claude Code, Codex, AGY and ChatGPT setup and verification status | [Client integration](/oss/en/oss-agent-toolkit/integrations/) |
+| Evaluation cases, verdicts, isolation | [Agent output evaluation](/oss/en/oss-agent-toolkit/evaluation/) |
+| Toolchain, quality gate, ADRs, roadmap | [Development, verification and decisions](/oss/en/oss-agent-toolkit/development/) |
 
 ## Links
 
