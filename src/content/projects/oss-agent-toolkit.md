@@ -9,7 +9,7 @@ problem: "여러 OSS 저장소의 관계·소유·검증 근거를 에이전트 
 solution: "공용 prompt와 skill을 한 저장소에서 관리하고, OpenForge checkout의 허용 목록 필드만 내보내는 읽기 전용 MCP 서버를 제공"
 ---
 
-> 기준: main 1da7c25 (2026-12-22) · 2026-12-28 확인
+> 기준: main 1da7c25 (2026-12-23) · 2026-12-30 확인
 
 ## 프로젝트 소개
 
@@ -73,6 +73,14 @@ export OPENFORGE_REPO_PATH="/absolute/path/to/openforge"
 - `oss-workbench`는 단일 maintainer용 로컬 prototype입니다. OpenForge에 직접 쓰지 않고 사람이 PR로 올릴 patch를 출력합니다. 접근 제어는 파일 권한뿐이고 reviewer 이름은 자기 선언 값입니다.
 - roadmap상 Codex 모델 실행, AGY 연동 확인, Codex·AGY 평가 실행, Workbench의 실제 운영 검증이 남아 있습니다.
 - 평가 도구 `oss-agent-eval`은 도구 호출과 정해진 필드만 채점합니다. 자유 서술은 사람이 검토해야 하며 CI에서는 가짜 클라이언트로만 실행됩니다.
+
+## 상세 기술 문서
+
+| 목적 | 문서 |
+|---|---|
+| 목적, 설계 원칙, 현재 상태 | [개요](/oss/oss-agent-toolkit/overview/) |
+| 시스템 경계, MCP 도구·리소스, OpenForge 소스 계약 | [아키텍처와 MCP 계약](/oss/oss-agent-toolkit/architecture/) |
+| 증거 검토와 제안 승인 CLI | [Maintainer Workbench](/oss/oss-agent-toolkit/workbench/) |
 
 ## 관련 링크
 
