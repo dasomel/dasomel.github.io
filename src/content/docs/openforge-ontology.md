@@ -4,12 +4,12 @@ description: 포트폴리오 레지스트리에 공유 의미를 부여하는 Op
 project: OpenForge
 path: openforge/ontology
 order: 1042
-lastModified: 2026-12-28
+lastModified: 2026-12-30
 ---
 
 # 포트폴리오 온톨로지
 
-> 기준 버전: OpenForge main 43620b3 (2026-12-27) · 2026-12-28 확인
+> 기준 버전: OpenForge main d275f05 (2026-12-28) · 2026-12-30 확인
 
 온톨로지는 포트폴리오 레지스트리에 **공유된 의미**를 부여합니다. 어떤 개념이 있는지, 각 필드가 어떤 값을 가질 수 있고 그 값이 무엇을 뜻하는지, 레지스트리 필드가 어떤 개념에 대응하는지를 정의합니다. 데이터는 `ontology/`에, 엔진은 Rust 크레이트 `crates/openforge-ontology`에 있고 CI에서 검증됩니다.
 
@@ -72,7 +72,21 @@ openforge ontology export --check
 - `--check`는 아무것도 쓰지 않고 바뀔 페이지가 있으면 종료 코드 1입니다. 대응 항목이 없는 낡은 페이지는 보고만 하고 지우지 않습니다. 종료 코드는 0 최신, 1 drift·낡은 페이지, 2 사용할 수 없는 입력입니다.
 - CI(`rust-quality`)가 `export --check`를 실행하므로 `portfolio/`나 `ontology/` 변경은 같은 변경에서 `wiki/`를 다시 생성해야 합니다.
 - [온톨로지 연구 워크플로](/oss/openforge/reference/workflows)가 프로젝트 페이지의 narrative를 `> **Draft (proposed):**` 줄이 붙은 초안으로 제안할 수 있고, 리뷰어가 근거를 확인한 뒤 그 줄을 지웁니다. 리뷰된 본문은 덮어쓰지 않습니다.
+- 현재 narrative 상태: `index.md`를 뺀 53쪽 중 50쪽에 리뷰를 마친 narrative가 있고, 초안 줄이 남은 페이지는 없습니다. 프로젝트·기능·관계 유형·개념 페이지를 다섯 쪽 안팎씩 묶어 초안 PR과 리뷰 표시 PR을 번갈아 올리는 방식으로 채웠습니다(#244–#265). 최근 등록된 `kairos`, `cka-lab`, `oss-agent-toolkit` 프로젝트 페이지는 아직 narrative가 비어 있습니다.
 - `scripts/ontology/check_wiki_freshness.py`는 초안이 14일 넘게 방치되었거나, 리뷰된 narrative보다 facts가 나중에 바뀌었거나, 180일 넘게 그대로인 경우 경고합니다(git 이력 기준, CI에서는 경고 전용).
+
+## 외부 표준 정렬
+
+개념은 `alignments[]`로 널리 쓰이는 외부 어휘와 연결됩니다. `match`는 `exact|close|broader|narrower|related` 중 하나이며 개념 쪽에서 읽습니다(`broader`는 외부 용어가 더 넓다는 뜻). 외부 용어 데이터는 내려받거나 가져오지 않고 IRI만 기록하며, 형식은 스키마가 검사합니다. 2026-12 재검토에서 용어 정의와 매핑을 이 외부 표준들과 대조해 다듬었습니다(#266, #268–#271).
+
+| 개념 | 외부 용어 | match |
+|---|---|---|
+| Project | `http://usefulinc.com/ns/doap#Project` | close |
+| Project | `https://schema.org/SoftwareSourceCode` | related |
+| Maintainer | `http://xmlns.com/foaf/0.1/Agent`, `http://www.w3.org/ns/prov#Agent` | broader |
+| Decision, LegacyEvidence, SecurityFinding | `http://www.w3.org/ns/prov#Entity` | broader |
+| Standard | `http://purl.org/dc/terms/Standard` | close |
+| SecuritySignal | `http://www.w3.org/ns/earl#TestResult` | close |
 
 ## 인증과 baseline
 

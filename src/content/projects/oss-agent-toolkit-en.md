@@ -9,7 +9,7 @@ problem: "When relationships, ownership, and evidence across OSS repositories ar
 solution: "Keeps shared prompts and skills in one repository and provides a read-only MCP server that exposes only allowlisted fields from an OpenForge checkout"
 ---
 
-> Based on main 1da7c25 (2026-12-22) · checked 2026-12-28
+> Based on main 1da7c25 (2026-12-23) · checked 2026-12-30
 
 ## Overview
 
@@ -73,6 +73,14 @@ These are the results the repository recorded on 2026-12-23 on macOS arm64. They
 - `oss-workbench` is a local prototype for a single maintainer. It never writes to OpenForge; it prints a patch for a human to open as a pull request. Access control is filesystem permissions only, and the reviewer name is self-asserted.
 - The roadmap still lists a Codex model run, AGY verification, Codex and AGY evaluation runs, and validating the Workbench in real use.
 - The `oss-agent-eval` harness scores tool calls and fixed fields only. Free-text claims need human review, and CI runs it only against fake clients.
+
+## Technical Docs
+
+| Purpose | Doc |
+|---|---|
+| Purpose, design principles, current status | [Overview](/oss/en/oss-agent-toolkit/overview/) |
+| System boundaries, MCP tools and resources, OpenForge source contract | [Architecture and MCP contract](/oss/en/oss-agent-toolkit/architecture/) |
+| Evidence review and proposal approval CLI | [Maintainer Workbench](/oss/en/oss-agent-toolkit/workbench/) |
 
 ## Links
 

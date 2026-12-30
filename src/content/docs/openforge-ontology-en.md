@@ -4,12 +4,12 @@ description: The OpenForge ontology that gives the portfolio registry shared mea
 project: OpenForge
 path: openforge/ontology
 order: 1042
-lastModified: 2026-12-28
+lastModified: 2026-12-30
 ---
 
 # Portfolio Ontology
 
-> Based on OpenForge main 43620b3 (2026-12-27) · checked 2026-12-28
+> Based on OpenForge main d275f05 (2026-12-28) · checked 2026-12-30
 
 The ontology gives the portfolio registry **shared meaning**: which concepts exist, which values each field may take and what they mean, and how registry fields map to concepts. The data lives in `ontology/`, the engine in the Rust crate `crates/openforge-ontology`, and CI validates it.
 
@@ -72,7 +72,21 @@ openforge ontology export --check
 - `--check` writes nothing and exits 1 if a page would change. A stale page with no matching entry is reported and never deleted. Exit codes: 0 up to date, 1 drift or a stale page, 2 unusable input.
 - CI (`rust-quality`) runs `export --check`, so a change to `portfolio/` or `ontology/` must regenerate `wiki/` in the same change.
 - The [ontology research workflow](/oss/en/openforge/reference/workflows) can propose project narratives as drafts opening with a `> **Draft (proposed):**` line; a reviewer checks the evidence and deletes that line. Reviewed text is never overwritten.
+- Current narrative status: 50 of the 53 pages other than `index.md` carry a reviewed narrative, and no page still has a draft line. The project, capability, relation-type and concept pages were filled in batches of about five, alternating a draft PR with a PR that marks the batch reviewed (#244–#265). The recently registered `kairos`, `cka-lab` and `oss-agent-toolkit` project pages have no narrative yet.
 - `scripts/ontology/check_wiki_freshness.py` warns when a draft has waited more than 14 days, when facts changed after a reviewed narrative, or when it has been unchanged for more than 180 days (based on git history; warn-only in CI).
+
+## External Standard Alignment
+
+Concepts link to widely used outside vocabularies through `alignments[]`. `match` is one of `exact|close|broader|narrower|related`, read from the concept's side (`broader` means the outside term is wider). Only the IRI is recorded; no outside term data is downloaded or imported, and the schema checks the shape. A December 2026 review compared the term definitions and mappings against these standards and tightened them (#266, #268–#271).
+
+| Concept | Outside term | match |
+|---|---|---|
+| Project | `http://usefulinc.com/ns/doap#Project` | close |
+| Project | `https://schema.org/SoftwareSourceCode` | related |
+| Maintainer | `http://xmlns.com/foaf/0.1/Agent`, `http://www.w3.org/ns/prov#Agent` | broader |
+| Decision, LegacyEvidence, SecurityFinding | `http://www.w3.org/ns/prov#Entity` | broader |
+| Standard | `http://purl.org/dc/terms/Standard` | close |
+| SecuritySignal | `http://www.w3.org/ns/earl#TestResult` | close |
 
 ## Certification and Baseline
 

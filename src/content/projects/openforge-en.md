@@ -132,7 +132,7 @@ The [Security Readiness Evidence](/oss/en/openforge/standards/security-readiness
 
 ### Ontology, Skill Registry, Design System
 
-- [Ontology](/oss/en/openforge/ontology): data in `ontology/` and the Rust crate `crates/openforge-ontology` validate the meaning and relations of the portfolio registry (Phases 1-2 and the relation axioms implemented, Phases 3-4 on the roadmap). `openforge ontology export` generates the portfolio wiki (`wiki/`), and CI catches drift with `--check`.
+- [Ontology](/oss/en/openforge/ontology): data in `ontology/` and the Rust crate `crates/openforge-ontology` validate the meaning and relations of the portfolio registry (Phases 1-2 and the relation axioms implemented, Phases 3-4 on the roadmap). `openforge ontology export` generates the portfolio wiki (`wiki/`), and CI catches drift with `--check`. 50 of the 53 wiki pages other than `index.md` carry a reviewed narrative, the term definitions are aligned with outside standards such as schema.org, DOAP, FOAF, PROV-O, Dublin Core and EARL, and the 147 reviewed concepts and terms are maintainer-certified.
 - [Agent Skills](/oss/en/openforge/standards/agent-skills): per ADR-0016, `portfolio/skill-catalog.json` records each skill's canonical copy and scope.
 - [Design System](/oss/en/openforge/standards/design-system): per ADR-0007, it standardizes semantics, not visual identity.
 

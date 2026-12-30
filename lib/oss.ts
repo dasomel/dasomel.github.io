@@ -18,8 +18,8 @@ export const OSS_PORTFOLIO_GROUPS: readonly OssPortfolioGroup[] = [
       en: 'The base that keeps every project built and verified the same way',
     },
     description: {
-      ko: '개별 OSS 위에 얹는 기능이 아니라 그 아래에 깔리는 공통 기준입니다. OpenForge가 문서·CI·보안·릴리스·Agent 지침의 표준과 실행 가능한 audit을 제공하고, Kube-Ready-Box는 Kubernetes 노드용 OS baseline을, ClusterDeck은 자주 재생성되는 환경으로 들어가는 접속 경로를 고정합니다.',
-      en: 'These are not features layered on top of individual projects but the shared ground beneath them. OpenForge provides standards and executable audits for documentation, CI, security, releases and agent instructions; Kube-Ready-Box fixes the OS baseline for Kubernetes nodes; ClusterDeck fixes the access path into environments that are recreated often.',
+      ko: '개별 OSS 위에 얹는 기능이 아니라 그 아래에 깔리는 공통 기준입니다. OpenForge가 문서·CI·보안·릴리스·Agent 지침의 표준과 실행 가능한 audit을, oss-agent-toolkit은 그 포트폴리오 데이터를 AI 에이전트가 읽기 전용으로 조회하는 MCP 서버를 제공하고, Kube-Ready-Box는 Kubernetes 노드용 OS baseline을, ClusterDeck은 자주 재생성되는 환경으로 들어가는 접속 경로를 고정합니다.',
+      en: 'These are not features layered on top of individual projects but the shared ground beneath them. OpenForge provides standards and executable audits for documentation, CI, security, releases and agent instructions, and oss-agent-toolkit gives AI agents read-only MCP access to that portfolio data; Kube-Ready-Box fixes the OS baseline for Kubernetes nodes; ClusterDeck fixes the access path into environments that are recreated often.',
     },
     question: {
       ko: '저장소와 로컬 환경이 계속 늘어날 때, 매번 다시 준비하던 일을 어떻게 한 번만 정의할 것인가?',
@@ -48,7 +48,7 @@ export const OSS_PORTFOLIO_GROUPS: readonly OssPortfolioGroup[] = [
         },
       },
     ],
-    projects: ['openforge', 'kube-ready-box', 'clusterdeck'],
+    projects: ['openforge', 'oss-agent-toolkit', 'kube-ready-box', 'clusterdeck'],
   },
   {
     label: 'Cloud Native Platform',
@@ -177,6 +177,7 @@ export type OssNavProject = { slug: string; title: string; github: string; group
 // the frontmatter in src/content/projects/<slug>.md; keep them in sync when a project is added or renamed.
 const OSS_PROJECT_META: Record<string, { title: string; github: string }> = {
   openforge: { title: 'OpenForge', github: 'https://github.com/dasomel/openforge' },
+  'oss-agent-toolkit': { title: 'oss-agent-toolkit', github: 'https://github.com/dasomel/oss-agent-toolkit' },
   'kube-ready-box': { title: 'Kube-Ready-Box', github: 'https://github.com/dasomel/kube-ready-box' },
   clusterdeck: { title: 'ClusterDeck', github: 'https://github.com/dasomel/clusterdeck' },
   narwhal: { title: 'Narwhal', github: 'https://github.com/dasomel/narwhal' },
