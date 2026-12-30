@@ -132,7 +132,7 @@ Python 기반 `templates/scripts/audit-portfolio.py` compliance audit engine은 
 
 ### Ontology, Skill Registry, Design System
 
-- [Ontology](/oss/openforge/ontology): `ontology/` 데이터와 Rust crate `crates/openforge-ontology`가 portfolio registry의 의미와 관계를 검증합니다(Phase 1-2와 관계 axiom 구현, Phase 3-4는 로드맵). `openforge ontology export`는 portfolio wiki(`wiki/`)를 생성하고 CI가 `--check`로 drift를 잡습니다.
+- [Ontology](/oss/openforge/ontology): `ontology/` 데이터와 Rust crate `crates/openforge-ontology`가 portfolio registry의 의미와 관계를 검증합니다(Phase 1-2와 관계 axiom 구현, Phase 3-4는 로드맵). `openforge ontology export`는 portfolio wiki(`wiki/`)를 생성하고 CI가 `--check`로 drift를 잡습니다. 위키의 `index.md`를 뺀 53쪽 중 50쪽에 리뷰를 마친 설명이 있고, 용어 정의는 schema.org·DOAP·FOAF·PROV-O·Dublin Core·EARL 같은 외부 표준과 대조해 정렬했으며, 검토한 147개 개념·용어가 메인테이너 인증(`certified`)을 받았습니다.
 - [Agent Skills](/oss/openforge/standards/agent-skills): ADR-0016에 따라 `portfolio/skill-catalog.json`이 skill의 canonical copy와 scope를 기록합니다.
 - [Design System](/oss/openforge/standards/design-system): ADR-0007에 따라 시각적 정체성이 아니라 의미(semantic)를 표준화합니다.
 
