@@ -32,10 +32,10 @@ lastModified: 2026-12-30
 
 | 구성 | 내용 |
 |---|---|
-| Prompts | 공용 OSS 프로젝트 엔지니어링 prompt, 포트폴리오 분석 prompt, Claude Code·AGY·ChatGPT 진입 prompt |
+| [Prompts](/oss/oss-agent-toolkit/prompts-skills) | 공용 OSS 프로젝트 엔지니어링 prompt, 포트폴리오 분석 prompt, Claude Code·AGY·ChatGPT 진입 prompt |
 | Skill | `oss-portfolio-analysis`: 분석 절차와 품질 기준 |
 | MCP 서버 | `oss-agent-toolkit-mcp`: stdio, 도구 7개·리소스 6개 ([아키텍처](/oss/oss-agent-toolkit/architecture)) |
-| `oss-agent-eval` | 설치된 에이전트 클라이언트로 평가 케이스를 돌려 도구 호출과 정해진 필드를 채점 |
+| [`oss-agent-eval`](/oss/oss-agent-toolkit/evaluation) | 설치된 에이전트 클라이언트로 평가 케이스를 돌려 도구 호출과 정해진 필드를 채점 |
 | `oss-workbench` | 증거 검토와 관계 변경 제안 승인용 로컬 CLI prototype ([Workbench](/oss/oss-agent-toolkit/workbench)) |
 
 ## 현재 상태

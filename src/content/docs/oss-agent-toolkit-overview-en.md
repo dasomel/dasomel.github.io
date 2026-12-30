@@ -32,10 +32,10 @@ lastModified: 2026-12-30
 
 | Component | Contents |
 |---|---|
-| Prompts | Shared OSS project engineering prompt, portfolio analysis prompt, Claude Code, AGY and ChatGPT entry prompts |
+| [Prompts](/oss/en/oss-agent-toolkit/prompts-skills) | Shared OSS project engineering prompt, portfolio analysis prompt, Claude Code, AGY and ChatGPT entry prompts |
 | Skill | `oss-portfolio-analysis`: analysis procedure and quality criteria |
 | MCP server | `oss-agent-toolkit-mcp`: stdio, 7 tools and 6 resources ([Architecture](/oss/en/oss-agent-toolkit/architecture)) |
-| `oss-agent-eval` | Runs evaluation cases through an installed agent client and scores tool calls and fixed fields |
+| [`oss-agent-eval`](/oss/en/oss-agent-toolkit/evaluation) | Runs evaluation cases through an installed agent client and scores tool calls and fixed fields |
 | `oss-workbench` | Local CLI prototype for evidence review and relationship proposal approval ([Workbench](/oss/en/oss-agent-toolkit/workbench)) |
 
 ## Current status

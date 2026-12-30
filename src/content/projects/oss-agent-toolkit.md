@@ -81,6 +81,10 @@ export OPENFORGE_REPO_PATH="/absolute/path/to/openforge"
 | 목적, 설계 원칙, 현재 상태 | [개요](/oss/oss-agent-toolkit/overview/) |
 | 시스템 경계, MCP 도구·리소스, OpenForge 소스 계약 | [아키텍처와 MCP 계약](/oss/oss-agent-toolkit/architecture/) |
 | 증거 검토와 제안 승인 CLI | [Maintainer Workbench](/oss/oss-agent-toolkit/workbench/) |
+| 공용 prompt, skill, 자산 작성 규칙 | [Prompt와 Skill](/oss/oss-agent-toolkit/prompts-skills/) |
+| Claude Code·Codex·AGY·ChatGPT 설정과 검증 상태 | [클라이언트 연동](/oss/oss-agent-toolkit/integrations/) |
+| 평가 케이스, 판정, 격리 | [에이전트 출력 평가](/oss/oss-agent-toolkit/evaluation/) |
+| 툴체인, 품질 게이트, ADR, 로드맵 | [개발, 검증과 의사결정](/oss/oss-agent-toolkit/development/) |
 
 ## 관련 링크
 
