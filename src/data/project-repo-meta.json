@@ -1426,13 +1426,13 @@
     "description": "Apple Silicon hybrid MLOps desktop app — K8s control plane (Colima/K3s) + macOS host MLX compute. Tauri v2 (Rust) + React.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 35,
+    "openIssues": 33,
     "language": "Rust",
     "license": "Apache-2.0",
     "createdAt": "2026-07-30T09:34:58Z",
-    "pushedAt": "2026-12-29T14:44:22Z",
+    "pushedAt": "2026-12-30T10:59:00Z",
     "firstCommitAt": "2026-07-20T13:19:01Z",
-    "commitCount": 702,
+    "commitCount": 703,
     "releaseCount": 12,
     "contributorCount": 3,
     "activity": [
@@ -1642,7 +1642,7 @@
       },
       {
         "week": 1798329600,
-        "total": 27
+        "total": 28
       }
     ],
     "latestRelease": {
@@ -1663,11 +1663,11 @@
     "description": "ldapium — OpenLDAP 2.6 compiled from upstream source: server image, management UI, and Helm chart. No sample data, no default admin password.",
     "stars": 1,
     "forks": 0,
-    "openIssues": 15,
+    "openIssues": 19,
     "language": "Go",
     "license": "Apache-2.0",
     "createdAt": "2026-08-19T04:07:34Z",
-    "pushedAt": "2026-12-29T14:38:47Z",
+    "pushedAt": "2026-12-30T14:17:24Z",
     "firstCommitAt": "2026-08-11T12:38:59Z",
     "commitCount": 583,
     "releaseCount": 10,
